@@ -3,10 +3,10 @@ import {activateListRow} from './list-row-action';
 import {useEffect,useMemo,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {useRouter,useSearchParams} from 'next/navigation';
-import {Building2,Plus,Search,Pencil,Trash2,X,AlertCircle,AlertTriangle,CheckCircle2,Clock3,Pause,Play} from 'lucide-react';
+import {Plus,Search,X,AlertCircle,AlertTriangle,CheckCircle2,Clock3,Pause} from 'lucide-react';
 import {ModalDialog} from '@/components/ui/modal-dialog';
-import {NotificationBellButton,NotificationSettingsDialog} from './review-notification-locations';
-import {AiRepliesButton,AiRepliesDialog} from './ai-reply-locations';
+import {NotificationSettingsDialog,notificationsOn} from './review-notification-locations';
+import {AiRepliesDialog,aiReplyState} from './ai-reply-locations';
 import type {ReviewEmailSettings} from '@/lib/review-email-preferences';
 import {WorkspacePageHeader} from './workspace-ui';
 import {GoogleConnectionWizard} from './google-connection-wizard';
@@ -56,6 +56,7 @@ export function CustomerLocations({businesses,notifications={},email=''}:{busine
  const [editing,setEditing]=useState<AccountBusiness|null>(null),[adding,setAdding]=useState(false),[removing,setRemoving]=useState<Location|null>(null);
  const [notifying,setNotifying]=useState<string|null>(()=>params.get('notify'));
  const [aiTarget,setAiTarget]=useState<{id:string;name:string}|null>(()=>{const id=params.get('ai');return id?{id,name:''}:null;});
+ const [settingsFor,setSettingsFor]=useState<Location|null>(null);
  function closeAi(){setAiTarget(null);if(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('ai')){const next=new URLSearchParams(window.location.search);next.delete('ai');window.history.replaceState(null,'',window.location.pathname+(next.size?'?'+next.toString():''));}}
  function closeNotifications(){setNotifying(null);if(typeof window!=='undefined'&&params.get('notify')){const next=new URLSearchParams(window.location.search);next.delete('notify');window.history.replaceState(null,'',window.location.pathname+(next.size?'?'+next.toString():''));}router.refresh?.();}
  async function refresh(){const r=await fetch('/api/account/local',{cache:'no-store'});const value=await r.json();if(!r.ok)throw Error(value.error);setData(value);}
@@ -81,13 +82,14 @@ export function CustomerLocations({businesses,notifications={},email=''}:{busine
   return (Number(b.active_draft_count)||0)-(Number(a.active_draft_count)||0);
  }),[matchingLocations,selectedLocationId,view]);
  const modal=(title:string,content:React.ReactNode,onClose:()=>void)=><ModalDialog labelledBy="location-dialog-title" onClose={()=>{if(!busy)onClose();}}><div className="tr-card w-[min(520px,calc(100vw-32px))] max-h-[90dvh] overflow-auto p-5"><header className="mb-4 flex items-center justify-between"><strong id="location-dialog-title" data-dialog-heading tabIndex={-1}>{title}</strong><button aria-label="Close" disabled={busy} onClick={onClose}><X size={20}/></button></header>{error&&<p role="alert" className="mb-3 text-sm text-red-700">{error}</p>}{content}</div></ModalDialog>;
- return <section className="tr-locations-page"><WorkspacePageHeader title="Locations" subtitle="Manage your locations, review tasks and service status." actions={<button className="tr-button-primary flex items-center gap-2" disabled={!data} onClick={()=>{setError('');setSelection(null);setAdding(true);}}><Plus size={16}/>Add location</button>}/>
+ const settingsLocation=settingsFor?data?.locations.find(l=>l.id===settingsFor.id)||settingsFor:null;
+ const openFromSettings=(action:()=>void)=>{setSettingsFor(null);setError('');setNotice('');action();};
+ const views:[typeof view,string,number][]=[['all','All locations',data?.locations.length||0],['tasks','Replies to review',summary.tasks],['attention','Need attention',summary.needsAction]];
+ return <section className="tr-locations-page"><WorkspacePageHeader title="Locations" subtitle={data?`${summary.connected} connected to Google · ${summary.tasks.toLocaleString()} ${summary.tasks===1?'reply':'replies'} to review`:'Your locations and their Google reviews.'} actions={<button className="tr-button-ghost flex items-center gap-2" disabled={!data} onClick={()=>{setError('');setSelection(null);setAdding(true);}}><Plus size={16}/>Add location</button>}/>
  {!adding&&!removing&&!serviceTarget&&error&&<p role="alert" className="mb-3 text-red-700">{error} <button onClick={()=>refresh().catch(e=>setError(e.message))}>Retry</button></p>}{notice&&<p role="status" className="mb-3 text-sm text-teal-700">{notice}</p>}
- {data&&!selectedLocationId&&<div className="tr-locations-summary mb-5 grid gap-3 sm:grid-cols-3"><button type="button" className={`rounded-lg border p-4 text-left transition ${view==='attention'?'border-brand bg-brand/5':'border-line bg-white hover:border-brand/40'}`} onClick={()=>setView('attention')}><span className="block text-xs font-semibold uppercase tracking-wide text-muted">Location health</span><strong className="mt-1 block text-2xl text-ink">{summary.needsAction}</strong><span className="mt-1 block text-sm text-muted">need attention</span></button><button type="button" className={`rounded-lg border p-4 text-left transition ${view==='tasks'?'border-brand bg-brand/5':'border-line bg-white hover:border-brand/40'}`} onClick={()=>setView('tasks')}><span className="block text-xs font-semibold uppercase tracking-wide text-muted">Current reply tasks</span><strong className="mt-1 block text-2xl text-ink">{summary.tasks.toLocaleString()}</strong><span className="mt-1 block text-sm text-muted">drafts waiting for review</span></button><button type="button" className={`rounded-lg border p-4 text-left transition ${view==='all'?'border-brand bg-brand/5':'border-line bg-white hover:border-brand/40'}`} onClick={()=>setView('all')}><span className="block text-xs font-semibold uppercase tracking-wide text-muted">Connected locations</span><strong className="mt-1 block text-2xl text-ink">{summary.connected}</strong><span className="mt-1 block text-sm text-muted">connected to Google</span></button></div>}
- <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><label className="flex w-full max-w-sm items-center gap-2 rounded-md border border-line bg-white px-3"><Search size={16}/><input aria-label="Search locations" className="w-full bg-transparent text-sm outline-none" placeholder="Search locations" value={query} onChange={e=>setQuery(e.target.value)}/></label>{data&&!selectedLocationId&&<div className="tr-segmented flex text-sm" role="group" aria-label="Location view"><button type="button" aria-pressed={view==='attention'} className={`rounded px-3 py-1.5 `} onClick={()=>setView('attention')}>Location health</button><button type="button" aria-pressed={view==='tasks'} className={`rounded px-3 py-1.5 `} onClick={()=>setView('tasks')}>Reply tasks</button><button type="button" aria-pressed={view==='all'} className={`rounded px-3 py-1.5 `} onClick={()=>setView('all')}>All locations</button></div>}</div>
- {data&&<p className="mb-3 text-xs text-muted">{selectedLocation?`Showing ${selectedLocation.business_name}`:view==='attention'?`${visible.length} ${visible.length===1?'location needs':'locations need'} attention`:view==='tasks'?`${visible.length} locations with current reply tasks`:`${visible.length} of ${data.locations.length} locations`}{summary.history>0&&<> · {summary.history.toLocaleString()} older draft{summary.history===1?'':'s'} are kept in review history</>}</p>}
+ <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><label className="flex w-full max-w-sm items-center gap-2 rounded-md border border-line bg-white px-3"><Search size={16}/><input aria-label="Search locations" className="w-full bg-transparent text-sm outline-none" placeholder="Search locations" value={query} onChange={e=>setQuery(e.target.value)}/></label>{data&&!selectedLocationId&&<div className="tr-segmented flex text-sm" role="group" aria-label="Location view">{views.map(([key,label,count])=><button key={key} type="button" aria-pressed={view===key} className="rounded px-3 py-1.5" onClick={()=>setView(key)}>{label} · {count.toLocaleString()}</button>)}</div>}</div>
  {!data&&!error&&<p role="status">Loading locations...</p>}
-  <div className="grid gap-3" role="list" aria-label="Google review locations">
+  {visible.length>0&&<div className="tr-location-list" role="list" aria-label="Google review locations">
      {visible.map(location => {
       const business = items.find(item => item.id === location.id);
       const info = business?.draft || business?.current;
@@ -99,38 +101,33 @@ export function CustomerLocations({businesses,notifications={},email=''}:{busine
       const reviewHref = `/account/reviews?location=${location.id}`;
       const reviewCount = Number(location.review_count) || 0;
       const taskCount = Number(location.active_draft_count) || 0;
-      const destination = status!=='ended'&&!location.service_paused&&taskCount > 0 ? `${reviewHref}&view=tasks` : reviewHref;
-      const actionLabel = (status==='ended'||location.service_paused)?'View review history':taskCount > 0 ? `Review ${taskCount} ${taskCount===1?'task':'tasks'}`
-       : status === 'paused' ? 'Manage replies' : status === 'draft' || status === 'import' ? 'Open Reviews' : 'View review history';
+      const stopped = status==='ended'||Boolean(location.service_paused);
+      const destination = !stopped&&taskCount > 0 ? `${reviewHref}&view=tasks` : reviewHref;
       const name=info?.name||location.business_name, address=info?.address||location.address||'Address not added';
-      return <article key={location.id} role="listitem" data-dashboard-row onClick={event=>activateListRow(event,()=>router.push(destination))} className="tr-stand-row tr-card tr-location-row p-4">
-       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-         <div className="tr-stand-thumbnail flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-white p-1"><Building2 size={22} className="text-muted" aria-hidden="true"/></div>
-         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-           <h3 className="text-base font-medium text-ink"><Link className="text-left hover:underline" href={`/account/profile?location=${location.id}`} onClick={event=>event.stopPropagation()}>{name}</Link></h3>
-           <span className={`tr-badge ${className}`}><StatusIcon size={14} className="shrink-0" aria-hidden="true"/>{statusLabel}</span>
-           {business?.draft&&<span className="tr-badge is-brand">Draft</span>}
-          </div>
-          <p className="mt-1 truncate text-xs text-muted" title={address}>{address}</p>
-          <p className="mt-1 text-xs text-muted">{reviewCount.toLocaleString()} review{reviewCount===1?'':'s'} · <span className={taskCount>0?'text-amber-800':''}>{taskCount>0?`${taskCount} current ${taskCount===1?'task':'tasks'}`:'No current tasks'}</span>{detail&&<> · {detail}</>}</p>
-         </div>
+      const place=address.split(',').slice(-3,-1).join(',').trim()||address;
+      const showStatus=status!=='serviceActive'&&status!=='connected';
+      return <article key={location.id} role="listitem" data-dashboard-row onClick={event=>activateListRow(event,()=>router.push(destination))} className="tr-location-line">
+        <div className="min-w-0">
+         <div className="flex flex-wrap items-center gap-2"><h3><Link className="hover:underline" href={`/account/profile?location=${location.id}`} onClick={event=>event.stopPropagation()}>{name}</Link></h3>{showStatus&&<span className={`tr-badge ${className}`}><StatusIcon size={14} className="shrink-0" aria-hidden="true"/>{statusLabel}</span>}{business?.draft&&<span className="tr-badge is-brand">Draft</span>}</div>
+         <p className="tr-location-meta truncate" title={address}>{place} · {reviewCount.toLocaleString()} review{reviewCount===1?'':'s'}{detail&&<> · {detail}</>}</p>
         </div>
-        <div className="tr-location-manage flex shrink-0 flex-wrap items-center gap-2">
-         {status!=='ended'&&location.service_pause_available&&location.google_assignment_exists&&(location.google_enabled||location.service_paused)&&<button type="button" className="tr-button-ghost tr-service-control" title={location.service_paused?'Resume service':'Pause service'} aria-label={`${location.service_paused?'Resume service':'Pause service'} for ${location.business_name}`} onClick={event=>{event.stopPropagation();setError('');setServiceTarget(location);}}>{location.service_paused?<Play size={14} aria-hidden="true"/>:<Pause size={14} aria-hidden="true"/>}</button>}
-         {location.connected&&status!=='ended'&&<AiRepliesButton name={name} location={location} onOpen={()=>setAiTarget({id:location.id,name})}/>}
-         {notifications[location.id]&&<NotificationBellButton name={name} settings={notifications[location.id]} onOpen={()=>setNotifying(location.id)}/>}
-         <button className="tr-button-ghost" title="Edit location" aria-label={`Edit ${location.business_name}`} disabled={!business} onClick={event=>{event.stopPropagation();setNotice('');setEditing(business||null);}}><Pencil size={14}/></button>
-         <button className="tr-button-ghost" title="Delete location" aria-label={`Delete ${location.business_name}`} onClick={event=>{event.stopPropagation();setError('');setRemoving(location);}}><Trash2 size={14}/></button>
+        <div className="tr-location-actions">
+         {!stopped&&status!=='connect'&&<span className={`tr-location-tasks${taskCount>0?'':' is-done'}`}>{taskCount>0?`${taskCount.toLocaleString()} to review`:'All caught up'}</span>}
          {status==='connect'?<button type="button" className="tr-button-primary whitespace-nowrap" onClick={event=>{event.stopPropagation();setConnecting({id:location.id,name,address:info?.address||location.address});}}>Connect Google</button>
-          :<Link className="tr-button-primary whitespace-nowrap" href={destination} onClick={event=>event.stopPropagation()}>{actionLabel}</Link>}
+          :<Link className={`${!stopped&&taskCount>0?'tr-button-primary':'tr-button-ghost'} whitespace-nowrap`} href={destination} onClick={event=>event.stopPropagation()}>{stopped?'History':taskCount>0?'Review':'Open'}</Link>}
+         <button type="button" className="tr-button-ghost" aria-label={`Settings for ${name}`} onClick={event=>{event.stopPropagation();setError('');setSettingsFor(location);}}>Settings</button>
         </div>
-       </div>
       </article>;
      })}
-  </div>
+  </div>}
  {data&&!visible.length&&<div className="rounded-lg border border-line bg-white p-8 text-center text-sm text-muted">{query?'No matching locations.':view==='attention'&&data.locations.length?'No locations need attention.':view==='tasks'&&data.locations.length?'No current reply tasks.':'Add your first location to get started.'}</div>}
+ {settingsLocation&&modal(`Settings · ${items.find(b=>b.id===settingsLocation.id)?.current?.name||settingsLocation.business_name}`,(()=>{const l=settingsLocation,business=items.find(b=>b.id===l.id),name=business?.draft?.name||business?.current?.name||l.business_name,status=statusFor(l);return <div className="tr-location-settings-list">
+  {l.connected&&status!=='ended'&&<button type="button" onClick={()=>openFromSettings(()=>setAiTarget({id:l.id,name}))}><span>AI replies</span><small>{aiReplyState(l)}</small></button>}
+  {notifications[l.id]&&<button type="button" onClick={()=>openFromSettings(()=>setNotifying(l.id))}><span>Email alerts</span><small>{notificationsOn(notifications[l.id])?'On':'Off'}</small></button>}
+  {business&&<button type="button" onClick={()=>openFromSettings(()=>setEditing(business))}><span>Edit business details</span><small>Name, address, phone</small></button>}
+  {status!=='ended'&&l.service_pause_available&&l.google_assignment_exists&&(l.google_enabled||l.service_paused)&&<button type="button" onClick={()=>openFromSettings(()=>setServiceTarget(l))}><span>{l.service_paused?'Resume service':'Pause service'}</span><small>{l.service_paused?'Restart imports and drafting':'Stop imports and drafting'}</small></button>}
+  <button type="button" className="is-danger" onClick={()=>openFromSettings(()=>setRemoving(l))}><span>Delete location</span></button>
+ </div>;})(),()=>setSettingsFor(null))}
  {aiTarget&&<AiRepliesDialog businessId={aiTarget.id} name={aiTarget.name||data?.locations.find(l=>l.id===aiTarget.id)?.business_name||'Location'} onClose={closeAi} onSaved={()=>{refresh().catch(()=>{});}}/>}
  {notifying&&notifications[notifying]&&<NotificationSettingsDialog name={data?.locations.find(l=>l.id===notifying)?.business_name||items.find(b=>b.id===notifying)?.current?.name||'Location'} email={email} settings={notifications[notifying]} onClose={closeNotifications}/>}
  {editing&&<BusinessEditor business={editing} onClose={()=>setEditing(null)} onSaved={(draft,version)=>{setItems(old=>old.map(b=>b.id===editing.id?{...b,draft,version}:b));setEditing(null);setNotice('Business draft saved.');}}/>}
