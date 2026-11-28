@@ -1,13 +1,11 @@
 import Link from 'next/link';
-import { ArrowUpRight, BarChart3, Bell, Layers, Receipt } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { countMultiLinkPages, countPaidStandQuantity, type CustomerPortalData } from '@/lib/customer-portal';
 import { reviewPerformancePath } from '@/lib/customer-navigation';
 import type { getCustomerReviewSubscription } from '@/lib/customer-review-subscription';
 import { formatOrderReference } from '@/lib/order-reference';
 import { date, statusText, subscriptionStatus } from './billing-display';
 import type { Snapshot } from './local-dashboard-types';
-import { WorkspacePageHeader } from './workspace-ui';
+import { WorkspaceMetrics, WorkspacePageHeader } from './workspace-ui';
 
 type Props = {
   portal: CustomerPortalData;
@@ -48,7 +46,7 @@ export function CustomerOverview({ portal, reviewsEnabled, reviews, reviewSubscr
     connectionIssues > 0 && { title: `${connectionIssues} Google ${connectionIssues === 1 ? 'location needs' : 'locations need'} a connection check`, href: '/account/locations' },
     importIssues > 0 && { title: `Review import needs attention at ${importIssues} ${importIssues === 1 ? 'location' : 'locations'}`, href: '/account/locations' },
     draftingIssues > 0 && { title: `Reply drafting is delayed at ${draftingIssues} ${draftingIssues === 1 ? 'location' : 'locations'}`, href: '/account/locations' },
-    replyDrafts > 0 && { title: `${number.format(replyDrafts)} current reply ${replyDrafts === 1 ? 'draft' : 'drafts'}`, href: '/account/reviews' },
+    replyDrafts > 0 && { title: `${number.format(replyDrafts)} ${replyDrafts === 1 ? 'reply is' : 'replies are'} waiting for your approval`, href: '/account/reviews' },
     pendingSetup && { title: 'Multi-Link setup is pending', href: '/account/stands' },
     paymentCount > 0 && { title: `${paymentCount} ${paymentCount === 1 ? 'order is' : 'orders are'} awaiting Tap Rater payment review`, href: '/account/orders' }
   ].filter(item => item !== false);
@@ -67,96 +65,47 @@ export function CustomerOverview({ portal, reviewsEnabled, reviews, reviewSubscr
     multiLinkStatuses.set(label, (multiLinkStatuses.get(label) ?? 0) + 1);
   }
 
+  const totalStands = paidStands + complimentaryStands;
+  const average = ratings.count ? (ratings.sum / ratings.count).toFixed(1) : null;
+  const metrics = [
+    reviewsEnabled && reviews && { label: 'Average rating', value: average ?? '—', note: `${connected} of ${locations.length} locations connected` },
+    reviewsEnabled && reviews && { label: 'Google reviews', value: number.format(reviewCount), note: 'Synced to Tap Rater' },
+    reviewsEnabled && reviews && { label: 'Waiting for you', value: number.format(replyDrafts), note: 'Replies to approve' },
+    (totalStands > 0 || portal.devices.length > 0) && { label: 'Stands', value: number.format(totalStands), note: complimentaryStands > 0 ? `${number.format(complimentaryStands)} complimentary` : 'Purchased' }
+  ].filter(item => item !== false && item !== null && item !== undefined) as { label: string; value: string; note?: string }[];
+  const services = [
+    (reviewsEnabled || plan) && {
+      name: 'Google Reviews',
+      detail: plan ? `${plan.status === 'trialing' ? 'Trial' : statusText(plan.status)}${plan.locations > 0 ? ` · ${plan.locations} ${plan.locations === 1 ? 'location' : 'locations'}` : ''}${plan.cancel_at_period_end ? ' · Renewal canceled' : ''}`
+        : reviewSubscription === undefined ? 'Active · Billing details unavailable' : 'Active · Managed by Tap Rater',
+      links: [{ href: reviewPerformancePath, label: 'Performance' }, { href: '/account/packages', label: 'Subscription' }]
+    },
+    multiLinkPages > 0 && {
+      name: 'Multi-Link pages',
+      detail: `${number.format(multiLinkPages)} ${multiLinkPages === 1 ? 'page' : 'pages'}${Array.from(multiLinkStatuses, ([label, count]) => ` · ${number.format(count)} ${label.toLowerCase()}`).join('')}`,
+      links: [{ href: '/account/multilink', label: multiLinkEnabled ? 'Manage' : 'History' }]
+    },
+    (portal.orders.length > 0 || portal.stands.length > 0 || portal.devices.length > 0 || !reviewsEnabled) && {
+      name: 'Stands and orders',
+      detail: latestOrder ? `Latest order ${formatOrderReference(latestOrder.reference)}${latestOrder.createdAt ? ` · ${date(latestOrder.createdAt)}` : ''} · ${statusText(latestOrder.paymentStatus || latestOrder.status)}`
+        : portal.customer ? 'No purchased stands yet.' : 'Your products could not be loaded.',
+      links: [...(portal.stands.length > 0 || portal.devices.length > 0 ? [{ href: '/account/stands', label: 'My Stands' }] : []), { href: '/account/orders', label: 'Orders' }]
+    }
+  ].filter(item => item !== false && item !== null && item !== undefined) as { name: string; detail: string; links: { href: string; label: string }[] }[];
+
   return (
-    <section aria-label="Customer overview">
-      <WorkspacePageHeader title="Overview" subtitle="Your products, service activity, and updates in one place." />
-
-      <div className="grid items-stretch gap-4 lg:grid-cols-2">
-        {(portal.orders.length>0||portal.stands.length>0||portal.devices.length>0||!reviewsEnabled)&&<OverviewPanel title="Products" icon={<Layers size={18} aria-hidden="true" />}>
-          {paidStands + complimentaryStands > 0 || portal.devices.length > 0 ? (
-            <dl className="flex flex-wrap gap-x-7 gap-y-3">
-              <Metric label="Paid stands" value={number.format(paidStands)} />
-              {complimentaryStands > 0 && <Metric label="Complimentary stands" value={number.format(complimentaryStands)} />}
-              {portal.devices.length > 0 && <Metric label="Registered devices" value={number.format(portal.devices.length)} />}
-            </dl>
-          ) : <p className="text-sm text-muted">{portal.customer ? 'No purchased stands yet.' : 'Your products could not be loaded.'}</p>}
-          {latestOrder && <p className="text-sm text-muted">
-            Latest order <strong className="text-ink">{formatOrderReference(latestOrder.reference)}</strong>
-            {latestOrder.createdAt && <> · {date(latestOrder.createdAt)}</>}
-            {' · '}{statusText(latestOrder.paymentStatus || latestOrder.status)}
-          </p>}
-          <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2">
-            {(portal.stands.length > 0 || portal.devices.length > 0) && <OverviewLink href="/account/stands">My Stands</OverviewLink>}
-            <OverviewLink href="/account/orders">Orders</OverviewLink>
-          </div>
-        </OverviewPanel>}
-
-        <OverviewPanel title="Notifications" icon={<Bell size={18} aria-hidden="true" />}>
-          {alerts.length > 0 ? (
-            <ul className="divide-y divide-line">
-              {alerts.map(alert => <li key={alert.title} className="py-2 first:pt-0"><OverviewLink href={alert.href}>{alert.title}</OverviewLink></li>)}
-            </ul>
-          ) : <p className="text-sm text-muted">
-            {(reviewsEnabled && !reviews) || !portal.customer ? 'Some updates are unavailable.' : 'You’re all caught up.'}
-          </p>}
-          {reviewsEnabled && <OverviewLink href="/account/locations">Notification settings (bell icon in Locations)</OverviewLink>}
-        </OverviewPanel>
-
-        {reviewsEnabled && <OverviewPanel title="Google Reviews performance" icon={<BarChart3 size={18} aria-hidden="true" />}>
-          {reviews ? <>
-            <dl className="flex flex-wrap gap-x-7 gap-y-3">
-              <Metric label="Connected locations" value={`${connected} of ${locations.length}`} />
-              <Metric label="Imported reviews" value={number.format(reviewCount)} />
-              <Metric label="Average rating" value={ratings.count ? `${(ratings.sum / ratings.count).toFixed(1)} / 5` : '—'} />
-            </dl>
-            <p className="text-xs text-muted">Based on the reviews currently synced to Tap Rater.</p>
-          </> : <p className="text-sm text-muted">Open Google Reviews to finish setup or reload your performance.</p>}
-          <OverviewLink href={reviewPerformancePath}>View Google Reviews performance</OverviewLink>
-        </OverviewPanel>}
-
-        {(reviewsEnabled || plan || multiLinkPages > 0) && <OverviewPanel title="Subscriptions &amp; access" icon={<Receipt size={18} aria-hidden="true" />}>
-          {(reviewsEnabled || plan) && <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-semibold text-ink">Google Reviews</h3>
-              <p className="mt-1 text-sm text-muted">{plan ? (
-                <>{plan.status === 'trialing' ? 'Trial' : statusText(plan.status)}
-                  {plan.locations > 0 && <> · {plan.locations} {plan.locations === 1 ? 'location' : 'locations'}</>}
-                  {plan.cancel_at_period_end && ' · Renewal canceled'}</>
-              ) : reviewSubscription === undefined ? 'Service access active · Billing details unavailable' : 'Active · Managed by Tap Rater'}</p>
-            </div>
-            <OverviewLink href="/account/packages">View subscription</OverviewLink>
-          </div>}
-          {multiLinkPages > 0 && <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-semibold text-ink">Multi-Link pages</h3>
-              <p className="mt-1 text-sm text-muted">
-                {number.format(multiLinkPages)} {multiLinkPages === 1 ? 'page' : 'pages'}
-                {Array.from(multiLinkStatuses, ([label, count]) => ` · ${number.format(count)} ${label.toLowerCase()}`).join('')}
-              </p>
-            </div>
-            <OverviewLink href={'/account/multilink'}>
-              {multiLinkEnabled ? 'Manage Multi-Link' : 'View service history'}
-            </OverviewLink>
-          </div>}
-        </OverviewPanel>}
-      </div>
+    <section aria-label="Customer overview" className="tr-overview">
+      <WorkspacePageHeader title="Overview" subtitle={alerts.length ? `${alerts.length} ${alerts.length === 1 ? 'thing needs' : 'things need'} your attention.` : 'Everything is up to date.'} />
+      {metrics.length > 0 && <WorkspaceMetrics items={metrics} />}
+      <section className="tr-overview-block" aria-labelledby="overview-attention">
+        <h2 id="overview-attention">Needs your attention</h2>
+        {alerts.length > 0 ? <ul>{alerts.map(alert => <li key={alert.title}><span>{alert.title}</span><Link className="tr-button-ghost" href={alert.href}>Open</Link></li>)}</ul>
+          : <p className="tr-overview-empty">{(reviewsEnabled && !reviews) || !portal.customer ? 'Some updates are unavailable right now.' : 'You’re all caught up.'}</p>}
+      </section>
+      {services.length > 0 && <section className="tr-overview-block" aria-labelledby="overview-services">
+        <h2 id="overview-services">Your services</h2>
+        <ul>{services.map(service => <li key={service.name}><span><strong>{service.name}</strong><small>{service.detail}</small></span><span className="tr-overview-links">{service.links.map(link => <Link key={link.href} className="tr-button-ghost" href={link.href}>{link.label}</Link>)}</span></li>)}</ul>
+      </section>}
     </section>
   );
-}
-
-function OverviewPanel({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
-  return <section className="tr-card flex min-w-0 flex-col gap-4 p-5">
-    <h2 className="flex items-center gap-2 text-base font-semibold text-ink"><span className="text-brand">{icon}</span>{title}</h2>
-    {children}
-  </section>;
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return <div><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 text-xl font-semibold text-ink">{value}</dd></div>;
-}
-
-function OverviewLink({ href, children }: { href: string; children: ReactNode }) {
-  return <Link href={href} className="inline-flex w-fit max-w-full items-center gap-1 rounded text-sm font-semibold text-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-    <span>{children}</span><ArrowUpRight size={14} className="shrink-0" aria-hidden="true" />
-  </Link>;
 }

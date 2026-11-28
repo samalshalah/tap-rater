@@ -23,9 +23,9 @@ it.each([{service:false,stands:true},{service:true,stands:false},{service:true,s
  m.experience.mockResolvedValue({portal,...access,unavailable:false});
  const html=renderToStaticMarkup(await AccountPage());
  expect(html).toContain('<h1>Overview</h1>');
- expect(html.includes('Products</h2>')).toBe(!access.service);
- expect(html).toContain('Notifications</h2>');
- expect(html.includes('Google Reviews performance</h2>')).toBe(access.service);
+ expect(html.includes('Stands and orders</strong>')).toBe(!access.service);
+ expect(html).toContain('Needs your attention</h2>');
+ expect(html.includes('Google Reviews</strong>')).toBe(access.service);
  expect(html.includes('service-setup')).toBe(access.service);
  expect(m.snapshot).toHaveBeenCalledTimes(Number(access.service));
  expect(html).not.toContain('<details');
@@ -39,7 +39,7 @@ it.each([{service:false,stands:true},{service:true,stands:false},{service:true,s
 it('does not mount Google setup when service access is unavailable',async()=>{
  m.experience.mockResolvedValue({portal,service:false,stands:true,unavailable:true});
  const html=renderToStaticMarkup(await AccountPage());
- expect(html).toContain('temporarily unavailable');expect(html).toContain('Products</h2>');expect(html).not.toContain('service-setup');
+ expect(html).toContain('temporarily unavailable');expect(html).toContain('Stands and orders</strong>');expect(html).not.toContain('service-setup');
 });
 
 it('shows purchased products, service access, review performance and current notifications together', async () => {
@@ -52,11 +52,11 @@ it('shows purchased products, service access, review performance and current not
   {connected:false,review_count:0}
  ]});
  const html=renderToStaticMarkup(await AccountPage());
- expect(html).toMatch(/Paid stands<\/dt><dd[^>]*>4<\/dd>/);
+ expect(html).toMatch(/Stands<\/dt><dd[^>]*>4<\/dd>/);
  expect(html).toContain('Active · Managed by Tap Rater');
  expect(html).toContain('1 page · 1 active');
- expect(html).toContain('4.8 / 5');
- expect(html).toContain('2 current reply drafts');
+ expect(html).toMatch(/Average rating<\/dt><dd[^>]*>4.8<\/dd>/);
+ expect(html).toContain('2 replies are waiting for your approval');
  expect(html).toContain('1 Google location needs a connection check');
 });
 

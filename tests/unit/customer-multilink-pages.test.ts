@@ -49,7 +49,7 @@ describe("customer Multi-Link dashboard and editor mapping", () => {
     const html = renderToStaticMarkup(await AccountPage());
     expect(html).toContain("2 pages · 2 active");
     expect(html).not.toContain("Multi-Link setup is pending");
-    expect(html).toContain("Manage Multi-Link");
+    expect(html).toContain('href="/account/multilink">Manage</a>');
   });
 
   it("retains a real paid provisioning reminder", async () => {
