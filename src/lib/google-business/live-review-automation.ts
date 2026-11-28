@@ -132,17 +132,18 @@ export async function runLiveReviewMaintenance(sql=liveDb(),makeClient=clientFor
  // Recheck those reviews after a cooldown, with a fixed retry ceiling and a live
  // Google read before any new publish is queued.
  const recoverable=await sql`SELECT id,business_id FROM (
-  SELECT r.id,r.business_id,a.updated_at,row_number() OVER(PARTITION BY r.business_id ORDER BY a.updated_at,r.created_at) AS location_turn
+  SELECT r.id,r.business_id,coalesce(a.updated_at,r.attempted_at,r.created_at) AS updated_at,row_number() OVER(PARTITION BY r.business_id ORDER BY coalesce(a.updated_at,r.attempted_at,r.created_at),r.created_at) AS location_turn
   FROM google_live_reviews r JOIN google_review_links l ON l.business_id=r.business_id
   JOIN businesses b ON b.id=r.business_id AND b.customer_id=l.customer_id
   JOIN customers c ON c.id=b.customer_id
   JOIN google_business_connections g ON g.owner=l.owner AND g.google_subject=l.google_subject
-  JOIN review_worker_alerts a ON a.business_id=r.business_id AND a.stage='publish' AND a.resolved_at IS NULL
+  -- The capped per-review counter is the retry limit; an open location alert (if any) only adds a cooldown.
+  LEFT JOIN review_worker_alerts a ON a.business_id=r.business_id AND a.stage='publish' AND a.resolved_at IS NULL
   WHERE r.publish_state='idle' AND r.schedule_failures BETWEEN 1 AND 4 AND r.scheduled_at IS NULL AND r.draft<>''
    AND NOT r.auto_schedule_cancelled AND NOT r.suspected_spam AND coalesce(r.data->'reviewReply'->>'comment','')=''
    AND r.data->>'starRating' IN ('FOUR','FIVE') AND l.enabled AND l.ai_consent AND l.auto_enabled AND c.account_status='active'
    AND ((r.data->>'starRating'='FOUR' AND l.auto_four) OR (r.data->>'starRating'='FIVE' AND l.auto_five))
-   AND a.updated_at<now()-interval '5 minutes' AND marketing_location_allowed(r.business_id)
+   AND (a.updated_at IS NULL OR a.updated_at<now()-interval '5 minutes') AND marketing_location_allowed(r.business_id)
  ) pending WHERE location_turn=1 ORDER BY updated_at LIMIT 8`;
  for(const row of recoverable){if(Date.now()>=publishDeadline-4000)break;try{
   const result=await verifyAndRecoverLiveReply({kind:'admin'},String(row.id),String(row.business_id),sql,makeClient,true);reconciled++;

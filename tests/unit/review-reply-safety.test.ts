@@ -15,6 +15,9 @@ describe("review reply safety", () => {
     expect(automation).toContain("scheduled_at=NULL,schedule_failures=schedule_failures+1,last_publish_error=");
     // Recovery only picks failures 1-4 and does a live Google read first, so it cannot loop or duplicate.
     expect(automation).toContain("r.schedule_failures BETWEEN 1 AND 4");
+    // Locations without an open publish alert recover too; an open alert only adds a 5-minute cooldown.
+    expect(automation).toContain("LEFT JOIN review_worker_alerts a ON a.business_id=r.business_id AND a.stage='publish' AND a.resolved_at IS NULL");
+    expect(automation).toContain("(a.updated_at IS NULL OR a.updated_at<now()-interval '5 minutes')");
   });
 
   it("counts a failed recovery check toward the retry ceiling", () => {
