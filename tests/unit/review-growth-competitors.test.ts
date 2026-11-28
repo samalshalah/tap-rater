@@ -52,9 +52,10 @@ describe("Nearby competitors", () => {
     expect(distanceKm({ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 1 })).toBeCloseTo(111.2, 0);
   });
 
-  it("stays hidden from accounts without the preview until released", async () => {
+  it("is released to every customer, not only preview accounts", async () => {
     gate.preview = false;
-    const response = await handleReviewInsights(new Request("https://taprater.com/api/account/local/insights?businessId=0183c8fb-0000-4000-8000-000000000000"));
-    expect(response.status).toBe(404);
+    // Past the release gate: a bad location id now gets the normal 400, not the old 404.
+    const response = await handleReviewInsights(new Request("https://taprater.com/api/account/local/insights?businessId=not-a-location"));
+    expect(response.status).toBe(400);
   });
 });

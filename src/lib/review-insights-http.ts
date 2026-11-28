@@ -6,8 +6,8 @@ import { LiveReviewError } from "./google-business/live-review-core";
 import { reviewGrowth } from "./review-growth";
 import { competitorRatings } from "./competitor-ratings";
 
-/** Review growth + nearby competitor ratings. Preview accounts only until released to every customer. */
-export const reviewInsightsEnabled: boolean = false;
+/** Review growth + nearby competitor ratings. Released to every customer (2026-11-28). */
+export const reviewInsightsEnabled: boolean = true;
 const noStore = { "Cache-Control": "private, no-store" };
 
 export async function handleReviewInsights(request: Request) {
