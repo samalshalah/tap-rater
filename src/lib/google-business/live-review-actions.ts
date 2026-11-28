@@ -188,9 +188,11 @@ export async function verifyAndRecoverLiveReply(actor:ReviewActor,id:string,busi
   return {resolved:true,published:false,alreadyReplied:false,queued:false,needsAttention:false};
  }
  if(contentChanged || !autopilotEligible){
-  await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),version=version+1,scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,auto_schedule_cancelled=true
+  // An edited review whose reply a person approved is finished: marked "Edited on Google", never posted for the new text.
+  await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),version=version+1,scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,auto_schedule_cancelled=true,
+   google_edited_at=CASE WHEN ${contentChanged} THEN now() ELSE google_edited_at END
    WHERE id=${id} AND version=${review.version} AND publish_state='idle'`;
-  return {resolved:true,published:false,alreadyReplied:false,queued:false,needsAttention:true};
+  return {resolved:true,published:false,alreadyReplied:false,queued:false,needsAttention:!contentChanged,editedOnGoogle:contentChanged};
  }
  const updated=await sql`UPDATE google_live_reviews r SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),version=r.version+1,
   scheduled_at=now(),scheduled_version=r.version+1,schedule_consent_at=l.consent_at,

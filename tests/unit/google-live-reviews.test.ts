@@ -75,12 +75,13 @@ describe('live Google review safety',()=>{
   expect(update).toContain("draft=''");expect(update).toContain('draft_generated_at=NULL');expect(update).not.toContain('auto_schedule_cancelled=true');
   expect(google.publishReply).not.toHaveBeenCalled();
  });
- it('still holds a changed review that a person approved',async()=>{
+ it('marks a changed review that a person approved as finished and edited on Google, without posting',async()=>{
   const google=client();
   google.getReview.mockResolvedValue({...data,comment:'Changed after the draft'});
   const sql=sqlRows([{...review,schedule_failures:1,approved_version:1}],[link],[]);
-  expect(await verifyAndRecoverLiveReply({kind:'admin'},id,id,sql,async()=>google)).toMatchObject({queued:false,needsAttention:true});
+  expect(await verifyAndRecoverLiveReply({kind:'admin'},id,id,sql,async()=>google)).toMatchObject({queued:false,needsAttention:false,editedOnGoogle:true});
   expect(sql.mock.calls[2][0].join('?')).toContain('auto_schedule_cancelled=true');
+  expect(sql.mock.calls[2][0].join('?')).toContain('google_edited_at=CASE WHEN');
   expect(google.publishReply).not.toHaveBeenCalled();
  });
  it('records an existing Google reply without sending another',async()=>{
@@ -92,7 +93,7 @@ describe('live Google review safety',()=>{
  });
  it('syncs a page without overwriting local drafts or deleting unseen later pages',async()=>{
   const google=client(),sql=sqlRows([link],[{id}],[],[],[]);expect(await syncLiveReviews({kind:'admin'},id,sql,async()=>google)).toEqual({imported:1,more:true});
-  expect(google.listReviews).toHaveBeenCalledWith(link.parent,undefined);const upsert=sql.mock.calls[2][0].join('?');expect(upsert).not.toContain('draft=');expect(upsert).toContain("NOT IN ('publishing','uncertain')");expect(sql.mock.calls.some((c:any)=>c[0].join('?').includes('DELETE FROM'))).toBe(false);
+  expect(google.listReviews).toHaveBeenCalledWith(link.parent,undefined);const upsert=sql.mock.calls[2][0].join('?');for(const bad of ['draft=EXCLUDED','draft=?',",draft=''"])expect(upsert).not.toContain(bad);expect(upsert).toContain("draft=CASE WHEN ");expect(upsert).toContain("THEN '' ELSE google_live_reviews.draft END");expect(upsert).toContain("NOT IN ('publishing','uncertain')");expect(sql.mock.calls.some((c:any)=>c[0].join('?').includes('DELETE FROM'))).toBe(false);
  });
  it('rejects mismatched resource paths returned by Google',async()=>{
   const google=client();google.listReviews.mockResolvedValue({reviews:[{...data,name:'accounts/other/locations/other/reviews/r1'}]} as any);const sql=sqlRows([link],[{id}],[],[]);
@@ -140,7 +141,7 @@ it('finishing a run schedules the next check from completion and preserves saved
  expect(google.listReviews).toHaveBeenCalledExactlyOnceWith(link.parent,'last-page');
  const queries=sql.mock.calls.map((c:any)=>c[0].join('?'));
  expect(queries.some((q:string)=>q.includes('DELETE FROM'))).toBe(false);
- expect(queries.find((q:string)=>q.includes('INSERT INTO'))).not.toContain('draft=');
+ const insert=queries.find((q:string)=>q.includes('INSERT INTO'));for(const bad of ['draft=EXCLUDED','draft=?',",draft=''"])expect(insert).not.toContain(bad);expect(insert).toContain("draft=CASE WHEN ");expect(insert).toContain("THEN '' ELSE google_live_reviews.draft END");
  expect(queries.find((q:string)=>q.includes('SET review_total='))).toContain("ELSE interval '15 minutes'");
  expect(queries.find((q:string)=>q.includes('SET review_total='))).toContain('initial_import_completed_at=CASE');
  expect(queries[1]).toContain("synced_at<now()-interval '15 minutes'");

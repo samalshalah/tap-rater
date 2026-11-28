@@ -20,6 +20,8 @@ export function reviewStatus(review:Row,workspace?:Workspace){
  if(review.data.reviewReply?.comment||review.publish_state==='published')return 'replied';
  if(review.publish_state==='publishing'||review.publish_state==='uncertain')return 'processing';
  if(review.scheduled_at&&review.publish_state==='idle')return 'processing';
+ // The reviewer edited the review after its reply was approved: finished, never posted for the new text.
+ if(review.google_edited_at&&review.publish_state==='idle')return 'edited';
  if(review.draft&&review.publish_state==='idle'&&review.approved_version===review.version)return 'approved';
  if(review.draft&&review.publish_state==='idle'&&review.approved_version!==review.version)return 'drafts';
  if(review.publish_state==='idle'&&!review.draft&&!review.scheduled_at&&!review.auto_schedule_cancelled&&workspace?.enabled&&workspace.connected&&workspace.ai_consent&&(review.old_reply_requested_at||review.auto_attempt_at||nextQueueCheck(review,workspace)))return 'processing';

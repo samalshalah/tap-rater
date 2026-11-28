@@ -1,5 +1,6 @@
 "use client";
 import { ReviewPolicyPanel } from './review-policy-panel';
+import { PencilLine } from 'lucide-react';
 import { useEffect,useState } from 'react';
 import { replyStyles,type ReplyStyle,type ReplySuggestions } from '@/lib/review-ai-options';
 import type { Post,Row,Workspace } from './google-live-review-types';
@@ -25,6 +26,12 @@ export function LiveCard({review,workspace,post,refresh,canPublish,aiAllowed,act
  const stateLabel:Record<string,string>={replied:'Replied',drafts:'Draft',approved:'Ready to submit',unanswered:'Not started',processing:'Processing',spam:'Suspected spam'};
  // Draft-only packages cannot post, so their guidance points to copying the reply into Google.
  const progressCopy=review.data.reviewReply?.comment?review.data.reviewReply.comment:review.scheduled_at?'Your reply is scheduled to post automatically. If you need it done now, submit this reply to Google.':state==='processing'?(canPublish?"We're preparing a reply for this review. If you need it sooner, generate one below and submit it when you're ready.":"We're preparing a reply for this review. If you need it sooner, generate one below."):state==='drafts'?(canPublish?'A reply draft is ready for your review. Submit it to Google when you are ready.':'A reply draft is ready for your review. Copy it, then post it on Google.'):state==='approved'?(canPublish?'Your reply is ready to submit to Google.':'Your reply is ready. Copy it, then post it on Google.'):'Generate a reply below when you are ready.';
+ if(state==='edited')return <article className="tr-review-detail">
+  <div className="tr-review-identity"><ReviewAvatar name={reviewerName(review)}/><img src="/brand/google-g.png" alt="Google" width="20" height="20"/><div><strong>{reviewerName(review)}</strong><time>{reviewDate(review)}</time></div><ReviewStars rating={review.data.starRating}/></div>
+  <section className="tr-review-detail-section"><h3>Review</h3><p>{review.data.comment||'Rating only; no written review.'}</p></section>
+  <section className="tr-review-detail-section"><h3>Reply progress · Finished</h3><p role="status" className="flex items-start gap-2 rounded border border-amber-200 bg-[#fff8ec] p-3 text-sm"><span className="tr-review-source is-edited shrink-0" aria-hidden="true"><PencilLine size={13}/></span><span><strong>Edited on Google.</strong> The reviewer changed this review after your reply was approved, so Tap Rater did not post it. This review is finished; you can still reply directly on Google if you want.</span></p></section>
+  {review.draft&&<section className="tr-review-detail-section"><h3>Approved reply (not posted)</h3><p className="whitespace-pre-wrap text-sm text-muted">{review.draft}</p></section>}
+ </article>;
  return <article className="tr-review-detail">
   <div className="tr-review-identity"><ReviewAvatar name={reviewerName(review)}/><img src="/brand/google-g.png" alt="Google" width="20" height="20"/><div><strong>{reviewerName(review)}</strong><time>{reviewDate(review)}</time></div><ReviewStars rating={review.data.starRating}/></div>
   <div className="my-3 flex flex-wrap items-center gap-3"><button className="tr-button-ghost" disabled={busy||dirty||unresolved||!active} onClick={()=>action('spam')}>{review.suspected_spam?'Remove spam flag':'Mark as suspected spam'}</button><span className="text-xs text-muted">Private flag only. Does not report or remove the review on Google.</span></div>{review.suspected_spam&&<p role="status" className="rounded border border-amber-300 bg-amber-50 p-3 text-sm">Suspected spam · AI drafting and approval are paused. Your saved draft is preserved.</p>}
