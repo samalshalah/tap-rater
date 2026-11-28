@@ -17,8 +17,17 @@ export function isNavigationActive(pathname: string, href: string) {
   return pathname === href || (href.startsWith("/account/") && pathname.startsWith(`${href}/`));
 }
 
-export function navigationForPurchases({service=false,stands=false,multilink=false}:{service?:boolean;stands?:boolean;multilink?:boolean}){
- return customerNavigation.filter(link=>{
+/** Paused local tools, listed only for accounts with feature_preview. */
+export const previewNavigation=[
+  {href:'/account/profile',label:'Google Profile'},
+  {href:'/account/heatmap',label:'Heat Map'},
+  {href:'/account/local',label:'Listings'},
+  {href:'/account/reports',label:'Reports'},
+  {href:'/account/notifications',label:'Issues & Approvals'},
+];
+
+export function navigationForPurchases({service=false,stands=false,multilink=false,preview=false}:{service?:boolean;stands?:boolean;multilink?:boolean;preview?:boolean}){
+ return [...customerNavigation,...(preview&&service?previewNavigation:[])].filter(link=>{
   if(link.href==='/account/stands'||link.href==='/account/orders')return stands;
   if(link.href==='/account/multilink')return multilink;
   return !isLocationTool(link.href)||service;
@@ -26,11 +35,12 @@ export function navigationForPurchases({service=false,stands=false,multilink=fal
 }
 
 export function groupCustomerNavigation(links:typeof customerNavigation){
- const group=(href:string)=>href==='/account'?'overview':isLocationTool(href)?'reviews':(href==='/account/stands'||href==='/account/orders')?'stands':href==='/account/multilink'?'multilink':'account';
- return ([['overview','Overview'],['reviews','Google Reviews'],['stands','Stands'],['multilink','Multi-Link'],['account','Account']] as const).map(([id,label])=>({id,label,links:links.filter(link=>group(link.href)===id)})).filter(section=>section.links.length);
+ const group=(href:string)=>href==='/account'?'overview':previewNavigation.some(p=>p.href===href)?'local':isLocationTool(href)?'reviews':(href==='/account/stands'||href==='/account/orders')?'stands':href==='/account/multilink'?'multilink':'account';
+ return ([['overview','Overview'],['reviews','Google Reviews'],['local','Local SEO · Preview'],['stands','Stands'],['multilink','Multi-Link'],['account','Account']] as const).map(([id,label])=>({id,label,links:links.filter(link=>group(link.href)===id)})).filter(section=>section.links.length);
 }
 
 export const locationTools=customerNavigation.filter(link=>[reviewPerformancePath,'/account/reviews','/account/locations'].includes(link.href));
-export function isLocationTool(href:string){return locationTools.some(tool=>tool.href===href);}
+/** Location-scoped links: the Google Reviews tools, plus preview tools for feature_preview accounts. */
+export function isLocationTool(href:string){return locationTools.some(tool=>tool.href===href)||previewNavigation.some(tool=>tool.href===href);}
 export function locationToolHref(href:string,id:string){return `${href}?location=${encodeURIComponent(id)}`;}
 export function activeLocationId(requested:string|null,locations:{id:string}[]){return locations.some(l=>l.id===requested)?requested!:'';}

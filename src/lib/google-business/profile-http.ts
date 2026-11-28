@@ -1,4 +1,5 @@
 import {businessOptimizationEnabled,optimizationPausedMessage} from '@/lib/business-optimization-feature';
+import {customerFeaturePreview} from '@/lib/feature-preview';
 import {denyAdminClientContent} from '@/lib/admin-client-privacy';
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
@@ -10,10 +11,12 @@ import {profileMutation,profileSnapshot,mutateProfile,locationPerformance,search
 import type {ReviewActor} from '../review-workspaces';
 export async function handleProfile(request:Request,kind:'admin'|'customer'){
  if(isStaffContentRequest(kind))return denyAdminClientContent();
- if(!businessOptimizationEnabled)return NextResponse.json({error:optimizationPausedMessage,code:'OPTIMIZATION_PAUSED'},{status:410,headers:{'Cache-Control':'no-store'}});
  let actor:ReviewActor;
  if(kind==='admin'){if(!await googleAdminIdentity())return NextResponse.json({error:'Sign in to continue.'},{status:401});actor={kind:'admin'};}
  else{const auth=await requireCustomerApi();if(auth.response)return auth.response;actor={kind:'customer',email:auth.session.email};}
+ // Paused: only feature_preview accounts get in, and they can never publish to Google.
+ const paused=!businessOptimizationEnabled;
+ if(paused&&!(actor.kind==='customer'&&await customerFeaturePreview(actor.email)))return NextResponse.json({error:optimizationPausedMessage,code:'OPTIMIZATION_PAUSED'},{status:410,headers:{'Cache-Control':'no-store'}});
  try{
   let result;
   if(request.method==='GET'){
@@ -25,6 +28,7 @@ export async function handleProfile(request:Request,kind:'admin'|'customer'){
    const raw=await request.text();if(raw.length>2000000)return NextResponse.json({error:'Request too large.'},{status:413});
    let body;try{body=JSON.parse(raw);}catch{return NextResponse.json({error:'Invalid request.'},{status:400});}
    const input=profileMutation.safeParse(body);if(!input.success)return NextResponse.json({error:'Check the draft fields.'},{status:400});
+   if(paused&&['publish','checkPublish'].includes(input.data.action))return NextResponse.json({error:'Publishing to Google is off while this tool is paused. Your draft is saved in Tap Rater.',code:'OPTIMIZATION_PAUSED'},{status:410,headers:{'Cache-Control':'no-store'}});
    result=await mutateProfile(actor,input.data);
   }
   return NextResponse.json(result,{headers:{'Cache-Control':'no-store'}});

@@ -1,4 +1,5 @@
 import {businessOptimizationEnabled,optimizationPausedMessage} from '@/lib/business-optimization-feature';
+import {customerFeaturePreview} from './feature-preview';
 import {denyAdminClientContent} from '@/lib/admin-client-privacy';
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
@@ -9,10 +10,11 @@ import {localIssueSnapshot,mutateIssue,issueMutation} from './local-issues';
 import type {ReviewActor} from './review-workspaces';
 export async function handleLocalIssues(request:Request,kind:'admin'|'customer'){
  if(isStaffContentRequest(kind))return denyAdminClientContent();
- if(!businessOptimizationEnabled)return NextResponse.json({error:optimizationPausedMessage,code:'OPTIMIZATION_PAUSED'},{status:410,headers:{'Cache-Control':'no-store'}});
  let actor:ReviewActor;
  if(kind==='admin'){if(!await googleAdminIdentity())return NextResponse.json({error:'Sign in to continue.'},{status:401});actor={kind:'admin'};}
  else{const auth=await requireCustomerApi();if(auth.response)return auth.response;actor={kind:'customer',email:auth.session.email};}
+ // Paused: only feature_preview accounts get in (issue drafts are never published while paused).
+ if(!businessOptimizationEnabled&&!(actor.kind==='customer'&&await customerFeaturePreview(actor.email)))return NextResponse.json({error:optimizationPausedMessage,code:'OPTIMIZATION_PAUSED'},{status:410,headers:{'Cache-Control':'no-store'}});
  try{
   let data;
   if(request.method==='GET'){const id=new URL(request.url).searchParams.get('businessId');if(id&&!z.string().uuid().safeParse(id).success)return NextResponse.json({error:'Choose a location.'},{status:400});data=await localIssueSnapshot(actor,id||undefined);}

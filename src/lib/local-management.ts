@@ -19,7 +19,7 @@ export const localMutation = z.discriminatedUnion('action', [
 ]);
 const email = (actor:ReviewActor) => actor.kind==='customer' ? actor.email.trim().toLowerCase() : '';
 
-export async function localSnapshot(actor:ReviewActor, sql=liveDb()) {
+export async function localSnapshot(actor:ReviewActor, sql=liveDb(), preview=false) {
   const locationsQuery = sql`SELECT b.id,b.customer_id,b.business_name,b.address,b.phone,b.website_url,b.local_profile_version,b.local_category,b.local_description,b.local_hours,c.email,
    EXISTS(SELECT 1 FROM reviews_period_licences p WHERE p.customer_id=b.customer_id) AS plan_managed,marketing_location_allowed(b.id) AS plan_active,l.title AS google_title,l.enabled,l.service_paused,review_service_pause_allowed(b.customer_id) AS service_pause_available,l.synced_at,l.next_page,l.last_error,l.draft_error,l.draft_due_at,l.ai_consent,EXISTS(SELECT 1 FROM reviews_draft_only_customers policy WHERE policy.customer_id=b.customer_id) AS reviews_draft_only,l.auto_style,l.auto_enabled,l.auto_four,l.auto_five,l.draft_low_stars,l.reply_delay_minutes,l.settings_version,l.profile_ai_enabled,
    (g.owner IS NOT NULL AND (l.enabled OR l.service_paused)) AS connected, (l.business_id IS NOT NULL) AS google_assignment_exists,coalesce(l.enabled,false) AS google_enabled,(g.owner IS NOT NULL) AS google_connection_available,
@@ -37,7 +37,7 @@ export async function localSnapshot(actor:ReviewActor, sql=liveDb()) {
    LEFT JOIN google_business_connections g ON g.owner=l.owner AND g.google_subject=l.google_subject
    WHERE b.status IS DISTINCT FROM 'marketing_removed' AND c.account_status='active' AND (${actor.kind==='admin'} OR lower(c.email)=${email(actor)})
    ORDER BY c.email,b.business_name,b.address,b.id`;
-  const listingsQuery = businessOptimizationEnabled ? sql`SELECT d.* FROM local_directory_listings d JOIN businesses b ON b.id=d.business_id JOIN customers c ON c.id=b.customer_id
+  const listingsQuery = businessOptimizationEnabled||preview ? sql`SELECT d.* FROM local_directory_listings d JOIN businesses b ON b.id=d.business_id JOIN customers c ON c.id=b.customer_id
     WHERE b.status IS DISTINCT FROM 'marketing_removed' AND d.customer_id=b.customer_id AND c.account_status='active' AND (${actor.kind==='admin'} OR lower(c.email)=${email(actor)}) ORDER BY d.directory` : [];
   const customersQuery = actor.kind==='admin' ? sql`SELECT id,email FROM customers WHERE account_status='active' ORDER BY email` : [];
   const licensesQuery=actor.kind==='customer'?sql`SELECT a.location_limit,a.unlimited_locations,CASE WHEN p.customer_id IS NOT NULL THEN (SELECT count(*)::int FROM reviews_period_assignments r WHERE r.customer_id=c.id AND r.subscription_id=p.subscription_id AND r.period_start=p.period_start) ELSE (SELECT count(*)::int FROM marketing_location_access m WHERE m.customer_id=c.id AND m.enabled) END AS used,p.period_end AS reserved_until,(p.customer_id IS NOT NULL) AS period_locked FROM customers c JOIN customer_marketing_access a ON a.customer_id=c.id LEFT JOIN reviews_period_licences p ON p.customer_id=c.id WHERE lower(c.email)=${email(actor)} AND a.status IN ('active','testing') AND (a.expires_at IS NULL OR a.expires_at>now())`:[];
