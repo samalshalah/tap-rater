@@ -1219,3 +1219,6 @@ main.tr-client-shell .tr-stands-overview h2{font-size:18px!important;line-height
 
 /* Reviews edited on Google after their reply was approved: finished, not posted. */
 .tr-client-shell .tr-review-status.status-edited,.tr-review-status.status-edited{background:#edf1f6;color:#4b5a70;white-space:nowrap;}
+
+/* Heat Map "Print / PDF": just the report, no navigation or controls. */
+@media print{.tr-workspace-sidebar,.tr-app-skip,.tr-app-context-picker,.tr-site-header,.tr-mobile-tabs,.tr-heatmap-export,.tr-heatmap-toolbar button,.tr-keyword-toolbar button,.tr-competitor-sort{display:none!important}.tr-heatmap-canvas,.tr-rank-metrics,.tr-keyword-card{break-inside:avoid}body,.tr-client-shell{background:#fff!important}}
