@@ -15,6 +15,7 @@ import { reviewTaskBoundary, REVIEW_TASK_CUTOVER_AT } from './review-task-bounda
 import { publishDuePosts } from './profile-posts';
 import { publishQueuedPhotos } from './profile-photos';
 import { captureRecentMetrics } from './profile-management';
+import { reviewPollMinutes } from './review-poll';
 
 type AutomaticReplyGenerator=(businessName:string,rating:number,comment:string,style:ReplyStyle,run?:((model:string,input:unknown)=>Promise<unknown>),meter?:AiUsageContext,reviewerName?:string)=>Promise<string|ReplySuggestions|AutomaticReplyForReview>;
 export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),generate:AutomaticReplyGenerator=generateAutomaticReviewReply,publish?:(id:string,version:number)=>Promise<{published:boolean}>){
@@ -171,7 +172,7 @@ export async function runLiveReviewMaintenance(sql=liveDb(),makeClient=clientFor
  const links=await sql`WITH due AS (SELECT l.business_id FROM google_review_links l JOIN businesses b ON b.id=l.business_id AND b.customer_id=l.customer_id JOIN customers c ON c.id=b.customer_id JOIN google_business_connections g ON g.owner=l.owner AND g.google_subject=l.google_subject
  WHERE l.enabled AND c.account_status='active' AND marketing_location_allowed(l.business_id) AND l.maintenance_due_at<=now()
  ORDER BY l.maintenance_due_at,l.business_id LIMIT 80 FOR UPDATE OF l SKIP LOCKED)
- UPDATE google_review_links l SET maintenance_due_at=now()+interval '15 minutes' FROM due WHERE l.business_id=due.business_id RETURNING l.business_id,l.profile_ai_enabled`;
+ UPDATE google_review_links l SET maintenance_due_at=now()+${reviewPollMinutes()}*interval '1 minute' FROM due WHERE l.business_id=due.business_id RETURNING l.business_id,l.profile_ai_enabled`;
  let cursor=0;
  await Promise.all(Array.from({length:4},async()=>{while(cursor<links.length&&Date.now()<importDeadline){const row=links[cursor++],id=String(row.business_id);
  try{await syncLiveReviews({kind:'admin'},id,sql,makeClient);synced++;await resolveReviewWorkerAlert(sql,id,'import');}catch{const failures=await reviewWorkerFailure(sql,id,'import');await sql`UPDATE google_review_links SET maintenance_due_at=now()+${Math.min(60,5*2**Math.min(failures-1,4))}*interval '1 minute' WHERE business_id=${id}`;}

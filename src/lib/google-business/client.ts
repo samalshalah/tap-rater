@@ -162,6 +162,14 @@ export function createGoogleBusinessClient(accessToken: string, fetcher: typeof 
         mediaFormat: "PHOTO", locationAssociation: { category: photo.category }, sourceUrl: photo.sourceUrl,
       }, 'POST');
     },
+    /** Sends new/updated review alerts for this Google account to a Pub/Sub topic (My Business Notifications API). */
+    updateNotificationSetting(account: string, pubsubTopic: string, notificationTypes: string[]) {
+      const name = resource(account, /^accounts\/[A-Za-z0-9_-]+$/);
+      if (!/^projects\/[a-z][a-z0-9-]{4,28}[a-z0-9]\/topics\/[A-Za-z][A-Za-z0-9._~%+-]{2,254}$/.test(pubsubTopic)) throw new Error("Invalid Pub/Sub topic.");
+      const url = new URL(`https://mybusinessnotifications.googleapis.com/v1/${name}/notificationSetting`);
+      url.searchParams.set("updateMask", "pubsubTopic,notificationTypes");
+      return request(url, z.object({ name: z.string(), pubsubTopic: z.string().optional(), notificationTypes: z.array(z.string()).optional() }), { name: `${name}/notificationSetting`, pubsubTopic, notificationTypes }, 'PATCH');
+    },
     publishReply(reviewName: string, comment: string) {
       const trimmed = comment.trim();
       if (!trimmed || trimmed.length > 4096) throw new Error("Reply must contain 1–4096 characters.");

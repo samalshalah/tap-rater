@@ -5,7 +5,7 @@ const data={reviewId:'r1',starRating:'FIVE' as const,comment:'Lovely dress',crea
 const review={id,business_id:id,resource:'accounts/a/locations/l/reviews/r1',data,draft:'Thank you for visiting!',version:2,publish_state:'idle'};
 const link={business_id:id,customer_id:id,google_subject:'subject',owner:'admin@example.com',business_name:'Norah',parent:'accounts/a/locations/l',enabled:true,auto_enabled:true,ai_consent:true,auto_four:false,auto_five:true,settings_version:1,consent_at:'2026-10-20T10:00:00Z'};
 const sqlRows=(...rows:unknown[])=>{const sql=vi.fn();for(const r of rows)sql.mockResolvedValueOnce(r);return sql as any;};
-const client=()=>({updateProfile:vi.fn(),getProfileFields:vi.fn(),listCategories:vi.fn(),getBusinessDetails:vi.fn(),getMapAnchor:vi.fn(),getProfile:vi.fn(),getPerformance:vi.fn(),getReview:vi.fn().mockResolvedValue(data),publishReply:vi.fn().mockResolvedValue({comment:review.draft}),listReviews:vi.fn().mockResolvedValue({reviews:[data],nextPageToken:'next'}),listLocations:vi.fn(),listAccounts:vi.fn(),createLocalPost:vi.fn(),createMedia:vi.fn()});
+const client=()=>({updateProfile:vi.fn(),getProfileFields:vi.fn(),listCategories:vi.fn(),getBusinessDetails:vi.fn(),getMapAnchor:vi.fn(),getProfile:vi.fn(),getPerformance:vi.fn(),getReview:vi.fn().mockResolvedValue(data),publishReply:vi.fn().mockResolvedValue({comment:review.draft}),listReviews:vi.fn().mockResolvedValue({reviews:[data],nextPageToken:'next'}),listLocations:vi.fn(),listAccounts:vi.fn(),createLocalPost:vi.fn(),createMedia:vi.fn(),updateNotificationSetting:vi.fn()});
 afterEach(()=>vi.unstubAllEnvs());
 describe('live Google review safety',()=>{
  it('uses the confirmed Google name and address for a new service workspace atomically with binding',async()=>{
@@ -142,7 +142,7 @@ it('finishing a run schedules the next check from completion and preserves saved
  const queries=sql.mock.calls.map((c:any)=>c[0].join('?'));
  expect(queries.some((q:string)=>q.includes('DELETE FROM'))).toBe(false);
  const insert=queries.find((q:string)=>q.includes('INSERT INTO'));for(const bad of ['draft=EXCLUDED','draft=?',",draft=''"])expect(insert).not.toContain(bad);expect(insert).toContain("draft=CASE WHEN ");expect(insert).toContain("THEN '' ELSE google_live_reviews.draft END");
- expect(queries.find((q:string)=>q.includes('SET review_total='))).toContain("ELSE interval '15 minutes'");
+ expect(queries.find((q:string)=>q.includes('SET review_total='))).toContain("ELSE ?*interval '1 minute' END");
  expect(queries.find((q:string)=>q.includes('SET review_total='))).toContain('initial_import_completed_at=CASE');
  expect(queries[1]).toContain("synced_at<now()-interval '15 minutes'");
  expect(queries[1]).toContain('RETURNING business_id,next_page,sync_run');

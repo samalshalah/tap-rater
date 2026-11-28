@@ -17,7 +17,7 @@ import {LocalLocationControls,LocalLocationForm} from './local-location-controls
 
 
 
-export function LocalDashboard({admin=false,preview=false,initialTab='overview',preferenceKey,initialSnapshot=null}:{admin?:boolean;preview?:boolean;initialTab?:'overview'|'heatmap'|'performance'|'reviews'|'profile'|'listings'|'notifications'|'business';preferenceKey?:string;initialSnapshot?:Snapshot|null}) {
+export function LocalDashboard({admin=false,preview=false,reviewInsights=false,initialTab='overview',preferenceKey,initialSnapshot=null}:{admin?:boolean;preview?:boolean;reviewInsights?:boolean;initialTab?:'overview'|'heatmap'|'performance'|'reviews'|'profile'|'listings'|'notifications'|'business';preferenceKey?:string;initialSnapshot?:Snapshot|null}) {
  const router=useRouter();
  const requestedLocation=useSearchParams().get('location');
  const [data,setData]=useState<Snapshot|null>(admin?null:initialSnapshot),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
@@ -69,6 +69,6 @@ export function LocalDashboard({admin=false,preview=false,initialTab='overview',
   <LocalLocationForm admin={admin} data={data} customer={customer} adding={adding} canAdd={canAdd} busy={busy} setAdding={setAdding} addLocation={addLocation}/>
   {admin&&<nav aria-label="Local management" className="mb-4 flex gap-4 overflow-x-auto border-b border-line">{(['overview','profile','performance','heatmap','listings','reviews'] as const).map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>{setTab(t);setQuery('');}} className={'shrink-0 border-b-2 px-1 py-2 text-sm font-semibold '+(tab===t?'border-ink text-ink':'border-transparent text-muted')}>{t==='overview'?'Overview':t==='profile'?'Google profile':t==='performance'?'Reports':t==='heatmap'?'Heat map':t==='listings'?'Directory listings':'Reviews & approvals'}</button>)}</nav>}
 
-  <LocalDashboardViews tab={tab} data={data} visible={visible} selected={selected} location={location} customer={customer} accountLocations={accountLocations} query={query} setQuery={setQuery} listingStatus={listingStatus} choose={choose} openTab={openTab} refresh={refresh} admin={admin} save={save} busy={busy} businessIds={businessIds} preview={preview}/>
+  <LocalDashboardViews tab={tab} data={data} visible={visible} selected={selected} location={location} customer={customer} accountLocations={accountLocations} query={query} setQuery={setQuery} listingStatus={listingStatus} choose={choose} openTab={openTab} refresh={refresh} admin={admin} save={save} busy={busy} businessIds={businessIds} preview={preview} reviewInsights={reviewInsights}/>
  </section>;
 }

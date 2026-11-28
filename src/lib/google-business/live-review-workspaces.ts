@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { ReviewActor } from "../review-workspaces";
 import { GoogleBusinessError } from "./client";
+import { reviewPollMinutes } from "./review-poll";
 import { livePublishingEnabled, liveDb, LiveReviewError, ReviewAiWaitError, actorEmail, reviewStars, clientFor, authorizedLink } from "./live-review-core";
 
 const reviewFilterKeys=['all','tasks','unanswered','processing','queued','drafts','approved','attention','replied','spam'] as const;
@@ -168,7 +169,7 @@ export async function syncLiveReviews(actor:ReviewActor,businessId:string,sql=li
     WHERE google_live_reviews.business_id=EXCLUDED.business_id AND google_live_reviews.publish_state NOT IN ('publishing','uncertain')`;
   await sql`UPDATE google_review_links SET review_total=${page.totalReviewCount??null},next_page=${page.nextPageToken || null},sync_run=${page.nextPageToken?run:null},synced_at=now(),last_error=NULL,
    initial_import_completed_at=CASE WHEN ${!page.nextPageToken} THEN coalesce(initial_import_completed_at,now()) ELSE initial_import_completed_at END,
-   maintenance_due_at=now()+CASE WHEN ${Boolean(page.nextPageToken)} THEN interval '1 minute' ELSE interval '15 minutes' END
+   maintenance_due_at=now()+CASE WHEN ${Boolean(page.nextPageToken)} THEN interval '1 minute' ELSE ${reviewPollMinutes()}*interval '1 minute' END
    WHERE business_id=${businessId} AND sync_lock=${lock}`;
   return {imported:page.reviews.length,more:Boolean(page.nextPageToken)};
  }catch(error){await sql`UPDATE google_review_links SET last_error=${reviewSyncErrorMessage(error)} WHERE business_id=${businessId} AND sync_lock=${lock}`;throw error;}
