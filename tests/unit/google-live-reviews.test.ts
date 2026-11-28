@@ -66,10 +66,19 @@ describe('live Google review safety',()=>{
   expect(query.join('?')).toContain('l.settings_version=');
   expect(parameters).not.toContain(link.consent_at);
  });
- it('holds a failed draft when the live Google review changed',async()=>{
+ it('writes a fresh draft (and posts nothing) when an autopilot 4-5 star review changed on Google',async()=>{
   const google=client();
   google.getReview.mockResolvedValue({...data,comment:'Changed after the draft'});
   const sql=sqlRows([{...review,schedule_failures:1}],[link],[]);
+  expect(await verifyAndRecoverLiveReply({kind:'admin'},id,id,sql,async()=>google)).toMatchObject({queued:false,needsAttention:false});
+  const update=sql.mock.calls[2][0].join('?');
+  expect(update).toContain("draft=''");expect(update).toContain('draft_generated_at=NULL');expect(update).not.toContain('auto_schedule_cancelled=true');
+  expect(google.publishReply).not.toHaveBeenCalled();
+ });
+ it('still holds a changed review that a person approved',async()=>{
+  const google=client();
+  google.getReview.mockResolvedValue({...data,comment:'Changed after the draft'});
+  const sql=sqlRows([{...review,schedule_failures:1,approved_version:1}],[link],[]);
   expect(await verifyAndRecoverLiveReply({kind:'admin'},id,id,sql,async()=>google)).toMatchObject({queued:false,needsAttention:true});
   expect(sql.mock.calls[2][0].join('?')).toContain('auto_schedule_cancelled=true');
   expect(google.publishReply).not.toHaveBeenCalled();

@@ -11,7 +11,7 @@ import type { AiUsageContext } from "../ai-usage-meter";
 import { liveDb, LiveReviewError, ReviewAiWaitError, reviewStars, clientFor, authorizedLink, reserveAi, scheduleSavedReply, scheduleStrandedReplies, queueHistoricalPositives } from "./live-review-core";
 import { syncLiveReviews } from "./live-review-workspaces";
 import { publishLiveReply, reconcileLiveReply, resolvePublishAlertIfClear, verifyAndRecoverLiveReply } from "./live-review-actions";
-import { reviewTaskBoundary } from './review-task-boundary';
+import { REVIEW_TASK_CUTOVER_AT, reviewTaskBoundary } from './review-task-boundary';
 
 type AutomaticReplyGenerator=(businessName:string,rating:number,comment:string,style:ReplyStyle,run?:((model:string,input:unknown)=>Promise<unknown>),meter?:AiUsageContext,reviewerName?:string)=>Promise<string|ReplySuggestions|AutomaticReplyForReview>;
 export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),generate:AutomaticReplyGenerator=generateAutomaticReviewReply,publish?:(id:string,version:number)=>Promise<{published:boolean}>){
@@ -25,7 +25,7 @@ export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),gener
  AND approved_version IS NULL AND publish_state='idle' AND coalesce(data->'reviewReply'->>'comment','')=''
  AND (${Boolean(link.draft_low_stars)} OR data->>'starRating' NOT IN ('ONE','TWO','THREE'))
  AND NOT auto_schedule_cancelled AND fetched_at>now()-interval '30 days'
- AND (old_reply_requested_at>${activationAt}::timestamptz OR NULLIF(data->>'createTime','')::timestamptz>${activationAt}::timestamptz)
+ AND (old_reply_requested_at>${REVIEW_TASK_CUTOVER_AT}::timestamptz OR NULLIF(data->>'createTime','')::timestamptz>${activationAt}::timestamptz)
  ), candidate AS (
  SELECT r.id,r.auto_attempt_at AS prior_attempt FROM google_live_reviews r JOIN eligible ON eligible.id=r.id
  WHERE r.auto_attempt_at IS NULL OR r.auto_attempt_at<now()-interval '15 minutes'
@@ -148,7 +148,7 @@ export async function runLiveReviewMaintenance(sql=liveDb(),makeClient=clientFor
   const result=await verifyAndRecoverLiveReply({kind:'admin'},String(row.id),String(row.business_id),sql,makeClient,true);reconciled++;
   if(result.queued)requeued++;
   if(result.published||result.alreadyReplied)await resolvePublishAlertIfClear(sql,String(row.business_id));
- }catch{await reviewWorkerFailure(sql,String(row.business_id),'publish',true);}}
+ }catch{await reviewWorkerFailure(sql,String(row.business_id),'publish',true);await sql`UPDATE google_live_reviews SET schedule_failures=schedule_failures+1 WHERE id=${row.id} AND publish_state='idle' AND scheduled_at IS NULL`;}}
  // Every 5 minutes, queue autopilot drafts that could not be scheduled when written (e.g. while drafts-only or autopilot was off).
  if(new Date().getUTCMinutes()%5===0){try{await scheduleStrandedReplies(sql);}catch{console.warn('Stranded reply scheduling unavailable');}}
  const due=await sql`SELECT id,version,business_id FROM (SELECT r.*,row_number() OVER(PARTITION BY business_id ORDER BY scheduled_at) AS turn FROM google_live_reviews r WHERE scheduled_at<=now() AND publish_state='idle' AND NOT auto_schedule_cancelled AND (old_reply_requested_at IS NULL OR (SELECT count(*) FROM google_live_reviews prior WHERE prior.business_id=r.business_id AND prior.old_reply_requested_at IS NOT NULL AND prior.attempted_at>now()-interval '1 hour' AND prior.publish_state IN ('published','publishing','uncertain'))<60)) fair ORDER BY turn,scheduled_at LIMIT 40`;
@@ -160,7 +160,7 @@ export async function runLiveReviewMaintenance(sql=liveDb(),makeClient=clientFor
  continue;
  }
  // A changed review or uncertain write requires human review, never a blind retry.
- await sql`UPDATE google_live_reviews SET scheduled_at=NULL,last_publish_error=${failure.slice(0,1000)} WHERE id=${row.id}`;
+ await sql`UPDATE google_live_reviews SET scheduled_at=NULL,schedule_failures=schedule_failures+1,last_publish_error=${failure.slice(0,1000)} WHERE id=${row.id}`;
  }}
  const links=await sql`WITH due AS (SELECT l.business_id FROM google_review_links l JOIN businesses b ON b.id=l.business_id AND b.customer_id=l.customer_id JOIN customers c ON c.id=b.customer_id JOIN google_business_connections g ON g.owner=l.owner AND g.google_subject=l.google_subject
  WHERE l.enabled AND c.account_status='active' AND marketing_location_allowed(l.business_id) AND l.maintenance_due_at<=now()

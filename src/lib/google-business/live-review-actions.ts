@@ -178,7 +178,16 @@ export async function verifyAndRecoverLiveReply(actor:ReviewActor,id:string,busi
  const contentChanged = current.starRating !== review.data.starRating
   || (current.comment || '').trim() !== (review.data.comment || '').trim()
   || review.last_publish_error === 'The review text, rating, or reply changed on Google. Refresh it before publishing.';
- if(contentChanged || !link.enabled||!link.ai_consent||!link.auto_enabled||!link.consent_at||!starEnabled||review.suspected_spam||review.auto_schedule_cancelled||review.approved_version!=null||!withinConsent){
+ const autopilotEligible = Boolean(link.enabled&&link.ai_consent&&link.auto_enabled&&link.consent_at&&starEnabled&&!review.suspected_spam&&!review.auto_schedule_cancelled&&review.approved_version==null&&withinConsent);
+ if(contentChanged && autopilotEligible){
+  // The customer edited a 4–5★ review: write a fresh draft for the new text instead of parking the old one.
+  // It is scheduled again only after the new draft is saved, so this repeats only if the review changes again.
+  await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),version=version+1,draft='',draft_generated_at=NULL,auto_attempt_at=NULL,
+   scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,last_publish_error=NULL
+   WHERE id=${id} AND version=${review.version} AND publish_state='idle'`;
+  return {resolved:true,published:false,alreadyReplied:false,queued:false,needsAttention:false};
+ }
+ if(contentChanged || !autopilotEligible){
   await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),version=version+1,scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,auto_schedule_cancelled=true
    WHERE id=${id} AND version=${review.version} AND publish_state='idle'`;
   return {resolved:true,published:false,alreadyReplied:false,queued:false,needsAttention:true};
