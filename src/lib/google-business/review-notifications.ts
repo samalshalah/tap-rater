@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { clientFor, liveDb } from "./live-review-core";
 import { syncLiveReviews } from "./live-review-workspaces";
+import { verifyGoogleIdToken } from "./google-oidc";
 
 /**
  * Instant review alerts. Google Business Profile publishes NEW_REVIEW / UPDATED_REVIEW messages to a Pub/Sub
@@ -32,9 +33,19 @@ export function validPushToken(given: string | null, expected = process.env.GOOG
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+export const pushAudience = (env: Record<string, string | undefined> = process.env) => env.GOOGLE_PUBSUB_PUSH_AUDIENCE || "https://taprater.com/api/google/business-notifications";
+
+/** Authenticated push: Google-signed ID token from our push service account (preferred), or the legacy secret token. */
+export async function authorizedPush(request: Request, env: Record<string, string | undefined> = process.env, fetcher: typeof fetch = fetch) {
+  const email = env.GOOGLE_PUBSUB_PUSH_SERVICE_ACCOUNT || "";
+  const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (email && bearer && await verifyGoogleIdToken(bearer, { audience: pushAudience(env), email }, fetcher)) return true;
+  return validPushToken(new URL(request.url).searchParams.get("token"), env.GOOGLE_PUBSUB_PUSH_TOKEN || "");
+}
+
 /** Pub/Sub push endpoint. Always 204 for accepted or irrelevant messages so Pub/Sub doesn't retry them. */
-export async function handleReviewNotificationPush(request: Request, sql = liveDb(), sync = syncLiveReviews) {
-  if (!validPushToken(new URL(request.url).searchParams.get("token"))) return new Response(null, { status: 401 });
+export async function handleReviewNotificationPush(request: Request, sql = liveDb(), sync = syncLiveReviews, authorize = authorizedPush) {
+  if (!await authorize(request)) return new Response(null, { status: 401 });
   const parsed = parseReviewNotification(await request.json().catch(() => null));
   if (!parsed) return new Response(null, { status: 204 });
   const links = await sql`UPDATE google_review_links SET maintenance_due_at=now(),draft_due_at=now()

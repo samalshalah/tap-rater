@@ -56,3 +56,41 @@ describe("instant review alerts", () => {
     expect(reviewPollMinutes({ GOOGLE_REVIEW_POLL_MINUTES: "500" })).toBe(120);
   });
 });
+
+import { resetGoogleKeyCache, verifyGoogleIdToken } from "@/lib/google-business/google-oidc";
+import { authorizedPush } from "@/lib/google-business/review-notifications";
+describe("Google-signed push authentication", () => {
+  const b64 = (v: object | Uint8Array) => Buffer.from(v instanceof Uint8Array ? v : JSON.stringify(v)).toString("base64url");
+  async function signer() {
+    const pair = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+    const jwk = { ...(await crypto.subtle.exportKey("jwk", pair.publicKey)), kid: "k1" };
+    const sign = async (payload: object, kid = "k1") => { const head = b64({ alg: "RS256", kid, typ: "JWT" }), body = b64(payload); const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(`${head}.${body}`))); return `${head}.${body}.${b64(sig)}`; };
+    const fetcher = vi.fn(async () => Response.json({ keys: [jwk] }));
+    return { sign, fetcher };
+  }
+  const now = Date.parse("2026-11-28T20:00:00Z"), s = Math.floor(now / 1000);
+  const expected = { audience: "https://taprater.com/api/google/business-notifications", email: "tap-rater-review-alerts@taprater-review-replies.iam.gserviceaccount.com" };
+  const good = { iss: "https://accounts.google.com", aud: expected.audience, email: expected.email, email_verified: true, iat: s - 10, exp: s + 3000 };
+
+  it("accepts only Google-signed tokens for our endpoint and service account", async () => {
+    resetGoogleKeyCache();
+    const { sign, fetcher } = await signer();
+    expect(await verifyGoogleIdToken(await sign(good), expected, fetcher as never, now)).toBe(true);
+    expect(await verifyGoogleIdToken(await sign({ ...good, email: "someone@evil.example" }), expected, fetcher as never, now)).toBe(false);
+    expect(await verifyGoogleIdToken(await sign({ ...good, aud: "https://evil.example/hook" }), expected, fetcher as never, now)).toBe(false);
+    expect(await verifyGoogleIdToken(await sign({ ...good, exp: s - 3600 }), expected, fetcher as never, now)).toBe(false);
+    expect(await verifyGoogleIdToken(await sign(good, "unknown-key"), expected, fetcher as never, now)).toBe(false);
+    const forged = (await sign(good)).split(".").slice(0, 2).join(".") + "." + b64(new Uint8Array(256));
+    expect(await verifyGoogleIdToken(forged, expected, fetcher as never, now)).toBe(false);
+  });
+
+  it("lets the push endpoint use the signed token instead of a secret link", async () => {
+    resetGoogleKeyCache();
+    const { sign, fetcher } = await signer();
+    const env = { GOOGLE_PUBSUB_PUSH_SERVICE_ACCOUNT: expected.email };
+    const live = { ...good, iat: Math.floor(Date.now() / 1000) - 5, exp: Math.floor(Date.now() / 1000) + 3000 };
+    const signed = new Request(expected.audience, { method: "POST", headers: { authorization: `Bearer ${await sign(live)}` } });
+    expect(await authorizedPush(signed, env, fetcher as never)).toBe(true);
+    expect(await authorizedPush(new Request(expected.audience, { method: "POST" }), env, fetcher as never)).toBe(false);
+  });
+});
