@@ -300,3 +300,28 @@ div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content
 @media(max-width:640px){div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-overview-block li{flex-direction:column;align-items:flex-start}div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-overview-links{justify-content:flex-start}}
 /* Remaining small labels: 12px minimum everywhere in the client workspace. */
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content :is(.tr-listing-badge,.tr-directory-actions,.tr-competitor-average,.tr-rank-businesses footer,.tr-keyword-card footer,.tr-location-sidebar-business small,.tr-billing-summary span,.tr-account-contact-row dt){font-size:12px!important}
+/* Google Profile suggestions: plain headings, matching text sizes, brand purple. */
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-meta{font-size:13px!important;color:#4b536f!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content :is(.tr-profile-suggestion-list,.tr-profile-suggestion-detail,.tr-profile-draft-preview){border-color:#e6e7f0!important;border-radius:12px!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content :is(.tr-profile-suggestion-list,.tr-profile-suggestion-detail,.tr-profile-draft-preview)>header{padding:12px 16px!important;border-color:#eef0f6!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content :is(.tr-profile-suggestion-list,.tr-profile-suggestion-detail,.tr-profile-draft-preview) h3{font-size:15px!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content :is(.tr-profile-suggestion-list,.tr-profile-suggestion-detail,.tr-profile-draft-preview)>header span{font-size:12px!important;color:#4b536f!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-list>button{padding:12px 16px!important;border-color:#eef0f6!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-list>button[aria-pressed=true]{background:#f5f2ff!important;box-shadow:inset 3px 0 #6035ff!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-list>button>svg{color:#6035ff!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-list strong{font-size:14px!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-list small{font-size:12px!important;color:#4b536f!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-body{padding:16px!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-body>p{font-size:14px!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-compare>section{border-color:#e6e7f0!important;border-radius:8px!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-compare>section+section{border-color:#d9d0ff!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-compare h4{font-size:13px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;color:#090e36!important;background:#f8f9ff!important;padding:8px 12px!important;border-color:#eef0f6!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-compare>section+section h4{background:#f5f2ff!important;color:#4a25d9!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-compare p{font-size:14px!important;line-height:1.6!important;padding:12px!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-compare textarea{font-size:14px!important;line-height:1.6!important;padding:12px!important;min-height:180px!important;border:0!important;border-radius:0!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-compare small{font-size:12px!important;color:#4b536f!important;padding:0 12px 10px!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-body p.tr-profile-evidence{font-size:13px!important;color:#4b536f!important;border-color:#eef0f6!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content :is(.tr-profile-suggestion-detail,.tr-profile-draft-preview)>footer{padding:12px 16px!important;background:#fff!important;border-color:#eef0f6!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content :is(.tr-profile-suggestion-detail,.tr-profile-draft-preview)>footer small{font-size:12px!important;color:#4b536f!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-detail>p{font-size:13px!important;color:#047857!important;padding:8px 16px!important}
+@media(min-width:1001px){div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-grid{grid-template-columns:300px minmax(0,1fr)!important}}
