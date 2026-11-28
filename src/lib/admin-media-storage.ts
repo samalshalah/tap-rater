@@ -34,6 +34,8 @@ type ProductMediaBucket = {
     };
     writeHttpMetadata?: (headers: Headers) => void;
   } | null>;
+  /** R2 supports delete; the local development bucket may not. */
+  delete?: (key: string) => Promise<unknown>;
 };
 
 export type UploadedProductMedia = {

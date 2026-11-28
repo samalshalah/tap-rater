@@ -11,7 +11,10 @@ import type { AiUsageContext } from "../ai-usage-meter";
 import { liveDb, LiveReviewError, ReviewAiWaitError, reviewStars, clientFor, authorizedLink, reserveAi, scheduleSavedReply, scheduleStrandedReplies, queueHistoricalPositives } from "./live-review-core";
 import { syncLiveReviews } from "./live-review-workspaces";
 import { publishLiveReply, reconcileLiveReply, resolvePublishAlertIfClear, verifyAndRecoverLiveReply } from "./live-review-actions";
-import { REVIEW_TASK_CUTOVER_AT, reviewTaskBoundary } from './review-task-boundary';
+import { reviewTaskBoundary, REVIEW_TASK_CUTOVER_AT } from './review-task-boundary';
+import { publishDuePosts } from './profile-posts';
+import { publishQueuedPhotos } from './profile-photos';
+import { captureRecentMetrics } from './profile-management';
 
 type AutomaticReplyGenerator=(businessName:string,rating:number,comment:string,style:ReplyStyle,run?:((model:string,input:unknown)=>Promise<unknown>),meter?:AiUsageContext,reviewerName?:string)=>Promise<string|ReplySuggestions|AutomaticReplyForReview>;
 export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),generate:AutomaticReplyGenerator=generateAutomaticReviewReply,publish?:(id:string,version:number)=>Promise<{published:boolean}>){
@@ -163,6 +166,8 @@ export async function runLiveReviewMaintenance(sql=liveDb(),makeClient=clientFor
  // A changed review or uncertain write requires human review, never a blind retry.
  await sql`UPDATE google_live_reviews SET scheduled_at=NULL,schedule_failures=schedule_failures+1,last_publish_error=${failure.slice(0,1000)} WHERE id=${row.id}`;
  }}
+ // Scheduled Google Posts (only while Google Profile tools are switched on; one attempt per post).
+ if(businessOptimizationEnabled&&Date.now()<publishDeadline){try{await publishDuePosts(sql,makeClient);}catch{console.warn('Profile post publishing unavailable');}try{await publishQueuedPhotos(sql,makeClient);}catch{console.warn('Profile photo publishing unavailable');}}
  const links=await sql`WITH due AS (SELECT l.business_id FROM google_review_links l JOIN businesses b ON b.id=l.business_id AND b.customer_id=l.customer_id JOIN customers c ON c.id=b.customer_id JOIN google_business_connections g ON g.owner=l.owner AND g.google_subject=l.google_subject
  WHERE l.enabled AND c.account_status='active' AND marketing_location_allowed(l.business_id) AND l.maintenance_due_at<=now()
  ORDER BY l.maintenance_due_at,l.business_id LIMIT 80 FOR UPDATE OF l SKIP LOCKED)
@@ -178,6 +183,11 @@ export async function runLiveReviewMaintenance(sql=liveDb(),makeClient=clientFor
  let draftCursor=0;
  await Promise.all(Array.from({length:4},async()=>{while(draftCursor<draftLinks.length&&Date.now()<deadline){const id=String(draftLinks[draftCursor++].business_id);try{await queueHistoricalPositives(id,sql);const result=await prepareAutomaticDraft(id,sql,generate);if(result.drafted)drafted++;}catch{await reviewWorkerFailure(sql,id,'draft');}}}));
  if(draftCursor<draftLinks.length)await sql`UPDATE google_review_links SET draft_due_at=now() WHERE business_id=ANY(${draftLinks.slice(draftCursor).map(r=>String(r.business_id))}::uuid[])`;
+ // Once a day (06:00 UTC run): save recent Google performance numbers so reports keep 24 months of history.
+ if(businessOptimizationEnabled&&new Date().getUTCHours()===6&&new Date().getUTCMinutes()<10){
+  const metricLinks=await sql`SELECT l.business_id FROM google_review_links l JOIN businesses b ON b.id=l.business_id JOIN customers c ON c.id=b.customer_id WHERE l.enabled AND c.account_status='active' AND marketing_location_allowed(l.business_id) ORDER BY l.business_id LIMIT 200`;
+  for(const row of metricLinks){if(Date.now()>=deadline)break;try{await captureRecentMetrics(String(row.business_id),sql,makeClient);}catch{/* Next day's run fills any gap. */}}
+ }
  // Advisory checks run independently of reply generation and its monthly allowance.
  if(Date.now()<deadline){
    try{await checkNextReviewPolicy(sql);}

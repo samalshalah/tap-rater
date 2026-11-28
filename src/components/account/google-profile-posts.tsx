@@ -1,0 +1,78 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { CalendarClock, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { WorkspaceLoading } from "./workspace-ui";
+import type { ProfilePost } from "@/lib/google-business/profile-posts";
+
+const field = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm";
+const ctaLabels: Record<string, string> = { LEARN_MORE: "Learn more", BOOK: "Book", ORDER: "Order online", SHOP: "Shop", SIGN_UP: "Sign up", CALL: "Call now" };
+const statusLabels: Record<ProfilePost["status"], string> = { draft: "Draft", scheduled: "Scheduled", publishing: "Posting…", published: "Posted", failed: "Needs attention" };
+type Form = { id?: string; version?: number; summary: string; ctaType: string; ctaUrl: string; photoUrl: string; when: "draft" | "schedule"; scheduledAt: string };
+const empty: Form = { summary: "", ctaType: "", ctaUrl: "", photoUrl: "", when: "draft", scheduledAt: "" };
+const localInput = (iso: string) => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+const when = (post: ProfilePost) => new Date(post.published_at || post.scheduled_at || post.created_at).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+
+/** Google Posts ("What's new"): write, schedule and track posts for one location. */
+export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { businessId: string; endpoint: string; photos?: { url: string; label: string }[] }) {
+  const [posts, setPosts] = useState<ProfilePost[] | null>(null), [publishing, setPublishing] = useState(false);
+  const [form, setForm] = useState<Form | null>(null), [topic, setTopic] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
+  async function call(body?: unknown) {
+    const response = await fetch(body ? endpoint : `${endpoint}?businessId=${businessId}&view=posts`, { cache: "no-store", ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
+    const data = await response.json(); if (!response.ok) throw new Error(data.error); return data;
+  }
+  async function load() { const data = await call(); setPosts(data.posts); setPublishing(Boolean(data.publishingEnabled)); }
+  const [ownPhotos, setOwnPhotos] = useState<{ url: string; label: string }[]>([]);
+  useEffect(() => { setPosts(null); setError(""); load().catch((e) => setError(e.message)); }, [businessId]);
+  // Photos uploaded in the Photos tab can be attached to a post.
+  useEffect(() => { fetch(`/api/account/local/google/photos?businessId=${businessId}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : { photos: [] }).then((d: { photos: { public_url: string; created_at: string }[] }) => setOwnPhotos(d.photos.map((p, i) => ({ url: p.public_url, label: `Photo ${d.photos.length - i} · ${new Date(p.created_at).toLocaleDateString()}` })))).catch(() => setOwnPhotos([])); }, [businessId]);
+  const photoChoices = photos.length ? photos : ownPhotos;
+  const change = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => current ? { ...current, [key]: value } : current);
+  function edit(post: ProfilePost) {
+    setError(""); setNotice(""); setTopic("");
+    setForm({ id: post.id, version: post.version, summary: post.summary, ctaType: post.cta_type || "", ctaUrl: post.cta_url || "", photoUrl: post.photo_url || "", when: post.scheduled_at && post.status === "scheduled" ? "schedule" : "draft", scheduledAt: post.scheduled_at ? localInput(post.scheduled_at) : "" });
+  }
+  async function write() {
+    if (!form) return; setBusy(true); setError("");
+    try { const data = await call({ action: "writePost", businessId, topic }); change("summary", String(data.text)); }
+    catch (e) { setError(e instanceof Error ? e.message : "The AI draft could not be written."); } finally { setBusy(false); }
+  }
+  async function save(event: FormEvent) {
+    event.preventDefault(); if (!form) return; setBusy(true); setError("");
+    try {
+      await call({ action: "savePost", businessId, ...(form.id ? { id: form.id, version: form.version } : {}), summary: form.summary, ctaType: form.ctaType || null, ctaUrl: form.ctaType && form.ctaType !== "CALL" ? form.ctaUrl || null : null, photoUrl: form.photoUrl || null, scheduledAt: form.when === "schedule" && form.scheduledAt ? new Date(form.scheduledAt).toISOString() : null });
+      setForm(null); setNotice(form.when === "schedule" ? (publishing ? "Post scheduled. It will be posted on Google at that time." : "Post scheduled. Posting to Google is off while this tool is paused.") : "Draft saved. Nothing was posted."); await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "The post could not be saved."); } finally { setBusy(false); }
+  }
+  async function remove(post: ProfilePost) {
+    if (!window.confirm("Delete this post from Tap Rater? It hasn't been posted on Google.")) return;
+    setBusy(true); setError("");
+    try { await call({ action: "deletePost", businessId, id: post.id }); setNotice("Post deleted."); await load(); }
+    catch (e) { setError(e instanceof Error ? e.message : "The post could not be deleted."); } finally { setBusy(false); }
+  }
+  return <div className="space-y-3">
+    <div className="tr-keyword-toolbar"><span>{posts ? `${posts.length} post${posts.length === 1 ? "" : "s"}` : "Posts"}</span><button className="tr-button-ghost" disabled={busy || !posts} onClick={() => { setError(""); setNotice(""); setTopic(""); setForm({ ...empty }); }}><Plus size={16} />New post</button></div>
+    {!publishing && posts && <p className="text-xs text-muted">Posting to Google is off for now. You can write and schedule posts; nothing goes live until posting is switched on.</p>}
+    {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
+    {error && !form && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
+    {!posts && !error && <WorkspaceLoading label="Loading posts" />}
+    {posts && !posts.length && <div className="rounded-xl border border-dashed border-line p-8 text-center"><h3 className="font-semibold">No posts yet</h3><p className="mt-2 text-sm text-muted">Share news, offers or events on your Google profile. Write one yourself or let AI draft it from your profile.</p></div>}
+    {posts?.map((post) => <article key={post.id} className="rounded-xl border border-line bg-white p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><p className="line-clamp-3 whitespace-pre-line text-sm text-ink">{post.summary}</p>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted"><span className={"tr-card-status" + (post.status === "failed" ? " is-warning" : "")}>{statusLabels[post.status]}</span><CalendarClock size={13} aria-hidden="true" />{when(post)}{post.cta_type && <span>· Button: {ctaLabels[post.cta_type]}</span>}{post.photo_url && <span>· With photo</span>}</p>
+        {post.error && <p className="mt-1 text-xs text-amber-900">{post.error}</p>}</div>
+        {["draft", "scheduled", "failed"].includes(post.status) && <div className="flex shrink-0 gap-2"><button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={() => edit(post)}><Pencil size={14} aria-hidden="true" />Edit</button><button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} aria-label="Delete post" onClick={() => remove(post)}><Trash2 size={14} aria-hidden="true" /></button></div>}
+      </div></article>)}
+    {form && <ModalDialog labelledBy="profile-post-title" onClose={() => !busy && setForm(null)}><form onSubmit={save} className="tr-listing-dialog tr-heatmap-editor"><header><h2 id="profile-post-title" data-dialog-heading tabIndex={-1}>{form.id ? "Edit post" : "New Google post"}</h2><button type="button" disabled={busy} aria-label="Close post editor" onClick={() => setForm(null)}>✕</button></header>
+      {error && <p role="alert" className="text-red-800">{error}</p>}
+      <fieldset disabled={busy} className="tr-heatmap-editor-fields">
+        <details className="rounded-lg border border-line bg-[#f6f8ff] p-3 text-sm"><summary className="flex cursor-pointer items-center gap-2 font-semibold"><Sparkles size={15} aria-hidden="true" />Write with AI</summary><label className="mt-2 block text-sm">What is the post about?<input className={field} maxLength={300} value={topic} placeholder="e.g. New fall menu, holiday hours, free inspection week" onChange={(e) => setTopic(e.target.value)} /></label><button type="button" className="tr-button-ghost mt-2" disabled={topic.trim().length < 3} onClick={write}>{busy ? "Writing…" : "Write the post"}</button><p className="mt-1 text-xs text-muted">Uses only your Google profile details. Review it before saving.</p></details>
+        <label className="block text-sm">Post text<textarea required maxLength={1500} rows={7} className={field} value={form.summary} onChange={(e) => change("summary", e.target.value)} /><span className="text-xs text-muted">{form.summary.length.toLocaleString()}/1,500</span></label>
+        <label className="block text-sm">Button<select className={field} value={form.ctaType} onChange={(e) => change("ctaType", e.target.value)}><option value="">No button</option>{Object.entries(ctaLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        {form.ctaType && form.ctaType !== "CALL" && <label className="block text-sm">Button link<input required type="url" pattern="https://.*" className={field} value={form.ctaUrl} placeholder="https://" onChange={(e) => change("ctaUrl", e.target.value)} /></label>}
+        <label className="block text-sm">Photo (optional)<select className={field} value={form.photoUrl} onChange={(e) => change("photoUrl", e.target.value)}><option value="">No photo</option>{photoChoices.map((photo) => <option key={photo.url} value={photo.url}>{photo.label}</option>)}{form.photoUrl && !photoChoices.some((p) => p.url === form.photoUrl) && <option value={form.photoUrl}>Current photo</option>}</select><span className="text-xs text-muted">Upload photos in the Photos tab first.</span></label>
+        <div className="grid gap-2 text-sm"><label className="flex items-center gap-2"><input type="radio" name="post-when" checked={form.when === "draft"} onChange={() => change("when", "draft")} />Save as draft</label><label className="flex items-center gap-2"><input type="radio" name="post-when" checked={form.when === "schedule"} onChange={() => change("when", "schedule")} />Schedule</label>{form.when === "schedule" && <input required type="datetime-local" className={field} value={form.scheduledAt} onChange={(e) => change("scheduledAt", e.target.value)} />}</div>
+        <button className="tr-button-primary w-full" disabled={!form.summary.trim()}>{busy ? "Saving…" : form.when === "schedule" ? "Schedule post" : "Save draft"}</button><button type="button" className="tr-button-ghost w-full" onClick={() => setForm(null)}>Cancel</button>
+      </fieldset></form></ModalDialog>}
+  </div>;
+}
