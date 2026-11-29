@@ -27,7 +27,7 @@ export const scanDomains: Record<string, readonly string[]> = {
 };
 export const scannableDirectories = directoryDefinitions.filter((d) => scanDomains[d.id]);
 
-export type SearchItem = { url: string; title: string; description: string; domain?: string; site?: string; siteName?: string };
+export type SearchItem = { url: string; title: string; description: string; domain?: string; site?: string; siteName?: string; crumb?: string };
 export type ListingFinding = { directory: string; url: string; title: string; status: 'listed' | 'needs_update'; phone: string; note: string };
 export type ScanLocation = { business_name: string; address: string | null; phone: string | null };
 
@@ -86,18 +86,41 @@ function directoryFor(item: SearchItem) {
     || byName(item.siteName || '') || byName(item.title.split(/\s[-|–—]\s/).at(-1) || '');
 }
 
-/** First matching result per directory, kept only when it is clearly this business (name or phone). */
+/** City from a Google-style address: "1330 Old Bridge Rd, Woodbridge, VA 22192, USA" → "Woodbridge". */
+export function cityOf(address: string | null) {
+  const parts = (address || '').split(',').map((p) => p.trim()).filter(Boolean);
+  if (/^(usa|united states)$/i.test(parts.at(-1) || '')) parts.pop();
+  return parts.length >= 2 ? parts.at(-2)! : '';
+}
+const mentions = (text: string, phrase: string) => Boolean(phrase) && new RegExp(`(^|[^\\p{L}])${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(text);
+
+/** A real page address from Google's breadcrumb ("https://www.yelp.com › biz › bingo"), or just the site when the path is shortened. */
+export function breadcrumbUrl(breadcrumb: string) {
+  const parts = breadcrumb.split('›').map((p) => p.trim()).filter(Boolean);
+  const host = breadcrumbHost(breadcrumb); if (!host) return '';
+  const origin = `https://${/^https?:\/\/www\./i.test(parts[0] || '') ? 'www.' : ''}${host}`;
+  const path = parts.slice(1);
+  return path.length && !path.some((p) => /\.\.\.|…|\s/.test(p)) ? `${origin}/${path.map(encodeURIComponent).join('/')}` : origin;
+}
+
+/**
+ * First matching result per directory, kept only when it is clearly this location: its phone appears, or its
+ * name and its city both appear. Name alone isn't enough, because brands with several locations share a name.
+ */
 export function matchListings(items: SearchItem[], location: ScanLocation): ListingFinding[] {
-  const ownPhone = phoneDigits(location.phone), seen = new Map<string, ListingFinding>();
+  const ownPhone = phoneDigits(location.phone), city = cityOf(location.address), seen = new Map<string, ListingFinding>();
   for (const item of items) {
     const directory = directoryFor(item); if (!directory || seen.has(directory.name)) continue;
     const text = `${item.title} ${item.description}`, phones = phonesIn(text);
     const phoneMatch = Boolean(ownPhone) && phones.includes(ownPhone), named = nameMatches(location.business_name, text);
-    if (!phoneMatch && !named) continue;
+    const inCity = !city || mentions(`${text} ${item.crumb || ''}`, city);
+    if (!phoneMatch && !(named && inCity)) continue;
     const otherPhone = ownPhone ? phones.find((p) => p !== ownPhone) : undefined;
     const wrongPhone = Boolean(otherPhone) && !phoneMatch;
+    // Keep the real page address; Google's redirect links are opaque and may stop working.
+    const url = isGoogleHost(domainOf(item.url)) ? breadcrumbUrl(item.crumb || '') : item.url;
     seen.set(directory.name, {
-      directory: directory.name, url: item.url.slice(0, 2048), title: item.title.slice(0, 200),
+      directory: directory.name, url: url.slice(0, 2048), title: item.title.slice(0, 200),
       status: wrongPhone ? 'needs_update' : 'listed', phone: formatPhone(phoneMatch ? ownPhone : otherPhone || ''),
       note: wrongPhone ? `Scan: this listing shows ${formatPhone(otherPhone!)}, but your phone is ${formatPhone(ownPhone)}.` : '',
     });
@@ -128,7 +151,7 @@ export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetc
   const items: SearchItem[] = raw.filter((i) => i.type === 'organic' && str(i.url)).map((i) => {
     // When Google wraps the link, its reported domain is google.com too, so trust the unwrapped address instead.
     const url = unwrapLink(str(i.url)), wrapped = url !== str(i.url);
-    return { url, title: str(i.title), description: str(i.description), domain: wrapped || isGoogleHost(str(i.domain)) ? undefined : str(i.domain) || undefined, site: breadcrumbHost(str(i.breadcrumb)) || undefined, siteName: str(i.website_name) || undefined };
+    return { url, title: str(i.title), description: str(i.description), domain: wrapped || isGoogleHost(str(i.domain)) ? undefined : str(i.domain) || undefined, site: breadcrumbHost(str(i.breadcrumb)) || undefined, siteName: str(i.website_name) || undefined, crumb: str(i.breadcrumb) || undefined };
   });
   // A few raw results are kept with the scan so an empty result can be explained later (the link itself is not stored).
   const sample = raw.slice(0, 6).map((i) => ({ type: str(i.type), domain: str(i.domain), breadcrumb: str(i.breadcrumb).slice(0, 80), website_name: str(i.website_name).slice(0, 60), title: str(i.title).slice(0, 80) }));
@@ -184,6 +207,10 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
         version=local_directory_listings.version+1,updated_at=now()
       WHERE local_directory_listings.customer_id=EXCLUDED.customer_id AND (local_directory_listings.found_by_scan_at IS NOT NULL OR local_directory_listings.status='not_checked')`;
   }
+  // A directory an earlier scan filled but this scan no longer confirms goes back to "Not checked". Manual rows are untouched.
+  await sql`UPDATE local_directory_listings SET status='not_checked',listing_url='',listed_name='',listed_phone='',notes='',checked_at=NULL,found_by_scan_at=NULL,
+      correction_state='draft',approved_profile_version=NULL,version=version+1,updated_at=now()
+    WHERE business_id=${businessId} AND customer_id=${location.customer_id} AND found_by_scan_at IS NOT NULL AND NOT (directory = ANY(${[...foundNames]}::text[]))`;
   const needsUpdate = findings.filter((f) => f.status === 'needs_update').length;
   const [saved] = await sql`INSERT INTO local_listing_scans (business_id,found,needs_update,not_found,cost_microusd,results)
     VALUES (${businessId},${findings.length},${needsUpdate},${notFound.length},${cost},${JSON.stringify([...findings, { searches }])}::jsonb)

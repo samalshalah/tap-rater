@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle, unwrapLink, breadcrumbHost } from "@/lib/listing-scan";
+import { breadcrumbHost, breadcrumbUrl, cityOf, cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle, unwrapLink } from "@/lib/listing-scan";
 
 const bingo = { business_name: "Bingo Tires & Auto Services", address: "1330 Old Bridge Rd, Woodbridge, VA 22192, USA", phone: "+1 703-555-0142" };
 
@@ -9,6 +9,7 @@ describe("listing scanner matching", () => {
     expect(phoneDigits("555-0142")).toBe("");
     expect(cityState(bingo.address)).toBe("Woodbridge VA");
     expect(cityState("Somewhere")).toBe("");
+    expect(cityOf(bingo.address)).toBe("Woodbridge");
     expect(nameMatches("Bingo Tires & Auto Services", "Bingo Tires and Auto - Woodbridge, VA")).toBe(true);
     expect(nameMatches("Bingo Tires & Auto Services", "Jiffy Lube Multicare Woodbridge")).toBe(false);
   });
@@ -17,7 +18,8 @@ describe("listing scanner matching", () => {
     const found = matchListings([
       { url: "https://www.yelp.com/biz/bingo-tires-woodbridge", title: "Bingo Tires & Auto Services - Woodbridge, VA - Yelp", description: "Call (703) 555-0142" },
       { url: "https://www.yelp.com/biz/bingo-tires-other", title: "Bingo Tires & Auto Services", description: "second Yelp hit is ignored" },
-      { url: "https://www.yellowpages.com/woodbridge-va/mip/bingo-tires", title: "Bingo Tires & Auto Services", description: "Phone: 703-555-9999" },
+      { url: "https://www.yellowpages.com/woodbridge-va/mip/bingo-tires", title: "Bingo Tires & Auto Services - Woodbridge, VA", description: "Phone: 703-555-9999" },
+      { url: "https://www.mapquest.com/us/virginia/bingo-norfolk", title: "Bingo Tires & Auto Services - Norfolk, VA", description: "another location of the same brand" },
       { url: "https://www.bbb.org/us/va/woodbridge/profile/jiffy-lube", title: "Jiffy Lube Multicare", description: "(703) 555-7777" },
       { url: "https://example.com/bingo-tires", title: "Bingo Tires & Auto Services", description: "not a known directory" },
     ], bingo);
@@ -34,12 +36,23 @@ describe("listing scanner with opaque Google links", () => {
     expect(breadcrumbHost("https://www.yelp.com › biz › bingo-tires")).toBe("yelp.com");
     expect(breadcrumbHost("www.mapquest.com › us › virginia")).toBe("mapquest.com");
     const found = matchListings([
-      { url: opaque, title: "Bingo Tires & Auto Services - Norfolk", description: "", site: "yelp.com" },
+      { url: opaque, title: "Bingo Tires & Auto Services - Woodbridge", description: "", site: "yelp.com", crumb: "https://www.yelp.com › biz › bingo-tires-woodbridge" },
       { url: opaque, title: "Bingo Tires & Auto Services", description: "(703) 555-0142", siteName: "Facebook" },
       { url: opaque, title: "Bingo Tires & Auto Services in Woodbridge, VA - MapQuest", description: "" },
       { url: opaque, title: "Bingo Tires & Auto Services - Norfolk", description: "" },
     ], bingo);
     expect(found.map((f) => f.directory)).toEqual(["Yelp", "Facebook", "MapQuest"]);
+    // The saved link is the real page from the breadcrumb, not Google's opaque redirect.
+    expect(found[0].url).toBe("https://www.yelp.com/biz/bingo-tires-woodbridge");
+    expect(found[1].url).toBe("");
+  });
+});
+
+describe("listing scanner real links", () => {
+  it("builds the real page address from the breadcrumb, or just the site when shortened", () => {
+    expect(breadcrumbUrl("https://www.yelp.com › biz › bingo-tires")).toBe("https://www.yelp.com/biz/bingo-tires");
+    expect(breadcrumbUrl("https://www.mapquest.com › ... › bingo")).toBe("https://www.mapquest.com");
+    expect(breadcrumbUrl("")).toBe("");
   });
 });
 
@@ -53,13 +66,13 @@ describe("listing scanner domains", () => {
 
   it("finds directories behind wrapped links when the reported domain is google.com", async () => {
     const env = { DATAFORSEO_LOGIN: "login", DATAFORSEO_PASSWORD: "secret" };
-    const fetcher = vi.fn().mockResolvedValue(Response.json({ status_code: 20000, tasks: [{ status_code: 20000, cost: 0.01, result: [{ items: [{ type: "organic", domain: "google.com", url: "https://www.google.com/goto?url=https%3A%2F%2Fwww.yelp.com%2Fbiz%2Fbingo", title: "Bingo Tires & Auto Services - Yelp", description: "" }] }] }] }));
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ status_code: 20000, tasks: [{ status_code: 20000, cost: 0.01, result: [{ items: [{ type: "organic", domain: "google.com", url: "https://www.google.com/goto?url=https%3A%2F%2Fwww.yelp.com%2Fbiz%2Fbingo", title: "Bingo Tires & Auto Services - Woodbridge - Yelp", description: "" }] }] }] }));
     const { items } = await searchGoogle("x", fetcher as never, env);
     expect(matchListings(items, bingo).map((f) => [f.directory, f.url])).toEqual([["Yelp", "https://www.yelp.com/biz/bingo"]]);
   });
 
   it("uses the result's own domain when the link goes through Google", () => {
-    const found = matchListings([{ url: "https://www.google.com/url?q=https://www.yelp.com/biz/bingo", domain: "www.yelp.com", title: "Bingo Tires & Auto Services - Yelp", description: "" }], bingo);
+    const found = matchListings([{ url: "https://www.google.com/url?q=https://www.yelp.com/biz/bingo", domain: "www.yelp.com", title: "Bingo Tires & Auto Services - Woodbridge - Yelp", description: "" }], bingo);
     expect(found.map((f) => f.directory)).toEqual(["Yelp"]);
   });
 });
@@ -102,6 +115,10 @@ describe("listing scan run", () => {
     const upsert = sql.mock.calls[2][0].join("?");
     expect(upsert).toContain("ON CONFLICT (business_id,directory)");
     expect(upsert).toContain("found_by_scan_at IS NOT NULL OR local_directory_listings.status='not_checked'");
-    expect(sql.mock.calls[3][0].join("?")).toContain("INSERT INTO local_listing_scans");
+    const reset = sql.mock.calls[3];
+    expect(reset[0].join("?")).toContain("SET status='not_checked'");
+    expect(reset[0].join("?")).toContain("found_by_scan_at IS NOT NULL");
+    expect(reset.slice(1)).toContainEqual(["Yelp"]);
+    expect(sql.mock.calls[4][0].join("?")).toContain("INSERT INTO local_listing_scans");
   });
 });

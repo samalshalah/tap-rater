@@ -1,6 +1,6 @@
 import {missingDirectories} from '@/lib/directory-catalog';
 export type DirectoryLocation={id:string;business_name:string;address:string|null;phone:string|null;website_url:string|null;local_profile_version:number;local_category:string;local_description:string;local_hours:string;connected?:boolean};
-export type DirectoryRecord={id:string;business_id:string;directory:string;status:string;listing_url:string;listed_name:string;listed_address:string;listed_phone:string;listed_website:string;notes:string;version:number;checked_at:string|null;correction_state:string;approved_profile_version:number|null};
+export type DirectoryRecord={id:string;business_id:string;directory:string;status:string;listing_url:string;listed_name:string;listed_address:string;listed_phone:string;listed_website:string;notes:string;version:number;checked_at:string|null;correction_state:string;approved_profile_version:number|null;found_by_scan_at?:string|null};
 export const labels:Record<string,string>={not_checked:'Not checked',listed:'Listed',needs_update:'Needs update',missing:'Missing',unavailable:'Unavailable'};
 export const field='mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm';
 export const empty={directory:'',status:'not_checked',listing_url:'',listed_name:'',listed_address:'',listed_phone:'',listed_website:'',notes:'',version:0,checked_at:null as string|null,correction_state:'draft',approved_profile_version:null as number|null};
