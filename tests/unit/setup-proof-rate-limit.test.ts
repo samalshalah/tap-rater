@@ -8,7 +8,10 @@ vi.mock("@/lib/public-rate-limit", () => ({
 }));
 vi.mock("@/lib/product-repository", () => ({ getCheckoutProductBySlug: async () => ({ slug: "google-review-stand", isActive: true }) }));
 vi.mock("@/lib/purchase-options", () => ({ getProductPurchaseOptions: () => [{ id: "branded_qr_direct" }], isHostedPurchaseOptionEnabled: () => true }));
-vi.mock("@/lib/service-addons", () => ({ productSupportsMultiLink: () => true }));
+vi.mock("@/lib/service-addons", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/service-addons")>(),
+  productSupportsMultiLink: () => true
+}));
 vi.mock("@/lib/branded-proof", () => ({ requireProofStorage: async () => ({}), createBrandedProof: mocks.proof, reserveBrandedHostedDestination: mocks.reserve }));
 import { POST } from "@/app/api/setup/proof/route";
 

@@ -19,11 +19,11 @@ describe("Tap Rater product strategy", () => {
     expect(doc).toContain("Phase 3");
   });
 
-  it("positions the homepage around launch-ready ecommerce stand sales", () => {
+  it("positions the homepage around the three approved products while keeping Direct stands subscription-free", () => {
     const homepage = readFileSync("src/app/page.tsx", "utf8");
     const websiteContent = readFileSync("src/lib/website-content-defaults.ts", "utf8");
 
-    expect(homepage).toContain("Tap Rater NFC Business Stands | Reviews, Menus & More");
+    expect(homepage).toContain("Custom NFC Stands, Multi-Link & Google Reviews | Tap Rater");
     expect(homepage).toContain("getHomepageThemeContent");
     expect(websiteContent).toContain("Shop Stands");
     expect(websiteContent).toContain("does not require a Tap Rater account, hosted redirect, activation, or subscription");
