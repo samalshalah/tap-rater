@@ -23,6 +23,7 @@ export type PublicRateLimitScope =
   | "hosted-page-event"
   | "hosted-submit"
   | "manual-checkout"
+  | "google-places"
   | "setup"
   | "setup-proof"
   | "setup-proof-reserve"

@@ -25,6 +25,7 @@ const staticRoutes = [
   "/multi-link",
   "/multi-link/demo",
   "/google-reviews",
+  "/google-review-link-generator",
   "/pricing",
   "/stand-bundles",
   "/support",
