@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { directoryDefinitions } from './directory-catalog';
 import { liveDb, LiveReviewError } from './google-business/live-reviews';
 import { clientFor } from './google-business/live-review-core';
@@ -79,10 +78,8 @@ export function matchListings(items: SearchItem[], location: ScanLocation): List
   return [...seen.values()];
 }
 
-const searchResponse = z.object({
-  status_code: z.number(),
-  tasks: z.array(z.object({ status_code: z.number(), cost: z.number().nonnegative().optional(), result: z.array(z.object({ items: z.array(z.object({ type: z.string(), url: z.string().nullable().optional(), domain: z.string().nullable().optional(), title: z.string().nullable().optional(), description: z.string().nullable().optional() }).passthrough()).nullable().optional() })).nullable().optional() })).nullable(),
-});
+type RawItem = { type?: unknown; url?: unknown; domain?: unknown; title?: unknown; description?: unknown };
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /** One Google search (US, English, top 50 results) through DataForSEO's live organic endpoint. */
 export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env) {
@@ -93,14 +90,18 @@ export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetc
     body: JSON.stringify([{ keyword, location_code: 2840, language_code: 'en', device: 'desktop', depth: 50 }]),
   });
   if (!response.ok) throw new LiveReviewError("The listing scan couldn't reach the search provider. Try again later.", 502);
-  const parsed = searchResponse.safeParse(await response.json());
-  const task = parsed.success ? parsed.data.tasks?.[0] : undefined;
-  if (!parsed.success || parsed.data.status_code !== 20000 || !task || task.status_code !== 20000) throw new LiveReviewError("The search provider didn't return results. Try again later.", 502);
-  const raw = task.result?.[0]?.items || [];
-  const items: SearchItem[] = raw.filter((i) => i.type === 'organic' && i.url).map((i) => ({ url: i.url!, title: i.title || '', description: i.description || '', domain: i.domain || undefined }));
+  const body = (await response.json().catch(() => null)) as { status_code?: number; tasks?: { status_code?: number; status_message?: string; cost?: number; result?: { items?: RawItem[] | null }[] | null }[] | null } | null;
+  const task = body?.tasks?.[0];
+  if (body?.status_code !== 20000 || !task || task.status_code !== 20000) {
+    const code = task?.status_code ?? body?.status_code ?? 'unknown';
+    console.warn('Listing scan search failed', { code, message: str(task?.status_message).slice(0, 120) });
+    throw new LiveReviewError(`The search provider didn't return results (code ${code}). Try again later.`, 502);
+  }
+  const raw: RawItem[] = Array.isArray(task.result?.[0]?.items) ? task.result![0].items! : [];
+  const items: SearchItem[] = raw.filter((i) => i.type === 'organic' && str(i.url)).map((i) => ({ url: str(i.url), title: str(i.title), description: str(i.description), domain: str(i.domain) || undefined }));
   // A few raw results are kept with the scan so an empty result can be explained later.
-  const sample = raw.slice(0, 6).map((i) => ({ type: i.type, domain: i.domain || '', url: (i.url || '').slice(0, 120), title: (i.title || '').slice(0, 80) }));
-  return { items, sample, costMicroUsd: Math.ceil((task.cost || 0) * 1e6) };
+  const sample = raw.slice(0, 6).map((i) => ({ type: str(i.type), domain: str(i.domain), url: str(i.url).slice(0, 120), title: str(i.title).slice(0, 80) }));
+  return { items, sample, costMicroUsd: Math.ceil((typeof task.cost === 'number' ? task.cost : 0) * 1e6) };
 }
 
 export const scanCooldownHours = 20;
@@ -129,12 +130,17 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
   let phone = phoneDigits(location.phone as string | null);
   if (!phone) phone = phoneDigits(await googlePhone(businessId, sql));
   if (!name) throw new LiveReviewError('Add the business name before scanning.', 400);
-  const queries = [...(phone ? [`"${formatPhone(phone)}"`] : []), `"${name.replace(/"/g, '')}" ${cityState(location.address as string | null)}`.trim()];
+  const queries = [...(phone ? [`"${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)}"`] : []), `"${name.replace(/"/g, '')}" ${cityState(location.address as string | null)}`.trim()];
   let cost = 0; const items: SearchItem[] = [], searches: { query: string; results: number; sites: string[]; sample: unknown[] }[] = [];
+  let lastError: unknown = null;
   for (const query of queries) {
-    const result = await searchGoogle(query, fetcher, env); cost += result.costMicroUsd; items.push(...result.items);
-    searches.push({ query, results: result.items.length, sites: [...new Set(result.items.map((i) => (i.domain || domainOf(i.url)).replace(/^www\./, '')).filter(Boolean))].slice(0, 25), sample: result.sample });
+    try {
+      const result = await searchGoogle(query, fetcher, env); cost += result.costMicroUsd; items.push(...result.items);
+      searches.push({ query, results: result.items.length, sites: [...new Set(result.items.map((i) => (i.domain || domainOf(i.url)).replace(/^www\./, '')).filter(Boolean))].slice(0, 25), sample: result.sample });
+    } catch (error) { lastError = error; searches.push({ query, results: 0, sites: [], sample: [{ error: error instanceof Error ? error.message.slice(0, 160) : 'failed' }] }); }
   }
+  // Only give up when every search failed; one failed search still leaves useful results.
+  if (lastError && searches.every((x) => x.results === 0 && x.sites.length === 0 && x.sample.some((v) => typeof v === 'object' && v !== null && 'error' in v))) throw lastError;
   const findings = matchListings(items, { business_name: name, address: location.address as string | null, phone });
   const foundNames = new Set(findings.map((f) => f.directory));
   const notFound = scannableDirectories.filter((d) => !foundNames.has(d.name)).map((d) => d.name);
