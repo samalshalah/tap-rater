@@ -28,6 +28,13 @@ describe("listing scanner matching", () => {
   });
 });
 
+describe("listing scanner domains", () => {
+  it("uses the result's own domain when the link goes through Google", () => {
+    const found = matchListings([{ url: "https://www.google.com/url?q=https://www.yelp.com/biz/bingo", domain: "www.yelp.com", title: "Bingo Tires & Auto Services - Yelp", description: "" }], bingo);
+    expect(found.map((f) => f.directory)).toEqual(["Yelp"]);
+  });
+});
+
 describe("listing scan run", () => {
   const ok = (items: object[], cost = 0.002) => Response.json({ status_code: 20000, tasks: [{ status_code: 20000, cost, result: [{ items }] }] });
   const env = { DATAFORSEO_LOGIN: "login", DATAFORSEO_PASSWORD: "secret" };

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { directoryDefinitions } from './directory-catalog';
 import { liveDb, LiveReviewError } from './google-business/live-reviews';
+import { clientFor } from './google-business/live-review-core';
 import type { ReviewActor } from './review-workspaces';
 
 /**
@@ -27,7 +28,7 @@ export const scanDomains: Record<string, readonly string[]> = {
 };
 export const scannableDirectories = directoryDefinitions.filter((d) => scanDomains[d.id]);
 
-export type SearchItem = { url: string; title: string; description: string };
+export type SearchItem = { url: string; title: string; description: string; domain?: string };
 export type ListingFinding = { directory: string; url: string; title: string; status: 'listed' | 'needs_update'; phone: string; note: string };
 export type ScanLocation = { business_name: string; address: string | null; phone: string | null };
 
@@ -54,8 +55,8 @@ export function cityState(address: string | null) {
 }
 
 function domainOf(url: string) { try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } }
-function directoryFor(url: string) {
-  const host = domainOf(url);
+function directoryFor(url: string, domain?: string) {
+  const host = (domain || '').toLowerCase().replace(/^www\./, '') || domainOf(url);
   return scannableDirectories.find((d) => scanDomains[d.id].some((domain) => host === domain || host.endsWith('.' + domain)));
 }
 
@@ -63,7 +64,7 @@ function directoryFor(url: string) {
 export function matchListings(items: SearchItem[], location: ScanLocation): ListingFinding[] {
   const ownPhone = phoneDigits(location.phone), seen = new Map<string, ListingFinding>();
   for (const item of items) {
-    const directory = directoryFor(item.url); if (!directory || seen.has(directory.name)) continue;
+    const directory = directoryFor(item.url, item.domain); if (!directory || seen.has(directory.name)) continue;
     const text = `${item.title} ${item.description}`, phones = phonesIn(text);
     const phoneMatch = Boolean(ownPhone) && phones.includes(ownPhone), named = nameMatches(location.business_name, text);
     if (!phoneMatch && !named) continue;
@@ -80,7 +81,7 @@ export function matchListings(items: SearchItem[], location: ScanLocation): List
 
 const searchResponse = z.object({
   status_code: z.number(),
-  tasks: z.array(z.object({ status_code: z.number(), cost: z.number().nonnegative().optional(), result: z.array(z.object({ items: z.array(z.object({ type: z.string(), url: z.string().nullable().optional(), title: z.string().nullable().optional(), description: z.string().nullable().optional() }).passthrough()).nullable().optional() })).nullable().optional() })).nullable(),
+  tasks: z.array(z.object({ status_code: z.number(), cost: z.number().nonnegative().optional(), result: z.array(z.object({ items: z.array(z.object({ type: z.string(), url: z.string().nullable().optional(), domain: z.string().nullable().optional(), title: z.string().nullable().optional(), description: z.string().nullable().optional() }).passthrough()).nullable().optional() })).nullable().optional() })).nullable(),
 });
 
 /** One Google search (US, English, top 50 results) through DataForSEO's live organic endpoint. */
@@ -95,11 +96,24 @@ export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetc
   const parsed = searchResponse.safeParse(await response.json());
   const task = parsed.success ? parsed.data.tasks?.[0] : undefined;
   if (!parsed.success || parsed.data.status_code !== 20000 || !task || task.status_code !== 20000) throw new LiveReviewError("The search provider didn't return results. Try again later.", 502);
-  const items: SearchItem[] = (task.result?.[0]?.items || []).filter((i) => i.type === 'organic' && i.url).map((i) => ({ url: i.url!, title: i.title || '', description: i.description || '' }));
-  return { items, costMicroUsd: Math.ceil((task.cost || 0) * 1e6) };
+  const raw = task.result?.[0]?.items || [];
+  const items: SearchItem[] = raw.filter((i) => i.type === 'organic' && i.url).map((i) => ({ url: i.url!, title: i.title || '', description: i.description || '', domain: i.domain || undefined }));
+  // A few raw results are kept with the scan so an empty result can be explained later.
+  const sample = raw.slice(0, 6).map((i) => ({ type: i.type, domain: i.domain || '', url: (i.url || '').slice(0, 120), title: (i.title || '').slice(0, 80) }));
+  return { items, sample, costMicroUsd: Math.ceil((task.cost || 0) * 1e6) };
 }
 
 export const scanCooldownHours = 20;
+
+/** The location's primary phone straight from its connected Google profile; empty if not connected or unavailable. */
+async function googlePhone(businessId: string, sql: ReturnType<typeof liveDb>) {
+  try {
+    const [link] = await sql`SELECT owner,parent FROM google_review_links WHERE business_id=${businessId} AND enabled AND parent LIKE 'accounts/%/locations/%' LIMIT 1`;
+    if (!link) return '';
+    const client = await clientFor(String(link.owner));
+    return (await client.getProfile('locations/' + String(link.parent).split('/locations/')[1])).phone || '';
+  } catch { return ''; }
+}
 
 /** Scan one location's listings and save what was found. At most one scan per location every 20 hours. */
 export async function scanListings(actor: ReviewActor, businessId: string, sql = liveDb(), fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env) {
@@ -111,15 +125,17 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
   if (!location) throw new LiveReviewError('Location unavailable.', 404);
   const [recent] = await sql`SELECT created_at FROM local_listing_scans WHERE business_id=${businessId} AND created_at>now()-${scanCooldownHours}*interval '1 hour' ORDER BY created_at DESC LIMIT 1`;
   if (recent) throw new LiveReviewError('This location was scanned in the last day. Results update once a day.', 429);
-  const name = String(location.business_name || '').trim(), phone = phoneDigits(location.phone as string | null);
+  const name = String(location.business_name || '').trim();
+  let phone = phoneDigits(location.phone as string | null);
+  if (!phone) phone = phoneDigits(await googlePhone(businessId, sql));
   if (!name) throw new LiveReviewError('Add the business name before scanning.', 400);
   const queries = [...(phone ? [`"${formatPhone(phone)}"`] : []), `"${name.replace(/"/g, '')}" ${cityState(location.address as string | null)}`.trim()];
-  let cost = 0; const items: SearchItem[] = [], searches: { query: string; results: number; sites: string[] }[] = [];
+  let cost = 0; const items: SearchItem[] = [], searches: { query: string; results: number; sites: string[]; sample: unknown[] }[] = [];
   for (const query of queries) {
     const result = await searchGoogle(query, fetcher, env); cost += result.costMicroUsd; items.push(...result.items);
-    searches.push({ query, results: result.items.length, sites: [...new Set(result.items.map((i) => domainOf(i.url)).filter(Boolean))].slice(0, 25) });
+    searches.push({ query, results: result.items.length, sites: [...new Set(result.items.map((i) => (i.domain || domainOf(i.url)).replace(/^www\./, '')).filter(Boolean))].slice(0, 25), sample: result.sample });
   }
-  const findings = matchListings(items, { business_name: name, address: location.address as string | null, phone: location.phone as string | null });
+  const findings = matchListings(items, { business_name: name, address: location.address as string | null, phone });
   const foundNames = new Set(findings.map((f) => f.directory));
   const notFound = scannableDirectories.filter((d) => !foundNames.has(d.name)).map((d) => d.name);
   for (const f of findings) {
