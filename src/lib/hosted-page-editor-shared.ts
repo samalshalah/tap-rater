@@ -1,6 +1,7 @@
+import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import type { HostedPageButtonType, HostedPageLifecycleStatus } from "@/lib/hosted-pages/snapshots";
 
-export const hostedPageButtonLimit = 10;
+export const hostedPageButtonLimit = hostedMultiLinkServiceAddon.maxLinks;
 
 export type HostedPageEditorButtonType =
   | "google_review"

@@ -59,10 +59,10 @@ describe("content phase 3 presentation standard", () => {
   it("uses the same finished demonstration asset in the homepage and category defaults", () => {
     expect(defaultHomepageContent.multilink.image.src).toBe(multiLinkDemoImage.src);
     expect(lockedStandTypes.find(item => item.slug === "website-link-stands")?.imageUrl).toBe(multiLinkDemoImage.src);
-    expect(multiLinkDemoImage.alt).toContain("Illustrative");
-    expect(multiLinkDemoImage.alt).toContain("Bingo Tires");
+    expect(multiLinkDemoImage.alt).toContain("Rate Your Experience");
+    expect(multiLinkDemoImage.alt).toContain("automotive");
     const homepage = readFileSync("src/components/storefront/homepage-layout.tsx", "utf8");
-    expect(homepage).toContain("[multiLinkDemoImage.src, \"/uploads/marketing/multi-link-bingo-tires-demo.png\"");
+    expect(homepage).toContain('image: "multi-link"');
     const manifest = JSON.parse(readFileSync("public/uploads-optimized/manifest.json", "utf8"));
     expect(manifest.sources["marketing/multi-link-bingo-tires-demo.png"]).toMatch(/^[a-f0-9]{64}$/);
   });

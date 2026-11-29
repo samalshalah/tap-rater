@@ -377,7 +377,7 @@ function normalizeMultiLinkCheckoutButtons(buttons: CartMultiLinkButton[] | unde
     ];
   });
 
-  return normalized.length ? normalized.slice(0, 10).map((button, index) => ({ ...button, position: index })) : undefined;
+  return normalized.length ? normalized.slice(0, hostedMultiLinkServiceAddon.maxLinks).map((button, index) => ({ ...button, position: index })) : undefined;
 }
 
 function isValidMultiLinkCheckoutButtons(buttons: NonNullable<CartItem["setup"]>["multiLinkButtons"]) {

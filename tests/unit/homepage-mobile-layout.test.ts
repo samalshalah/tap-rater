@@ -27,8 +27,8 @@ beforeEach(() => {
 describe("mobile homepage layout", () => {
   it("uses one compact action-first buying sequence across mobile and desktop", async () => {
     const html = renderToStaticMarkup(await HomePage());
-    expect(html).toContain('data-home-featured-products="true"');
-    expect(html.indexOf('data-home-section="actions"')).toBeLessThan(html.indexOf('data-home-featured-products'));
+    expect(html).not.toContain("data-home-featured-products");
+    expect(html.indexOf('data-home-section="product-lines"')).toBeLessThan(html.indexOf('data-home-section="actions"'));
     expect(html).toContain('View all stands');
     expect(html).not.toContain('hidden lg:block');
   });
@@ -44,7 +44,7 @@ describe("mobile homepage layout", () => {
     vi.mocked(getHomepageThemeContent).mockResolvedValue(content);
 
     const html = renderToStaticMarkup(await HomePage());
-    for (const text of ["Configured storefront title", "Configured stand image", "Configured customer action", "Configured action detail", "Configured action stand"]) {
+    for (const text of ["Configured storefront title", "Configured stand image", "Configured customer action", "Configured action stand"]) {
       expect(html).toContain(text);
     }
     expect(html).toContain('href="/category/menu"');

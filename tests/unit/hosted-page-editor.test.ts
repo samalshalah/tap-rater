@@ -31,6 +31,19 @@ describe("hosted page editor", () => {
     vi.useRealTimers();
   });
 
+  it("publishes all 20 links and rejects a twenty-first link", async () => {
+    const page = await getOwnedPage();
+    const buttons = Array.from({ length: 20 }, (_, index) => ({
+      id: `link-${index}`, type: "website", label: `Link ${index + 1}`,
+      url: `https://example.com/${index}`, enabled: true, position: index
+    }));
+    const draft = validateHostedPageEditorDraft({ ...page.draft, buttons });
+    const snapshot = buildSnapshotFromDraft({ ...page, draft });
+    expect(snapshot.buttons).toHaveLength(20);
+    expect(snapshot.buttons[19].url).toBe("https://example.com/19");
+    expect(() => validateHostedPageEditorDraft({ ...page.draft, buttons: [...buttons, { ...buttons[0], id: "overflow" }] })).toThrow("20 or fewer");
+  });
+
   it("loads only the hosted page owned by the signed-in customer email", async () => {
     const owner = await getHostedPageEditorContext("qa-customer@example.com");
     const other = await getHostedPageEditorContext("other@example.com");

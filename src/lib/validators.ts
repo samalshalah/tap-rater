@@ -1,3 +1,4 @@
+import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 export { productContentSchema, adminProductStatusUpdateSchema } from "./product-catalog-validators";
 export type { ProductContentInput, AdminProductStatusUpdateInput } from "./product-catalog-validators";
 import { z } from "zod";
@@ -348,7 +349,7 @@ export const checkoutCartSchema = z.object({
                   position: z.number().int().min(0).max(99)
                 })
               )
-              .max(10)
+              .max(hostedMultiLinkServiceAddon.maxLinks)
               .optional(),
             multiLinkLinksSkipped: z.boolean().optional(),
             multiLinkTextSet: z.boolean().optional(),

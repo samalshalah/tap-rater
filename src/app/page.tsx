@@ -8,12 +8,12 @@ import { getHomepageThemeContent } from "@/lib/website-content";
 import { defaultSocialImage } from "@/lib/social-metadata";
 
 export const metadata: Metadata = {
-  title: "Tap Rater NFC Business Stands | Reviews, Menus & More",
-  description: "Custom NFC and QR stands with your logo for reviews, menus and social follows. Large 6.5 × 4.25-inch display, printed in the USA. Free U.S. shipping.",
+  title: "Custom NFC Stands, Multi-Link & Google Reviews | Tap Rater",
+  description: "Explore Custom NFC Stands, editable Multi-Link pages and Google Reviews Management. Connect customers and prepare thoughtful review replies.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Tap Rater NFC Business Stands",
-    description: "Your logo on a large 6.5 × 4.25-inch NFC and QR stand. Printed in the USA, with free U.S. shipping.",
+    title: "Tap Rater | Custom NFC Stands, Multi-Link & Google Reviews",
+    description: "Explore Custom NFC Stands, editable Multi-Link pages and Google Reviews Management. Connect customers and prepare thoughtful review replies.",
     url: "/",
     images: [defaultSocialImage]
   }

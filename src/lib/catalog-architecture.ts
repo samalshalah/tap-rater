@@ -151,8 +151,8 @@ export const lockedStandTypes: StandType[] = [
   {
     slug: "website-link-stands",
     title: "Multi-Link Stand",
-    description: "Compatible stands that can add a hosted Multi-Link page with up to 10 customer links.",
-    imageUrl: "/uploads/marketing/multi-link-bingo-tires-demo.png",
+    description: "Compatible stands that can add a hosted Multi-Link page with up to 20 customer links.",
+    imageUrl: "/product-families/multi-link-w960.webp",
     sortOrder: 60,
     isActive: true
   },
@@ -380,7 +380,7 @@ export const hostedMultiLinkProductOption: ProductOption = {
   description: "Recurring hosted service add-on for a compatible physical stand.",
   priceCents: 0,
   monthlyPriceCents: 999,
-  maxLinks: 10,
+  maxLinks: 20,
   requiresDestinationUrl: false,
   hasQr: true,
   requiresLogo: true,

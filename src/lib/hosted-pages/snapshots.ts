@@ -1,3 +1,4 @@
+import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 export { renderHostedPageHtml } from "./render-html";
 import { supportedHostedPageButtons, type HostedPageEditorButtonType } from "@/lib/hosted-page-editor-shared";
 import { assertHostedPageCode, isValidHostedPageCode } from "./codes";
@@ -128,8 +129,8 @@ export function validateHostedPageSnapshot(input: HostedPageSnapshot): HostedPag
     throw new HostedPageSnapshotError("Forwarding link must be an https:// web address.");
   }
 
-  if (!Array.isArray(input.buttons) || input.buttons.length > 10) {
-    throw new HostedPageSnapshotError("Hosted page snapshot must contain 0 to 10 buttons.");
+  if (!Array.isArray(input.buttons) || input.buttons.length > hostedMultiLinkServiceAddon.maxLinks) {
+    throw new HostedPageSnapshotError(`Hosted page snapshot must contain 0 to ${hostedMultiLinkServiceAddon.maxLinks} buttons.`);
   }
 
   const buttons = input.buttons.map(validateHostedPageButton);

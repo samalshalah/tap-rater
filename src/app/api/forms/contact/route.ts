@@ -1,3 +1,4 @@
+import { bulkOrderRequestSchema } from "@/lib/bulk-order-request";
 import { NextResponse } from "next/server";
 import { ProductMediaStorageError, uploadProductMedia } from "@/lib/admin-media-storage";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/db";
@@ -11,7 +12,8 @@ export async function POST(request: Request) {
   if (rateLimit) return rateLimit;
 
   const payload = await readContactPayload(request);
-  const parsed = contactFormSchema.safeParse(payload.fields);
+  const bulkOrder = (payload.fields as { topic?: unknown } | null)?.topic === "bulk_order";
+  const parsed = (bulkOrder ? bulkOrderRequestSchema : contactFormSchema).safeParse(payload.fields);
 
   if (!parsed.success) {
     return NextResponse.json({ error: "Please check the form fields and try again." }, { status: 400 });
@@ -48,7 +50,7 @@ export async function POST(request: Request) {
     // The many-locations form sends the same fields; only the email subject tells them apart.
     const manyLocations = (payload.fields as { topic?: unknown } | null)?.topic === "many_locations";
     await sendRequestNotification({
-      subject: manyLocations ? "New request: set up Multi-Link for many locations" : "New Tap Rater contact request",
+      subject: bulkOrder ? "New Tap Rater bulk order request" : manyLocations ? "New request: set up Multi-Link for many locations" : "New Tap Rater contact request",
       rows: {
         Name: parsed.data.name,
         Email: parsed.data.email,

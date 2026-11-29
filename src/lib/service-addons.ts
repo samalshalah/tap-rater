@@ -18,7 +18,7 @@ export const hostedMultiLinkServiceAddon: ServiceAddon = {
   monthlyPriceCents: 999,
   requiresAccount: true,
   requiresHostedPage: true,
-  maxLinks: 10,
+  maxLinks: 20,
   active: true
 };
 

@@ -18,3 +18,6 @@
 @media(max-width:1023px){.showcase{grid-template-columns:1.3fr 1fr}.featuredCopy{padding:24px}.featuredCopy .headline{font-size:29px}.businessCard .cardTitle{font-size:13px;padding:15px}}
 @media(max-width:767px){.showcase{grid-template-columns:1fr;min-height:0}.featured{min-height:390px}.featuredCopy{padding:24px 22px}.featuredCopy .headline{font-size:29px}.businessGrid{gap:12px;grid-auto-rows:185px}.businessCard{min-height:185px}.businessCard .cardTitle{font-size:13px;padding:14px;gap:6px}}
 @media(prefers-reduced-motion:reduce){.showcase *{transition:none!important;transform:none!important}}
+
+.compact { min-height:320px; } .compact .featured { min-height:320px; } .compact .businessCard { min-height:150px; }
+@media(max-width:767px) { .compact .featured { min-height:240px; } .compact .businessGrid { grid-auto-rows:130px; } .compact .businessCard { min-height:130px; } }

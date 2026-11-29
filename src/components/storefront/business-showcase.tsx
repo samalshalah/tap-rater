@@ -11,11 +11,11 @@ export type BusinessScene = {
   image: { src: string; alt: string };
 };
 
-export function BusinessShowcase({ scenes }: { scenes: BusinessScene[] }) {
+export function BusinessShowcase({ scenes, compact = false }: { scenes: BusinessScene[]; compact?: boolean }) {
   const [featured, ...others] = scenes;
   if (!featured) return null;
 
-  return <div className={styles.showcase} data-home-business-cards>
+  return <div className={`${styles.showcase} ${compact ? styles.compact : ""}`} data-home-business-cards>
     <article className={styles.featured}>
       <ResponsiveUpload src={featured.image.src} alt={featured.image.alt}
         sizes="(max-width: 767px) 100vw, 60vw" fallbackWidth={1200}

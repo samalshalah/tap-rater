@@ -74,7 +74,7 @@ describe("catalog architecture", () => {
       requiresSubscription: true,
       accountRequired: true,
       hasQr: true,
-      maxLinks: 10,
+      maxLinks: 20,
       supportsReorderableLinks: true,
       supportsLinkVisibility: true,
       landingPageUrlPattern: "https://taprater.com/p/{code}",
@@ -138,7 +138,7 @@ describe("catalog architecture", () => {
           assetSet: {
             multiLinkAngledImageUrl: "/uploads/products/hosted-multilink.png",
             multiLinkFrontTemplateUrl: "/uploads/templates/hosted-multilink-front.png",
-            landingPagePreviewConfig: { maxLinks: 10 }
+            landingPagePreviewConfig: { maxLinks: 20 }
           }
         },
         [hostedMultiLinkProductOption]
