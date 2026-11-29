@@ -1,0 +1,134 @@
+import { z } from 'zod';
+import { directoryDefinitions } from './directory-catalog';
+import { liveDb, LiveReviewError } from './google-business/live-reviews';
+import type { ReviewActor } from './review-workspaces';
+
+/**
+ * Listing scanner. Two Google searches per location (phone number, then name + city) through DataForSEO,
+ * then each result is matched to a known directory by its web address and compared with the location's
+ * name and phone. It only reads search results: nothing is submitted to any directory.
+ * "Not found" means not found in Google's results, which is a strong hint, not proof, that a listing is missing.
+ */
+
+// Directories whose listing pages Google indexes, keyed by catalog id. Apps, car GPS, voice assistants and
+// data aggregators have no public listing pages, so search can't check them.
+export const scanDomains: Record<string, readonly string[]> = {
+  'yelp': ['yelp.com'], 'facebook': ['facebook.com'], 'bbb': ['bbb.org'], 'yp-com': ['yellowpages.com'],
+  'superpages': ['superpages.com'], 'dexknows': ['dexknows.com'], 'mapquest': ['mapquest.com'], 'foursquare': ['foursquare.com'],
+  'tripadvisor': ['tripadvisor.com'], 'nextdoor': ['nextdoor.com'], 'merchantcircle': ['merchantcircle.com'], 'hotfrog': ['hotfrog.com'],
+  'brownbook-net': ['brownbook.net'], 'chamberofcommerce-com': ['chamberofcommerce.com'], 'citysquares': ['citysquares.com'],
+  'cylex': ['cylex.us.com', 'cylex-usa.com'], 'ezlocal': ['ezlocal.com'], 'elocal': ['elocal.com'], 'n49': ['n49.com'],
+  'showmelocal': ['showmelocal.com'], 'golocal247': ['golocal247.com'], 'ibegin': ['ibegin.com'], 'tupalo': ['tupalo.net', 'tupalo.com'],
+  'opendi': ['opendi.us'], 'find-open': ['find-open.com'], 'uscity-net': ['uscity.net'], 'yellowpagesdirectory': ['yellowpagesdirectory.com'],
+  'ziplocalonline': ['ziplocal.com'], 'hours-com': ['hours.com'], 'doordash': ['doordash.com'], 'uber-eats': ['ubereats.com'],
+  'postmates': ['postmates.com'], 'instacart': ['instacart.com'], 'instagram': ['instagram.com'], 'tiktok': ['tiktok.com'],
+  'apple-maps': ['maps.apple.com'], 'waze': ['waze.com'], 'yahoo': ['local.yahoo.com'], 'my-local-services': ['mylocalservices.com'],
+  'dun-bradstreet': ['dnb.com'], '8coupons': ['8coupons.com'], 'tellows': ['tellows.com'],
+};
+export const scannableDirectories = directoryDefinitions.filter((d) => scanDomains[d.id]);
+
+export type SearchItem = { url: string; title: string; description: string };
+export type ListingFinding = { directory: string; url: string; title: string; status: 'listed' | 'needs_update'; phone: string; note: string };
+export type ScanLocation = { business_name: string; address: string | null; phone: string | null };
+
+export const phoneDigits = (value: string | null | undefined) => { const d = (value || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
+export const formatPhone = (digits: string) => digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : digits;
+const phonesIn = (text: string) => [...text.matchAll(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g)].map((m) => phoneDigits(m[0])).filter(Boolean);
+const stop = new Set(['the', 'and', 'of', 'llc', 'inc', 'co', 'company', 'a', 'an', 'at', 'in', 'dds', 'pc', 'pllc']);
+const words = (text: string) => text.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w.length > 1 && !stop.has(w));
+
+/** True when most of the business name's words appear in the text (handles "Bingo Tires & Auto Services" vs "Bingo Tires and Auto"). */
+export function nameMatches(name: string, text: string) {
+  const wanted = words(name); if (!wanted.length) return false;
+  const have = new Set(words(text));
+  return wanted.filter((w) => have.has(w)).length / wanted.length >= 0.6;
+}
+
+/** City and state from a Google-style address: "400 Emmet St N, Charlottesville, VA 22903, USA". */
+export function cityState(address: string | null) {
+  const parts = (address || '').split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.at(-1)?.toUpperCase() === 'USA' || parts.at(-1)?.toUpperCase() === 'UNITED STATES') parts.pop();
+  if (parts.length < 2) return '';
+  const state = parts.at(-1)!.split(/\s+/)[0];
+  return `${parts.at(-2)} ${state}`.trim();
+}
+
+function domainOf(url: string) { try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } }
+function directoryFor(url: string) {
+  const host = domainOf(url);
+  return scannableDirectories.find((d) => scanDomains[d.id].some((domain) => host === domain || host.endsWith('.' + domain)));
+}
+
+/** First matching result per directory, kept only when it is clearly this business (name or phone). */
+export function matchListings(items: SearchItem[], location: ScanLocation): ListingFinding[] {
+  const ownPhone = phoneDigits(location.phone), seen = new Map<string, ListingFinding>();
+  for (const item of items) {
+    const directory = directoryFor(item.url); if (!directory || seen.has(directory.name)) continue;
+    const text = `${item.title} ${item.description}`, phones = phonesIn(text);
+    const phoneMatch = Boolean(ownPhone) && phones.includes(ownPhone), named = nameMatches(location.business_name, text);
+    if (!phoneMatch && !named) continue;
+    const otherPhone = ownPhone ? phones.find((p) => p !== ownPhone) : undefined;
+    const wrongPhone = Boolean(otherPhone) && !phoneMatch;
+    seen.set(directory.name, {
+      directory: directory.name, url: item.url.slice(0, 2048), title: item.title.slice(0, 200),
+      status: wrongPhone ? 'needs_update' : 'listed', phone: formatPhone(phoneMatch ? ownPhone : otherPhone || ''),
+      note: wrongPhone ? `Scan: this listing shows ${formatPhone(otherPhone!)}, but your phone is ${formatPhone(ownPhone)}.` : '',
+    });
+  }
+  return [...seen.values()];
+}
+
+const searchResponse = z.object({
+  status_code: z.number(),
+  tasks: z.array(z.object({ status_code: z.number(), cost: z.number().nonnegative().optional(), result: z.array(z.object({ items: z.array(z.object({ type: z.string(), url: z.string().nullable().optional(), title: z.string().nullable().optional(), description: z.string().nullable().optional() }).passthrough()).nullable().optional() })).nullable().optional() })).nullable(),
+});
+
+/** One Google search (US, English, top 50 results) through DataForSEO's live organic endpoint. */
+export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env) {
+  if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) throw new LiveReviewError("The listing scanner isn't configured yet.", 503);
+  const response = await fetcher('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', {
+    method: 'POST', cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(30000),
+    headers: { Authorization: `Basic ${Buffer.from(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`).toString('base64')}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify([{ keyword, location_code: 2840, language_code: 'en', device: 'desktop', depth: 50 }]),
+  });
+  if (!response.ok) throw new LiveReviewError("The listing scan couldn't reach the search provider. Try again later.", 502);
+  const parsed = searchResponse.safeParse(await response.json());
+  const task = parsed.success ? parsed.data.tasks?.[0] : undefined;
+  if (!parsed.success || parsed.data.status_code !== 20000 || !task || task.status_code !== 20000) throw new LiveReviewError("The search provider didn't return results. Try again later.", 502);
+  const items: SearchItem[] = (task.result?.[0]?.items || []).filter((i) => i.type === 'organic' && i.url).map((i) => ({ url: i.url!, title: i.title || '', description: i.description || '' }));
+  return { items, costMicroUsd: Math.ceil((task.cost || 0) * 1e6) };
+}
+
+export const scanCooldownHours = 20;
+
+/** Scan one location's listings and save what was found. At most one scan per location every 20 hours. */
+export async function scanListings(actor: ReviewActor, businessId: string, sql = liveDb(), fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env) {
+  const email = actor.kind === 'customer' ? actor.email.trim().toLowerCase() : '';
+  const [location] = await sql`SELECT b.id,b.customer_id,b.business_name,b.address,b.phone FROM businesses b JOIN customers c ON c.id=b.customer_id
+    WHERE b.id=${businessId} AND c.account_status='active' AND b.status IS DISTINCT FROM 'marketing_removed' AND (${actor.kind === 'admin'} OR lower(c.email)=${email})`;
+  if (!location) throw new LiveReviewError('Location unavailable.', 404);
+  const [recent] = await sql`SELECT created_at FROM local_listing_scans WHERE business_id=${businessId} AND created_at>now()-${scanCooldownHours}*interval '1 hour' ORDER BY created_at DESC LIMIT 1`;
+  if (recent) throw new LiveReviewError('This location was scanned in the last day. Results update once a day.', 429);
+  const name = String(location.business_name || '').trim(), phone = phoneDigits(location.phone as string | null);
+  if (!name) throw new LiveReviewError('Add the business name before scanning.', 400);
+  const queries = [...(phone ? [`"${formatPhone(phone)}"`] : []), `"${name.replace(/"/g, '')}" ${cityState(location.address as string | null)}`.trim()];
+  let cost = 0; const items: SearchItem[] = [];
+  for (const query of queries) { const result = await searchGoogle(query, fetcher, env); cost += result.costMicroUsd; items.push(...result.items); }
+  const findings = matchListings(items, { business_name: name, address: location.address as string | null, phone: location.phone as string | null });
+  const foundNames = new Set(findings.map((f) => f.directory));
+  const notFound = scannableDirectories.filter((d) => !foundNames.has(d.name)).map((d) => d.name);
+  for (const f of findings) {
+    // Fill rows nobody has checked by hand; refresh rows an earlier scan filled. Manual checks are never overwritten.
+    await sql`INSERT INTO local_directory_listings (business_id,customer_id,directory,status,listing_url,listed_name,listed_address,listed_phone,notes,listed_website,checked_at,found_by_scan_at)
+      VALUES (${businessId},${location.customer_id},${f.directory},${f.status},${f.url},${f.title},'',${f.phone},${f.note},'',now(),now())
+      ON CONFLICT (business_id,directory) DO UPDATE SET status=EXCLUDED.status,listing_url=EXCLUDED.listing_url,listed_name=EXCLUDED.listed_name,
+        listed_phone=EXCLUDED.listed_phone,notes=EXCLUDED.notes,checked_at=now(),found_by_scan_at=now(),correction_state='draft',approved_profile_version=NULL,
+        version=local_directory_listings.version+1,updated_at=now()
+      WHERE local_directory_listings.customer_id=EXCLUDED.customer_id AND (local_directory_listings.found_by_scan_at IS NOT NULL OR local_directory_listings.status='not_checked')`;
+  }
+  const needsUpdate = findings.filter((f) => f.status === 'needs_update').length;
+  const [saved] = await sql`INSERT INTO local_listing_scans (business_id,found,needs_update,not_found,cost_microusd,results)
+    VALUES (${businessId},${findings.length},${needsUpdate},${notFound.length},${cost},${JSON.stringify(findings)}::jsonb)
+    RETURNING created_at`;
+  return { scannedAt: new Date(saved.created_at as string).toISOString(), found: findings.length, needsUpdate, notFound, checked: scannableDirectories.length, costMicroUsd: cost };
+}

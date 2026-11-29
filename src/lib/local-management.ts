@@ -10,6 +10,7 @@ export const publicUrl = text(2048).refine(value => {
 }, 'Use a public http or https URL.');
 export const listingStatuses = ['not_checked','listed','needs_update','missing','unavailable'] as const;
 export const localMutation = z.discriminatedUnion('action', [
+  z.object({action:z.literal('scanListings'),businessId:z.string().uuid()}).strict(),
   z.object({action:z.literal('setServicePaused'),businessId:z.string().uuid(),paused:z.boolean(),version:z.number().int().positive()}).strict(),
   z.object({action:z.literal('deleteLocation'),businessId:z.string().uuid(),version:z.number().int().positive()}).strict(),
   z.object({ action:z.literal('createLocation'), customerId:z.string().uuid().optional(), name:text(200).min(1), address:text(1000), phone:text(80), website:publicUrl }).strict(),
@@ -39,16 +40,19 @@ export async function localSnapshot(actor:ReviewActor, sql=liveDb(), preview=fal
    ORDER BY c.email,b.business_name,b.address,b.id`;
   const listingsQuery = businessOptimizationEnabled||preview ? sql`SELECT d.* FROM local_directory_listings d JOIN businesses b ON b.id=d.business_id JOIN customers c ON c.id=b.customer_id
     WHERE b.status IS DISTINCT FROM 'marketing_removed' AND d.customer_id=b.customer_id AND c.account_status='active' AND (${actor.kind==='admin'} OR lower(c.email)=${email(actor)}) ORDER BY d.directory` : [];
+  const scansQuery = businessOptimizationEnabled||preview ? sql`SELECT DISTINCT ON (s.business_id) s.business_id,s.created_at,s.found,s.needs_update,s.not_found FROM local_listing_scans s JOIN businesses b ON b.id=s.business_id JOIN customers c ON c.id=b.customer_id
+    WHERE c.account_status='active' AND (${actor.kind==='admin'} OR lower(c.email)=${email(actor)}) ORDER BY s.business_id,s.created_at DESC` : [];
   const customersQuery = actor.kind==='admin' ? sql`SELECT id,email FROM customers WHERE account_status='active' ORDER BY email` : [];
   const licensesQuery=actor.kind==='customer'?sql`SELECT a.location_limit,a.unlimited_locations,CASE WHEN p.customer_id IS NOT NULL THEN (SELECT count(*)::int FROM reviews_period_assignments r WHERE r.customer_id=c.id AND r.subscription_id=p.subscription_id AND r.period_start=p.period_start) ELSE (SELECT count(*)::int FROM marketing_location_access m WHERE m.customer_id=c.id AND m.enabled) END AS used,p.period_end AS reserved_until,(p.customer_id IS NOT NULL) AS period_locked FROM customers c JOIN customer_marketing_access a ON a.customer_id=c.id LEFT JOIN reviews_period_licences p ON p.customer_id=c.id WHERE lower(c.email)=${email(actor)} AND a.status IN ('active','testing') AND (a.expires_at IS NULL OR a.expires_at>now())`:[];
   // Independent reads share one network wait; authorization remains in each query.
-  const [locations,listings,customers,licenseRows]=await Promise.all([locationsQuery,listingsQuery,customersQuery,licensesQuery]);
+  const [locations,listings,customers,licenseRows,listingScans]=await Promise.all([locationsQuery,listingsQuery,customersQuery,licensesQuery,scansQuery]);
   const licenses=actor.kind==='customer'?licenseRows[0]:null;
-  return {locations,listings,customers,licenses};
+  return {locations,listings,customers,licenses,listingScans};
 }
 
 export async function mutateLocal(actor:ReviewActor, input:unknown, sql=liveDb()) {
   const v=localMutation.parse(input);
+  if(v.action==='scanListings')throw new LiveReviewError('Use the listing scan action.',400);
   if(v.action==='setServicePaused') {
     if(actor.kind!=='customer')throw new LiveReviewError('Service pause is managed by the customer.',403);
     const rows=await sql`SELECT * FROM set_review_service_paused(${email(actor)},${v.businessId}::uuid,${v.paused},${v.version})`;
@@ -108,7 +112,7 @@ export async function mutateLocal(actor:ReviewActor, input:unknown, sql=liveDb()
     WHERE b.id=${v.businessId} AND c.account_status='active' AND (${actor.kind==='admin'} OR lower(c.email)=${email(actor)})
     AND (${v.version===0} OR EXISTS (SELECT 1 FROM local_directory_listings d WHERE d.business_id=b.id AND d.directory=${v.directory} AND d.version=${v.version}))
     ON CONFLICT (business_id,directory) DO UPDATE SET status=EXCLUDED.status,listing_url=EXCLUDED.listing_url,
-    listed_name=EXCLUDED.listed_name,listed_address=EXCLUDED.listed_address,listed_phone=EXCLUDED.listed_phone,notes=EXCLUDED.notes,listed_website=EXCLUDED.listed_website,checked_at=EXCLUDED.checked_at,correction_state='draft',approved_profile_version=NULL,
+    listed_name=EXCLUDED.listed_name,listed_address=EXCLUDED.listed_address,listed_phone=EXCLUDED.listed_phone,notes=EXCLUDED.notes,listed_website=EXCLUDED.listed_website,checked_at=EXCLUDED.checked_at,found_by_scan_at=NULL,correction_state='draft',approved_profile_version=NULL,
     version=local_directory_listings.version+1,updated_at=now()
     WHERE local_directory_listings.version=${v.version} AND local_directory_listings.customer_id=EXCLUDED.customer_id RETURNING id`;
   if(!rows.length)throw new LiveReviewError('Location unavailable or this listing changed. Reload before saving.',409);

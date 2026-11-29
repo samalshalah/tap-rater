@@ -1,0 +1,71 @@
+import { describe, expect, it, vi } from "vitest";
+import { cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle } from "@/lib/listing-scan";
+
+const bingo = { business_name: "Bingo Tires & Auto Services", address: "1330 Old Bridge Rd, Woodbridge, VA 22192, USA", phone: "+1 703-555-0142" };
+
+describe("listing scanner matching", () => {
+  it("reads phones, city and state, and loose name matches", () => {
+    expect(phoneDigits("+1 (703) 555-0142")).toBe("7035550142");
+    expect(phoneDigits("555-0142")).toBe("");
+    expect(cityState(bingo.address)).toBe("Woodbridge VA");
+    expect(cityState("Somewhere")).toBe("");
+    expect(nameMatches("Bingo Tires & Auto Services", "Bingo Tires and Auto - Woodbridge, VA")).toBe(true);
+    expect(nameMatches("Bingo Tires & Auto Services", "Jiffy Lube Multicare Woodbridge")).toBe(false);
+  });
+
+  it("keeps one result per directory, only when it is clearly this business", () => {
+    const found = matchListings([
+      { url: "https://www.yelp.com/biz/bingo-tires-woodbridge", title: "Bingo Tires & Auto Services - Woodbridge, VA - Yelp", description: "Call (703) 555-0142" },
+      { url: "https://www.yelp.com/biz/bingo-tires-other", title: "Bingo Tires & Auto Services", description: "second Yelp hit is ignored" },
+      { url: "https://www.yellowpages.com/woodbridge-va/mip/bingo-tires", title: "Bingo Tires & Auto Services", description: "Phone: 703-555-9999" },
+      { url: "https://www.bbb.org/us/va/woodbridge/profile/jiffy-lube", title: "Jiffy Lube Multicare", description: "(703) 555-7777" },
+      { url: "https://example.com/bingo-tires", title: "Bingo Tires & Auto Services", description: "not a known directory" },
+    ], bingo);
+    expect(found.map((f) => [f.directory, f.status])).toEqual([["Yelp", "listed"], ["YP.com", "needs_update"]]);
+    const yp = found.find((f) => f.status === "needs_update")!;
+    expect(yp.phone).toBe("(703) 555-9999");
+    expect(yp.note).toContain("(703) 555-0142");
+  });
+});
+
+describe("listing scan run", () => {
+  const ok = (items: object[], cost = 0.002) => Response.json({ status_code: 20000, tasks: [{ status_code: 20000, cost, result: [{ items }] }] });
+  const env = { DATAFORSEO_LOGIN: "login", DATAFORSEO_PASSWORD: "secret" };
+
+  it("searches Google through DataForSEO and keeps organic results only", async () => {
+    const fetcher = vi.fn().mockResolvedValue(ok([{ type: "organic", url: "https://www.yelp.com/biz/x", title: "X", description: "" }, { type: "local_pack", url: "https://maps.google.com", title: "pack" }]));
+    const result = await searchGoogle('"(703) 555-0142"', fetcher as never, env);
+    expect(result.items).toHaveLength(1);
+    expect(result.costMicroUsd).toBe(2000);
+    const [url, init] = fetcher.mock.calls[0];
+    expect(url).toContain("/serp/google/organic/live/advanced");
+    expect(JSON.parse(init.body)[0]).toMatchObject({ keyword: '"(703) 555-0142"', location_code: 2840, depth: 50 });
+    await expect(searchGoogle("x", fetcher as never, {})).rejects.toThrow(/isn't configured/);
+  });
+
+  it("refuses a second scan within a day and never touches other customers' locations", async () => {
+    const sql = vi.fn().mockResolvedValueOnce([]);
+    await expect(scanListings({ kind: "customer", email: "owner@example.com" }, "b1", sql as never, vi.fn() as never, env)).rejects.toThrow(/unavailable/);
+    const again = vi.fn().mockResolvedValueOnce([{ id: "b1", customer_id: "c1", ...bingo }]).mockResolvedValueOnce([{ created_at: new Date().toISOString() }]);
+    await expect(scanListings({ kind: "customer", email: "owner@example.com" }, "b1", again as never, vi.fn() as never, env)).rejects.toThrow(/last day/);
+  });
+
+  it("saves findings without overwriting manual checks, and records the scan", async () => {
+    const sql = vi.fn()
+      .mockResolvedValueOnce([{ id: "b1", customer_id: "c1", ...bingo }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([{ created_at: "2026-11-28T22:00:00Z" }]);
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(ok([{ type: "organic", url: "https://www.yelp.com/biz/bingo", title: "Bingo Tires & Auto Services - Yelp", description: "(703) 555-0142" }]))
+      .mockResolvedValueOnce(ok([]));
+    const result = await scanListings({ kind: "customer", email: "owner@example.com" }, "b1", sql as never, fetcher as never, env);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(fetcher.mock.calls[1][1].body)[0].keyword).toBe('"Bingo Tires & Auto Services" Woodbridge VA');
+    expect(result).toMatchObject({ found: 1, needsUpdate: 0, costMicroUsd: 4000, checked: scannableDirectories.length });
+    expect(result.notFound).toHaveLength(scannableDirectories.length - 1);
+    const upsert = sql.mock.calls[2][0].join("?");
+    expect(upsert).toContain("ON CONFLICT (business_id,directory)");
+    expect(upsert).toContain("found_by_scan_at IS NOT NULL OR local_directory_listings.status='not_checked'");
+    expect(sql.mock.calls[3][0].join("?")).toContain("INSERT INTO local_listing_scans");
+  });
+});

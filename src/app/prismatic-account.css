@@ -325,3 +325,6 @@ div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content :is(.tr-profile-suggestion-detail,.tr-profile-draft-preview)>footer small{font-size:12px!important;color:#4b536f!important}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-detail>p{font-size:13px!important;color:#047857!important;padding:8px 16px!important}
 @media(min-width:1001px){div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-profile-suggestion-grid{grid-template-columns:300px minmax(0,1fr)!important}}
+/* Listings: scan row under each location profile. */
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-listing-scan{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid #eef0f6;font-size:13px;color:#4b536f}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-listing-scan strong{color:#090e36}
