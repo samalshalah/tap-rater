@@ -10,8 +10,8 @@ import {DirectoryProfileDialog} from './directory-profile-dialog';
 import {DirectoryCheckDialog} from './directory-check-dialog';
 import {DirectoryDetailDialog} from './directory-detail-dialog';
 type ScanSummary={business_id:string;created_at:string;found:number;needs_update:number;not_found:number};
-type ScanResult={found:number;needsUpdate:number;notFound:string[];checked:number};
-const scanNotice=(r:unknown)=>{const s=r as ScanResult;return `Scan done: ${s.found} found${s.needsUpdate?`, ${s.needsUpdate} need updates`:''}, ${s.notFound.length} of ${s.checked} directories not found in Google results.`;};
+type ScanResult={found:number;needsUpdate:number;notFound:string[];checked:number;searchResults?:number};
+const scanNotice=(r:unknown)=>{const s=r as ScanResult;return `Scan done: ${s.found} found${s.needsUpdate?`, ${s.needsUpdate} need updates`:''}, ${s.notFound.length} of ${s.checked} directories not found${typeof s.searchResults==='number'?` in ${s.searchResults} Google results`:' in Google results'}.`;};
 export function DirectoryManager({locations,records,scans=[],save,busy}:{locations:DirectoryLocation[];records:DirectoryRecord[];scans?:ScanSummary[];save:(body:unknown,notice?:string|((result:unknown)=>string))=>Promise<unknown>;busy:boolean}){
  const [tab,setTab]=useState<'listings'|'corrections'|'duplicates'>('listings'),[detail,setDetail]=useState<DirectoryRecord&{location:DirectoryLocation}|null>(null);
  const [filter,setFilter]=useState(''),[query,setQuery]=useState(''),[edit,setEdit]=useState<Edit|null>(null),[profile,setProfile]=useState<DirectoryLocation|null>(null);

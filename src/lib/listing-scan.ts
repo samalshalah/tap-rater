@@ -104,7 +104,9 @@ export const scanCooldownHours = 20;
 /** Scan one location's listings and save what was found. At most one scan per location every 20 hours. */
 export async function scanListings(actor: ReviewActor, businessId: string, sql = liveDb(), fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env) {
   const email = actor.kind === 'customer' ? actor.email.trim().toLowerCase() : '';
-  const [location] = await sql`SELECT b.id,b.customer_id,b.business_name,b.address,b.phone FROM businesses b JOIN customers c ON c.id=b.customer_id
+  const [location] = await sql`SELECT b.id,b.customer_id,b.business_name,b.address,
+      coalesce(nullif(b.phone,''),(SELECT p.observed->>'phone' FROM google_profile_drafts p WHERE p.business_id=b.id ORDER BY p.synced_at DESC NULLS LAST LIMIT 1),'') AS phone
+    FROM businesses b JOIN customers c ON c.id=b.customer_id
     WHERE b.id=${businessId} AND c.account_status='active' AND b.status IS DISTINCT FROM 'marketing_removed' AND (${actor.kind === 'admin'} OR lower(c.email)=${email})`;
   if (!location) throw new LiveReviewError('Location unavailable.', 404);
   const [recent] = await sql`SELECT created_at FROM local_listing_scans WHERE business_id=${businessId} AND created_at>now()-${scanCooldownHours}*interval '1 hour' ORDER BY created_at DESC LIMIT 1`;
@@ -112,8 +114,11 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
   const name = String(location.business_name || '').trim(), phone = phoneDigits(location.phone as string | null);
   if (!name) throw new LiveReviewError('Add the business name before scanning.', 400);
   const queries = [...(phone ? [`"${formatPhone(phone)}"`] : []), `"${name.replace(/"/g, '')}" ${cityState(location.address as string | null)}`.trim()];
-  let cost = 0; const items: SearchItem[] = [];
-  for (const query of queries) { const result = await searchGoogle(query, fetcher, env); cost += result.costMicroUsd; items.push(...result.items); }
+  let cost = 0; const items: SearchItem[] = [], searches: { query: string; results: number; sites: string[] }[] = [];
+  for (const query of queries) {
+    const result = await searchGoogle(query, fetcher, env); cost += result.costMicroUsd; items.push(...result.items);
+    searches.push({ query, results: result.items.length, sites: [...new Set(result.items.map((i) => domainOf(i.url)).filter(Boolean))].slice(0, 25) });
+  }
   const findings = matchListings(items, { business_name: name, address: location.address as string | null, phone: location.phone as string | null });
   const foundNames = new Set(findings.map((f) => f.directory));
   const notFound = scannableDirectories.filter((d) => !foundNames.has(d.name)).map((d) => d.name);
@@ -128,7 +133,7 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
   }
   const needsUpdate = findings.filter((f) => f.status === 'needs_update').length;
   const [saved] = await sql`INSERT INTO local_listing_scans (business_id,found,needs_update,not_found,cost_microusd,results)
-    VALUES (${businessId},${findings.length},${needsUpdate},${notFound.length},${cost},${JSON.stringify(findings)}::jsonb)
+    VALUES (${businessId},${findings.length},${needsUpdate},${notFound.length},${cost},${JSON.stringify([...findings, { searches }])}::jsonb)
     RETURNING created_at`;
-  return { scannedAt: new Date(saved.created_at as string).toISOString(), found: findings.length, needsUpdate, notFound, checked: scannableDirectories.length, costMicroUsd: cost };
+  return { scannedAt: new Date(saved.created_at as string).toISOString(), found: findings.length, needsUpdate, notFound, checked: scannableDirectories.length, costMicroUsd: cost, searchResults: searches.reduce((n, s) => n + s.results, 0) };
 }
