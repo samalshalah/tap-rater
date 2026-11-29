@@ -15,7 +15,7 @@ export function useHeatmapWorkspace({businessId,admin=false}:{businessId:string;
  const [scanId,setScanId]=useState('');
  const changeScan=useCallback((id:string)=>{setQuote(null);setScanId(id);setPoint(null);},[]);
  const canvasRef=useRef<HTMLDivElement>(null),[viewport,setViewport]=useState({width:1000,height:500});
- const [distanceUnit,setDistanceUnit]=useState<DistanceUnit>('km');
+ const [distanceUnit,setDistanceUnit]=useState<DistanceUnit>('mi');
  const distance=(km:number)=>formatHeatmapDistance(km,distanceUnit);
  const [view,setView]=useState<'heatmap'|'competitors'|'keywords'>('heatmap');
  const [pointOpen,setPointOpen]=useState(false);

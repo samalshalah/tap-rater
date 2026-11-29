@@ -1,11 +1,27 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { ReviewActor } from "../review-workspaces";
+import { GoogleBusinessError } from "./client";
+import { reviewPollMinutes } from "./review-poll";
 import { livePublishingEnabled, liveDb, LiveReviewError, ReviewAiWaitError, actorEmail, reviewStars, clientFor, authorizedLink } from "./live-review-core";
 
 const reviewFilterKeys=['all','tasks','unanswered','processing','queued','drafts','approved','attention','replied','spam'] as const;
 type ReviewFilterKey=typeof reviewFilterKeys[number];
 function safeReviewFilter(value:string|undefined):ReviewFilterKey{if(value==='queued')return 'processing';return reviewFilterKeys.includes(value as ReviewFilterKey)?value as ReviewFilterKey:'all';}
+
+/** Customer-friendly sync error that keeps the cause, e.g. "... (Google quota 429)." Admin alerts read the status from it. */
+export function reviewSyncErrorMessage(error: unknown) {
+  if (!(error instanceof GoogleBusinessError)) return "Sync failed. Reconnect Google or check API access and quota.";
+  const reason = {
+    quota: "Google is limiting requests for now. Tap Rater retries automatically.",
+    reconnect: "Google sign-in expired. Reconnect Google.",
+    access_denied: "Google denied access. Check that this Google account still manages the location.",
+    not_found: "Google could not find this location. Reconnect Google.",
+    unavailable: "Google was temporarily unavailable. Tap Rater retries automatically.",
+    invalid_response: "Google returned an unexpected response. Tap Rater retries automatically."
+  }[error.code];
+  return `Sync failed. ${reason} (Google ${error.code} ${error.status})`;
+}
 
 export async function listLiveWorkspaces(actor:ReviewActor,sql=liveDb(),locationIds:string[]|null=null,filterValue='all') {
  const filter=safeReviewFilter(filterValue);
@@ -28,6 +44,7 @@ export async function listLiveWorkspaces(actor:ReviewActor,sql=liveDb(),location
    WHEN coalesce(r.data->'reviewReply'->>'comment','')<>'' OR r.publish_state='published' THEN 'replied'
    WHEN r.publish_state IN ('publishing','uncertain') THEN 'processing'
    WHEN r.publish_state='idle' AND r.scheduled_at IS NOT NULL THEN 'processing'
+   WHEN r.google_edited_at IS NOT NULL AND r.publish_state='idle' THEN 'edited'
    WHEN r.publish_state='idle' AND r.scheduled_at IS NULL AND r.draft<>'' AND r.approved_version=r.version THEN 'approved'
    WHEN r.publish_state='idle' AND r.scheduled_at IS NULL AND r.draft<>'' AND r.approved_version IS DISTINCT FROM r.version THEN 'drafts'
    WHEN r.publish_state='idle' AND r.draft='' AND r.scheduled_at IS NULL AND NOT r.auto_schedule_cancelled AND l.enabled AND l.ai_consent AND g.owner IS NOT NULL AND (r.old_reply_requested_at IS NOT NULL OR r.auto_attempt_at IS NOT NULL OR (l.auto_enabled AND ((r.data->>'starRating'='FOUR' AND l.auto_four) OR (r.data->>'starRating'='FIVE' AND l.auto_five)) AND nullif(r.data->>'createTime','')::timestamptz>coalesce(l.consent_at,now()-interval '1 day'))) THEN 'processing'
@@ -46,11 +63,12 @@ export async function listLiveWorkspaces(actor:ReviewActor,sql=liveDb(),location
  FROM unnest(${links.map(link=>link.business_id)}::uuid[]) AS locations(business_id)
  CROSS JOIN LATERAL (
   SELECT * FROM (
-   SELECT r.id,r.data,r.draft,r.version,r.publish_state,r.attempted_at,r.approved_version,r.suspected_spam,r.scheduled_at,r.policy_check,r.old_reply_requested_at,r.auto_attempt_at,r.auto_schedule_cancelled,r.draft_generated_at,coalesce(r.old_reply_requested_at>timestamptz '2026-11-07T16:45:00.000Z' OR nullif(r.data->>'createTime','')::timestamptz>greatest(timestamptz '2026-11-07T16:45:00.000Z',coalesce(l.initial_import_completed_at,l.consent_at,timestamptz '2026-11-07T16:45:00.000Z')),false) AS current_task,
+   SELECT r.id,r.data,r.draft,r.version,r.publish_state,r.attempted_at,r.approved_version,r.suspected_spam,r.scheduled_at,r.policy_check,r.old_reply_requested_at,r.auto_attempt_at,r.auto_schedule_cancelled,r.draft_generated_at,r.google_edited_at,coalesce(r.old_reply_requested_at>timestamptz '2026-11-07T16:45:00.000Z' OR nullif(r.data->>'createTime','')::timestamptz>greatest(timestamptz '2026-11-07T16:45:00.000Z',coalesce(l.initial_import_completed_at,l.consent_at,timestamptz '2026-11-07T16:45:00.000Z')),false) AS current_task,
     CASE WHEN suspected_spam THEN 'spam'
      WHEN coalesce(data->'reviewReply'->>'comment','')<>'' OR publish_state='published' THEN 'replied'
      WHEN publish_state IN ('publishing','uncertain') THEN 'processing'
      WHEN publish_state='idle' AND scheduled_at IS NOT NULL THEN 'processing'
+     WHEN google_edited_at IS NOT NULL AND publish_state='idle' THEN 'edited'
      WHEN publish_state='idle' AND scheduled_at IS NULL AND draft<>'' AND approved_version=version THEN 'approved'
      WHEN publish_state='idle' AND scheduled_at IS NULL AND draft<>'' AND approved_version IS DISTINCT FROM version THEN 'drafts'
      WHEN publish_state='idle' AND draft='' AND scheduled_at IS NULL AND NOT auto_schedule_cancelled AND EXISTS(SELECT 1 FROM google_review_links l LEFT JOIN google_business_connections g ON g.owner=l.owner AND g.google_subject=l.google_subject WHERE l.business_id=r.business_id AND l.enabled AND l.ai_consent AND g.owner IS NOT NULL AND (old_reply_requested_at IS NOT NULL OR auto_attempt_at IS NOT NULL OR (l.auto_enabled AND ((data->>'starRating'='FOUR' AND l.auto_four) OR (data->>'starRating'='FIVE' AND l.auto_five)) AND nullif(data->>'createTime','')::timestamptz>coalesce(l.consent_at,now()-interval '1 day')))) THEN 'processing'
@@ -76,11 +94,12 @@ export async function liveReviewPage(actor:ReviewActor,businessId:string,offset:
  const filter=safeReviewFilter(filterValue);
  await authorizedLink(actor,businessId,sql);
  const rows=await sql`SELECT * FROM (
-  SELECT r.id,r.data,r.draft,r.version,r.publish_state,r.attempted_at,r.approved_version,r.suspected_spam,r.scheduled_at,r.policy_check,r.old_reply_requested_at,r.auto_attempt_at,r.auto_schedule_cancelled,r.draft_generated_at,coalesce(r.old_reply_requested_at>timestamptz '2026-11-07T16:45:00.000Z' OR nullif(r.data->>'createTime','')::timestamptz>greatest(timestamptz '2026-11-07T16:45:00.000Z',coalesce(l.initial_import_completed_at,l.consent_at,timestamptz '2026-11-07T16:45:00.000Z')),false) AS current_task,
+  SELECT r.id,r.data,r.draft,r.version,r.publish_state,r.attempted_at,r.approved_version,r.suspected_spam,r.scheduled_at,r.policy_check,r.old_reply_requested_at,r.auto_attempt_at,r.auto_schedule_cancelled,r.draft_generated_at,r.google_edited_at,coalesce(r.old_reply_requested_at>timestamptz '2026-11-07T16:45:00.000Z' OR nullif(r.data->>'createTime','')::timestamptz>greatest(timestamptz '2026-11-07T16:45:00.000Z',coalesce(l.initial_import_completed_at,l.consent_at,timestamptz '2026-11-07T16:45:00.000Z')),false) AS current_task,
    CASE WHEN suspected_spam THEN 'spam'
     WHEN coalesce(data->'reviewReply'->>'comment','')<>'' OR publish_state='published' THEN 'replied'
     WHEN publish_state IN ('publishing','uncertain') THEN 'processing'
     WHEN publish_state='idle' AND scheduled_at IS NOT NULL THEN 'processing'
+    WHEN google_edited_at IS NOT NULL AND publish_state='idle' THEN 'edited'
     WHEN publish_state='idle' AND scheduled_at IS NULL AND draft<>'' AND approved_version=version THEN 'approved'
     WHEN publish_state='idle' AND scheduled_at IS NULL AND draft<>'' AND approved_version IS DISTINCT FROM version THEN 'drafts'
     WHEN publish_state='idle' AND draft='' AND scheduled_at IS NULL AND NOT auto_schedule_cancelled AND EXISTS(SELECT 1 FROM google_review_links l LEFT JOIN google_business_connections g ON g.owner=l.owner AND g.google_subject=l.google_subject WHERE l.business_id=r.business_id AND l.enabled AND l.ai_consent AND g.owner IS NOT NULL AND (old_reply_requested_at IS NOT NULL OR auto_attempt_at IS NOT NULL OR (l.auto_enabled AND ((data->>'starRating'='FOUR' AND l.auto_four) OR (data->>'starRating'='FIVE' AND l.auto_five)) AND nullif(data->>'createTime','')::timestamptz>coalesce(l.consent_at,now()-interval '1 day')))) THEN 'processing'
@@ -137,14 +156,23 @@ export async function syncLiveReviews(actor:ReviewActor,businessId:string,sql=li
     FROM jsonb_array_elements(${JSON.stringify(page.reviews)}::jsonb) AS item
     WHERE EXISTS(SELECT 1 FROM google_review_links WHERE business_id=${businessId} AND enabled AND sync_lock=${lock})
     ON CONFLICT (resource) DO UPDATE SET data=EXCLUDED.data,fetched_at=now(),seen_run=EXCLUDED.seen_run,
-    version=google_live_reviews.version+CASE WHEN google_live_reviews.data IS DISTINCT FROM EXCLUDED.data THEN 1 ELSE 0 END
+    version=google_live_reviews.version+CASE WHEN google_live_reviews.data IS DISTINCT FROM EXCLUDED.data THEN 1 ELSE 0 END,
+    -- The reviewer edited the text or stars of a review that has an unposted reply (and no reply on Google yet):
+    -- an approved reply is finished and marked "Edited on Google" (never posted for the new text);
+    -- an unposted autopilot 4-5 star draft is cleared so a fresh reply is written for the new text.
+    google_edited_at=CASE WHEN (((google_live_reviews.data->>'comment') IS DISTINCT FROM (EXCLUDED.data->>'comment') OR (google_live_reviews.data->>'starRating') IS DISTINCT FROM (EXCLUDED.data->>'starRating')) AND coalesce(EXCLUDED.data->'reviewReply'->>'comment','')='' AND google_live_reviews.draft<>'') AND google_live_reviews.approved_version IS NOT NULL THEN now() ELSE google_live_reviews.google_edited_at END,
+    auto_schedule_cancelled=CASE WHEN (((google_live_reviews.data->>'comment') IS DISTINCT FROM (EXCLUDED.data->>'comment') OR (google_live_reviews.data->>'starRating') IS DISTINCT FROM (EXCLUDED.data->>'starRating')) AND coalesce(EXCLUDED.data->'reviewReply'->>'comment','')='' AND google_live_reviews.draft<>'') AND google_live_reviews.approved_version IS NOT NULL THEN true ELSE google_live_reviews.auto_schedule_cancelled END,
+    scheduled_at=CASE WHEN (((google_live_reviews.data->>'comment') IS DISTINCT FROM (EXCLUDED.data->>'comment') OR (google_live_reviews.data->>'starRating') IS DISTINCT FROM (EXCLUDED.data->>'starRating')) AND coalesce(EXCLUDED.data->'reviewReply'->>'comment','')='' AND google_live_reviews.draft<>'') THEN NULL ELSE google_live_reviews.scheduled_at END,
+    draft=CASE WHEN (((google_live_reviews.data->>'comment') IS DISTINCT FROM (EXCLUDED.data->>'comment') OR (google_live_reviews.data->>'starRating') IS DISTINCT FROM (EXCLUDED.data->>'starRating')) AND coalesce(EXCLUDED.data->'reviewReply'->>'comment','')='' AND google_live_reviews.draft<>'' AND google_live_reviews.approved_version IS NULL AND google_live_reviews.draft_generated_at IS NOT NULL AND NOT google_live_reviews.auto_schedule_cancelled AND NOT google_live_reviews.suspected_spam AND (EXCLUDED.data->>'starRating') IN ('FOUR','FIVE')) THEN '' ELSE google_live_reviews.draft END,
+    draft_generated_at=CASE WHEN (((google_live_reviews.data->>'comment') IS DISTINCT FROM (EXCLUDED.data->>'comment') OR (google_live_reviews.data->>'starRating') IS DISTINCT FROM (EXCLUDED.data->>'starRating')) AND coalesce(EXCLUDED.data->'reviewReply'->>'comment','')='' AND google_live_reviews.draft<>'' AND google_live_reviews.approved_version IS NULL AND google_live_reviews.draft_generated_at IS NOT NULL AND NOT google_live_reviews.auto_schedule_cancelled AND NOT google_live_reviews.suspected_spam AND (EXCLUDED.data->>'starRating') IN ('FOUR','FIVE')) THEN NULL ELSE google_live_reviews.draft_generated_at END,
+    auto_attempt_at=CASE WHEN (((google_live_reviews.data->>'comment') IS DISTINCT FROM (EXCLUDED.data->>'comment') OR (google_live_reviews.data->>'starRating') IS DISTINCT FROM (EXCLUDED.data->>'starRating')) AND coalesce(EXCLUDED.data->'reviewReply'->>'comment','')='' AND google_live_reviews.draft<>'' AND google_live_reviews.approved_version IS NULL AND google_live_reviews.draft_generated_at IS NOT NULL AND NOT google_live_reviews.auto_schedule_cancelled AND NOT google_live_reviews.suspected_spam AND (EXCLUDED.data->>'starRating') IN ('FOUR','FIVE')) THEN NULL ELSE google_live_reviews.auto_attempt_at END
     WHERE google_live_reviews.business_id=EXCLUDED.business_id AND google_live_reviews.publish_state NOT IN ('publishing','uncertain')`;
   await sql`UPDATE google_review_links SET review_total=${page.totalReviewCount??null},next_page=${page.nextPageToken || null},sync_run=${page.nextPageToken?run:null},synced_at=now(),last_error=NULL,
    initial_import_completed_at=CASE WHEN ${!page.nextPageToken} THEN coalesce(initial_import_completed_at,now()) ELSE initial_import_completed_at END,
-   maintenance_due_at=now()+CASE WHEN ${Boolean(page.nextPageToken)} THEN interval '1 minute' ELSE interval '15 minutes' END
+   maintenance_due_at=now()+CASE WHEN ${Boolean(page.nextPageToken)} THEN interval '1 minute' ELSE ${reviewPollMinutes()}*interval '1 minute' END
    WHERE business_id=${businessId} AND sync_lock=${lock}`;
   return {imported:page.reviews.length,more:Boolean(page.nextPageToken)};
- }catch(error){await sql`UPDATE google_review_links SET last_error='Sync failed. Reconnect Google or check API access and quota.' WHERE business_id=${businessId} AND sync_lock=${lock}`;throw error;}
+ }catch(error){await sql`UPDATE google_review_links SET last_error=${reviewSyncErrorMessage(error)} WHERE business_id=${businessId} AND sync_lock=${lock}`;throw error;}
  finally{await sql`UPDATE google_review_links SET sync_lock=NULL,sync_lock_until=NULL WHERE business_id=${businessId} AND sync_lock=${lock}`;}
 }
 

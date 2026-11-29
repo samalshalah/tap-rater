@@ -64,7 +64,7 @@ describe("attribution and exclusions", () => {
     }
     expect(readCampaign("bad", now)).toBeNull();
   });
-  it.each(["/category/reviews", "/category/website-link-stands", "/solutions/restaurant-food", "/solutions/healthcare-dental", "/category/new-category"])("accepts browser-generated landing attribution for %s", (url) => {
+  it.each(["/category/reviews", "/category/website-link-stands", "/business/restaurant-food", "/business/healthcare-dental", "/category/new-category"])("accepts browser-generated landing attribution for %s", (url) => {
     const page = analyticsPage(url)!;
     expect(analyticsEventSchema.safeParse({
       id: "4cca14ff-8016-49c8-8c3b-b61a88b3a8e0",
@@ -183,6 +183,8 @@ describe("server purchases", () => {
     expect(await flushAnalyticsPurchases(env)).toEqual({ sent: 1 });
     const body = JSON.parse(send.mock.calls[0][1].body);
     expect(body.events[0].params.value).toBe(39);
+    // Google inherits the online client consent; do not force-deny opted-in ads.
+    expect(body).not.toHaveProperty("consent");
     expect(body.events[0].params.items[0].item_name).toBeTruthy();
     expect(body.events[0].params.transaction_id).toBe(order.id);
     expect(JSON.stringify(body)).not.toMatch(/private|cs_live/);

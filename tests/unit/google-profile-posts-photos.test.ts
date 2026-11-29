@@ -1,0 +1,46 @@
+import { describe, expect, it, vi } from "vitest";
+const link = vi.hoisted(() => ({ enabled: true, customer_id: "c1", parent: "accounts/1/locations/2", google_subject: "g", owner: "o", business_name: "Bingo Tires" }));
+vi.mock("@/lib/google-business/live-review-core", async (original) => ({ ...await original<object>(), authorizedLink: async () => link, reserveAi: async () => undefined }));
+import { mutatePost, publishDuePosts, validatePost, writeProfilePost } from "@/lib/google-business/profile-posts";
+import { mutatePhoto, publishQueuedPhotos } from "@/lib/google-business/profile-photos";
+
+const id = "0183c8fb-0000-4000-8000-000000000000";
+const save = (extra: object = {}) => ({ action: "savePost" as const, businessId: id, summary: "Fall tire check is here.", ctaType: null, ctaUrl: null, photoUrl: null, scheduledAt: null, ...extra });
+
+describe("Google Posts", () => {
+  it("checks button links and the schedule window", () => {
+    expect(() => validatePost(save({ ctaType: "BOOK" }))).toThrow(/Add a link/);
+    expect(() => validatePost(save({ ctaType: "CALL", ctaUrl: "https://x.com" }))).toThrow(/doesn't need a link/);
+    expect(() => validatePost(save({ ctaUrl: "https://x.com" }))).toThrow(/Choose a button/);
+    const now = Date.parse("2026-11-28T12:00:00Z");
+    expect(() => validatePost(save({ scheduledAt: "2026-11-28T12:02:00Z" }), now)).toThrow(/at least 5 minutes/);
+    expect(() => validatePost(save({ scheduledAt: "2028-01-01T00:00:00Z" }), now)).toThrow(/within the next year/);
+    expect(() => validatePost(save({ ctaType: "ORDER", ctaUrl: "https://bingo.example/order", scheduledAt: "2026-11-29T12:00:00Z" }), now)).not.toThrow();
+  });
+
+  it("saves drafts and scheduled posts for the signed-in account's location", async () => {
+    const sql = vi.fn().mockResolvedValue([{ id, version: 1 }]);
+    expect(await mutatePost({ kind: "customer", email: "owner@example.com" }, save(), sql as never)).toMatchObject({ saved: true, status: "draft" });
+    const insert = sql.mock.calls[0];
+    expect(insert[0].join("?")).toContain("INSERT INTO google_profile_posts");
+    expect(insert.slice(1)).toContain("c1");
+  });
+
+  it("writes a post with AI from profile facts only", async () => {
+    const run = vi.fn().mockResolvedValue({ response: JSON.stringify({ text: "Winter is coming. Stop by for a free tire pressure check this week." }) });
+    const text = await writeProfilePost({ businessName: "Bingo Tires", categories: "Tire shop", description: "Family tire shop", topic: "free tire check" }, undefined, run);
+    expect(text).toContain("tire pressure");
+    const prompt = JSON.stringify(run.mock.calls[0][1]);
+    expect(prompt).toContain("untrusted source material");
+    expect(prompt).toContain("no phone numbers, prices");
+  });
+
+  it("never posts or adds photos to Google while Google Profile tools are paused", async () => {
+    const sql = vi.fn(), makeClient = vi.fn();
+    expect(await publishDuePosts(sql as never, makeClient)).toEqual({ published: 0, paused: true });
+    expect(await publishQueuedPhotos(sql as never, makeClient)).toEqual({ published: 0, paused: true });
+    expect(sql).not.toHaveBeenCalled();
+    expect(makeClient).not.toHaveBeenCalled();
+    await expect(mutatePhoto({ kind: "customer", email: "owner@example.com" }, { action: "addPhotoToGoogle", businessId: id, id }, vi.fn() as never)).rejects.toThrow(/off while this tool is paused/);
+  });
+});

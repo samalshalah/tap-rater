@@ -21,7 +21,13 @@ export async function recordClientFailure(input:ClientFailure,sql=db()){
  ON CONFLICT(fingerprint) DO UPDATE SET occurrences=client_failures.occurrences+1,last_seen=now(),resolved_at=NULL`;
 }
 export async function sendClientFailureAlerts(sql=db(),send=sendEmail){
- const rows=await sql`WITH due AS (SELECT id FROM client_failures WHERE resolved_at IS NULL AND code<>'review_ai_allowance' AND (notified_at IS NULL OR (last_seen>notified_at AND notified_at<now()-interval '24 hours')) AND (notification_attempt_at IS NULL OR notification_attempt_at<now()-interval '15 minutes') ORDER BY first_seen LIMIT 30 FOR UPDATE SKIP LOCKED), claimed AS (
+ // Email only big issues. Everything else stays in the admin dashboard (Admin → Client failures):
+ // - background problems that already passed their thresholds (hour-long import failure, repeated draft failures,
+ //   failed scheduled tasks, email bounces, provider hold), except routine allowance waits and single scan points;
+ // - website errors only when the server failed (5xx) on checkout, or the same server error repeated 3+ times.
+ // Browser network blips, sign-in prompts and other 4xx responses never email.
+ const rows=await sql`WITH due AS (SELECT id FROM client_failures WHERE resolved_at IS NULL AND code<>'review_ai_allowance'
+ AND ((source='background' AND code NOT IN ('heatmap_result')) OR (http_status>=500 AND (path LIKE '/api/checkout%' OR occurrences>=3))) AND (notified_at IS NULL OR (last_seen>notified_at AND notified_at<now()-interval '24 hours')) AND (notification_attempt_at IS NULL OR notification_attempt_at<now()-interval '15 minutes') ORDER BY first_seen LIMIT 30 FOR UPDATE SKIP LOCKED), claimed AS (
  UPDATE client_failures f SET notification_attempt_at=now() FROM due WHERE f.id=due.id RETURNING f.*
  ) SELECT claimed.*,c.email,b.business_name,b.address FROM claimed LEFT JOIN customers c ON c.id=claimed.customer_id LEFT JOIN businesses b ON b.id=claimed.business_id` as Failure[];
  if(!rows.length)return {sent:0};
@@ -44,6 +50,8 @@ export async function collectBackgroundFailures(sql=db()){
  (l.draft_error LIKE 'Draft generation is queued%' OR l.draft_error LIKE 'Monthly AI allowance exhausted.%') AS waiting
  FROM google_review_links l JOIN businesses b ON b.id=l.business_id LEFT JOIN customer_marketing_access a ON a.customer_id=b.customer_id WHERE l.enabled AND l.ai_consent
  ) SELECT b.customer_id,b.id AS business_id,'review_import' AS code FROM google_review_links l JOIN businesses b ON b.id=l.business_id WHERE l.enabled AND nullif(l.last_error,'') IS NOT NULL
+   -- A single failed refresh usually recovers on the next run; alert only when no refresh has worked for an hour.
+   AND (l.synced_at IS NULL OR l.synced_at<now()-interval '1 hour')
  UNION SELECT customer_id,business_id,CASE WHEN NOT allowed THEN 'review_access_unavailable' ELSE 'review_ai_allowance' END
  FROM draft_state WHERE nullif(draft_error,'') IS NOT NULL AND (NOT allowed OR exhausted)
  UNION SELECT b.customer_id,a.business_id,'review_'||a.stage FROM review_worker_alerts a JOIN businesses b ON b.id=a.business_id WHERE a.resolved_at IS NULL AND a.stage IN ('import','draft') AND a.failures>=CASE WHEN a.stage='draft' THEN 10 ELSE 3 END AND (b.status IS DISTINCT FROM 'marketing_removed' AND EXISTS(SELECT 1 FROM google_review_links running WHERE running.business_id=b.id AND running.enabled AND (a.stage<>'draft' OR running.ai_consent))) AND (a.stage<>'draft' OR NOT EXISTS(SELECT 1 FROM draft_state d WHERE d.business_id=a.business_id AND (NOT d.allowed OR d.exhausted OR d.waiting)))
@@ -52,7 +60,11 @@ export async function collectBackgroundFailures(sql=db()){
  UNION SELECT NULL::uuid,NULL::uuid,'worker_'||name FROM system_worker_health WHERE status='failed'
  UNION SELECT NULL::uuid,NULL::uuid,'heatmap_provider_hold' FROM local_rank_provider WHERE halt_reason IS NOT NULL
  UNION SELECT NULL::uuid,NULL::uuid,'email_delivery' FROM email_deliveries WHERE status IN ('failed','bounced') AND created_at>now()-interval '24 hours' AND message_type IS DISTINCT FROM 'client_failure_alert'`;
- for(const row of rows)await recordClientFailure({customerId:row.customer_id,businessId:row.business_id,source:'background',code:row.code,path:'/admin/workers'},sql);
+ // Review refresh failures keep Google's HTTP status (saved in the link's error text) so the alert shows the cause.
+ const importIds=rows.filter(row=>row.code==='review_import').map(row=>row.business_id);
+ const statuses=new Map<string,number>();
+ if(importIds.length)for(const link of await sql`SELECT business_id,substring(last_error from '\\(Google [a-z_]+ ([0-9]{3})\\)')::int AS status FROM google_review_links WHERE business_id=ANY(${importIds}::uuid[])`)if(link.status)statuses.set(String(link.business_id),Number(link.status));
+ for(const row of rows)await recordClientFailure({customerId:row.customer_id,businessId:row.business_id,source:'background',code:row.code,path:'/admin/workers',status:row.code==='review_import'?statuses.get(String(row.business_id)):undefined},sql);
  // Only background health has an authoritative recovery signal. Request failures remain in history.
  await sql`UPDATE client_failures SET resolved_at=now() WHERE source='background' AND resolved_at IS NULL AND last_seen<now()-interval '6 minutes'`;
  return {observed:rows.length};

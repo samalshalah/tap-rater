@@ -3,7 +3,7 @@ import {resolveHeatmapAnchor} from './heatmap-anchor';
 import {recoverHeatmapScan} from './heatmap-scan-recovery';
 import {recoverHeatmapCompetitors} from './heatmap-competitor-recovery';
 import {authorizedLink,clientFor,liveDb,LiveReviewError} from './google-business/live-reviews';
-import {gridSettingsSchema} from './heatmap-data';
+import {gridSettingsSchema,HEATMAP_KEYWORD_LIMIT} from './heatmap-data';
 import type {ReviewActor} from './review-workspaces';
 import {mutateScanApproval} from './heatmap-approval';
 import {POINT_COST_MICROUSD,providerConfigured} from './dataforseo';
@@ -60,11 +60,11 @@ export async function mutateHeatmap(actor:ReviewActor,raw:unknown,sql=liveDb(),m
    SELECT a.business_id,a.customer_id,a.parent,a.google_subject,s.slot,${input.settings.keyword},${JSON.stringify(input.settings)}::jsonb
    FROM local_heatmap_locations a JOIN businesses b ON b.id=a.business_id JOIN customers c ON c.id=b.customer_id
    JOIN google_review_links l ON l.business_id=a.business_id AND l.customer_id=a.customer_id AND l.parent=a.parent AND l.google_subject=a.google_subject
-   CROSS JOIN LATERAL (SELECT n AS slot FROM generate_series(1,3) n WHERE NOT EXISTS (SELECT 1 FROM local_heatmap_tracks t WHERE t.business_id=a.business_id AND t.slot=n) ORDER BY n LIMIT 1) s
+   CROSS JOIN LATERAL (SELECT n AS slot FROM generate_series(1,${HEATMAP_KEYWORD_LIMIT}::int) n WHERE NOT EXISTS (SELECT 1 FROM local_heatmap_tracks t WHERE t.business_id=a.business_id AND t.slot=n) ORDER BY n LIMIT 1) s
    WHERE a.business_id=${input.businessId} AND a.customer_id=b.customer_id AND a.customer_id=${link.customer_id} AND a.parent=${link.parent} AND a.google_subject=${link.google_subject}
    AND l.enabled AND c.account_status='active' AND (${actor.kind==='admin'} OR lower(c.email)=${email(actor)})
    ON CONFLICT DO NOTHING RETURNING id`;
-  if(!rows.length)throw new LiveReviewError('Import the Google map pin first. Keywords must be unique and within your package allowance (3 for Growth). Edit an existing keyword to replace it.');
+  if(!rows.length)throw new LiveReviewError(`Import the Google map pin first. Keywords must be unique and within your package allowance (${HEATMAP_KEYWORD_LIMIT} per location). Edit an existing keyword to replace it.`);
   return {id:rows[0].id,saved:true,published:false};
  }
  // Settings and pause/resume are internal tracking preferences, never Google profile updates.

@@ -1,4 +1,4 @@
-import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
+import { hostedPageButtonLimit } from "@/lib/hosted-page-editor-shared";
 import { getActiveProducts, getProductBySlug } from "@/lib/products";
 import {
   getProductPurchaseOptions,
@@ -229,7 +229,8 @@ export function getCartRows(items: CartItem[]): CartRow[] {
     return [
       {
         item,
-        product: productToSnapshot(product),
+        // Show the name the shopper saw on the product page (the live catalog title saved when it was added).
+        product: { ...productToSnapshot(product), ...(item.productSnapshot?.title ? { title: item.productSnapshot.title } : {}) },
         option,
         unitPriceCents,
         lineSubtotalCents: unitPriceCents * item.quantity
@@ -429,7 +430,7 @@ function readMultiLinkButtons(value: unknown): CartMultiLinkButton[] | undefined
     ];
   });
 
-  return buttons.length ? buttons.slice(0, hostedMultiLinkServiceAddon.maxLinks).map((button, index) => ({ ...button, position: index })) : undefined;
+  return buttons.length ? buttons.slice(0, hostedPageButtonLimit).map((button, index) => ({ ...button, position: index })) : undefined;
 }
 
 function readPurchaseOptionId(value: unknown): PurchaseOptionId | undefined {

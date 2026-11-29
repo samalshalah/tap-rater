@@ -75,6 +75,7 @@ export function HomepageLayout({ content, products, businessUses = [], offers }:
               {product.price ? <p className={styles.productLinePrice}><strong>{product.price}</strong> <span>{product.billing}</span></p> : null}
               <p className={styles.productLineNote}>{product.note}</p>
               <Link className={`tr-button-primary ${styles.productButton}`} href={product.href}>{product.cta}<ArrowRight size={17} aria-hidden="true" /></Link>
+              {product.image === "multi-link" ? <Link className={styles.textLink} href="/multi-link/demo">See a live demo<ArrowRight size={16} aria-hidden="true" /></Link> : null}
             </div>
           </article>)}
         </div>
@@ -94,8 +95,8 @@ export function HomepageLayout({ content, products, businessUses = [], offers }:
 
     {content.featuredUses.enabled && showcase.scenes.length ? <section className={`${styles.section} ${styles.soft}`} id="shop-by-use" aria-labelledby="home-business" data-home-section="business">
       <div className={styles.container}>
-        <Heading id="home-business" eyebrow={content.featuredUses.eyebrow} title={content.featuredUses.headline} href="/solutions" link="Shop by business" />
-        <BusinessShowcase compact scenes={showcase.scenes.flatMap((scene): BusinessScene[] => {
+        <Heading id="home-business" eyebrow={content.featuredUses.eyebrow} title={content.featuredUses.headline} href="/business" link="Shop by business" />
+        <BusinessShowcase scenes={showcase.scenes.flatMap((scene): BusinessScene[] => {
           const businessUse = businessUses.find((item) => item.slug === scene.slug);
           if (businessUse && !businessUse.isActive) return [];
           const fallback = lockedBusinessUses.find((item) => item.slug === scene.slug);

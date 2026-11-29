@@ -1,7 +1,7 @@
-import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import type { HostedPageButtonType, HostedPageLifecycleStatus } from "@/lib/hosted-pages/snapshots";
 
-export const hostedPageButtonLimit = hostedMultiLinkServiceAddon.maxLinks;
+/** Links a Multi-Link page can have; the customer chooses how many (Nov 2026: raised from 10). */
+export const hostedPageButtonLimit = 20;
 
 export type HostedPageEditorButtonType =
   | "google_review"
@@ -24,6 +24,13 @@ export type HostedPageEditorButtonType =
   | "tiktok"
   | "x"
   | "linkedin"
+  | "pinterest"
+  | "snapchat"
+  | "martindale"
+  | "findlaw"
+  | "ratemds"
+  | "opencare"
+  | "homes_com"
   | "order_online"
   | "doordash"
   | "uber_eats"
@@ -39,6 +46,11 @@ export type HostedPageEditorButtonType =
   | "booking_com"
   | "expedia"
   | "airbnb"
+  | "hotels_com"
+  | "vrbo"
+  | "trip_com"
+  | "trustpilot"
+  | "shopper_approved"
   | "tripadvisor"
   | "healthgrades"
   | "vitals"
@@ -147,6 +159,8 @@ export const supportedHostedPageButtons: Array<{ type: HostedPageEditorButtonTyp
   { type: "tiktok", label: "TikTok", snapshotType: "social", category: "social" },
   { type: "x", label: "X", snapshotType: "social", category: "social" },
   { type: "linkedin", label: "LinkedIn", snapshotType: "social", category: "social" },
+  { type: "pinterest", label: "Pinterest", snapshotType: "social", category: "social" },
+  { type: "snapchat", label: "Snapchat", snapshotType: "social", category: "social" },
   { type: "website", label: "Website", snapshotType: "website", category: "info" },
   { type: "appointment", label: "Appointment", snapshotType: "booking", category: "booking" },
   { type: "menu", label: "Menu", snapshotType: "menu", category: "order" },
@@ -167,11 +181,20 @@ export const supportedHostedPageButtons: Array<{ type: HostedPageEditorButtonTyp
   { type: "booking_com", label: "Booking.com", snapshotType: "review", category: "booking" },
   { type: "expedia", label: "Expedia", snapshotType: "review", category: "booking" },
   { type: "airbnb", label: "Airbnb", snapshotType: "review", category: "booking" },
+  { type: "hotels_com", label: "Hotels.com", snapshotType: "review", category: "booking" },
+  { type: "vrbo", label: "Vrbo", snapshotType: "review", category: "booking" },
+  { type: "trip_com", label: "Trip.com", snapshotType: "review", category: "booking" },
   { type: "tripadvisor", label: "Tripadvisor", snapshotType: "review", category: "review" },
+  { type: "trustpilot", label: "Trustpilot", snapshotType: "review", category: "review" },
+  { type: "shopper_approved", label: "Shopper Approved", snapshotType: "review", category: "review" },
   { type: "healthgrades", label: "Healthgrades", snapshotType: "review", category: "review" },
   { type: "vitals", label: "Vitals", snapshotType: "review", category: "review" },
+  { type: "ratemds", label: "RateMDs", snapshotType: "review", category: "review" },
+  { type: "opencare", label: "Opencare", snapshotType: "review", category: "review" },
   { type: "avvo", label: "Avvo", snapshotType: "review", category: "review" },
   { type: "justia", label: "Justia", snapshotType: "review", category: "review" },
+  { type: "martindale", label: "Martindale / Lawyers.com", snapshotType: "review", category: "review" },
+  { type: "findlaw", label: "FindLaw", snapshotType: "review", category: "review" },
   { type: "angi", label: "Angi", snapshotType: "review", category: "review" },
   { type: "thumbtack", label: "Thumbtack", snapshotType: "review", category: "review" },
   { type: "homeadvisor", label: "HomeAdvisor", snapshotType: "review", category: "review" },
@@ -179,6 +202,7 @@ export const supportedHostedPageButtons: Array<{ type: HostedPageEditorButtonTyp
   { type: "houzz", label: "Houzz", snapshotType: "review", category: "review" },
   { type: "zillow", label: "Zillow", snapshotType: "review", category: "review" },
   { type: "realtor_com", label: "Realtor.com", snapshotType: "review", category: "review" },
+  { type: "homes_com", label: "Homes.com", snapshotType: "review", category: "review" },
   { type: "tip", label: "Leave a Tip", snapshotType: "payment", category: "pay" },
   { type: "pay_bill", label: "Pay Your Bill", snapshotType: "payment", category: "pay" },
   { type: "venmo", label: "Venmo", snapshotType: "payment", category: "pay" },
@@ -213,39 +237,51 @@ export function getHostedButtonMark(type: HostedPageEditorButtonType | string) {
     edmunds: { logo: "/brand/multilink/edmunds.png", text: "E", icon: "text", brand: "Edmunds", background: "#0069bf", color: "#ffffff", border: "#0069bf" },
     autotrader: { logo: "/brand/multilink/autotrader.png", text: "AT", icon: "text", brand: "Autotrader", background: "#f15a24", color: "#ffffff", border: "#f15a24" },
     carfax: { logo: "/brand/multilink/carfax.png", text: "CFX", icon: "text", brand: "Carfax", background: "#ffffff", color: "#111111", border: "#111111" },
-    bbb: { text: "BBB", icon: "text", brand: "BBB", background: "#005a78", color: "#ffffff", border: "#005a78" },
+    bbb: { logo: "/brand/multilink/bbb.png", text: "BBB", icon: "text", brand: "BBB", background: "#005a78", color: "#ffffff", border: "#005a78" },
     youtube: { logo: "/brand/multilink/youtube.png", text: "\u25B6", icon: "youtube", brand: "YouTube", background: "#ff0000", color: "#ffffff", border: "#ff0000" },
     tiktok: { logo: "/brand/multilink/tiktok.png", text: "TikTok", icon: "tiktok", brand: "TikTok", background: "#000000", color: "#ffffff", border: "#000000" },
     x: { logo: "/brand/multilink/x.png", text: "X", icon: "text", brand: "X", background: "#000000", color: "#ffffff", border: "#000000" },
     linkedin: { logo: "/brand/multilink/linkedin.png", text: "in", icon: "text", brand: "LinkedIn", background: "#0a66c2", color: "#ffffff", border: "#0a66c2" },
+    pinterest: { logo: "/brand/multilink/pinterest.png", text: "P", icon: "text", brand: "Pinterest", background: "#e60023", color: "#ffffff", border: "#e60023" },
+    snapchat: { logo: "/brand/multilink/snapchat.png", text: "S", icon: "text", brand: "Snapchat", background: "#fffc00", color: "#111111", border: "#e2df00" },
     custom_link: { text: "Link", icon: "link", brand: "Custom link", background: "#ffffff", color: "#17211f", border: "#dfe7e3" },
     order_online: { text: "Order", icon: "order", brand: "Order Online", background: "#111827", color: "#ffffff", border: "#111827" },
-    doordash: { text: "DD", icon: "text", brand: "DoorDash", background: "#ff3008", color: "#ffffff", border: "#ff3008" },
-    uber_eats: { text: "UE", icon: "text", brand: "Uber Eats", background: "#06c167", color: "#000000", border: "#06c167" },
-    grubhub: { text: "GH", icon: "text", brand: "Grubhub", background: "#f63440", color: "#ffffff", border: "#f63440" },
-    opentable: { text: "OT", icon: "text", brand: "OpenTable", background: "#da3743", color: "#ffffff", border: "#da3743" },
+    doordash: { logo: "/brand/multilink/doordash.png", text: "DD", icon: "text", brand: "DoorDash", background: "#ff3008", color: "#ffffff", border: "#ff3008" },
+    uber_eats: { logo: "/brand/multilink/uber-eats.png", text: "UE", icon: "text", brand: "Uber Eats", background: "#06c167", color: "#000000", border: "#06c167" },
+    grubhub: { logo: "/brand/multilink/grubhub.png", text: "GH", icon: "text", brand: "Grubhub", background: "#f63440", color: "#ffffff", border: "#f63440" },
+    opentable: { logo: "/brand/multilink/opentable.png", text: "OT", icon: "text", brand: "OpenTable", background: "#da3743", color: "#ffffff", border: "#da3743" },
     resy: { text: "Resy", icon: "text", brand: "Resy", background: "#ff462d", color: "#ffffff", border: "#ff462d" },
-    fresha: { text: "F", icon: "text", brand: "Fresha", background: "#000000", color: "#ffffff", border: "#000000" },
-    booksy: { text: "B", icon: "text", brand: "Booksy", background: "#00a3ad", color: "#ffffff", border: "#00a3ad" },
-    vagaro: { text: "V", icon: "text", brand: "Vagaro", background: "#e1251b", color: "#ffffff", border: "#e1251b" },
-    styleseat: { text: "SS", icon: "text", brand: "StyleSeat", background: "#000000", color: "#ffffff", border: "#000000" },
-    mindbody: { text: "MB", icon: "text", brand: "Mindbody", background: "#f26f21", color: "#ffffff", border: "#f26f21" },
-    zocdoc: { text: "Zd", icon: "text", brand: "Zocdoc", background: "#fff200", color: "#000000", border: "#fff200" },
-    booking_com: { text: "B.", icon: "text", brand: "Booking.com", background: "#003580", color: "#ffffff", border: "#003580" },
-    expedia: { text: "Ex", icon: "text", brand: "Expedia", background: "#191e3b", color: "#ffd500", border: "#191e3b" },
-    airbnb: { text: "Air", icon: "text", brand: "Airbnb", background: "#ff385c", color: "#ffffff", border: "#ff385c" },
-    tripadvisor: { text: "TA", icon: "text", brand: "Tripadvisor", background: "#34e0a1", color: "#000000", border: "#34e0a1" },
-    healthgrades: { text: "HG", icon: "text", brand: "Healthgrades", background: "#0d6c9e", color: "#ffffff", border: "#0d6c9e" },
-    vitals: { text: "V", icon: "text", brand: "Vitals", background: "#00a1df", color: "#ffffff", border: "#00a1df" },
-    avvo: { text: "Avvo", icon: "text", brand: "Avvo", background: "#00467f", color: "#ffffff", border: "#00467f" },
-    justia: { text: "J", icon: "text", brand: "Justia", background: "#1d4f91", color: "#ffffff", border: "#1d4f91" },
-    angi: { text: "Angi", icon: "text", brand: "Angi", background: "#ff6153", color: "#ffffff", border: "#ff6153" },
-    thumbtack: { text: "TT", icon: "text", brand: "Thumbtack", background: "#009fd9", color: "#ffffff", border: "#009fd9" },
-    homeadvisor: { text: "HA", icon: "text", brand: "HomeAdvisor", background: "#f68315", color: "#ffffff", border: "#f68315" },
-    nextdoor: { text: "N", icon: "text", brand: "Nextdoor", background: "#8ed500", color: "#000000", border: "#8ed500" },
-    houzz: { text: "H", icon: "text", brand: "Houzz", background: "#4dbc15", color: "#ffffff", border: "#4dbc15" },
-    zillow: { text: "Z", icon: "text", brand: "Zillow", background: "#006aff", color: "#ffffff", border: "#006aff" },
-    realtor_com: { text: "R", icon: "text", brand: "Realtor.com", background: "#d92228", color: "#ffffff", border: "#d92228" },
+    fresha: { logo: "/brand/multilink/fresha.png", text: "F", icon: "text", brand: "Fresha", background: "#000000", color: "#ffffff", border: "#000000" },
+    booksy: { logo: "/brand/multilink/booksy.png", text: "B", icon: "text", brand: "Booksy", background: "#00a3ad", color: "#ffffff", border: "#00a3ad" },
+    vagaro: { logo: "/brand/multilink/vagaro.png", text: "V", icon: "text", brand: "Vagaro", background: "#e1251b", color: "#ffffff", border: "#e1251b" },
+    styleseat: { logo: "/brand/multilink/styleseat.png", text: "SS", icon: "text", brand: "StyleSeat", background: "#000000", color: "#ffffff", border: "#000000" },
+    mindbody: { logo: "/brand/multilink/mindbody.png", text: "MB", icon: "text", brand: "Mindbody", background: "#f26f21", color: "#ffffff", border: "#f26f21" },
+    zocdoc: { logo: "/brand/multilink/zocdoc.png", text: "Zd", icon: "text", brand: "Zocdoc", background: "#fff200", color: "#000000", border: "#fff200" },
+    booking_com: { logo: "/brand/multilink/booking-com.png", text: "B.", icon: "text", brand: "Booking.com", background: "#003580", color: "#ffffff", border: "#003580" },
+    expedia: { logo: "/brand/multilink/expedia.png", text: "Ex", icon: "text", brand: "Expedia", background: "#191e3b", color: "#ffd500", border: "#191e3b" },
+    airbnb: { logo: "/brand/multilink/airbnb.png", text: "Air", icon: "text", brand: "Airbnb", background: "#ff385c", color: "#ffffff", border: "#ff385c" },
+    hotels_com: { logo: "/brand/multilink/hotels-com.png", text: "H", icon: "text", brand: "Hotels.com", background: "#d32f2f", color: "#ffffff", border: "#d32f2f" },
+    vrbo: { logo: "/brand/multilink/vrbo.png", text: "V", icon: "text", brand: "Vrbo", background: "#245abc", color: "#ffffff", border: "#245abc" },
+    trip_com: { logo: "/brand/multilink/trip-com.png", text: "T", icon: "text", brand: "Trip.com", background: "#287dfa", color: "#ffffff", border: "#287dfa" },
+    tripadvisor: { logo: "/brand/multilink/tripadvisor.png", text: "TA", icon: "text", brand: "Tripadvisor", background: "#34e0a1", color: "#000000", border: "#34e0a1" },
+    trustpilot: { logo: "/brand/multilink/trustpilot.png", text: "★", icon: "text", brand: "Trustpilot", background: "#00b67a", color: "#ffffff", border: "#00b67a" },
+    shopper_approved: { logo: "/brand/multilink/shopper-approved.png", text: "SA", icon: "text", brand: "Shopper Approved", background: "#2c6db5", color: "#ffffff", border: "#2c6db5" },
+    healthgrades: { logo: "/brand/multilink/healthgrades.png", text: "HG", icon: "text", brand: "Healthgrades", background: "#0d6c9e", color: "#ffffff", border: "#0d6c9e" },
+    vitals: { logo: "/brand/multilink/vitals.png", text: "V", icon: "text", brand: "Vitals", background: "#00a1df", color: "#ffffff", border: "#00a1df" },
+    ratemds: { logo: "/brand/multilink/ratemds.png", text: "RM", icon: "text", brand: "RateMDs", background: "#0a7cc2", color: "#ffffff", border: "#0a7cc2" },
+    opencare: { logo: "/brand/multilink/opencare.png", text: "O", icon: "text", brand: "Opencare", background: "#1e9e8f", color: "#ffffff", border: "#1e9e8f" },
+    avvo: { logo: "/brand/multilink/avvo.png", text: "Avvo", icon: "text", brand: "Avvo", background: "#00467f", color: "#ffffff", border: "#00467f" },
+    justia: { logo: "/brand/multilink/justia.png", text: "J", icon: "text", brand: "Justia", background: "#1d4f91", color: "#ffffff", border: "#1d4f91" },
+    martindale: { logo: "/brand/multilink/martindale.png", text: "M", icon: "text", brand: "Martindale / Lawyers.com", background: "#1b365d", color: "#ffffff", border: "#1b365d" },
+    findlaw: { logo: "/brand/multilink/findlaw.png", text: "FL", icon: "text", brand: "FindLaw", background: "#00467f", color: "#ffffff", border: "#00467f" },
+    angi: { logo: "/brand/multilink/angi.png", text: "Angi", icon: "text", brand: "Angi", background: "#ff6153", color: "#ffffff", border: "#ff6153" },
+    thumbtack: { logo: "/brand/multilink/thumbtack.png", text: "TT", icon: "text", brand: "Thumbtack", background: "#009fd9", color: "#ffffff", border: "#009fd9" },
+    homeadvisor: { logo: "/brand/multilink/homeadvisor.png", text: "HA", icon: "text", brand: "HomeAdvisor", background: "#f68315", color: "#ffffff", border: "#f68315" },
+    nextdoor: { logo: "/brand/multilink/nextdoor.png", text: "N", icon: "text", brand: "Nextdoor", background: "#8ed500", color: "#000000", border: "#8ed500" },
+    houzz: { logo: "/brand/multilink/houzz.png", text: "H", icon: "text", brand: "Houzz", background: "#4dbc15", color: "#ffffff", border: "#4dbc15" },
+    zillow: { logo: "/brand/multilink/zillow.png", text: "Z", icon: "text", brand: "Zillow", background: "#006aff", color: "#ffffff", border: "#006aff" },
+    realtor_com: { logo: "/brand/multilink/realtor-com.png", text: "R", icon: "text", brand: "Realtor.com", background: "#d92228", color: "#ffffff", border: "#d92228" },
+    homes_com: { logo: "/brand/multilink/homes-com.png", text: "H", icon: "text", brand: "Homes.com", background: "#e8562a", color: "#ffffff", border: "#e8562a" },
     tip: { text: "Tip", icon: "pay", brand: "Leave a Tip", background: "#0f766e", color: "#ffffff", border: "#0f766e" },
     pay_bill: { text: "Pay", icon: "pay", brand: "Pay Your Bill", background: "#0f766e", color: "#ffffff", border: "#0f766e" },
     venmo: { text: "V", icon: "text", brand: "Venmo", background: "#008cff", color: "#ffffff", border: "#008cff" },

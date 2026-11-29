@@ -1,5 +1,6 @@
 import type {GridSettings} from './heatmap-data';
 import {sameGrid} from './heatmap-results';
+import {formatHeatmapDistance} from './heatmap-distance';
 export type Finding={code:string;kind:'heatmap'|'profile'|'system';title:string;evidence:string;improvement:string;aiEligible:boolean;source:string};
 type Scan={methodology?:string;created_at:string;tracks:{id:string;settings:GridSettings}[];points:{trackId:string;state:string;rank:number|null}[]};
 export function detectLocalIssues(profile:{observed:Record<string,string>;draft:unknown;synced_at:string}|null,tracks:({id:string;active:boolean}&GridSettings)[],scans:Scan[],now=new Date()):Finding[]{
@@ -24,7 +25,16 @@ export function detectLocalIssues(profile:{observed:Record<string,string>;draft:
   if(points.some(p=>p.state==='error'||p.state==='uncertain')){findings.push({code:`scan-error:${track.id}`,kind:'system',title:`Scan needs attention: ${track.keyword}`,evidence:'Some ranking measurements failed or have an uncertain submission status.',improvement:'Ask Tap Rater to check the provider result. A failed measurement is not a poor ranking. No paid AI fix is needed.',aiEligible:false,source:'Heat Map scan status'});continue;}
   if(!points.length||points.some(p=>p.state!=='complete'))continue;
   const found=points.filter(p=>p.rank!==null).length,top3=points.filter(p=>p.rank!==null&&p.rank<=3).length;
-  if(found<points.length||top3<points.length/2)findings.push({code:`visibility:${track.id}`,kind:'heatmap',title:`Improve visibility for “${track.keyword}”`,evidence:`${found}/${points.length} points found the business; ${top3}/${points.length} were in the top 3. ${track.size}×${track.size} grid, ${track.spacingKm} km spacing. Scan: ${new Date(scan.created_at).toISOString().slice(0,10)}.`,improvement:'Review profile relevance, accurate business details, website content, photos and ethical review collection. Distance and competition also affect results. An AI plan cannot change rankings directly or guarantee improvement.',aiEligible:true,source:'Completed corrected DataForSEO Maps scan'});
+  // In-app rank-drop alert (never emailed): compare with the previous scan of the same keyword and grid.
+  const previous=scans.filter(s=>s!==scan&&s.methodology==='maps-v2'&&s.tracks.some(t=>t.id===track.id&&sameGrid(t.settings,track)))[0];
+  const before=previous?.points.filter(p=>p.trackId===track.id&&p.state==='complete')||[];
+  if(previous&&before.length===points.length){
+   const avg=(list:typeof points)=>{const ranked=list.filter(p=>p.rank!==null);return ranked.length?ranked.reduce((n,p)=>n+p.rank!,0)/ranked.length:null;};
+   const share=(list:typeof points)=>list.filter(p=>p.rank!==null&&p.rank<=3).length/list.length*100;
+   const [was,now]=[avg(before),avg(points)],[wasTop,nowTop]=[share(before),share(points)];
+   if((was!==null&&now!==null&&now-was>=2)||wasTop-nowTop>=15)findings.push({code:`rank-drop:${track.id}`,kind:'heatmap',title:`Rankings dropped for “${track.keyword}”`,evidence:`Average rank ${was===null?'—':was.toFixed(1)} → ${now===null?'—':now.toFixed(1)}; top-3 coverage ${wasTop.toFixed(0)}% → ${nowTop.toFixed(0)}%. Scans: ${new Date(previous.created_at).toISOString().slice(0,10)} → ${new Date(scan.created_at).toISOString().slice(0,10)}.`,improvement:'Check what changed: new competitors nearby, edits to the Google profile (categories, hours, address), fewer recent reviews, or website changes. Rankings also move naturally between scans.',aiEligible:false,source:'Completed corrected DataForSEO Maps scans'});
+  }
+  if(found<points.length||top3<points.length/2)findings.push({code:`visibility:${track.id}`,kind:'heatmap',title:`Improve visibility for “${track.keyword}”`,evidence:`${found}/${points.length} points found the business; ${top3}/${points.length} were in the top 3. ${track.size}×${track.size} grid, ${formatHeatmapDistance(track.spacingKm,'mi')} mi spacing. Scan: ${new Date(scan.created_at).toISOString().slice(0,10)}.`,improvement:'Review profile relevance, accurate business details, website content, photos and ethical review collection. Distance and competition also affect results. An AI plan cannot change rankings directly or guarantee improvement.',aiEligible:true,source:'Completed corrected DataForSEO Maps scan'});
  }
  return findings;
 }

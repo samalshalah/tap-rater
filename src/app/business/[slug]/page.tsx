@@ -5,7 +5,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getBusinessUsePageCopy } from "@/lib/business-use-content";
-import { ArrowLeft } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
 import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
 import { getPublicBusinessUseBySlug, getPublicBusinessUses } from "@/lib/admin-business-uses";
@@ -13,7 +12,7 @@ import { getStorefrontProducts } from "@/lib/product-repository";
 import { withoutSiteTitleSuffix } from "@/lib/metadata-title";
 import { defaultSocialImage } from "@/lib/social-metadata";
 import { getBusinessUseGuide } from "@/lib/business-use-guide-store";
-import { groupBusinessUseProducts, orderBusinessUseProducts, resolveRecommendations } from "@/lib/business-use-guide";
+import { defaultMultiLinkBundle, groupBusinessUseProducts, orderBusinessUseProducts, resolveRecommendations } from "@/lib/business-use-guide";
 import { googleReviewStandGuides } from "@/lib/google-review-stand-guides";
 import { MultiLinkBundleSection } from "@/components/storefront/multilink-bundle";
 import { getOffersSettings } from "@/lib/offer-settings";
@@ -36,11 +35,11 @@ export async function generateMetadata({ params }: BusinessUsePageProps): Promis
   return {
     title,
     description,
-    alternates: { canonical: `/solutions/${businessUse.slug}` },
+    alternates: { canonical: `/business/${businessUse.slug}` },
     openGraph: {
       title,
       description,
-      url: `/solutions/${businessUse.slug}`,
+      url: `/business/${businessUse.slug}`,
       images: socialImage
         ? [{ url: socialImage, alt: businessUse.title }]
         : [defaultSocialImage]
@@ -62,12 +61,14 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
   }
 
   const guide = await getBusinessUseGuide(slug);
-  const offers = guide.bundle ? await getOffersSettings().catch(() => null) : null;
+  // Every business page leads with the reviews and social stands; a guide's own bundle wins.
+  const bundle = guide.bundle ?? defaultMultiLinkBundle(businessUse.title, businessUse.slug);
+  const offers = await getOffersSettings().catch(() => null);
   const assignedProducts = orderBusinessUseProducts(products, slug, businessUse.productSlugs);
   const recommendations = resolveRecommendations(guide, products);
   const googleReviewRecommendation = recommendations.find((item) => item.productSlug === "google-review-stand");
   const reviewStandGuide = googleReviewStandGuides.find((item) => item.solution === businessUse.slug);
-  const { groups: productGroups, ungrouped: remainingProducts } = groupBusinessUseProducts(guide, products, assignedProducts, [...recommendations.map((item) => item.product.slug), ...(guide.bundle?.items.map((item) => item.productSlug) ?? [])]);
+  const { groups: productGroups, ungrouped: remainingProducts } = groupBusinessUseProducts(guide, products, assignedProducts, [...recommendations.map((item) => item.product.slug), ...bundle.items.map((item) => item.productSlug)]);
   const hasGrowthSections = Boolean(guide.audiences?.length || guide.challenges?.length);
   const heroImage = businessUse.bannerImageUrl || businessUse.imageUrl || "/uploads/products/no-photo-available.png";
   const copy = getBusinessUsePageCopy(businessUse);
@@ -117,23 +118,19 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
                 Need help with placement or setup? Read our guide to <Link href={reviewStandGuide.href} className="font-semibold text-brand underline underline-offset-4">{reviewStandGuide.label}</Link>.
               </p>
             ) : null}
-            <Link href="/solutions" className="tr-editorial-link mt-8">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to businesses
-            </Link>
           </div>
         </SectionShell>
   );
 
   return (
     <main className="tr-public-shell text-ink">
-      <JsonLd data={breadcrumbJsonLd([{ name: "Solutions", href: "/solutions" }, { name: businessUse.title, href: `/solutions/${businessUse.slug}` }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Shop by business", href: "/business" }, { name: businessUse.title, href: `/business/${businessUse.slug}` }])} />
       <PageHero
         spacing="compact"
-        backLink={{ href: "/solutions", label: "Shop by business" }}
+        backLink={{ href: "/business", label: "Shop by business" }}
         eyebrow={businessUse.title}
         title={guide.headline || `NFC Stands for ${businessUse.title}`}
-        cta={guide.bundle ? { href: "#bundle", label: guide.bundle.ctaLabel || "Shop the bundle" } : { href: "#recommended-stands", label: "Find your stand" }}
+        cta={{ href: "#bundle", label: bundle.ctaLabel || "Choose your stand" }}
         body={guide.heroBody || copy.intro}
         image={{
           src: heroImage,
@@ -142,7 +139,9 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
         }}
       />
 
-      {guide.bundle ? <MultiLinkBundleSection bundle={guide.bundle} products={products} businessTitle={businessUse.title} offers={offers} /> : null}
+      <MultiLinkBundleSection bundle={bundle} products={products} businessTitle={businessUse.title} businessSlug={businessUse.slug} offers={offers} />
+      {/* The stands come right after the hero (and bundle), before the longer guidance. */}
+      {recommendedSection}
       {guide.audiences?.length ? <SectionShell spacing="compact"><div className="tr-container">
         <SectionHeader eyebrow="Who it’s for" title={guide.audiencesTitle || `Stands for every kind of ${businessUse.title.toLowerCase()} business`} />
         <div className="mt-7 tr-mobile-card-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{guide.audiences.map((item, index) => {
@@ -163,7 +162,6 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
         </article>)}</div>
       </div></SectionShell> : null}
 
-      {guide.bundle ? null : recommendedSection}
       {guide.placements?.length ? <SectionShell tone={hasGrowthSections ? "soft" : "white"} spacing="compact"><div className="tr-container">
         <SectionHeader title={guide.placementTitle || "Where to Place Your Stands"} />
         <div className="mt-7 tr-mobile-card-grid grid gap-6 md:grid-cols-3">{guide.placements.map((item, index) => {
@@ -189,7 +187,6 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
         <nav aria-label="More buying guidance" className="mt-6 flex flex-wrap gap-5 text-brand underline"><Link href="/how-it-works">How NFC stands work</Link><Link href="/pricing">Compare pricing</Link><Link href="/stand-bundles">Stands for multiple counters</Link></nav>
         {googleReviewRecommendation ? <p className="tr-body-sm mt-5">During Google review stand setup, search for your business by name and city or paste its review link. Check that the link opens the correct location before ordering.</p> : null}
       </div></SectionShell> : null}
-      {guide.bundle ? recommendedSection : null}
       {guide.faqs.length ? <SectionShell tone="soft" spacing="compact"><div className="tr-container-narrow"><h2 className="tr-section-title">{guide.faqTitle || `${businessUse.title} Stand FAQs`}</h2><div className="mt-6 divide-y divide-line">{guide.faqs.map((faq, index) => <details key={index} className="py-5"><summary className="cursor-pointer text-lg font-semibold text-ink">{faq.question}</summary><p className="tr-body mt-3">{faq.answer}</p></details>)}</div></div></SectionShell> : null}
       {!guide.steps?.length && !guide.placements?.length ? <BuyingGuide slug={businessUse.slug} kind="solution" /> : null}
     </main>

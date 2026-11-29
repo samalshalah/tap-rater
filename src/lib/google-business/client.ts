@@ -36,7 +36,7 @@ function displayHours(periods:unknown[],special=false):string {
  * No automatic write retries: a timed-out reply may already have been published by Google. */
 export function createGoogleBusinessClient(accessToken: string, fetcher: typeof fetch = fetch) {
   if (!accessToken.trim()) throw new Error("A Google access token is required.");
-  async function request<S extends z.ZodTypeAny>(url: URL, schema: S, body?: Record<string,unknown>, method: 'PUT'|'PATCH'='PUT'): Promise<z.output<S>> {
+  async function request<S extends z.ZodTypeAny>(url: URL, schema: S, body?: Record<string,unknown>, method: 'PUT'|'PATCH'|'POST'='PUT'): Promise<z.output<S>> {
     let response: Response;
     try {
       response = await fetcher(url, {
@@ -143,6 +143,32 @@ export function createGoogleBusinessClient(accessToken: string, fetcher: typeof 
     getReview(reviewName: string) {
       const name = resource(reviewName, /^accounts\/[A-Za-z0-9_-]+\/locations\/[A-Za-z0-9_-]+\/reviews\/[A-Za-z0-9_-]+$/);
       return request(new URL(`https://mybusiness.googleapis.com/v4/${name}`), reviewSchema);
+    },
+    /** Google Post ("What's new"). One attempt only: a timed-out create may still have been published. */
+    createLocalPost(parent: string, post: {summary: string; callToAction?: {actionType: string; url?: string}; photoUrl?: string}) {
+      const name = resource(parent, /^accounts\/[A-Za-z0-9_-]+\/locations\/[A-Za-z0-9_-]+$/);
+      const summary = post.summary.trim();
+      if (!summary || summary.length > 1500) throw new Error("Post text must contain 1–1,500 characters.");
+      return request(new URL(`https://mybusiness.googleapis.com/v4/${name}/localPosts`), z.object({ name: z.string(), state: z.string().optional(), searchUrl: z.string().optional() }), {
+        languageCode: "en", topicType: "STANDARD", summary,
+        ...(post.callToAction ? { callToAction: post.callToAction } : {}),
+        ...(post.photoUrl ? { media: [{ mediaFormat: "PHOTO", sourceUrl: post.photoUrl }] } : {}),
+      }, 'POST');
+    },
+    /** Adds a photo from a public https URL. One attempt only, like posts. */
+    createMedia(parent: string, photo: {sourceUrl: string; category: string}) {
+      const name = resource(parent, /^accounts\/[A-Za-z0-9_-]+\/locations\/[A-Za-z0-9_-]+$/);
+      return request(new URL(`https://mybusiness.googleapis.com/v4/${name}/media`), z.object({ name: z.string(), googleUrl: z.string().optional() }), {
+        mediaFormat: "PHOTO", locationAssociation: { category: photo.category }, sourceUrl: photo.sourceUrl,
+      }, 'POST');
+    },
+    /** Sends new/updated review alerts for this Google account to a Pub/Sub topic (My Business Notifications API). */
+    updateNotificationSetting(account: string, pubsubTopic: string, notificationTypes: string[]) {
+      const name = resource(account, /^accounts\/[A-Za-z0-9_-]+$/);
+      if (!/^projects\/[a-z][a-z0-9-]{4,28}[a-z0-9]\/topics\/[A-Za-z][A-Za-z0-9._~%+-]{2,254}$/.test(pubsubTopic)) throw new Error("Invalid Pub/Sub topic.");
+      const url = new URL(`https://mybusinessnotifications.googleapis.com/v1/${name}/notificationSetting`);
+      url.searchParams.set("updateMask", "pubsubTopic,notificationTypes");
+      return request(url, z.object({ name: z.string(), pubsubTopic: z.string().optional(), notificationTypes: z.array(z.string()).optional() }), { name: `${name}/notificationSetting`, pubsubTopic, notificationTypes }, 'PATCH');
     },
     publishReply(reviewName: string, comment: string) {
       const trimmed = comment.trim();

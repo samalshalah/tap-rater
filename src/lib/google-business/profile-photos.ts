@@ -1,0 +1,79 @@
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import { businessOptimizationEnabled } from "../business-optimization-feature";
+import { getProductMediaBucket } from "../admin-media-storage";
+import { sanitizeReviewPhoto } from "../product-review-photo";
+import { getPublicSiteUrl } from "../public-site-url";
+import type { ReviewActor } from "../review-workspaces";
+import { GoogleBusinessError } from "./client";
+import { authorizedLink, clientFor, liveDb, LiveReviewError } from "./live-review-core";
+
+import { photoCategories, type ProfilePhoto } from "./profile-photo-labels";
+export { photoCategories, type PhotoCategory, type ProfilePhoto } from "./profile-photo-labels";
+
+export const photoAction = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("deletePhoto"), businessId: z.string().uuid(), id: z.string().uuid() }).strict(),
+  z.object({ action: z.literal("addPhotoToGoogle"), businessId: z.string().uuid(), id: z.string().uuid() }).strict(),
+]);
+
+export async function listPhotos(actor: ReviewActor, businessId: string, sql = liveDb()) {
+  const link = await authorizedLink(actor, businessId, sql);
+  const photos = await sql`SELECT id,public_url,category,status,error,created_at FROM google_profile_photos
+    WHERE business_id=${businessId} AND customer_id=${link.customer_id} ORDER BY created_at DESC LIMIT 60`;
+  return { photos: photos as ProfilePhoto[], publishingEnabled: businessOptimizationEnabled };
+}
+
+/** Stores a cleaned JPEG (no GPS or camera data) that Google can later fetch from a public link. */
+export async function uploadPhoto(actor: ReviewActor, businessId: string, file: File, category: string, sql = liveDb()) {
+  const link = await authorizedLink(actor, businessId, sql);
+  if (!link.enabled) throw new LiveReviewError("Google access is stopped for this location.");
+  if (!Object.hasOwn(photoCategories, category)) throw new LiveReviewError("Choose a photo category.", 400);
+  let bytes: ArrayBuffer;
+  try { bytes = sanitizeReviewPhoto(await file.arrayBuffer()); }
+  catch { throw new LiveReviewError("Choose a clear JPEG or phone photo up to 4 MB, at least 250 × 250 pixels.", 400); }
+  const bucket = await getProductMediaBucket();
+  if (!bucket) throw new LiveReviewError("Photo upload is temporarily unavailable. Try again shortly.", 503);
+  const id = randomUUID(), key = `profile-photos/${businessId}/${id}.jpg`;
+  await bucket.put(key, bytes, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+  const url = new URL(`/api/media/profile-photo/${id}`, getPublicSiteUrl()).toString();
+  await sql`INSERT INTO google_profile_photos (id,business_id,customer_id,storage_key,public_url,category) VALUES (${id},${businessId},${link.customer_id},${key},${url},${category})`;
+  return { id, public_url: url };
+}
+
+export async function mutatePhoto(actor: ReviewActor, input: z.infer<typeof photoAction>, sql = liveDb()) {
+  const link = await authorizedLink(actor, input.businessId, sql);
+  if (input.action === "deletePhoto") {
+    const rows = await sql`DELETE FROM google_profile_photos WHERE id=${input.id} AND business_id=${input.businessId} AND customer_id=${link.customer_id}
+      AND status IN ('saved','failed') RETURNING storage_key`;
+    if (!rows.length) throw new LiveReviewError("This photo is on Google or being added. Remove it on Google instead.", 409);
+    try { await (await getProductMediaBucket())?.delete?.(String(rows[0].storage_key)); } catch { /* The row is gone; storage cleanup can be retried by support. */ }
+    return { deleted: true };
+  }
+  if (!businessOptimizationEnabled) throw new LiveReviewError("Adding photos to Google is off while this tool is paused. The photo is saved in Tap Rater.", 410);
+  const rows = await sql`UPDATE google_profile_photos SET status='queued',error=NULL,updated_at=now() WHERE id=${input.id} AND business_id=${input.businessId}
+    AND customer_id=${link.customer_id} AND status IN ('saved','failed') RETURNING id`;
+  if (!rows.length) throw new LiveReviewError("This photo is already on Google or being added.", 409);
+  return { queued: true };
+}
+
+/** Adds queued photos to Google (only while Google Profile tools are on). One attempt each. */
+export async function publishQueuedPhotos(sql = liveDb(), makeClient = clientFor) {
+  if (!businessOptimizationEnabled) return { published: 0, paused: true };
+  const due = await sql`UPDATE google_profile_photos p SET status='publishing',updated_at=now() FROM google_review_links l
+    WHERE p.id IN (SELECT q.id FROM google_profile_photos q WHERE q.status='queued' ORDER BY q.updated_at LIMIT 10 FOR UPDATE SKIP LOCKED)
+      AND l.business_id=p.business_id AND l.customer_id=p.customer_id AND l.enabled
+    RETURNING p.id,p.public_url,p.category,l.owner,l.parent`;
+  let published = 0;
+  for (const photo of due) {
+    try {
+      const result = await (await makeClient(String(photo.owner))).createMedia(String(photo.parent), { sourceUrl: String(photo.public_url), category: String(photo.category) });
+      await sql`UPDATE google_profile_photos SET status='published',google_name=${result.name},google_url=${result.googleUrl ?? null},error=NULL,updated_at=now() WHERE id=${photo.id} AND status='publishing'`;
+      published++;
+    } catch (error) {
+      const message = error instanceof GoogleBusinessError && error.code === "reconnect" ? "Google sign-in expired. Reconnect Google, then try again."
+        : "Google didn't confirm this photo. Check the profile on Google before adding it again.";
+      await sql`UPDATE google_profile_photos SET status='failed',error=${message},updated_at=now() WHERE id=${photo.id} AND status='publishing'`;
+    }
+  }
+  return { published, paused: false };
+}

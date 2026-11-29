@@ -1,8 +1,14 @@
 import {redirect} from 'next/navigation';
-// Review email settings now live on each Locations card (bell icon). Old links and emails still land there,
-// and a ?location= link opens that location's settings popup.
+import {MarketingGate} from '@/components/account/marketing-gate';
+import {AccountShell} from '@/components/account/account-shell';
+import {LocalDashboard} from '@/components/account/local-dashboard';
+import {requireCustomer} from '@/lib/customer-auth';
+import {customerFeaturePreview} from '@/lib/feature-preview';
+export const dynamic='force-dynamic';
+export const metadata={title:'Issues & Approvals',robots:{index:false,follow:false}};
+// Paused for customers; accounts with feature_preview see it (nothing posts to Google or bills while paused).
 export default async function Page({searchParams}:{searchParams:Promise<{location?:string}>}){
- const {location}=await searchParams;
- const id=location&&/^[0-9a-f-]{36}$/i.test(location)?location:'';
- redirect(id?`/account/locations?notify=${encodeURIComponent(id)}`:'/account/locations');
+ const session=await requireCustomer();
+ if(!await customerFeaturePreview(session.email)){const {location}=await searchParams;redirect('/account/reviews'+(location?'?location='+encodeURIComponent(location):''));}
+ return <AccountShell><MarketingGate email={session.email}><LocalDashboard key="notifications" initialTab="notifications" preview preferenceKey={session.email.toLowerCase()}/></MarketingGate></AccountShell>;
 }

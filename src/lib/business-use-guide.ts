@@ -1,3 +1,4 @@
+import { hostedPageButtonLimit } from "@/lib/hosted-page-editor-shared";
 import { z } from "zod";
 import type { MigratedProduct } from "@/data/migrated-products";
 import { industryBusinessGuides } from "@/lib/business-use-industry-guides";
@@ -20,7 +21,7 @@ export const businessUseGuideSchema = z.object({
       title: z.string().trim().min(2).max(100),
       body: z.string().trim().min(2).max(300),
       ctaLabel: z.string().trim().max(60).default(""),
-      linkTypes: z.array(z.string().trim().min(1).max(40)).min(1).max(10)
+      linkTypes: z.array(z.string().trim().min(1).max(40)).min(1).max(hostedPageButtonLimit)
     })).min(1).max(3)
   }).optional(),
   audiencesTitle: z.string().trim().max(160).optional(),
@@ -134,4 +135,37 @@ export function resolveRecommendations(guide: BusinessUseGuide, products: Migrat
     const product = products.find((candidate) => candidate.slug === item.productSlug);
     return product ? [{ ...item, product }] : [];
   });
+}
+
+/**
+ * Every business page leads with the two Multi-Link stands: Rate Your Experience (reviews) and
+ * Follow Us (social). A business whose guide has its own bundle (e.g. dealerships) keeps it; the
+ * links on each card always come from that business's lists in multilink-industries.
+ */
+/** Per business: what to call the bundle, where each stand goes, and what followers get. Same voice as the dealership page. */
+const bundleCopy: Record<string, { name: string; reviewsWhere: string; socialWhere: string; follow: string }> = {
+  "restaurant-food": { name: "Restaurant", reviewsWhere: "at the register or on each table", socialWhere: "by the entrance where guests wait", follow: "new dishes, specials and events" },
+  "beauty-salon-wellness": { name: "Salon and spa", reviewsWhere: "at checkout", socialWhere: "in the waiting area", follow: "new looks, openings and offers" },
+  "healthcare-dental": { name: "Practice", reviewsWhere: "at checkout as patients leave", socialWhere: "in the waiting room", follow: "health tips, news and office updates" },
+  "hotel-travel": { name: "Hotel", reviewsWhere: "at the front desk at checkout", socialWhere: "in the lobby", follow: "offers, events and local tips" },
+  "home-services": { name: "Home services", reviewsWhere: "on the counter where jobs are paid or handed over", socialWhere: "in your showroom", follow: "project photos, tips and offers" },
+  legal: { name: "Law firm", reviewsWhere: "at reception as clients leave", socialWhere: "in the waiting area", follow: "firm news, events and legal updates" },
+  "real-estate": { name: "Real estate", reviewsWhere: "at closings and open houses", socialWhere: "at your office reception", follow: "new listings and open houses" },
+  "retail-local-business": { name: "Retail", reviewsWhere: "at the register", socialWhere: "by the entrance", follow: "new arrivals, sales and events" }
+};
+
+export function defaultMultiLinkBundle(businessTitle: string, businessSlug = ""): NonNullable<BusinessUseGuide["bundle"]> {
+  const copy = bundleCopy[businessSlug] ?? { name: businessTitle, reviewsWhere: "where the visit ends", socialWhere: "where customers wait", follow: "news, offers and events" };
+  return {
+    // Two separate stands to choose from, not a package: one for reviews, one for followers.
+    eyebrow: `Choose your stand`,
+    title: "More Reviews or More Followers? Pick Your Stand.",
+    body: `Want more reviews? Put the Rate Your Experience stand ${copy.reviewsWhere}. Want more followers? Put the Follow Us stand ${copy.socialWhere}. Choose one, or get both.`,
+    ctaLabel: "Choose your stand",
+    note: `Each stand is ordered on its own. Its Multi-Link page holds up to ${hostedPageButtonLimit} links and is billed monthly per page. Add, remove or reorder links from your account anytime without reprinting the stand. Stands make your pages easy to reach; they don’t guarantee reviews, ratings or sales.`,
+    items: [
+      { productSlug: "rate-your-experience-stand", label: "For more reviews", title: "Rate Your Experience stand", body: "Customers tap once and pick the review site they already use.", ctaLabel: "Get the reviews stand", linkTypes: ["google_review"] },
+      { productSlug: "follow-us-social-media-stand", label: "For more followers", title: "Follow Us stand", body: `Turn visits into followers for ${copy.follow}.`, ctaLabel: "Get the social stand", linkTypes: ["instagram"] }
+    ]
+  };
 }

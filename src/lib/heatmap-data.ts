@@ -1,9 +1,14 @@
 import {z} from 'zod';
 
+/** Grid sizes, point spacing and keywords per location (Semrush-style ranges, up to 15 × 15). */
+export const GRID_SIZES=[3,5,7,9,11,13,15] as const;
+export const GRID_SPACINGS_KM=[0.25,0.5,1,2,3,5] as const;
+export const HEATMAP_KEYWORD_LIMIT=10;
+
 export const gridSettingsSchema=z.object({
  keyword:z.string().trim().min(2).max(120).regex(/^[\p{L}\p{N}\s'’&.,-]+$/u,'Use a plain search phrase without search operators.').transform(v=>v.replace(/\s+/g,' ')),
- size:z.union([z.literal(3),z.literal(5),z.literal(7)]),
- spacingKm:z.union([z.literal(0.25),z.literal(0.5),z.literal(1),z.literal(2)]),
+ size:z.union([z.literal(3),z.literal(5),z.literal(7),z.literal(9),z.literal(11),z.literal(13),z.literal(15)]),
+ spacingKm:z.union([z.literal(0.25),z.literal(0.5),z.literal(1),z.literal(2),z.literal(3),z.literal(5)]),
  language:z.enum(['en','es','fr','ar']),
 }).strict();
 export type GridSettings=z.infer<typeof gridSettingsSchema>;
@@ -13,7 +18,7 @@ export type HeatmapTrack=GridSettings&{id:string;version:number;active:boolean;u
 
 /** Equally spaced north/east offsets projected onto a sphere, with a stable row-major index. */
 export function buildGrid(latitude:number,longitude:number,size:number,spacingKm:number):GridPoint[]{
- if(!Number.isFinite(latitude)||Math.abs(latitude)>80||!Number.isFinite(longitude)||Math.abs(longitude)>180||![3,5,7].includes(size)||![0.25,0.5,1,2].includes(spacingKm))throw new Error('Invalid map grid');
+ if(!Number.isFinite(latitude)||Math.abs(latitude)>80||!Number.isFinite(longitude)||Math.abs(longitude)>180||!(GRID_SIZES as readonly number[]).includes(size)||!(GRID_SPACINGS_KM as readonly number[]).includes(spacingKm))throw new Error('Invalid map grid');
  const points:GridPoint[]=[],rad=Math.PI/180,lat=latitude*rad,lng=longitude*rad,half=(size-1)/2;
  for(let row=0;row<size;row++)for(let column=0;column<size;column++){
   const north=(half-row)*spacingKm,east=(column-half)*spacingKm,distance=Math.hypot(north,east)/6371.0088,bearing=Math.atan2(east,north);

@@ -3,10 +3,11 @@ import heroStyles from "@/components/storefront/business-pages.module.css";
 import type { Metadata } from "next";
 import { PrismaticWave } from "@/components/prismatic/motion";
 import Link from "next/link";
-import { Plus, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { Plus, SearchX, X } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
 import { ShopFilterLink } from "@/components/product/shop-filter-link";
 import { ShopControls } from "@/components/product/shop-controls";
+import { ShopFilterMenu } from "@/components/product/shop-filter-menu";
 import { SectionShell } from "@/components/storefront/section";
 import { getPublicBusinessUses } from "@/lib/admin-business-uses";
 import { getPublicStandTypes } from "@/lib/admin-stand-types";
@@ -69,43 +70,20 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           <p className="mt-4 text-sm leading-6 text-muted sm:text-base">Shop custom NFC and QR tabletop stands for Google reviews, social media, menus, bookings, and customer feedback. Every stand includes your logo and business name. Choose your stand and approve your design before payment.</p>
         </div>
         <div className="tr-container">
-          <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
-            <div className="hidden space-y-5 lg:block lg:sticky lg:top-24 lg:self-start lg:space-y-0">
-              <aside className={`${styles.filterPanel} hidden h-fit lg:block`}>
-                <FilterPanelContent
-                  businessUses={businessUses}
-                  filteredProductCount={filteredProducts.length}
-                  products={products}
-                  selectedType={selectedType}
-                  selectedUse={selectedUse}
-                  standTypes={standTypes}
-                  query={query}
-                />
-              </aside>
-            </div>
-
-            <div className="min-w-0 self-start" id="shop-results">
-              <ShopControls query={query} filters={<div className="min-w-0 lg:hidden">
-                <details key={`${selectedType?.slug ?? ""}:${selectedUse?.slug ?? ""}`} className="group">
-                  <summary className="flex h-11 cursor-pointer list-none items-center justify-center rounded-md bg-[#090e36] text-xs font-semibold text-white [&::-webkit-details-marker]:hidden">
-                    <span className="flex items-center gap-1 px-2">
-                      <SlidersHorizontal size={17} aria-hidden="true" />
-                      Filters
-                    </span>
-                  </summary>
-                  <div className={`${styles.filterPanel} absolute inset-x-0 top-full z-30 mt-2 max-h-[65dvh] overflow-y-auto shadow-xl`}>
-                    <FilterPanelContent
-                      businessUses={businessUses}
-                      filteredProductCount={filteredProducts.length}
-                      products={products}
-                      selectedType={selectedType}
-                      selectedUse={selectedUse}
-                      standTypes={standTypes}
-                      query={query}
-                    />
-                  </div>
-                </details>
-              </div>} />
+          <div>
+            <div className="min-w-0" id="shop-results">
+              <ShopControls query={query} filters={
+                <ShopFilterMenu key={`${selectedType?.slug ?? ""}:${selectedUse?.slug ?? ""}:${query.design ?? ""}`} activeCount={[selectedType, selectedUse, query.design].filter(Boolean).length}>
+                  <FilterPanelContent
+                    businessUses={businessUses}
+                    products={products}
+                    selectedType={selectedType}
+                    selectedUse={selectedUse}
+                    standTypes={standTypes}
+                    query={query}
+                  />
+                </ShopFilterMenu>
+              } />
               <p role="status" className="my-4 break-words text-sm text-muted">
                 Showing {visibleCount} of {filteredProducts.length} products{query.q ? ` for "${query.q}"` : ""}
               </p>
@@ -152,7 +130,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-4 xl:gap-4">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 xl:gap-4">
                 {visibleProducts.length > 0 ? (
                   visibleProducts.map((product) => (
                     <ProductCard
@@ -231,13 +209,39 @@ function getStandTypeProductCount(slug: string, products: ProductForFilter[]) {
   return products.filter((product) => productMatchesCategory(product, categorySlug)).length;
 }
 
+/** Short names for the filter pills; anything new falls back to its admin title. */
+const shortStandTypeLabels: Record<string, string> = {
+  "review-stands": "Reviews",
+  "social-media-stands": "Social media",
+  "appointment-reservation-stands": "Booking",
+  "feedback-survey-stands": "Feedback",
+  "menu-info-stands": "Menu & ordering",
+  "website-link-stands": "Multi-Link",
+  "custom-stands": "Custom",
+};
+const shortBusinessUseLabels: Record<string, string> = {
+  "restaurant-food": "Restaurants",
+  "hotel-travel": "Hotels & travel",
+  "healthcare-dental": "Healthcare & dental",
+  "beauty-salon-wellness": "Salons & spas",
+  "retail-local-business": "Retail",
+  "home-services": "Home services",
+  "real-estate": "Real estate",
+};
+
 function getPublicStandTypeLabel(standType: StandTypeForFilter) {
-  return standType.title;
+  return shortStandTypeLabels[standType.slug] ?? standType.title;
+}
+
+function businessUseProductCount(businessUse: BusinessUseForFilter, products: ProductForFilter[]) {
+  return products.filter((product) =>
+    businessUse.productSlugs.includes(product.slug) ||
+    (!product.catalogManaged && product.businessUseSlugs?.includes(businessUse.slug)),
+  ).length;
 }
 
 function FilterPanelContent({
   businessUses,
-  filteredProductCount,
   products,
   selectedType,
   selectedUse,
@@ -245,123 +249,71 @@ function FilterPanelContent({
   query,
 }: {
   businessUses: BusinessUseForFilter[];
-  filteredProductCount: number;
   products: ProductForFilter[];
   selectedType?: StandTypeForFilter;
   selectedUse?: BusinessUseForFilter;
   standTypes: StandTypeForFilter[];
   query: ShopQuery;
 }) {
+  // Options with no stands are left out, unless they are the one selected.
+  const types = standTypes.filter((standType) => selectedType?.slug === standType.slug || getStandTypeProductCount(standType.slug, products) > 0);
+  const uses = businessUses.filter((businessUse) => selectedUse?.slug === businessUse.slug || businessUseProductCount(businessUse, products) > 0);
   return (
-    <>
-      <div className={styles.filterHeader}>
-        <div>
-          <p className={styles.filterHeading}>Filters</p>
-          <p className={styles.filterTotal}>
-            {filteredProductCount} of {products.length} products
-          </p>
-        </div>
-        {selectedType || selectedUse || query.design ? (
-          <Link href={buildShopHref({ q: query.q, sort: query.sort })} prefetch={false} scroll={false} className={styles.filterClear}>
-            Clear all
-          </Link>
-        ) : null}
-      </div>
-
-      <FilterGroup title="Type">
-        {standTypes.map((standType) => {
-          const count = getStandTypeProductCount(standType.slug, products);
-          if (count === 0 && selectedType?.slug !== standType.slug) {
-            return null;
-          }
-
-          return (
-            <FilterLink
-              key={standType.slug}
-              active={selectedType?.slug === standType.slug}
-              count={count}
-              href={buildShopHref({
-                design: query.design,
-                q: query.q,
-                sort: query.sort,
-                type:
-                  selectedType?.slug === standType.slug
-                    ? undefined
-                    : standType.slug,
-                use: selectedUse?.slug,
-              })}
-              label={getPublicStandTypeLabel(standType)}
-            />
-          );
-        })}
+    <div className={styles.pillPanel}>
+      <FilterGroup title="What it does">
+        {types.map((standType) => (
+          <FilterLink
+            key={standType.slug}
+            active={selectedType?.slug === standType.slug}
+            href={buildShopHref({
+              design: query.design,
+              q: query.q,
+              sort: query.sort,
+              type: selectedType?.slug === standType.slug ? undefined : standType.slug,
+              use: selectedUse?.slug,
+            })}
+            label={getPublicStandTypeLabel(standType)}
+          />
+        ))}
       </FilterGroup>
 
-      <FilterGroup title="Use">
-        {businessUses.map((businessUse) => (
+      <FilterGroup title="Your business">
+        {uses.map((businessUse) => (
           <FilterLink
             key={businessUse.slug}
             active={selectedUse?.slug === businessUse.slug}
-            count={
-              products.filter(
-                (product) =>
-                  businessUse.productSlugs.includes(product.slug) ||
-                  (!product.catalogManaged && product.businessUseSlugs?.includes(businessUse.slug)),
-              ).length
-            }
             href={buildShopHref({
               design: query.design,
               q: query.q,
               sort: query.sort,
               type: selectedType?.slug,
-              use:
-                selectedUse?.slug === businessUse.slug
-                  ? undefined
-                  : businessUse.slug,
+              use: selectedUse?.slug === businessUse.slug ? undefined : businessUse.slug,
             })}
-            label={businessUse.title}
+            label={shortBusinessUseLabels[businessUse.slug] ?? businessUse.title}
           />
         ))}
       </FilterGroup>
-    </>
-  );
-}
 
-function FilterGroup({
-  children,
-  title,
-}: {
-  children: React.ReactNode;
-  title: string;
-}) {
-  return (
-    <div className={styles.filterGroup}>
-      <p className={styles.filterLabel}>
-        {title}
-      </p>
-      <div className="grid gap-1">{children}</div>
+      {selectedType || selectedUse || query.design ? (
+        <div className={styles.pillFooter}>
+          <Link href={buildShopHref({ q: query.q, sort: query.sort })} prefetch={false} scroll={false} className={styles.pillClear}>
+            Clear all
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function FilterLink({
-  active,
-  count,
-  href,
-  label,
-}: {
-  active: boolean;
-  count: number;
-  href: string;
-  label: string;
-}) {
+function FilterGroup({ children, title }: { children: React.ReactNode; title: string }) {
   return (
-    <ShopFilterLink
-      active={active}
-      count={count}
-      href={href}
-      label={label}
-      className={styles.filterLink}
-      countClassName={styles.filterCount}
-    />
+    <div role="group" aria-label={title}>
+      <p className={styles.pillLabel}>{title}</p>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
   );
+}
+
+function FilterLink({ active, href, label }: { active: boolean; href: string; label: string }) {
+  return <ShopFilterLink active={active} href={href} label={label} className={styles.pill} />;
 }
