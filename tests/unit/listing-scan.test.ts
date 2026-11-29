@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle, unwrapLink } from "@/lib/listing-scan";
+import { cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle, unwrapLink, breadcrumbHost } from "@/lib/listing-scan";
 
 const bingo = { business_name: "Bingo Tires & Auto Services", address: "1330 Old Bridge Rd, Woodbridge, VA 22192, USA", phone: "+1 703-555-0142" };
 
@@ -25,6 +25,21 @@ describe("listing scanner matching", () => {
     const yp = found.find((f) => f.status === "needs_update")!;
     expect(yp.phone).toBe("(703) 555-9999");
     expect(yp.note).toContain("(703) 555-0142");
+  });
+});
+
+describe("listing scanner with opaque Google links", () => {
+  const opaque = "https://www.google.com/goto?url=CAESABCDEF123";
+  it("reads the site from the breadcrumb, the website name, or the end of the title", () => {
+    expect(breadcrumbHost("https://www.yelp.com › biz › bingo-tires")).toBe("yelp.com");
+    expect(breadcrumbHost("www.mapquest.com › us › virginia")).toBe("mapquest.com");
+    const found = matchListings([
+      { url: opaque, title: "Bingo Tires & Auto Services - Norfolk", description: "", site: "yelp.com" },
+      { url: opaque, title: "Bingo Tires & Auto Services", description: "(703) 555-0142", siteName: "Facebook" },
+      { url: opaque, title: "Bingo Tires & Auto Services in Woodbridge, VA - MapQuest", description: "" },
+      { url: opaque, title: "Bingo Tires & Auto Services - Norfolk", description: "" },
+    ], bingo);
+    expect(found.map((f) => f.directory)).toEqual(["Yelp", "Facebook", "MapQuest"]);
   });
 });
 

@@ -27,7 +27,7 @@ export const scanDomains: Record<string, readonly string[]> = {
 };
 export const scannableDirectories = directoryDefinitions.filter((d) => scanDomains[d.id]);
 
-export type SearchItem = { url: string; title: string; description: string; domain?: string };
+export type SearchItem = { url: string; title: string; description: string; domain?: string; site?: string; siteName?: string };
 export type ListingFinding = { directory: string; url: string; title: string; status: 'listed' | 'needs_update'; phone: string; note: string };
 export type ScanLocation = { business_name: string; address: string | null; phone: string | null };
 
@@ -68,16 +68,29 @@ export function unwrapLink(url: string) {
     return url;
   } catch { return url; }
 }
-function directoryFor(url: string, domain?: string) {
-  const host = (domain || '').toLowerCase().replace(/^www\./, '') || domainOf(url);
-  return scannableDirectories.find((d) => scanDomains[d.id].some((domain) => host === domain || host.endsWith('.' + domain)));
+/** Host from Google's displayed breadcrumb, e.g. "https://www.yelp.com › biz › bingo" → "yelp.com". */
+export function breadcrumbHost(breadcrumb: string) {
+  const first = breadcrumb.trim().split(/\s|›/)[0] || '';
+  return domainOf(/^https?:\/\//i.test(first) ? first : 'https://' + first);
+}
+const label = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const byHost = (host: string) => host && !isGoogleHost(host) ? scannableDirectories.find((d) => scanDomains[d.id].some((domain) => host === domain || host.endsWith('.' + domain))) : undefined;
+const byName = (name: string) => { const n = label(name); return n ? scannableDirectories.find((d) => [d.name, ...d.aliases].some((alias) => label(alias) === n)) : undefined; };
+/**
+ * Which directory a result belongs to. Google now often wraps result links in an opaque google.com redirect,
+ * so the site is read from the result's domain, its displayed breadcrumb, its website name, or the site name
+ * at the end of its title ("… - Yelp"), in that order.
+ */
+function directoryFor(item: SearchItem) {
+  return byHost((item.domain || '').toLowerCase().replace(/^www\./, '')) || byHost(domainOf(item.url)) || byHost(item.site || '')
+    || byName(item.siteName || '') || byName(item.title.split(/\s[-|–—]\s/).at(-1) || '');
 }
 
 /** First matching result per directory, kept only when it is clearly this business (name or phone). */
 export function matchListings(items: SearchItem[], location: ScanLocation): ListingFinding[] {
   const ownPhone = phoneDigits(location.phone), seen = new Map<string, ListingFinding>();
   for (const item of items) {
-    const directory = directoryFor(item.url, item.domain); if (!directory || seen.has(directory.name)) continue;
+    const directory = directoryFor(item); if (!directory || seen.has(directory.name)) continue;
     const text = `${item.title} ${item.description}`, phones = phonesIn(text);
     const phoneMatch = Boolean(ownPhone) && phones.includes(ownPhone), named = nameMatches(location.business_name, text);
     if (!phoneMatch && !named) continue;
@@ -92,7 +105,7 @@ export function matchListings(items: SearchItem[], location: ScanLocation): List
   return [...seen.values()];
 }
 
-type RawItem = { type?: unknown; url?: unknown; domain?: unknown; title?: unknown; description?: unknown };
+type RawItem = { type?: unknown; url?: unknown; domain?: unknown; title?: unknown; description?: unknown; breadcrumb?: unknown; website_name?: unknown };
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /** One Google search (US, English, top 50 results) through DataForSEO's live organic endpoint. */
@@ -115,10 +128,10 @@ export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetc
   const items: SearchItem[] = raw.filter((i) => i.type === 'organic' && str(i.url)).map((i) => {
     // When Google wraps the link, its reported domain is google.com too, so trust the unwrapped address instead.
     const url = unwrapLink(str(i.url)), wrapped = url !== str(i.url);
-    return { url, title: str(i.title), description: str(i.description), domain: wrapped || isGoogleHost(str(i.domain)) ? undefined : str(i.domain) || undefined };
+    return { url, title: str(i.title), description: str(i.description), domain: wrapped || isGoogleHost(str(i.domain)) ? undefined : str(i.domain) || undefined, site: breadcrumbHost(str(i.breadcrumb)) || undefined, siteName: str(i.website_name) || undefined };
   });
-  // A few raw results are kept with the scan so an empty result can be explained later.
-  const sample = raw.slice(0, 6).map((i) => ({ type: str(i.type), domain: str(i.domain), url: str(i.url).slice(0, 120), title: str(i.title).slice(0, 80) }));
+  // A few raw results are kept with the scan so an empty result can be explained later (the link itself is not stored).
+  const sample = raw.slice(0, 6).map((i) => ({ type: str(i.type), domain: str(i.domain), breadcrumb: str(i.breadcrumb).slice(0, 80), website_name: str(i.website_name).slice(0, 60), title: str(i.title).slice(0, 80) }));
   return { items, sample, costMicroUsd: Math.ceil((typeof task.cost === 'number' ? task.cost : 0) * 1e6) };
 }
 
