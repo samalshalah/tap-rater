@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle } from "@/lib/listing-scan";
+import { cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle, unwrapLink } from "@/lib/listing-scan";
 
 const bingo = { business_name: "Bingo Tires & Auto Services", address: "1330 Old Bridge Rd, Woodbridge, VA 22192, USA", phone: "+1 703-555-0142" };
 
@@ -29,6 +29,20 @@ describe("listing scanner matching", () => {
 });
 
 describe("listing scanner domains", () => {
+  it("unwraps Google redirect links to the real page", () => {
+    expect(unwrapLink("https://www.google.com/goto?url=https%3A%2F%2Fwww.yelp.com%2Fbiz%2Fbingo&sa=U")).toBe("https://www.yelp.com/biz/bingo");
+    expect(unwrapLink("https://www.google.com/url?q=https://www.facebook.com/bingotires&sa=U")).toBe("https://www.facebook.com/bingotires");
+    expect(unwrapLink("https://www.google.com/goto?sa=U")).toBe("https://www.google.com/goto?sa=U");
+    expect(unwrapLink("https://www.yelp.com/biz/bingo")).toBe("https://www.yelp.com/biz/bingo");
+  });
+
+  it("finds directories behind wrapped links when the reported domain is google.com", async () => {
+    const env = { DATAFORSEO_LOGIN: "login", DATAFORSEO_PASSWORD: "secret" };
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ status_code: 20000, tasks: [{ status_code: 20000, cost: 0.01, result: [{ items: [{ type: "organic", domain: "google.com", url: "https://www.google.com/goto?url=https%3A%2F%2Fwww.yelp.com%2Fbiz%2Fbingo", title: "Bingo Tires & Auto Services - Yelp", description: "" }] }] }] }));
+    const { items } = await searchGoogle("x", fetcher as never, env);
+    expect(matchListings(items, bingo).map((f) => [f.directory, f.url])).toEqual([["Yelp", "https://www.yelp.com/biz/bingo"]]);
+  });
+
   it("uses the result's own domain when the link goes through Google", () => {
     const found = matchListings([{ url: "https://www.google.com/url?q=https://www.yelp.com/biz/bingo", domain: "www.yelp.com", title: "Bingo Tires & Auto Services - Yelp", description: "" }], bingo);
     expect(found.map((f) => f.directory)).toEqual(["Yelp"]);

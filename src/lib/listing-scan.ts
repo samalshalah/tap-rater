@@ -54,6 +54,20 @@ export function cityState(address: string | null) {
 }
 
 function domainOf(url: string) { try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } }
+const isGoogleHost = (host: string) => /(^|\.)google\.[a-z.]+$/i.test(host);
+/** Google sometimes wraps result links (google.com/goto?..., google.com/url?...). Return the real page address inside. */
+export function unwrapLink(url: string) {
+  try {
+    const u = new URL(url);
+    if (!isGoogleHost(u.hostname)) return url;
+    for (const value of u.searchParams.values()) {
+      if (!/^https?:\/\//i.test(value)) continue;
+      const inner = new URL(value);
+      if (!isGoogleHost(inner.hostname)) return inner.toString();
+    }
+    return url;
+  } catch { return url; }
+}
 function directoryFor(url: string, domain?: string) {
   const host = (domain || '').toLowerCase().replace(/^www\./, '') || domainOf(url);
   return scannableDirectories.find((d) => scanDomains[d.id].some((domain) => host === domain || host.endsWith('.' + domain)));
@@ -98,7 +112,11 @@ export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetc
     throw new LiveReviewError(`The search provider didn't return results (code ${code}). Try again later.`, 502);
   }
   const raw: RawItem[] = Array.isArray(task.result?.[0]?.items) ? task.result![0].items! : [];
-  const items: SearchItem[] = raw.filter((i) => i.type === 'organic' && str(i.url)).map((i) => ({ url: str(i.url), title: str(i.title), description: str(i.description), domain: str(i.domain) || undefined }));
+  const items: SearchItem[] = raw.filter((i) => i.type === 'organic' && str(i.url)).map((i) => {
+    // When Google wraps the link, its reported domain is google.com too, so trust the unwrapped address instead.
+    const url = unwrapLink(str(i.url)), wrapped = url !== str(i.url);
+    return { url, title: str(i.title), description: str(i.description), domain: wrapped || isGoogleHost(str(i.domain)) ? undefined : str(i.domain) || undefined };
+  });
   // A few raw results are kept with the scan so an empty result can be explained later.
   const sample = raw.slice(0, 6).map((i) => ({ type: str(i.type), domain: str(i.domain), url: str(i.url).slice(0, 120), title: str(i.title).slice(0, 80) }));
   return { items, sample, costMicroUsd: Math.ceil((typeof task.cost === 'number' ? task.cost : 0) * 1e6) };
