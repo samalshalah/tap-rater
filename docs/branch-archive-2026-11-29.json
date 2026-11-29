@@ -1,0 +1,251 @@
+{
+  "canonicalBranch": "nextjs-commerce",
+  "branches": [
+    {
+      "branch": "admin/customers-subscriptions",
+      "commit": "1070a7023bbc87f9080b7c1a405a014a0cfded87",
+      "recoveryTag": "archive/2026-11-29/admin/customers-subscriptions",
+      "action": "archive"
+    },
+    {
+      "branch": "admin/manual-subscription-labels",
+      "commit": "0627e1b419455858ab4c9a1f189a255457f96d10",
+      "recoveryTag": "archive/2026-11-29/admin/manual-subscription-labels",
+      "action": "archive"
+    },
+    {
+      "branch": "ai/fallback-quality",
+      "commit": "7a32ae5dff79bdb50b095e89c34177054cd2ef07",
+      "recoveryTag": "archive/2026-11-29/ai/fallback-quality",
+      "action": "archive"
+    },
+    {
+      "branch": "ai/reply-preferences-fields",
+      "commit": "c3f9df02d8612518d79ff48276abf2ee24df0ff3",
+      "recoveryTag": "archive/2026-11-29/ai/reply-preferences-fields",
+      "action": "archive"
+    },
+    {
+      "branch": "ai/reply-wording",
+      "commit": "fa504ca9673073fcab7319c5313fea908a811c4f",
+      "recoveryTag": "archive/2026-11-29/ai/reply-wording",
+      "action": "archive"
+    },
+    {
+      "branch": "automotive-landing-page",
+      "commit": "7f5bd5b947d8ddd88da57f85c0037adef00195ca",
+      "recoveryTag": "archive/2026-11-29/automotive-landing-page",
+      "action": "archive"
+    },
+    {
+      "branch": "automotive-multilink-bundle",
+      "commit": "49f6c8cc4e116c6515dfbfed66aec402fb78e011",
+      "recoveryTag": "archive/2026-11-29/automotive-multilink-bundle",
+      "action": "archive"
+    },
+    {
+      "branch": "design/admin-order-detail",
+      "commit": "5e4463ccdc70fa87445af03eb66dade220b84490",
+      "recoveryTag": "archive/2026-11-29/design/admin-order-detail",
+      "action": "archive"
+    },
+    {
+      "branch": "design/admin-page-template",
+      "commit": "c95bd8d1e8ca28e81e6907cba4f8b5aa5b3e5a19",
+      "recoveryTag": "archive/2026-11-29/design/admin-page-template",
+      "action": "archive"
+    },
+    {
+      "branch": "design/ai-replies-in-locations",
+      "commit": "a5d6369e6e5f4763f7a8aa5720c6a3e3412879ca",
+      "recoveryTag": "archive/2026-11-29/design/ai-replies-in-locations",
+      "action": "archive"
+    },
+    {
+      "branch": "design/cancel-contact-support",
+      "commit": "52ab6a2a3a3885a0c92868fff28ea7db67d22dfa",
+      "recoveryTag": "archive/2026-11-29/design/cancel-contact-support",
+      "action": "archive"
+    },
+    {
+      "branch": "design/compact-setup-steps",
+      "commit": "09a4a644043543e5f08c113571ed59faa76755c6",
+      "recoveryTag": "archive/2026-11-29/design/compact-setup-steps",
+      "action": "archive"
+    },
+    {
+      "branch": "design/hide-single-location-switcher",
+      "commit": "d81c01c9942fe6c04e86e6c03f887fd44c6e2c7c",
+      "recoveryTag": "archive/2026-11-29/design/hide-single-location-switcher",
+      "action": "archive"
+    },
+    {
+      "branch": "design/locations-as-stand-rows",
+      "commit": "d554fef280088c72b54ba692dcebf9221c48b139",
+      "recoveryTag": "archive/2026-11-29/design/locations-as-stand-rows",
+      "action": "archive"
+    },
+    {
+      "branch": "design/more-stand-rows",
+      "commit": "f4b66221f0927b539be3be739d8728e09c74c180",
+      "recoveryTag": "archive/2026-11-29/design/more-stand-rows",
+      "action": "archive"
+    },
+    {
+      "branch": "design/notifications-in-locations",
+      "commit": "3568eb59f6901a3a5b8d6b164b972724a6d8a2e9",
+      "recoveryTag": "archive/2026-11-29/design/notifications-in-locations",
+      "action": "archive"
+    },
+    {
+      "branch": "design/notifications-stand-rows",
+      "commit": "8acd32c66b42e53d3d19f7657c60a203dcf0b90e",
+      "recoveryTag": "archive/2026-11-29/design/notifications-stand-rows",
+      "action": "archive"
+    },
+    {
+      "branch": "design/settings-stand-rows",
+      "commit": "5d0e8c622f467123ee5d3de4d3ddabf8f57d3d04",
+      "recoveryTag": "archive/2026-11-29/design/settings-stand-rows",
+      "action": "archive"
+    },
+    {
+      "branch": "design/subscription-page-dedupe",
+      "commit": "ba0982f1b1cd61ea9356195d23acccfbb681088d",
+      "recoveryTag": "archive/2026-11-29/design/subscription-page-dedupe",
+      "action": "archive"
+    },
+    {
+      "branch": "design/subscription-stand-rows",
+      "commit": "d0f14f32e5ba50ddac2f84de4abaa92d7ba9e607",
+      "recoveryTag": "archive/2026-11-29/design/subscription-stand-rows",
+      "action": "archive"
+    },
+    {
+      "branch": "design/unify-client-elements",
+      "commit": "1133acbc2e916f33f087e9da44ff574604efd783",
+      "recoveryTag": "archive/2026-11-29/design/unify-client-elements",
+      "action": "archive"
+    },
+    {
+      "branch": "design/unify-client-workspace-layout",
+      "commit": "1d5ae317174b15a2564900f9bc1df09db38e16b3",
+      "recoveryTag": "archive/2026-11-29/design/unify-client-workspace-layout",
+      "action": "archive"
+    },
+    {
+      "branch": "feat/location-ai-allowance-override",
+      "commit": "19558be2ee76887fecea4f43508b161eca75fbc4",
+      "recoveryTag": "archive/2026-11-29/feat/location-ai-allowance-override",
+      "action": "archive"
+    },
+    {
+      "branch": "feature/order-refund-email",
+      "commit": "1dbb129329db52e8efcc4891e3403b468bd26810",
+      "recoveryTag": "archive/2026-11-29/feature/order-refund-email",
+      "action": "archive"
+    },
+    {
+      "branch": "feature/reviews-activation-step",
+      "commit": "2c8db7926153fe78ae28d1ff4630569d70c8d658",
+      "recoveryTag": "archive/2026-11-29/feature/reviews-activation-step",
+      "action": "archive"
+    },
+    {
+      "branch": "feature/reviews-ended-email-and-removed-release",
+      "commit": "59670a7cf97f8246c4bb51159c5298e81f1431b9",
+      "recoveryTag": "archive/2026-11-29/feature/reviews-ended-email-and-removed-release",
+      "action": "archive"
+    },
+    {
+      "branch": "fix/client-backend-followups",
+      "commit": "4ca7377efa7702eca08710980c383c2cb6438595",
+      "recoveryTag": "archive/2026-11-29/fix/client-backend-followups",
+      "action": "archive"
+    },
+    {
+      "branch": "fix/client-stands-and-reviews-scope",
+      "commit": "d336d31993b6208764646b7c7bbd604c87e23689",
+      "recoveryTag": "archive/2026-11-29/fix/client-stands-and-reviews-scope",
+      "action": "archive"
+    },
+    {
+      "branch": "fix/connect-later-assigned",
+      "commit": "bf9f3f99f2527c90f64100b25ab66815e2e67a7d",
+      "recoveryTag": "archive/2026-11-29/fix/connect-later-assigned",
+      "action": "archive"
+    },
+    {
+      "branch": "fix/google-campaign-tracking",
+      "commit": "ceee7655599fe2c602ffaee5e6782396807f4054",
+      "recoveryTag": "archive/2026-11-29/fix/google-campaign-tracking",
+      "action": "archive"
+    },
+    {
+      "branch": "fix/order-artwork-and-email-row",
+      "commit": "5e2cbc393b6151278fe2bc8b274a617915be06be",
+      "recoveryTag": "archive/2026-11-29/fix/order-artwork-and-email-row",
+      "action": "archive"
+    },
+    {
+      "branch": "fix/purchase-blockers",
+      "commit": "10c56ac0798f3f321ffeb50ad894e565f9ff9246",
+      "recoveryTag": "archive/2026-11-29/fix/purchase-blockers",
+      "action": "archive"
+    },
+    {
+      "branch": "fix/reviews-draft-only-finish",
+      "commit": "e001e7892002b1108609a8ca9e4f1c85d4eb6032",
+      "recoveryTag": "archive/2026-11-29/fix/reviews-draft-only-finish",
+      "action": "archive"
+    },
+    {
+      "branch": "fix/stranded-autopilot-drafts",
+      "commit": "373b4947d9a26fb533d44b356f52187765b14c8b",
+      "recoveryTag": "archive/2026-11-29/fix/stranded-autopilot-drafts",
+      "action": "archive"
+    },
+    {
+      "branch": "fix-multilink-grant-code",
+      "commit": "5864c6ace668eb5d30ff3b93ff61916bb99783b2",
+      "recoveryTag": "archive/2026-11-29/fix-multilink-grant-code",
+      "action": "archive"
+    },
+    {
+      "branch": "multilink-dealer-links",
+      "commit": "33f228b9ab4f7511fd89dc8f673da61965723c82",
+      "recoveryTag": "archive/2026-11-29/multilink-dealer-links",
+      "action": "archive"
+    },
+    {
+      "branch": "multilink-licence-cards",
+      "commit": "832ee4062b3bc9f5e435c46bba67e94b50cb1d34",
+      "recoveryTag": "archive/2026-11-29/multilink-licence-cards",
+      "action": "archive"
+    },
+    {
+      "branch": "nextjs-commerce",
+      "commit": "832ee4062b3bc9f5e435c46bba67e94b50cb1d34",
+      "recoveryTag": "release/2026-11-29-cleanup-baseline",
+      "action": "keep"
+    },
+    {
+      "branch": "reviews/cancellation-flow",
+      "commit": "29ffc443e7253921c5c7c084609176a9d3ca0db1",
+      "recoveryTag": "archive/2026-11-29/reviews/cancellation-flow",
+      "action": "archive"
+    },
+    {
+      "branch": "reviews/disconnect-on-end",
+      "commit": "f16207ca3bccc6edfd56ad92d5a8d8010f871915",
+      "recoveryTag": "archive/2026-11-29/reviews/disconnect-on-end",
+      "action": "archive"
+    },
+    {
+      "branch": "seo/search-discovery",
+      "commit": "afe2f946dacda2df3daf81ae2e690dd6cfca63a7",
+      "recoveryTag": "archive/2026-11-29/seo/search-discovery",
+      "action": "archive"
+    }
+  ]
+}
