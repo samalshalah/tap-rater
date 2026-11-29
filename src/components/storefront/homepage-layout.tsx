@@ -49,8 +49,8 @@ export function HomepageLayout({ content, products, businessUses = [], offers }:
           <h1 id="home-title" className={styles.heroHeadline}>{legacyHero ? "Connect customers. Manage reviews." : content.hero.headline}</h1>
           <p className={styles.heroBody}>{legacyHero ? "Custom NFC Stands. Multi-Link pages. Google Reviews Management." : content.hero.body}</p>
           <div className={styles.ctas}>
-            <Link className="tr-button-primary" href={legacyHero ? "#products" : content.hero.primaryCta.href}>{legacyHero ? "Explore our products" : content.hero.primaryCta.label}<ArrowRight size={17} aria-hidden="true" /></Link>
-            {content.hero.secondaryCta ? <Link className={styles.textLink} href={content.hero.secondaryCta.href}>{content.hero.secondaryCta.label}<ArrowRight size={16} aria-hidden="true" /></Link> : null}
+            <Link className="tr-button-primary" href="/product/google-review-stand">Shop Google Review Stands<ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link className={styles.textLink} href="/shop">Shop All Stands<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <ul className={styles.heroProof}>{content.hero.proofPoints.map((point) => <li key={point}><Check size={15} aria-hidden="true" />{point}</li>)}</ul>
         </div>
@@ -113,7 +113,7 @@ export function HomepageLayout({ content, products, businessUses = [], offers }:
         {faqs.length ? <div className={styles.faqRow}><Heading id="home-faqs" eyebrow="Before you choose" title="A few good questions." /><FaqList faqs={faqs} className={styles.faqs} /></div> : null}
         {content.finalCta.enabled ? <div className={styles.final}>
           <h2 id="home-final">Find the right product for your business.</h2>
-          <div className={styles.ctas}><Link className="tr-button-primary" href="#products">Choose your product<ArrowRight size={17} aria-hidden="true" /></Link><Link className={styles.textLink} href="/bulk-orders">Request a bulk order<ArrowRight size={16} aria-hidden="true" /></Link></div>
+          <div className={styles.ctas}><Link className="tr-button-primary" href="/shop">Shop All Stands<ArrowRight size={17} aria-hidden="true" /></Link><Link className={styles.textLink} href="/bulk-orders">Request a bulk order<ArrowRight size={16} aria-hidden="true" /></Link></div>
         </div> : null}
       </div>
     </section> : null}
