@@ -23,11 +23,13 @@ describe("homepage shopping flow", () => {
     expect(html).not.toContain("Best Sellers");
   });
 
-  it("keeps five real product action images and the Branded checkout intent", () => {
+  it("keeps five real product action images and routes CTAs to related pages", () => {
     expect(defaultHomepageContent.actions.items).toHaveLength(5);
     expect(defaultHomepageContent.actions.items.every((item) => item.image.src.includes("/uploads/products/"))).toBe(true);
     const html = render();
-    expect(html).toContain('href="/shop?design=branded"');
+    expect(html).toContain('href="/product/google-review-stand">Shop Google Review Stands');
+    expect(html).toContain('href="/shop">Shop All Stands');
+    expect(html).not.toContain('href="#');
     expect(html).not.toContain("NFC-only. No printed QR.");
     expect(html).toContain("Approve the preview before payment");
   });
