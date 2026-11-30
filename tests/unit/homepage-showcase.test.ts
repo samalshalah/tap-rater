@@ -15,10 +15,10 @@ const render = (content = structuredClone(defaultHomepageContent), products = mi
   renderToStaticMarkup(createElement(HomepageLayout, { content, products }));
 
 describe("homepage shopping flow", () => {
-  it("renders the product overview before the stand designs without a second mobile catalog", () => {
+  it("renders popular stands after the hero and before the product overview", () => {
     const html = render();
     expect([...html.matchAll(/data-home-section="([^"]+)"/g)].map((match) => match[1]))
-      .toEqual(["hero", "product-lines", "actions", "business", "questions"]);
+      .toEqual(["hero", "popular-stands", "product-lines", "actions", "business", "questions"]);
     expect(html).not.toContain("data-home-featured-products");
     expect(html).not.toContain("Best Sellers");
   });
