@@ -72,7 +72,7 @@ describe("product variant structured data", () => {
     expect(getDefaultPurchasableProductSize(product)?.code).toBe("small");
     expect(schema(product)).toMatchObject({ offers: { price: "56.00" } });
     expect(schema(product).sku).toMatch(/-S-W$/);
-    const html = renderToStaticMarkup(createElement(ProductHero, { product, destination: "Google", fromPrice: "$39", initialOptionId: "standard_direct" }));
+    const html = renderToStaticMarkup(createElement(ProductHero, { product, galleries: {}, destination: "Google", fromPrice: "$39", initialOptionId: "standard_direct" }));
     // The chooser owns the visible price; the hero must not repeat it.
     expect(html).not.toContain("$56");
     expect(html).not.toContain("$39");

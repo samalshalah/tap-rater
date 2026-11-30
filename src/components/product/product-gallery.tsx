@@ -4,15 +4,14 @@ import { GallerySlide } from "@/components/product/gallery-slide";
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import type { MigratedProduct } from "@/data/migrated-products";
 import type { PurchaseOptionId } from "@/lib/purchase-options";
-import { galleryImageKey, getGalleryImages } from "@/lib/product-gallery";
-export { getGalleryImages } from "@/lib/product-gallery";
+import type { GalleryImage } from "@/lib/product-gallery";
 import { optimizedUploadSrc } from "@/lib/optimized-upload";
 
-export function ProductGallery({ product, selectedOptionId }: { product: MigratedProduct; selectedOptionId?: PurchaseOptionId }) {
+const galleryImageKey = (image: GalleryImage) => image.id ?? image.src;
+export function ProductGallery({ productSlug, galleries, selectedOptionId }: { productSlug: string; galleries: Partial<Record<PurchaseOptionId, GalleryImage[]>>; selectedOptionId?: PurchaseOptionId }) {
   const [activeOptionId, setActiveOptionId] = useState<PurchaseOptionId | undefined>(selectedOptionId);
-  const galleryImages = useMemo(() => getGalleryImages(product, activeOptionId), [product, activeOptionId]);
+  const galleryImages = useMemo(() => galleries[activeOptionId ?? "branded_qr_direct"] ?? [], [galleries, activeOptionId]);
   const [activeImageKey, setActiveImageKey] = useState(galleryImages[0] ? galleryImageKey(galleryImages[0]) : undefined);
   const image = galleryImages.find((item) => galleryImageKey(item) === activeImageKey) ?? galleryImages[0];
 
@@ -28,14 +27,14 @@ export function ProductGallery({ product, selectedOptionId }: { product: Migrate
     function updateGallery(event: Event) {
       const detail = (event as CustomEvent<{ productSlug?: string; optionId?: PurchaseOptionId }>).detail;
 
-      if (detail?.productSlug === product.slug) {
+      if (detail?.productSlug === productSlug) {
         setActiveOptionId(detail.optionId);
       }
     }
 
     window.addEventListener("taprater:product-option-change", updateGallery);
     return () => window.removeEventListener("taprater:product-option-change", updateGallery);
-  }, [product.slug]);
+  }, [productSlug]);
 
   if (!image) return <p className="text-center text-sm text-muted">Personalized image preview coming soon. Your design proof is shown during setup.</p>;
 

@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { migratedProducts } from "@/data/migrated-products";
 import { ProductCard } from "@/components/product/product-card";
-import { ProductGallery, getGalleryImages } from "@/components/product/product-gallery";
+import { ProductGallery } from "@/components/product/product-gallery";
+import { getGalleryImages } from "@/lib/product-gallery";
 import { PageHero } from "@/components/storefront/section";
 import { multiLinkDemoImage } from "@/lib/marketing-images";
 import { defaultHomepageContent } from "@/lib/website-content";
@@ -93,7 +94,7 @@ describe("content phase 3 presentation standard", () => {
   });
 
   it("announces the selected thumbnail without redundant gallery copy", () => {
-    const html = renderToStaticMarkup(createElement(ProductGallery, { product, selectedOptionId: "branded_qr_direct" }));
+    const html = renderToStaticMarkup(createElement(ProductGallery, { productSlug: product.slug, galleries: { branded_qr_direct: getGalleryImages(product, "branded_qr_direct") }, selectedOptionId: "branded_qr_direct" }));
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("min-w-full");
     expect(html).not.toContain("Example design. Your details are added during setup.");

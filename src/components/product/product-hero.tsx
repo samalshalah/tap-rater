@@ -7,6 +7,7 @@ import { productPageHeading } from "@/lib/branded-product-title";
 import { useMemo, useState } from "react";
 import type { CatalogCategory, MigratedProduct } from "@/data/migrated-products";
 import { ProductGallery } from "@/components/product/product-gallery";
+import type { GalleryImage } from "@/lib/product-gallery";
 import { ProductAnalyticsEvent } from "@/components/analytics/ecommerce-events";
 import { ProductSetupChooser } from "@/components/product/product-setup-chooser";
 import { getProductPurchaseOptions, type PurchaseOptionId } from "@/lib/purchase-options";
@@ -15,6 +16,7 @@ import { getConfiguredUnitPriceCents, getDefaultProductColor, getDefaultPurchasa
 import type { ShippingSettingsInput } from "@/lib/validators";
 
 type ProductHeroProps = {
+  galleries: Partial<Record<PurchaseOptionId, GalleryImage[]>>;
   product: MigratedProduct;
   offers?: OffersSettings | null;
   category?: CatalogCategory;
@@ -27,7 +29,7 @@ type ProductHeroProps = {
   initialBusiness?: MultiLinkIndustryId;
 };
 
-export function ProductHero({ product, category, initialOptionId, offers, shipping, initialLinkExperience, initialBusiness }: ProductHeroProps) {
+export function ProductHero({ product, galleries, category, initialOptionId, offers, shipping, initialLinkExperience, initialBusiness }: ProductHeroProps) {
   const options = useMemo(() => getProductPurchaseOptions(product), [product]);
   const initialOption = options.find((option) => option.id === initialOptionId) ?? options[0];
   const [selectedOptionId, setSelectedOptionId] = useState<PurchaseOptionId>(initialOption?.id ?? "branded_qr_direct");
@@ -42,7 +44,7 @@ export function ProductHero({ product, category, initialOptionId, offers, shippi
   return (
     <div className="tr-product-hero tr-container grid gap-5 sm:gap-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
       {effectiveSelectedOptionId && selectedPriceCents !== null ? <ProductAnalyticsEvent item={{ item_id: product.slug, item_variant: effectiveSelectedOptionId, price: selectedPriceCents / 100, quantity: 1 }} /> : null}
-      <ProductGallery product={product} selectedOptionId={effectiveSelectedOptionId} />
+      <ProductGallery productSlug={product.slug} galleries={galleries} selectedOptionId={effectiveSelectedOptionId} />
 
       <div className="grid gap-4 sm:gap-5">
         <div className="hidden flex-wrap items-center gap-2 text-[13px] font-medium md:flex">

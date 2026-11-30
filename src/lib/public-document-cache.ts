@@ -2,7 +2,8 @@
 // sessions, preview requests, filters, and all transactional routes stay in Next.
 export function publicDocumentCacheKey(request: Request, version: string) {
   const url = new URL(request.url);
-  if (request.method !== "GET" || !["/shop", "/business"].includes(url.pathname) || url.search ||
+  const publicPage = ["/", "/shop", "/business"].includes(url.pathname) || /^\/product\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url.pathname);
+  if (request.method !== "GET" || !publicPage || url.search ||
       !request.headers.get("accept")?.includes("text/html") ||
       ["cookie", "authorization", "rsc", "next-router-state-tree", "next-router-prefetch", "next-router-segment-prefetch", "next-url", "next-action", "range"].some(name => request.headers.has(name))) return null;
   url.searchParams.set("__public_document_version", version);

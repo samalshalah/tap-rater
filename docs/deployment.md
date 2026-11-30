@@ -52,7 +52,7 @@ That workflow is manual-only and validates the active Worker bundle by running t
 
 ### Public catalog document cache
 
-The Worker caches anonymous HTML GETs for `/shop` and `/business` for five minutes at each edge location. Query strings, cookies, authorization, Next RSC/navigation headers, non-HTML requests, errors, and responses setting cookies bypass this cache. Browser responses remain private/no-store. `CF_VERSION_METADATA.id` isolates each deployment, so a new release cannot reuse old HTML or script references. Catalog edits can take an additional five minutes to appear in these two anonymous documents; checkout and authenticated/admin reads remain live. `X-Public-Document-Cache` reports HIT/MISS for eligible requests.
+The Worker caches anonymous HTML GETs for `/`, `/shop`, `/business`, and canonical `/product/{slug}` paths for five minutes at each edge location. Query strings, cookies, authorization, Next RSC/navigation headers, non-HTML requests, errors, and responses setting cookies bypass this cache. Browser responses remain private/no-store. `CF_VERSION_METADATA.id` isolates each deployment, so a new release cannot reuse old HTML or script references. Catalog edits can take an additional five minutes to appear in these anonymous documents; checkout and authenticated/admin reads remain live. `X-Public-Document-Cache` reports HIT/MISS for eligible requests.
 
 Required Worker variables and secrets:
 

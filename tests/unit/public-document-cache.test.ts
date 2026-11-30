@@ -3,6 +3,12 @@ import { cachedPublicDocument, publicDocumentCacheKey } from "@/lib/public-docum
 
 const request = (path = "/shop", headers = {}) => new Request(`https://taprater.com${path}`, { headers: { accept: "text/html", ...headers } });
 describe("anonymous catalog document cache", () => {
+  it.each(["/", "/shop", "/business", "/product/google-review-stand", "/product/yelp-review-stand"])("isolates the public document %s by path and release", path => {
+    expect(new URL(publicDocumentCacheKey(request(path), "release-2")!.url).pathname).toBe(path);
+  });
+  it.each(["/product/google-review-stand?addon=multilink", "/product/google-review-stand?setup=review", "/product/google-review-stand/private", "/product/google%2freview", "/?preview=true"])("does not cache personalized or nested product path %s", path => {
+    expect(publicDocumentCacheKey(request(path), "v1")).toBeNull();
+  });
   it.each(["/cart", "/checkout", "/account", "/api/site", "/shop?q=yelp", "/business/healthcare", "/shop?__public_document_version=other"])("does not share %s", path => {
     expect(publicDocumentCacheKey(request(path), "v1")).toBeNull();
   });

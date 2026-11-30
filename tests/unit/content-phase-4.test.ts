@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { migratedProducts } from "@/data/migrated-products";
 import { ProductCard } from "@/components/product/product-card";
 import { ProductHero } from "@/components/product/product-hero";
+import { getGalleryImages } from "@/lib/product-gallery";
 import { defaultHomepageContent } from "@/lib/website-content";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import { formatPrice } from "@/lib/products";
@@ -12,18 +13,18 @@ import SupportPage from "@/app/support/page";
 const mocks = vi.hoisted(() => ({ product: vi.fn(), related: vi.fn() }));
 vi.mock("@/components/cart/cart-provider", () => ({ useCart: () => ({ items: [], addItem: vi.fn() }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), notFound: () => { throw new Error("not found"); }, permanentRedirect: (url: string) => { throw new Error(`redirect:${url}`); } }));
-vi.mock("@/lib/product-repository", () => ({ getStorefrontProductBySlug: mocks.product, getRelatedStorefrontProductsForProduct: mocks.related }));
+vi.mock("@/lib/product-repository", () => ({ getStorefrontProductBySlug: mocks.product, getStorefrontProducts: async () => [], getStorefrontRelatedProducts: mocks.related }));
 import ProductPage, { generateMetadata } from "@/app/product/[slug]/page";
 
 const product = migratedProducts.find(item => item.slug === "google-review-stand")!;
 const renderHero = (initialOptionId?: "branded_qr_direct", candidate = product) => renderToStaticMarkup(createElement(ProductHero, {
-  product: candidate, destination: "Google", fromPrice: "$39", initialOptionId
+  product: candidate, galleries: { branded_qr_direct: getGalleryImages(candidate, "branded_qr_direct") }, destination: "Google", fromPrice: "$39", initialOptionId
 }));
 const selectedInput = (html: string, label: string) => html.match(new RegExp(`<input[^>]*aria-label="${label}"[^>]*>`))?.[0];
 
 beforeEach(() => {
   mocks.product.mockResolvedValue(product);
-  mocks.related.mockResolvedValue([]);
+  mocks.related.mockReturnValue([]);
 });
 
 describe("final content and shopping continuity", () => {

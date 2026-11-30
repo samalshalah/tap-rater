@@ -15,7 +15,8 @@ import { FaqList } from "@/components/storefront/faq-list";
 import { BusinessShowcase, type BusinessScene } from "@/components/storefront/business-showcase";
 import { PhoneCollapse } from "@/components/product/phone-collapse";
 import { SectionHeader, SectionShell } from "@/components/storefront/section";
-import { getRelatedStorefrontProductsForProduct, getStorefrontProductBySlug } from "@/lib/product-repository";
+import { getStorefrontProducts, getStorefrontRelatedProducts, getStorefrontProductBySlug } from "@/lib/product-repository";
+import { getGalleryImages } from "@/lib/product-gallery";
 import { formatPrice, getCategoryBySlug } from "@/lib/products";
 import {
   getProductHowItWorks,
@@ -114,15 +115,17 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
     notFound();
   }
 
-  const [offers, shipping, businesses] = await Promise.all([
-    getOffersSettings().catch(() => null), getShippingSettings(), getPublicBusinessUses()
+  const [offers, shipping, businesses, catalog, customerReviews] = await Promise.all([
+    getOffersSettings().catch(() => null), getShippingSettings(), getPublicBusinessUses(),
+    getStorefrontProducts(), getPublicProductReviews(product.slug)
   ]);
   const linkedBusinesses = businesses.filter((item) => item.productSlugs.includes(product.slug));
   const businessScenes: BusinessScene[] = linkedBusinesses.flatMap((item) => {
     const src = item.bannerImageUrl || item.imageUrl;
     return src ? [{ slug: item.slug, title: item.title, body: "", image: { src, alt: `Tap Rater stand in ${item.title.toLowerCase()}` } }] : [];
   });
-  const relatedProducts = await getRelatedStorefrontProductsForProduct(product, 5, linkedBusinesses.map((item) => item.productSlugs));
+  const relatedProducts = getStorefrontRelatedProducts(product, catalog, 5, linkedBusinesses.map((item) => item.productSlugs));
+  const galleries = Object.fromEntries((["standard_direct", "branded_qr_direct", "hosted_multilink"] as const).map(id => [id, getGalleryImages(product, id)]));
   const category = getCategoryBySlug(product.categorySlug);
   // Keep merchant-authored details; the generic feature cards repeat the hero and setup guide.
   const highlights = product.keyFeatures?.length ? getProductPageHighlights(product) : [];
@@ -139,7 +142,6 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   ), ...nfcProductFaqs];
   const buyingGuide = getProductBuyingGuide(product);
   const standName = shortProductTitle(product.title).replace(/^Custom /, "");
-  const customerReviews = await getPublicProductReviews(product.slug);
 
   return (
     <main className="tr-public-shell text-ink">
@@ -153,7 +155,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
       <JsonLd data={faqJsonLd(productFaqs)} />
 
       <SectionShell id="stand-setup" spacing="compact" className="scroll-mt-24 py-6 sm:py-8 lg:py-14">
-        <ProductHero shipping={shipping} offers={offers} key={`${product.slug}:${initialOptionId ?? "default"}:${initialLinkExperience}:${initialBusiness ?? ""}`} initialLinkExperience={initialLinkExperience} initialBusiness={initialBusiness} product={product} category={category} destination={destination} fromPrice={fromPrice} initialOptionId={initialOptionId} introduction={buyingGuide?.introduction} />
+        <ProductHero galleries={galleries} shipping={shipping} offers={offers} key={`${product.slug}:${initialOptionId ?? "default"}:${initialLinkExperience}:${initialBusiness ?? ""}`} initialLinkExperience={initialLinkExperience} initialBusiness={initialBusiness} product={product} category={category} destination={destination} fromPrice={fromPrice} initialOptionId={initialOptionId} introduction={buyingGuide?.introduction} />
       </SectionShell>
 
       {highlights.length > 0 || specifications.length > 0 || !buyingGuide ? <SectionShell tone="soft" spacing="compact">
