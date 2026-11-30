@@ -47,6 +47,8 @@ const privateRoutePatterns = [
 ];
 
 const nextConfig: NextConfig = {
+  // Keep storefront CSS separate from unrelated checkout and tool styles.
+  experimental: { cssChunking: false },
   images: {
     remotePatterns: [
       {
