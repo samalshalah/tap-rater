@@ -17,7 +17,7 @@ export function ProductFamilyHero({ title, body, price, note, image, alt, href, 
         <Link href={href} className="tr-button-primary">{cta}</Link>
       </div>
       <div className={styles.image}>
-        <img src={`/product-families/${image}-w960.webp`} srcSet={`/product-families/${image}-w480.webp 480w, /product-families/${image}-w960.webp 960w`} sizes="(max-width: 767px) 90vw, 420px" width={960} height={960} alt={alt} fetchPriority="high" />
+        <img src={`/product-families/${image}-w960.webp`} srcSet={`/product-families/${image}-w480.webp 480w, /product-families/${image}-w640.webp 640w, /product-families/${image}-w960.webp 960w`} sizes="(max-width: 767px) 90vw, 420px" width={960} height={960} alt={alt} fetchPriority="high" />
       </div>
     </div>
   </section>;

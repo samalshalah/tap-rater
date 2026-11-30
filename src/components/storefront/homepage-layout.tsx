@@ -53,7 +53,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
       <PrismaticWave />
       <div className={styles.heroMedia}>
         <img src={heroImage.src === "/assets/custom-google-hero-cutout.webp" ? "/assets/custom-google-hero-cutout-w768.webp" : heroImage.src}
-          srcSet={heroImage.src === "/assets/custom-google-hero-cutout.webp" ? "/assets/custom-google-hero-cutout-w480.webp 480w, /assets/custom-google-hero-cutout-w768.webp 768w, /assets/custom-google-hero-cutout-w1024.webp 1024w" : undefined}
+          srcSet={heroImage.src === "/assets/custom-google-hero-cutout.webp" ? "/assets/custom-google-hero-cutout-w480.webp 480w, /assets/custom-google-hero-cutout-w640.webp 640w, /assets/custom-google-hero-cutout-w768.webp 768w, /assets/custom-google-hero-cutout-w1024.webp 1024w" : undefined}
           sizes="(max-width: 767px) 300px, 49vw" alt={heroImage.alt} width={700} height={700} fetchPriority="high" className={styles.heroImage} />
         {heroCaption ? <p className={styles.heroCaption}>{heroCaption}</p> : null}
       </div>
@@ -90,7 +90,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
             { image: "google-reviews", alt: "Tap Rater Google Reviews Performance dashboard on a tablet, showing example data", title: "Google Reviews Management", body: "Review insights and professional reply drafts in one place.", price: "$29", billing: "/location per month", note: "", href: "/google-reviews", cta: "Explore Reviews" }
           ].map((product) => <article className={styles.productLine} key={product.title}>
             <div className={styles.productVisual}>
-              <img src={`/product-families/${product.image}-w960.webp`} srcSet={`/product-families/${product.image}-w480.webp 480w, /product-families/${product.image}-w960.webp 960w`} sizes="(max-width: 900px) calc(100vw - 96px), 380px" alt={product.alt} width={960} height={960} loading="lazy" decoding="async" />
+              <img src={`/product-families/${product.image}-w960.webp`} srcSet={`/product-families/${product.image}-w480.webp 480w, /product-families/${product.image}-w640.webp 640w, /product-families/${product.image}-w960.webp 960w`} sizes="(max-width: 900px) calc(100vw - 96px), 380px" alt={product.alt} width={960} height={960} loading="lazy" decoding="async" />
             </div>
             <h3>{product.title}</h3>
             <p className={styles.body}>{product.body}</p>

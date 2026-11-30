@@ -1,11 +1,13 @@
 "use client";
 
-import {ReviewsSetupShell} from '@/components/account/reviews-setup-shell';
+import dynamic from "next/dynamic";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { usePathname } from "next/navigation";
 import { PrismaticMotionProvider } from "@/components/prismatic/motion";
+
+const ReviewsSetupShell = dynamic(() => import("@/components/account/reviews-setup-shell").then((module) => module.ReviewsSetupShell));
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

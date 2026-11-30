@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 
 
@@ -23,26 +23,41 @@ export function PrismaticMotionProvider({ children }: { children: ReactNode }) {
 export function PrismaticWave({ variant = "hero" }: { variant?: string }) {
   const { paused } = useContext(MotionContext);
   const [enhance, setEnhance] = useState(false);
+  const poster = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let idle: number | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const start = () => {
+    let scheduled = false;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
       if ("requestIdleCallback" in window) {
         idle = window.requestIdleCallback(() => setEnhance(true), { timeout: 1500 });
       } else {
         timer = setTimeout(() => setEnhance(true), 250);
       }
     };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
+    const start = () => {
+      if (document.readyState === "complete") schedule();
+      else window.addEventListener("load", schedule, { once: true });
+    };
+    // Keep the approved poster visible; initialize each canvas only near the viewport.
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        start();
+        observer.disconnect();
+      }
+    }, { rootMargin: "200px" });
+    if (poster.current) observer.observe(poster.current);
     return () => {
-      window.removeEventListener("load", start);
+      observer.disconnect();
+      window.removeEventListener("load", schedule);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       if (timer !== undefined) clearTimeout(timer);
     };
   }, []);
   return <>
-    <div className={`wave wave-${variant} is-paused`} aria-hidden="true">
+    <div ref={poster} className={`wave wave-${variant} is-paused`} aria-hidden="true">
       <div className="wave-drift"><img src="/assets/wave-fallback.webp" alt="" fetchPriority={variant === "hero" ? "high" : "auto"} /></div>
     </div>
     {enhance ? <div className="wave-enhancement" style={{ display: "contents" }}><Wave paused={paused} variant={variant} /></div> : null}
