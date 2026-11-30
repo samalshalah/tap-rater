@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { businessOptimizationEnabled } from "../business-optimization-feature";
+import { customerFeaturePreview } from "../feature-preview";
 import { invokeMeteredAi, type AiUsageContext } from "../ai-usage-meter";
 import { reviewAiModel } from "../review-ai-provider";
 import type { ReviewActor } from "../review-workspaces";
@@ -45,7 +46,8 @@ export async function listPosts(actor: ReviewActor, businessId: string, sql = li
   const posts = await sql`SELECT id,summary,cta_type,cta_url,photo_url,status,scheduled_at,published_at,error,version,created_at
     FROM google_profile_posts WHERE business_id=${businessId} AND customer_id=${link.customer_id}
     ORDER BY coalesce(published_at,scheduled_at,created_at) DESC LIMIT 50`;
-  return { posts: posts as ProfilePost[], publishingEnabled: businessOptimizationEnabled };
+  const publishingEnabled = businessOptimizationEnabled || (actor.kind === "customer" && await customerFeaturePreview(actor.email, sql));
+  return { posts: posts as ProfilePost[], publishingEnabled };
 }
 
 type PostWriter = (input: { businessName: string; categories: string; description: string; topic: string }, meter?: AiUsageContext) => Promise<string>;
@@ -95,23 +97,39 @@ export async function writeProfilePost(input: { businessName: string; categories
       { role: "user", content: JSON.stringify({ business: input.businessName.slice(0, 200), categories: input.categories.slice(0, 500), description: input.description.slice(0, 750), postTopic: input.topic.slice(0, 300) }) },
     ],
   });
-  let value = (result as { response?: unknown }).response;
-  if (typeof value === "string") { try { value = JSON.parse(value); } catch { value = { text: value }; } }
-  const text = z.object({ text: z.string().trim().min(20) }).parse(value).text.slice(0, 1500);
+  const text = z.string().trim().min(20).parse(postText((result as { response?: unknown }).response)).slice(0, 1500);
   return text;
 }
 
 /**
- * Publishes due scheduled posts. Runs only while Google Profile tools are switched on.
+ * The model is asked for {"text": "..."} but sometimes wraps it in a code fence or puts real line breaks
+ * inside the string, which isn't valid JSON. Always return the post text itself, never the JSON around it.
+ */
+export function postText(value: unknown): string {
+  if (value && typeof value === "object") return postText((value as { text?: unknown }).text ?? "");
+  if (typeof value !== "string") return "";
+  const raw = value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  if (!raw.startsWith("{")) return raw;
+  try { return postText(JSON.parse(raw)); } catch { /* fall through */ }
+  try { return postText(JSON.parse(raw.replace(/\r?\n/g, "\\n"))); } catch { /* fall through */ }
+  const match = raw.match(/"text"\s*:\s*"([\s\S]*?)"?\s*}?\s*$/);
+  return match ? match[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\").trim() : raw;
+}
+
+/**
+ * Publishes due scheduled posts. While Google Profile tools are paused, only feature_preview accounts
+ * (the owner's own test account) post, so the real Google round trip can be checked before release.
  * Posts that missed their time while posting was paused are not published late.
  */
-export async function publishDuePosts(sql = liveDb(), makeClient = clientFor) {
-  if (!businessOptimizationEnabled) return { published: 0, paused: true };
-  await sql`UPDATE google_profile_posts SET status='failed',error='This post missed its scheduled time while posting was off. Reschedule it.',updated_at=now()
-    WHERE status='scheduled' AND scheduled_at<now()-interval '24 hours'`;
+export async function publishDuePosts(sql = liveDb(), makeClient = clientFor, released = businessOptimizationEnabled) {
+  await sql`UPDATE google_profile_posts q SET status='failed',error='This post missed its scheduled time while posting was off. Reschedule it.',updated_at=now()
+    WHERE q.status='scheduled' AND q.scheduled_at<now()-interval '24 hours'
+      AND (${released} OR EXISTS (SELECT 1 FROM customers c WHERE c.id=q.customer_id AND c.feature_preview))`;
   const due = await sql`UPDATE google_profile_posts p SET status='publishing',updated_at=now()
     FROM google_review_links l
-    WHERE p.id IN (SELECT q.id FROM google_profile_posts q WHERE q.status='scheduled' AND q.scheduled_at<=now() ORDER BY q.scheduled_at LIMIT 10 FOR UPDATE SKIP LOCKED)
+    WHERE p.id IN (SELECT q.id FROM google_profile_posts q WHERE q.status='scheduled' AND q.scheduled_at<=now()
+        AND (${released} OR EXISTS (SELECT 1 FROM customers c WHERE c.id=q.customer_id AND c.feature_preview AND c.account_status='active'))
+        ORDER BY q.scheduled_at LIMIT 10 FOR UPDATE SKIP LOCKED)
       AND l.business_id=p.business_id AND l.customer_id=p.customer_id AND l.enabled
     RETURNING p.id,p.summary,p.cta_type,p.cta_url,p.photo_url,l.owner,l.parent`;
   let published = 0;
@@ -133,5 +151,5 @@ export async function publishDuePosts(sql = liveDb(), makeClient = clientFor) {
       await sql`UPDATE google_profile_posts SET status='failed',error=${message},updated_at=now() WHERE id=${post.id} AND status='publishing'`;
     }
   }
-  return { published, paused: false };
+  return { published, paused: !released };
 }

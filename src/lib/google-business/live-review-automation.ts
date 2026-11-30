@@ -167,8 +167,9 @@ export async function runLiveReviewMaintenance(sql=liveDb(),makeClient=clientFor
  // A changed review or uncertain write requires human review, never a blind retry.
  await sql`UPDATE google_live_reviews SET scheduled_at=NULL,schedule_failures=schedule_failures+1,last_publish_error=${failure.slice(0,1000)} WHERE id=${row.id}`;
  }}
- // Scheduled Google Posts (only while Google Profile tools are switched on; one attempt per post).
- if(businessOptimizationEnabled&&Date.now()<publishDeadline){try{await publishDuePosts(sql,makeClient);}catch{console.warn('Profile post publishing unavailable');}try{await publishQueuedPhotos(sql,makeClient);}catch{console.warn('Profile photo publishing unavailable');}}
+ // Scheduled Google Posts (one attempt per post; while paused, only feature_preview accounts post).
+ if(Date.now()<publishDeadline){try{await publishDuePosts(sql,makeClient);}catch{console.warn('Profile post publishing unavailable');}}
+ if(businessOptimizationEnabled&&Date.now()<publishDeadline){try{await publishQueuedPhotos(sql,makeClient);}catch{console.warn('Profile photo publishing unavailable');}}
  const links=await sql`WITH due AS (SELECT l.business_id FROM google_review_links l JOIN businesses b ON b.id=l.business_id AND b.customer_id=l.customer_id JOIN customers c ON c.id=b.customer_id JOIN google_business_connections g ON g.owner=l.owner AND g.google_subject=l.google_subject
  WHERE l.enabled AND c.account_status='active' AND marketing_location_allowed(l.business_id) AND l.maintenance_due_at<=now()
  ORDER BY l.maintenance_due_at,l.business_id LIMIT 80 FOR UPDATE OF l SKIP LOCKED)

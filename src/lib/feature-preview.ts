@@ -3,7 +3,8 @@ import { liveDb } from "./google-business/live-review-core";
 /**
  * Paused tools (Heat Map, Google Profile, Listings, Reports, Issues) stay hidden from customers.
  * A customer account with `feature_preview` sees them so the owner can review upcoming work.
- * Paid scans and anything that posts to Google stay off until the feature switches are turned on.
+ * Paid scans and anything that writes to Google stay off until the feature switches are turned on,
+ * except Google Posts the preview account schedules itself (to test the real round trip before release).
  */
 export async function customerFeaturePreview(email: string, sql?: ReturnType<typeof liveDb>): Promise<boolean> {
   if (!email) return false;

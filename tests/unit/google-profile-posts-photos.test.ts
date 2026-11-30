@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 const link = vi.hoisted(() => ({ enabled: true, customer_id: "c1", parent: "accounts/1/locations/2", google_subject: "g", owner: "o", business_name: "Bingo Tires" }));
 vi.mock("@/lib/google-business/live-review-core", async (original) => ({ ...await original<object>(), authorizedLink: async () => link, reserveAi: async () => undefined }));
-import { mutatePost, publishDuePosts, validatePost, writeProfilePost } from "@/lib/google-business/profile-posts";
+import { mutatePost, postText, publishDuePosts, validatePost, writeProfilePost } from "@/lib/google-business/profile-posts";
 import { mutatePhoto, publishQueuedPhotos } from "@/lib/google-business/profile-photos";
 
 const id = "0183c8fb-0000-4000-8000-000000000000";
@@ -35,9 +35,24 @@ describe("Google Posts", () => {
     expect(prompt).toContain("no phone numbers, prices");
   });
 
-  it("never posts or adds photos to Google while Google Profile tools are paused", async () => {
+  it("unwraps the AI's JSON so the post never shows {\"text\": ...}", () => {
+    expect(postText('{"text": "Holiday season is here.\nBook your groom today."}')).toBe("Holiday season is here.\nBook your groom today.");
+    expect(postText('```json\n{"text": "Fresh cuts all week."}\n```')).toBe("Fresh cuts all week.");
+    expect(postText('{"text": "Cut off mid sentence')).toBe("Cut off mid sentence");
+    expect(postText({ text: "Already an object." })).toBe("Already an object.");
+    expect(postText("Plain text post.")).toBe("Plain text post.");
+  });
+
+  it("while paused, only posts scheduled by preview accounts go to Google", async () => {
+    const sql = vi.fn().mockResolvedValue([]), makeClient = vi.fn();
+    expect(await publishDuePosts(sql as never, makeClient, false)).toEqual({ published: 0, paused: true });
+    for (const call of sql.mock.calls) expect(call[0].join("?")).toContain("c.feature_preview");
+    expect(sql.mock.calls.flatMap((c) => c.slice(1))).toContain(false);
+    expect(makeClient).not.toHaveBeenCalled();
+  });
+
+  it("never adds photos to Google while Google Profile tools are paused", async () => {
     const sql = vi.fn(), makeClient = vi.fn();
-    expect(await publishDuePosts(sql as never, makeClient)).toEqual({ published: 0, paused: true });
     expect(await publishQueuedPhotos(sql as never, makeClient)).toEqual({ published: 0, paused: true });
     expect(sql).not.toHaveBeenCalled();
     expect(makeClient).not.toHaveBeenCalled();
