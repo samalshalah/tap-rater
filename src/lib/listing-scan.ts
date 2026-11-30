@@ -134,11 +134,19 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 /** One Google search (US, English, top 50 results) through DataForSEO's live organic endpoint. */
 export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env) {
   if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) throw new LiveReviewError("The listing scanner isn't configured yet.", 503);
-  const response = await fetcher('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', {
-    method: 'POST', cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(30000),
-    headers: { Authorization: `Basic ${Buffer.from(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`).toString('base64')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify([{ keyword, location_code: 2840, language_code: 'en', device: 'desktop', depth: 50 }]),
-  });
+  let response: Response;
+  try {
+    response = await fetcher('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', {
+      method: 'POST', cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(40000),
+      headers: { Authorization: `Basic ${Buffer.from(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`).toString('base64')}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify([{ keyword, location_code: 2840, language_code: 'en', device: 'desktop', depth: 50 }]),
+    });
+  } catch (error) {
+    // A slow or unreachable provider gets a plain message instead of the generic "unavailable".
+    const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+    console.warn('Listing scan search did not respond', { timedOut });
+    throw new LiveReviewError(timedOut ? 'The search provider is slow right now and didn’t answer in time. Try the scan again in a few minutes.' : "The listing scan couldn't reach the search provider. Try again later.", 504);
+  }
   if (!response.ok) throw new LiveReviewError("The listing scan couldn't reach the search provider. Try again later.", 502);
   const body = (await response.json().catch(() => null)) as { status_code?: number; tasks?: { status_code?: number; status_message?: string; cost?: number; result?: { items?: RawItem[] | null }[] | null }[] | null } | null;
   const task = body?.tasks?.[0];
@@ -187,12 +195,15 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
   const queries = [...(phone ? [`"${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)}"`] : []), `"${name.replace(/"/g, '')}" ${cityState(location.address as string | null)}`.trim()];
   let cost = 0; const items: SearchItem[] = [], searches: { query: string; results: number; sites: string[]; sample: unknown[] }[] = [];
   let lastError: unknown = null;
-  for (const query of queries) {
-    try {
-      const result = await searchGoogle(query, fetcher, env); cost += result.costMicroUsd; items.push(...result.items);
+  // Both searches run at the same time, so a scan takes as long as the slower one, not both added up.
+  const settled = await Promise.allSettled(queries.map((query) => searchGoogle(query, fetcher, env)));
+  settled.forEach((outcome, index) => {
+    const query = queries[index];
+    if (outcome.status === 'fulfilled') {
+      const result = outcome.value; cost += result.costMicroUsd; items.push(...result.items);
       searches.push({ query, results: result.items.length, sites: [...new Set(result.items.map((i) => (i.domain || domainOf(i.url)).replace(/^www\./, '')).filter(Boolean))].slice(0, 25), sample: result.sample });
-    } catch (error) { lastError = error; searches.push({ query, results: 0, sites: [], sample: [{ error: error instanceof Error ? error.message.slice(0, 160) : 'failed' }] }); }
-  }
+    } else { lastError = outcome.reason; searches.push({ query, results: 0, sites: [], sample: [{ error: outcome.reason instanceof Error ? outcome.reason.message.slice(0, 160) : 'failed' }] }); }
+  });
   // Only give up when every search failed; one failed search still leaves useful results.
   if (lastError && searches.every((x) => x.results === 0 && x.sites.length === 0 && x.sample.some((v) => typeof v === 'object' && v !== null && 'error' in v))) throw lastError;
   const findings = matchListings(items, { business_name: name, address: location.address as string | null, phone });

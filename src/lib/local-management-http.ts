@@ -24,7 +24,7 @@ export async function handleLocal(request:Request,kind:'admin'|'customer') {
   if(!businessOptimizationEnabled&&!preview&&['saveListing','advanceListing','scanListings'].includes(parsed.data.action))return NextResponse.json({error:optimizationPausedMessage,code:'OPTIMIZATION_PAUSED'},{status:410});
   if(parsed.data.action==='scanListings')return NextResponse.json(await scanListings(actor,parsed.data.businessId),{headers:{'Cache-Control':'no-store'}});
   return NextResponse.json(await mutateLocal(actor,parsed.data),{headers:{'Cache-Control':'no-store'}});
- } catch(e) { return NextResponse.json({error:(e as {code?:string}).code==='P0001'?'Purchase an additional location license before adding another business.':e instanceof LiveReviewError?e.message:'Local management is unavailable. Please try again.'},{status:(e as {code?:string}).code==='P0001'?403:e instanceof LiveReviewError?e.status:503}); }
+ } catch(e) { if(!(e instanceof LiveReviewError)&&(e as {code?:string}).code!=='P0001')console.error('Local management request failed',{name:e instanceof Error?e.name:typeof e,message:e instanceof Error?e.message.slice(0,200):''}); return NextResponse.json({error:(e as {code?:string}).code==='P0001'?'Purchase an additional location license before adding another business.':e instanceof LiveReviewError?e.message:'Local management is unavailable. Please try again.'},{status:(e as {code?:string}).code==='P0001'?403:e instanceof LiveReviewError?e.status:503}); }
 }
 
 function isStaffContentRequest(kind:string):boolean{return kind==='admin';}

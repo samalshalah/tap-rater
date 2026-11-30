@@ -90,6 +90,8 @@ describe("listing scan run", () => {
     expect(url).toContain("/serp/google/organic/live/advanced");
     expect(JSON.parse(init.body)[0]).toMatchObject({ keyword: '"(703) 555-0142"', location_code: 2840, depth: 50 });
     await expect(searchGoogle("x", fetcher as never, {})).rejects.toThrow(/isn't configured/);
+    const slow = vi.fn().mockRejectedValue(Object.assign(new Error("timed out"), { name: "TimeoutError" }));
+    await expect(searchGoogle("x", slow as never, env)).rejects.toThrow(/slow right now/);
   });
 
   it("refuses a second scan within a day and never touches other customers' locations", async () => {
