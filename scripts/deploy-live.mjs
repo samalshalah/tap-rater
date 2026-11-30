@@ -58,7 +58,7 @@ console.log(`  Live version ${liveVersion.slice(0, 8)}, label "${label || "none"
 if (!liveCommit) {
   if (!args.has("--allow-unlabeled-live")) stop("the live version has no commit label, so it may contain work this copy doesn't have. Check it, then rerun with --allow-unlabeled-live.");
   console.log("  No label; continuing because --allow-unlabeled-live was given.");
-} else if (!ok(`git cat-file -e ${liveCommit}^{commit}`) || !ok(`git merge-base --is-ancestor ${liveCommit} ${head}`)) {
+} else if (!ok(`git merge-base --is-ancestor ${liveCommit} ${head}`)) {
   stop(`the live commit ${liveCommit} is not included in ${short}. Someone deployed newer work; pull and merge it first.`);
 } else console.log(`  Live commit ${liveCommit} is included.`);
 
