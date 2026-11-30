@@ -42,7 +42,7 @@ export function PrismaticShopMenu({ label, pathname }: { label: string; pathname
       <div className="tr-shop-menu-panel">
         <StandTypeLinks pathname={pathname} onNavigate={closeMenu} className="grid content-start grid-cols-2 gap-2" />
         <Link className="tr-shop-menu-feature" href="/product/google-review-stand" prefetch={false} onClick={closeMenu}>
-          <img src="/assets/custom-google.webp" alt="" />
+          <img src="/assets/custom-google.webp" alt="" loading="lazy" decoding="async" />
           <span className="flex items-center gap-2">Custom Google Review Stand <ArrowRight size={15} aria-hidden="true" /></span>
         </Link>
       </div>

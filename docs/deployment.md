@@ -50,6 +50,10 @@ That workflow is manual-only and validates the active Worker bundle by running t
 
 ## Runtime Variable Inventory
 
+### Public catalog document cache
+
+The Worker caches anonymous HTML GETs for `/shop` and `/business` for 60 seconds at each edge location. Query strings, cookies, authorization, Next RSC/navigation headers, non-HTML requests, errors, and responses setting cookies bypass this cache. Browser responses remain private/no-store. `CF_VERSION_METADATA.id` isolates each deployment, so a new release cannot reuse old HTML or script references. Catalog edits can take an additional minute to appear in these two anonymous documents; checkout and authenticated/admin reads remain live. `X-Public-Document-Cache` reports HIT/MISS for eligible requests.
+
 Required Worker variables and secrets:
 
 | Variable | Type | Required for |

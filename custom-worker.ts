@@ -3,6 +3,7 @@ import {observeWorker} from './src/lib/worker-observation';
 import { getCanonicalRedirectUrl } from "./src/lib/canonical-request";
 import { getLegacyPublicAssetUrl } from "./src/lib/legacy-public-assets";
 import { runMediaBackupBatch } from "./src/lib/media-recovery";
+import { cachedPublicDocument } from "./src/lib/public-document-cache";
 
 // @ts-expect-error The OpenNext Worker is generated after the application build.
 import openNextWorker from "./.open-next/worker.js";
@@ -79,7 +80,9 @@ export default {
       }),env,context).then((response:Response)=>{if(!response.ok)console.warn('Client failure recording unavailable');}).catch(()=>console.warn('Client failure recording unavailable'));
       (context as {waitUntil(promise:Promise<unknown>):void}).waitUntil(work);
     };
-    try{const response=await openNextWorker.fetch(request,env,context);report(response.status);return response;}
+    try{const response=await cachedPublicDocument(request, env.CF_VERSION_METADATA.id, (caches as CacheStorage & { default: Cache }).default,
+      () => openNextWorker.fetch(request,env,context),
+      work => (context as {waitUntil(promise:Promise<unknown>):void}).waitUntil(work));report(response.status);return response;}
     catch(error){report(500);throw error;}
   },
 };
