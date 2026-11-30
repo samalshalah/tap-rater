@@ -1,5 +1,5 @@
 import { requireAdminApi } from "@/lib/admin-auth";
-import { offersSchema } from "@/lib/offers";
+import { offersSchema } from "@/lib/offer-schema";
 import { saveOffersSettings } from "@/lib/offer-settings";
 export async function POST(request: Request) {
   const denied = await requireAdminApi();

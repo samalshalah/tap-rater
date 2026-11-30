@@ -1,6 +1,7 @@
+import { offersSchema } from "@/lib/offer-schema";
 import { unstable_noStore as noStore } from "next/cache";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/db";
-import { defaultOffers, offersSchema, type OffersSettings } from "@/lib/offers";
+import { defaultOffers, type OffersSettings } from "@/lib/offers";
 import { analyticsSql } from "@/lib/storefront-analytics-server";
 
 export async function getOfferUsage() {
