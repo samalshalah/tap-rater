@@ -47,7 +47,6 @@ const privateRoutePatterns = [
 ];
 
 const nextConfig: NextConfig = {
-  experimental: { inlineCss: true },
   images: {
     remotePatterns: [
       {
