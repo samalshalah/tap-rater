@@ -6,7 +6,7 @@ import sharp from "sharp";
 const sourceRoot = resolve("public/uploads");
 const outputRoot = resolve("public/uploads-optimized");
 const manifestPath = join(outputRoot, "manifest.json");
-const widths = [160, 320, 480, 640, 1200];
+const widths = [160, 320, 480, 640, 800, 1200];
 const dimensionsPath = resolve("src/data/upload-variant-widths.json");
 const dimensions = {};
 const checkOnly = process.argv.includes("--check");

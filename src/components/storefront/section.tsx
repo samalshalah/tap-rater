@@ -149,7 +149,7 @@ export function PageHero({
                 <ResponsiveUpload
                   src={image.src}
                   alt={image.alt}
-                  sizes={fullPhoto && !image.placement ? "(min-width: 1440px) 1296px, 100vw" : "(min-width: 1024px) 55vw, 100vw"}
+                  sizes={fullPhoto && !image.placement ? "(min-width: 1440px) 1296px, (min-width: 768px) calc(100vw - 96px), calc(100vw - 40px)" : "(min-width: 1024px) 55vw, calc(100vw - 40px)"}
                   fallbackWidth={1200}
                   loading={image.priority ? "eager" : "lazy"}
                   fetchPriority={image.priority ? "high" : undefined}

@@ -28,4 +28,10 @@ describe("responsive upload candidates", () => {
     expect(optimizedUploadSrcSet("/api/media/product/stand")).toBeUndefined();
     expect(optimizedUploadSrcSet("/uploads/not-yet-generated.png")).toBeUndefined();
   });
+
+  it("offers the intermediate upload width without advertising missing gallery assets", () => {
+    expect(optimizedUploadSrcSet("/uploads/use-cases/auto-dealerships.webp")).toContain("-w800.webp 800w");
+    expect(optimizedUploadSrc("/product-galleries/example.webp", 800)).toBe("/product-galleries/example-w1200.webp");
+    expect(optimizedUploadSrcSet("/product-galleries/example.webp")).not.toContain("-w800.webp");
+  });
 });
