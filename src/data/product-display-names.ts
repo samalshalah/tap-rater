@@ -9,7 +9,7 @@ export const productDisplayNames: Record<string, string> = {
   "facebook-review-plate": "Tap Rater Review Plate for Facebook",
   "tripadvisor-review-stand": "Tap Rater Review Stand for Tripadvisor",
   "tripadvisor-review-plate": "Tap Rater Review Plate for Tripadvisor",
-  "ubereats-review-stand": "Tap Rater Review Stand for Uber Eats",
+  "ubereats-review-stand": "Custom Uber Eats Ordering Stand",
   "angi-review-stand": "Tap Rater Review Stand for Angi",
   "dealerrater-review-stand": "Tap Rater Review Stand for DealerRater",
   "autotrader-review-stand": "Tap Rater Review Stand for Autotrader",

@@ -1,5 +1,6 @@
 import { type OffersSettings } from "@/lib/offers";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { ArrowRight, Check } from "lucide-react";
 import type { MigratedProduct } from "@/data/migrated-products";
 import { lockedBusinessUses, type BusinessUse } from "@/lib/catalog-architecture";
@@ -25,6 +26,7 @@ const popularStandSlugs = [
 
 export function HomepageLayout({ content, products, businessUses = [] }: { offers?: OffersSettings; content: HomepageThemeContent; products: MigratedProduct[]; businessUses?: BusinessUse[] }) {
   const { showcase } = content;
+  if (content.hero.enabled) preload("/assets/wave-fallback.webp", { as: "image", fetchPriority: "high" });
   const popularStands = popularStandSlugs.flatMap((slug) => {
     const product = products.find((item) => item.slug === slug && item.isActive);
     return product ? [product] : [];
@@ -36,7 +38,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
   const heroImage = legacyHeroImages.includes(content.hero.image.src)
     ? { src: "/assets/custom-google-hero-cutout.webp", alt: "Custom Google Review stand with your logo, business name, NFC and QR code" }
     : content.hero.image;
-  const legacyHero = ["Tap Rater NFC Business Stands.", "Turn Every Tap Into Action."].includes(content.hero.headline);
+  const legacyHero = ["Tap Rater NFC Business Stands.", "Turn Every Tap Into Action.", "Connect customers. Manage reviews."].includes(content.hero.headline);
   const customPrices = products.filter((product) => product.isActive).flatMap((product) =>
     getProductPurchaseOptions(product).filter((option) => option.id === "branded_qr_direct").map((option) => option.priceCents)
   );
@@ -52,13 +54,15 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
     {content.hero.enabled ? <section className={styles.hero} aria-labelledby="home-title" data-home-section="hero">
       <PrismaticWave />
       <div className={styles.heroMedia}>
-        <img src={heroImage.src} alt={heroImage.alt} width={700} height={700} fetchPriority="high" className={styles.heroImage} />
+        <img src={heroImage.src === "/assets/custom-google-hero-cutout.webp" ? "/assets/custom-google-hero-cutout-w768.webp" : heroImage.src}
+          srcSet={heroImage.src === "/assets/custom-google-hero-cutout.webp" ? "/assets/custom-google-hero-cutout-w480.webp 480w, /assets/custom-google-hero-cutout-w768.webp 768w, /assets/custom-google-hero-cutout-w1024.webp 1024w" : undefined}
+          sizes="(max-width: 767px) 300px, 49vw" alt={heroImage.alt} width={700} height={700} fetchPriority="high" className={styles.heroImage} />
         {heroCaption ? <p className={styles.heroCaption}>{heroCaption}</p> : null}
       </div>
       <div className={styles.heroInner}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>{legacyHero ? "Tap Rater for your business" : content.hero.eyebrow}</p>
-          <h1 id="home-title" className={styles.heroHeadline}>{legacyHero ? "Connect customers. Manage reviews." : content.hero.headline}</h1>
+          <h1 id="home-title" className={styles.heroHeadline}>{legacyHero ? "Custom NFC Stands for Reviews, Links & More." : content.hero.headline}</h1>
           <p className={styles.heroBody}>{legacyHero ? "Custom NFC Stands. Multi-Link pages. Google Reviews Management." : content.hero.body}</p>
           <div className={styles.ctas}>
             <Link className="tr-button-primary" href="/product/google-review-stand">Shop Google Review Stands<ArrowRight size={17} aria-hidden="true" /></Link>
@@ -71,7 +75,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
 
     {popularStands.length ? <section className={styles.section} id="popular-stands" aria-labelledby="home-popular-stands" data-home-section="popular-stands">
       <div className={styles.container}>
-        <Heading id="home-popular-stands" eyebrow="Custom NFC Stands" title="Popular stands." href="/shop" link="Shop all stands" />
+        <Heading id="home-popular-stands" eyebrow="Custom NFC Stands" title="Popular NFC stands." href="/shop" link="Shop all stands" />
         <div className={`${styles.cards} ${styles.popularStands}`}>
           {popularStands.map((product) => <ProductCard key={product.slug} product={product} design="branded" />)}
         </div>
@@ -105,7 +109,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
 
     {content.featuredUses.enabled && showcase.scenes.length ? <section className={`${styles.section} ${styles.soft}`} id="shop-by-use" aria-labelledby="home-business" data-home-section="business">
       <div className={styles.container}>
-        <Heading id="home-business" eyebrow={content.featuredUses.eyebrow} title={content.featuredUses.headline} href="/business" link="Shop by business" />
+        <Heading id="home-business" eyebrow={content.featuredUses.eyebrow} title="NFC stands by business type." href="/business" link="Shop by business" />
         <BusinessShowcase scenes={showcase.scenes.flatMap((scene): BusinessScene[] => {
           const businessUse = businessUses.find((item) => item.slug === scene.slug);
           if (businessUse && !businessUse.isActive) return [];

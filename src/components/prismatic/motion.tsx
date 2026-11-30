@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 
 
 // The imported shader/component is a byte-identical copy of the approved wave.
-const Wave = dynamic(() => import("./Wave"), { ssr: false });
+const Wave = dynamic(() => import("./Wave"));
 const MotionContext = createContext({ paused: true });
 
 export function PrismaticMotionProvider({ children }: { children: ReactNode }) {

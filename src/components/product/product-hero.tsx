@@ -3,6 +3,7 @@
 import type { MultiLinkIndustryId } from "@/lib/multilink-industries";
 import { type OffersSettings } from "@/lib/offers";
 import Link from "next/link";
+import { productPageHeading } from "@/lib/branded-product-title";
 import { useMemo, useState } from "react";
 import type { CatalogCategory, MigratedProduct } from "@/data/migrated-products";
 import { ProductGallery } from "@/components/product/product-gallery";
@@ -59,7 +60,7 @@ export function ProductHero({ product, category, initialOptionId, offers, shippi
         </div>
 
         <div>
-          <h1 className="tr-product-title mt-2 max-w-3xl text-ink">{product.title}</h1>
+          <h1 className="tr-product-title mt-2 max-w-3xl text-ink">{productPageHeading(product.title)}</h1>
           <p className="tr-product-description tr-body mt-3 max-w-2xl text-base">{product.shortDescription}</p>
         </div>
 

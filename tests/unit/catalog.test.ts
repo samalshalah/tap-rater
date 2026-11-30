@@ -137,7 +137,7 @@ describe("catalog categories", () => {
         "Tap Rater Review Stand for Facebook",
         "Tap Rater Review Stand for Yelp",
         "Tap Rater Review Stand for Tripadvisor",
-        "Tap Rater Review Stand for Uber Eats",
+        "Custom Uber Eats Ordering Stand",
         "Tap Rater Review Stand for Angi",
         "Tap Rater Review Stand for DealerRater",
         "Tap Rater Review Stand for Autotrader",

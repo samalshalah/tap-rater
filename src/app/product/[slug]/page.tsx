@@ -4,6 +4,7 @@ import { getOffersSettings } from "@/lib/offer-settings";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { shortProductTitle, productPageHeading } from "@/lib/branded-product-title";
 import { ProductDetailsTabs } from "@/components/product/product-details-tabs";
 import { ProductCard } from "@/components/product/product-card";
 import { ProductHero } from "@/components/product/product-hero";
@@ -137,6 +138,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
     question !== "Which design includes a printed QR code?"
   ), ...nfcProductFaqs];
   const buyingGuide = getProductBuyingGuide(product);
+  const standName = shortProductTitle(product.title).replace(/^Custom /, "");
   const customerReviews = await getPublicProductReviews(product.slug);
 
   return (
@@ -146,7 +148,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
       <JsonLd data={breadcrumbJsonLd([
         { name: "Shop", href: "/shop" },
         ...(category ? [{ name: category.title, href: getCategoryHref(category.slug) }] : []),
-        { name: product.title, href: `/product/${product.slug}` }
+        { name: productPageHeading(product.title), href: `/product/${product.slug}` }
       ])} />
       <JsonLd data={faqJsonLd(productFaqs)} />
 
@@ -163,7 +165,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
       </SectionShell> : null}
 
       <SectionShell spacing="compact"><div className="tr-container-narrow">
-        <h2 className="tr-section-title">About this stand</h2>
+        <h2 className="tr-section-title">How the {standName} works</h2>
         <PhoneCollapse label="Read more about this stand">
           <p className="tr-body mt-4 whitespace-pre-line">{product.description}</p>
         </PhoneCollapse>
@@ -175,7 +177,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 
       {businessScenes.length ? <SectionShell tone="soft" spacing="compact">
         <div className="tr-container">
-          <SectionHeader align="left" eyebrow="Shop by business" title="Made for your business" cta={{ href: "/business", label: "All businesses" }} />
+          <SectionHeader align="left" eyebrow="Shop by business" title={`Where to use your ${standName}`} cta={{ href: "/business", label: "All businesses" }} />
           <div className="mt-6"><BusinessShowcase scenes={businessScenes} compact /></div>
         </div>
       </SectionShell> : null}
@@ -187,7 +189,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 
       <SectionShell spacing="default">
         <div className="tr-container">
-          <SectionHeader align="left" title="Questions & answers" />
+          <SectionHeader align="left" title={`${standName} questions & answers`} />
           <FaqList faqs={productFaqs} className="mt-7 grid max-w-4xl gap-3" />
           {product.slug === "google-review-stand" ? <p className="tr-body-sm mt-5">During stand setup, search for your business by name and city or paste your existing Google review link.</p> : null}
           {product.slug === "instagram-follow-stand" ? <p className="tr-body-sm mt-5">Need help with the destination? <Link href="/guides/instagram-qr-code-for-business" className="font-semibold text-brand underline underline-offset-4">Find your Instagram QR code and set up your follow invitation</Link>.</p> : null}
@@ -199,7 +201,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
           <div className="tr-container">
             <SectionHeader
               eyebrow="More stands"
-              title="Related Tap Rater stands"
+              title="More custom NFC stands for your business"
               cta={{ href: "/shop", label: "View all stands" }}
             />
             <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">

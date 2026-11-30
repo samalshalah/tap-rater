@@ -45,7 +45,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "A direct stand opens one supplied URL. If the hotel and restaurant have separate listings, use separate destinations or choose an available Multi-Link option to let visitors select the appropriate page."
   ],
   "ubereats-review-stand": [
-    "Bring your Uber Eats storefront within reach at the pickup counter with an NFC Uber Eats Review Stand. It connects visitors to your chosen restaurant destination while keeping the ordering platform recognizable.",
+    "Bring your Uber Eats storefront within reach at the pickup counter with a custom NFC ordering stand. It connects visitors to your restaurant page so they can browse the menu and order through Uber Eats.",
     "Place it beside the pickup instructions rather than in the food handoff area. Customers collecting orders should be able to identify the restaurant and open its destination without blocking drivers or staff. For a shared kitchen, label each brand's stand clearly.",
     "Supply the customer-facing Uber Eats restaurant link for the correct branch. Avoid temporary checkout URLs or a merchant login. Test the page on a phone and confirm the delivery or pickup location shown matches the business represented on the stand.",
     "Will this let every visitor submit an Uber Eats rating?",

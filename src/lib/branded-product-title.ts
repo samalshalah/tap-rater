@@ -2,7 +2,7 @@
 export function shortProductTitle(title: string): string {
   let name = title.replace(/\s+/g, " ").trim()
     .replace(/\s*(?:—|–|-)\s*NFC\s*\+\s*QR(?: Code)?$/i, "")
-    .replace(/\s+with (?:Your Logo|Logo, NFC & QR)$/i, "")
+    .replace(/\s+with (?:Your Logo(?: & QR Code)?|Logo, NFC & QR|NFC & QR)$/i, "")
     .replace(/\s*\|.*$/, "")
     .replace(/^Tap Rater\s+/i, "")
     .replace(/^(?:(?:Branded|Custom|QR)\s+)+/i, "");
@@ -22,6 +22,10 @@ export function shortProductTitle(title: string): string {
 
 export function brandedProductTitle(title: string): string {
   return `${shortProductTitle(title)} with Your Logo — NFC + QR`;
+}
+
+export function productPageHeading(title: string): string {
+  return `${shortProductTitle(title)} with NFC & QR`;
 }
 
 /** The root metadata template adds the Tap Rater brand once. */

@@ -230,7 +230,9 @@ export function getProductFaqs(product: MigratedProduct) {
   const hasSubscriptionQuestion = faqs.some((faq) => faq.question.trim().toLowerCase() === subscriptionQuestion.toLowerCase());
   const resolvedFaqs = faqs.map((faq) => faq.question.trim().toLowerCase() === subscriptionQuestion.toLowerCase()
     ? { ...faq, answer: subscriptionAnswer }
-    : { ...faq, answer: correctKnownProductDetailCopy(product, faq.answer) });
+    : { ...faq,
+      question: product.slug === "ubereats-review-stand" ? faq.question.replace(/Uber Eats review stand/gi, "Uber Eats ordering stand") : faq.question,
+      answer: correctKnownProductDetailCopy(product, faq.answer) });
 
   return !hasSubscriptionQuestion && (productSupportsMultiLink(product) || product.requiresSubscription)
     ? [...resolvedFaqs, { question: subscriptionQuestion, answer: subscriptionAnswer }]
