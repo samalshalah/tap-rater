@@ -1,3 +1,4 @@
+import { publicDataCache, websiteCacheTag, invalidatePublicData } from "./public-data-cache";
 import { offersSchema } from "@/lib/offer-schema";
 import { unstable_noStore as noStore } from "next/cache";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/db";
@@ -40,4 +41,8 @@ export async function saveOffersSettings(value: OffersSettings) {
       updated_at: new Date().toISOString(),
     });
   if (error) throw new Error("Offers could not be saved.");
+  invalidatePublicData(websiteCacheTag);
 }
+
+// Public display cache only; checkout keeps using the fresh read above.
+export const getPublicOffersSettings = publicDataCache(getOffersSettings, "public-offers-v1", websiteCacheTag);

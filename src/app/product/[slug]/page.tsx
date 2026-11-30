@@ -1,6 +1,6 @@
 import { isMultiLinkIndustry } from "@/lib/multilink-industries";
-import { getShippingSettings } from "@/lib/shipping-settings";
-import { getOffersSettings } from "@/lib/offer-settings";
+import { getPublicShippingSettings } from "@/lib/shipping-settings";
+import { getPublicOffersSettings } from "@/lib/offer-settings";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -116,7 +116,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   }
 
   const [offers, shipping, businesses, catalog, customerReviews] = await Promise.all([
-    getOffersSettings().catch(() => null), getShippingSettings(), getPublicBusinessUses(),
+    getPublicOffersSettings().catch(() => null), getPublicShippingSettings(), getPublicBusinessUses(),
     getStorefrontProducts(), getPublicProductReviews(product.slug)
   ]);
   const linkedBusinesses = businesses.filter((item) => item.productSlugs.includes(product.slug));

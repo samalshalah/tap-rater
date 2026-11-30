@@ -44,4 +44,16 @@ describe("anonymous catalog document cache", () => {
     await cachedPublicDocument(request(), "v1", cache, async () => response, () => {});
     expect(cache.put).not.toHaveBeenCalled();
   });
+  it("serves an aging page immediately and refreshes it in the background", async () => {
+    const hit = new Response("old", { headers: { "content-type": "text/html", "X-Public-Document-Stored-At": String(Date.now() - 61_000) } });
+    const cache = { match: vi.fn(async () => hit), put: vi.fn(async (_key: RequestInfo | URL, _response: Response) => {}) };
+    const work: Promise<unknown>[] = [];
+    let finish!: (response: Response) => void;
+    const response = await cachedPublicDocument(request(), "v1", cache, () => new Promise(resolve => { finish = resolve; }), task => work.push(task));
+    expect(await response.text()).toBe("old");
+    expect(cache.put).not.toHaveBeenCalled();
+    finish(new Response("fresh", { headers: { "content-type": "text/html" } }));
+    await Promise.all(work);
+    expect(await cache.put.mock.calls[0][1].text()).toBe("fresh");
+  });
 });
