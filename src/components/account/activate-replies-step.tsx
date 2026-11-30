@@ -19,7 +19,7 @@ export function activationSettings(w:Pick<Workspace,'business_id'|'auto_style'|'
 export function ActivateRepliesStep({businessId,name,onDone}:{businessId:string;name:string;onDone:(turnedOn:boolean)=>void}){
  const endpoint=useReviewEndpoint();
  const [workspace,setWorkspace]=useState<Workspace|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const [ai,setAi]=useState(true),[positive,setPositive]=useState(true),[low,setLow]=useState(true);
+ const [ai,setAi]=useState(true),[positive,setPositive]=useState(true),[low,setLow]=useState(false);
  useEffect(()=>{let active=true;fetch(endpoint,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Could not load reply settings.');const w=(d.workspaces as Workspace[]|undefined)?.find(item=>item.business_id===businessId);if(!w)throw Error('This location is still connecting. Try again in a moment.');if(active)setWorkspace(w);}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Could not load reply settings.');});return()=>{active=false;};},[endpoint,businessId]);
  const draftOnly=Boolean(workspace?.reviews_draft_only);
  const delay=Number(workspace?.reply_delay_minutes??5);
@@ -34,11 +34,11 @@ export function ActivateRepliesStep({businessId,name,onDone}:{businessId:string;
  const option=(checked:boolean,set:(v:boolean)=>void,title:string,detail:string,disabled=false)=><label className={`tr-activate-option${disabled?' is-disabled':''}`}><input type="checkbox" checked={checked} disabled={busy||disabled} onChange={e=>set(e.target.checked)}/><span><strong>{title}</strong><small>{detail}</small></span></label>;
  return <ModalDialog labelledBy="activate-replies-title" onClose={()=>{if(!busy)onDone(false);}}><div className="tr-card w-[min(560px,calc(100vw-32px))] max-h-[90dvh] space-y-4 overflow-auto p-5">
   <header className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-muted">Last step</p><h2 id="activate-replies-title" data-dialog-heading tabIndex={-1} className="flex items-center gap-2 text-xl font-bold"><Sparkles size={18} className="text-brand" aria-hidden="true"/>Turn on review replies</h2><p className="mt-1 text-sm text-muted">{name} is connected to Google.</p></div><button type="button" className="tr-button-ghost" aria-label="Close" disabled={busy} onClick={()=>onDone(false)}><X size={16}/></button></header>
-  <p className="text-sm">These are on by default. Untick anything you don’t want, then press <strong>Turn on</strong>. You can change them anytime in Locations → Settings.</p>
+  <p className="text-sm">AI replies and automatic 4★–5★ replies are on by default. Change anything you like, then press <strong>Turn on</strong>. You can change them anytime in Locations → Settings.</p>
   <div className="tr-activate-options">
    {option(ai,setAi,'AI writes replies to your reviews','Each new Google review gets a reply written in a friendly, professional tone.')}
    {option(ai&&positive&&!draftOnly,setPositive,'Post replies to 4★ and 5★ reviews automatically',draftOnly?'Your plan keeps every reply as a draft, so nothing is posted automatically.':`Posted to Google about ${delay} minutes after a new review arrives. No action needed from you.`,!ai||draftOnly)}
-   {option(ai&&low,setLow,'Draft replies to 1★–3★ reviews for you to approve','Unhappy reviews are never posted automatically. You review, edit and approve each one.',!ai)}
+   {option(ai&&low,setLow,'Draft replies to 1★–3★ reviews for you to approve (optional)','Off unless you want it. Unhappy reviews are never posted automatically; if you turn this on, you review, edit and approve each draft.',!ai)}
   </div>
   <p className="text-xs text-muted">Your older reviews without a reply are answered too, newest first, a few each hour so Google sees a natural pace.</p>
   {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}

@@ -17,7 +17,7 @@ export function ReviewAutomationControls({location,onSaved,compact=false}:{locat
  async function save(w:AutomationWorkspace,key:AutomationChange,enabled:boolean){
   const ai=key==='ai'?enabled:w.ai_consent;
   const automatic=ai&&(key==='positive'?enabled:w.auto_enabled);
-  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'settings',settings:{businessId:w.business_id,aiConsent:ai,autoEnabled:automatic,four:key==='positive'?enabled:w.auto_four,five:key==='positive'?enabled:w.auto_five,lowStars:key==='low'?enabled:w.draft_low_stars!==false,style:w.auto_style||'friendly',version:w.settings_version,confirmAutomaticPosting:automatic,delayMinutes:w.reply_delay_minutes??5}})});
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'settings',settings:{businessId:w.business_id,aiConsent:ai,autoEnabled:automatic,four:key==='positive'?enabled:w.auto_four,five:key==='positive'?enabled:w.auto_five,lowStars:key==='low'?enabled:w.draft_low_stars===true,style:w.auto_style||'friendly',version:w.settings_version,confirmAutomaticPosting:automatic,delayMinutes:w.reply_delay_minutes??5}})});
   const d=await r.json();if(!r.ok)throw Error(d.error||'Settings could not be saved.');
   await onSaved();
  }
@@ -35,7 +35,7 @@ export function ReviewAutomationControls({location,onSaved,compact=false}:{locat
  return <div className="space-y-3"><div className="flex flex-wrap items-center gap-5">
  <Toggle label="AI replies" on={Boolean(location.ai_consent)} disabled={busy||!location.connected} onChange={()=>change('ai',!location.ai_consent)}/>
  {!location.reviews_draft_only&&<Toggle label="4–5-star autopilot" on={positiveOn} disabled={busy||!location.connected||!location.ai_consent} onChange={()=>positiveOn?change('positive',false):setPostingConsent(location.id)}/>}
- <Toggle label="1–3-star drafts" on={Boolean(location.ai_consent&&location.draft_low_stars!==false)} disabled={busy||!location.connected||!location.ai_consent} onChange={()=>change('low',location.draft_low_stars===false)}/>
+ <Toggle label="1–3-star drafts" on={Boolean(location.ai_consent&&location.draft_low_stars===true)} disabled={busy||!location.connected||!location.ai_consent} onChange={()=>change('low',location.draft_low_stars===false)}/>
  <AiKnowledgeSettings businessId={location.id} onSaved={onSaved}/>
  </div>{positiveOn&&location.auto_four!==location.auto_five&&<p className="text-xs text-muted">Currently {location.auto_five?'5':'4'}-star autopilot only.</p>}
  {!compact&&<p className="text-xs text-muted">{location.reviews_draft_only?'Imports and drafts only. Posting to Google and autopilot are disabled. Copy saved drafts to Google Business Profile if you want to publish them yourself.':<>AI replies use review text and ratings to prepare drafts within your monthly allowance. Automatic posting requires a separate opt-in. 1–3-star replies always need your manual submission.</>}</p>}
