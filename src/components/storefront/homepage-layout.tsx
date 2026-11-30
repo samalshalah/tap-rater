@@ -19,7 +19,8 @@ const compactPrice = (cents: number) => formatPrice(cents).replace(/\.00$/, "");
 // Curated merchandising order, not a live sales ranking.
 const popularStandSlugs = [
   "google-review-stand", "yelp-review-stand", "facebook-review-stand", "instagram-follow-stand",
-  "tiktok-follow-stand", "tripadvisor-review-stand", "rate-your-experience-stand", "menu-and-order-stand"
+  "tiktok-follow-stand", "tripadvisor-review-stand", "rate-your-experience-stand", "menu-and-order-stand",
+  "facebook-follow-stand", "connect-with-us-stand"
 ];
 
 export function HomepageLayout({ content, products, businessUses = [] }: { offers?: OffersSettings; content: HomepageThemeContent; products: MigratedProduct[]; businessUses?: BusinessUse[] }) {
