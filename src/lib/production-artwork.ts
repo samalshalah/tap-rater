@@ -1,4 +1,4 @@
-import { defaultProductionArtworkAssetResolver, type EmbeddedProductionAsset, type ProductionArtworkAssetResolver } from "./production-artwork-assets";
+import { defaultProductionArtworkAssetResolver, type ProductionArtworkAssetResolver } from "./production-artwork-assets";
 export type { EmbeddedProductionAsset, ProductionArtworkAssetResolver } from "./production-artwork-assets";
 import { getProductMediaBucket } from "@/lib/admin-media-storage";
 import { brandedStandComposition, regionToPixels } from "@/lib/branded-composition";
@@ -419,12 +419,4 @@ function slugSegment(value: string) {
       .replace(/^-|-$/g, "")
       .slice(0, 90) || "item"
   );
-}
-
-function escapeXml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }

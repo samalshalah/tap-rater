@@ -82,7 +82,6 @@ export function ProductSetupDialogContent({
   closeBuilder,
   isReservingDestination,
   continueFromDestination,
-  hostedReservation,
   continueFromMultiLinkLinks,
   continueFromDesign,
   addConfiguredItemToCart,

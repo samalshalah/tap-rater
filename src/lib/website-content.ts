@@ -317,7 +317,7 @@ export const loadPublicWebsiteContent = cache(async (): Promise<Record<string, u
   return readPublicWebsiteContent();
 });
 
-async function readContent<T>(key: string, type: "homepage" | "section" | "page" | "seo", schema: z.ZodType<T>, fallback: T, records?: Record<string, unknown>): Promise<T> {
+async function readContent<T>(key: string, _type: "homepage" | "section" | "page" | "seo", schema: z.ZodType<T>, fallback: T, records?: Record<string, unknown>): Promise<T> {
   noStore();
   try {
     const parsed = schema.safeParse((records ?? await loadPublicWebsiteContent())[key]);

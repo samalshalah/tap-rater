@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useMemo,useState} from 'react';
-import {AdminButton,AdminSelect} from './admin-ui';
+import { AdminButton } from './admin-ui';
 import type {WorkerHealthData} from '@/lib/admin-worker-health';
 
 type Location=WorkerHealthData['locations'][number];

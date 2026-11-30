@@ -1,4 +1,4 @@
-import type { CustomerPortalDbClient, CustomerPortalCustomer, CustomerPortalBusiness, CustomerPortalDevice, CustomerPortalOrder, CustomerPortalOrderItem, CustomerPortalStand, CustomerPortalSubscription, CustomerPortalInvoice, CustomerPortalLicence, CustomerPortalData } from "./customer-portal";
+import type { CustomerPortalCustomer, CustomerPortalBusiness, CustomerPortalDevice, CustomerPortalOrder, CustomerPortalOrderItem, CustomerPortalStand, CustomerPortalSubscription, CustomerPortalInvoice, CustomerPortalData } from "./customer-portal";
 import { getProductBySlug } from "@/lib/products";
 import { getCanonicalProductSlug } from "@/lib/product-slug-aliases";
 import { getOrderLineItemProductionSummary, type OrderLineItem, type OrderRecord } from "@/lib/orders";

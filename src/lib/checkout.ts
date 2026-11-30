@@ -75,12 +75,7 @@ export type ManualProductionWarningCode =
   | "artwork_generation_failed"
   | "do_not_print_until_manual_review";
 
-const manualProductionWarningCodes: ManualProductionWarningCode[] = [
-  "pending_manual_proof",
-  "asset_storage_not_configured",
-  "artwork_generation_failed",
-  "do_not_print_until_manual_review"
-];
+
 
 export type ValidatedCheckoutCart =
   | {

@@ -1,6 +1,6 @@
 "use client";
 import type {CustomerPortalSubscription,CustomerPortalLicence} from '@/lib/customer-portal';
-import {Detail,DocumentLink,date,statusText,subscriptionStatus,subscriptionStatusText} from './billing-display';
+import { Detail,DocumentLink,date,statusText,subscriptionStatusText } from './billing-display';
 import {MultiLinkRenewalControl} from './multilink-renewal-control';
 import {KeyRound,CalendarDays,RefreshCw,Gift} from 'lucide-react';
 export function LicenceDetails({licence}:{licence:CustomerPortalLicence}){return <dl className="grid gap-4 text-sm"><Detail label={<span className="flex items-center gap-2"><KeyRound size={16}/>Licence</span>} value={licence.title}/><Detail label={<span className="flex items-center gap-2"><Gift size={16}/>Source</span>} value={licence.source==='manual'?'Granted by admin':'Test access'}/><Detail label={<span className="flex items-center gap-2"><RefreshCw size={16}/>Subscription type</span>} value="Complimentary access"/><Detail label={<span className="flex items-center gap-2"><CalendarDays size={16}/>Duration</span>} value={licence.expiresAt?`Until ${date(licence.expiresAt)}`:'No expiry set'}/><Detail label="Status" value={licence.expiresAt&&Date.parse(licence.expiresAt)<=Date.now()?'Expired':statusText(licence.status)}/></dl>;}

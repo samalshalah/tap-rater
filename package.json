@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "npm run images:generate && next build --webpack",
-    "cf:build": "npm run images:generate && opennextjs-cloudflare build",
+    "cf:build": "opennextjs-cloudflare build",
     "preview": "npm run cf:build && opennextjs-cloudflare preview",
     "deploy": "npm run cf:build && opennextjs-cloudflare deploy",
     "upload": "npm run cf:build && opennextjs-cloudflare upload",
@@ -31,6 +31,7 @@
     "images:generate": "node scripts/generate-image-variants.mjs",
     "images:check": "node scripts/generate-image-variants.mjs --check",
     "test": "vitest run",
+    "check:unused": "next typegen && tsc --project tsconfig.app.json --noEmit",
     "predev": "node scripts/prepare-logo-converters.mjs",
     "prebuild": "node scripts/prepare-logo-converters.mjs"
   },

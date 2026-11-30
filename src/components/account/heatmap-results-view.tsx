@@ -2,13 +2,12 @@
 import type {HeatmapWorkspace} from './use-heatmap-workspace';
 import {HeatmapInfo} from './heatmap-info';
 import {formatHeatmapScanDate} from '@/lib/heatmap-scan-date';
-import type {DistanceUnit} from '@/lib/heatmap-distance';
 import {Download,MapPin,Printer} from 'lucide-react';
 import {heatmapCsv,heatmapCsvFilename} from '@/lib/heatmap-export';
 import {HeatmapMapCanvas} from './heatmap-map-canvas';
 
 export function HeatmapResultsView({model}:{model:HeatmapWorkspace}){
- const {admin,data,selected,editing,busy,point,setPoint,streets,setStreets,tileError,setTileError,latitude,longitude,canvasRef,viewport,view,setPointOpen,scan,scanTrack,anchor,measurements,comparison,sort,setSort,chosenBusiness,measurement,competitorRows,missingCompetitors,selectBusiness,recoverCompetitors,label,color,grid,map,targetAverage,completed,found,share,focused,span}=model;
+ const { admin, data, editing, busy, point, setPoint, streets, setStreets, tileError, setTileError, canvasRef, viewport, view, setPointOpen, scan, scanTrack, comparison, sort, setSort, chosenBusiness, measurement, competitorRows, missingCompetitors, selectBusiness, recoverCompetitors, label, color, grid, map, targetAverage, completed, found, share, focused }=model;
  if(!data?.anchor)return null;
  function downloadCsv(){
   if(!data?.anchor)return;

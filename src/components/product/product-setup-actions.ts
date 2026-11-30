@@ -1,6 +1,5 @@
 "use client";
 
-import type { ProductSetupChooserProps } from "./product-setup-chooser-types";
 import { isHttpUrl, normalizeMultiLinkButtonsForSetup } from "./product-setup-model";
 import { maxCartItemQuantity, type CartItem } from "@/lib/cart";
 import { getProductBaseSku } from "@/lib/product-model";
@@ -36,7 +35,6 @@ export function createProductSetupActions({
   setMultiLinkButtons,
   logo,
   setLogo,
-  quantity,
   setQuantity,
   proofFontSizePercent,
   proofLogoSizePercent,
@@ -56,7 +54,6 @@ export function createProductSetupActions({
   hostedReservation,
   setHostedReservation,
   setIsReservingDestination,
-  error,
   setError,
   setIsBuilderOpen,
   setAddedPage,
@@ -75,7 +72,6 @@ export function createProductSetupActions({
   proofFrontTemplateUrl,
   selectedLogoMediaUrl,
   selectedLogoStorageKey,
-  generatedQrValue,
   proofQrValue,
   directTargets,
   selectedQuantity,

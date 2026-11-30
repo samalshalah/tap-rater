@@ -12,7 +12,6 @@ import { normalOptionCodes } from "./product-editor-types";
 export function useProductEditor({
   product,
   standTypes,
-  businessUses,
   platforms,
   optionTemplates,
   productOptions,

@@ -26,7 +26,7 @@ type ProductHeroProps = {
   initialBusiness?: MultiLinkIndustryId;
 };
 
-export function ProductHero({ product, category, initialOptionId, offers, introduction, shipping, initialLinkExperience, initialBusiness }: ProductHeroProps) {
+export function ProductHero({ product, category, initialOptionId, offers, shipping, initialLinkExperience, initialBusiness }: ProductHeroProps) {
   const options = useMemo(() => getProductPurchaseOptions(product), [product]);
   const initialOption = options.find((option) => option.id === initialOptionId) ?? options[0];
   const [selectedOptionId, setSelectedOptionId] = useState<PurchaseOptionId>(initialOption?.id ?? "branded_qr_direct");

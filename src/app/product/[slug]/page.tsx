@@ -1,5 +1,4 @@
 import { isMultiLinkIndustry } from "@/lib/multilink-industries";
-import { singleStandPrice } from "@/lib/offers";
 import { getShippingSettings } from "@/lib/shipping-settings";
 import { getOffersSettings } from "@/lib/offer-settings";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -25,11 +24,10 @@ import {
 } from "@/lib/product-page-content";
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, JsonLd, productJsonLd } from "@/lib/seo";
 import { getCategoryHref } from "@/lib/category-routes";
-import { getLowestPurchasePriceCents, getProductPurchaseOptions } from "@/lib/purchase-options";
+import { getLowestPurchasePriceCents } from "@/lib/purchase-options";
 import { getCanonicalProductSlug } from "@/lib/product-slug-aliases";
 import { GoogleReviewStandGuideLinks } from "@/components/storefront/google-review-stand-guide-links";
 import { defaultSocialImage } from "@/lib/social-metadata";
-import { productSupportsMultiLink } from "@/lib/service-addons";
 import { getProductVisual } from "@/lib/storefront-visuals";
 import { nfcProductFaqs } from "@/lib/branded-product-description";
 import { getPublicProductReviews } from "@/lib/product-reviews";
@@ -43,7 +41,7 @@ type ProductPageProps = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata({ params, searchParams }: ProductPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
 
   if (slug === "multi-link-stand") {
@@ -130,7 +128,6 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   const howItWorks = getProductHowItWorks(product);
   const specifications = getProductSpecifications(product);
   const destination = getReviewDestination(product);
-  const purchaseOptions = getProductPurchaseOptions(product);
   const fromPrice = formatPrice(getLowestPurchasePriceCents(product)).replace(".00", "");
   const productFaqs = product.catalogManaged ? product.productFaqs ?? [] : [...getProductBuyingFaqs(product).filter(({ question }) =>
     !question.startsWith("How does ") &&

@@ -15,7 +15,7 @@ import { BusinessShowcase, type BusinessScene } from "./business-showcase";
 
 const compactPrice = (cents: number) => formatPrice(cents).replace(/\.00$/, "");
 
-export function HomepageLayout({ content, products, businessUses = [], offers }: { offers?: OffersSettings; content: HomepageThemeContent; products: MigratedProduct[]; businessUses?: BusinessUse[] }) {
+export function HomepageLayout({ content, products, businessUses = [] }: { offers?: OffersSettings; content: HomepageThemeContent; products: MigratedProduct[]; businessUses?: BusinessUse[] }) {
   const { showcase } = content;
   const heroCaption = showcase.heroCaption.trim().toLowerCase() === "ai-edited product illustration" ? "" : showcase.heroCaption;
   // Replace the two legacy hero compositions with the approved transparent stand.

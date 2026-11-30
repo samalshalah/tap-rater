@@ -51,7 +51,6 @@ export function ProductSetupChooser(props: ProductSetupChooserProps) {
     multiLinkShowBusinessName,
     setMultiLinkShowBusinessName,
     logo,
-    quantity,
     setQuantity,
     setSelectedSizeCode,
     setSelectedColorCode,
@@ -104,7 +103,7 @@ export function ProductSetupChooser(props: ProductSetupChooserProps) {
     proofSetup,
     proofIsReady,
     proofIsApproved
-  } = state;
+} = state;
   const { chooseOption, setClampedQuantity, updateQuantityFromInput, openBuilder, closeBuilder, useGooglePlace, continueFromDestination, continueFromMultiLinkLinks, uploadLogo, continueFromDesign, goToPreviousStep, addConfiguredItemToCart } = createProductSetupActions(state);
 
   if (!selectedOption || !selectedImage) {

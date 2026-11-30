@@ -18,7 +18,7 @@ import { captureRecentMetrics } from './profile-management';
 import { reviewPollMinutes } from './review-poll';
 
 type AutomaticReplyGenerator=(businessName:string,rating:number,comment:string,style:ReplyStyle,run?:((model:string,input:unknown)=>Promise<unknown>),meter?:AiUsageContext,reviewerName?:string)=>Promise<string|ReplySuggestions|AutomaticReplyForReview>;
-export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),generate:AutomaticReplyGenerator=generateAutomaticReviewReply,publish?:(id:string,version:number)=>Promise<{published:boolean}>){
+export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),generate:AutomaticReplyGenerator=generateAutomaticReviewReply,_publish?:(id:string,version:number)=>Promise<{published:boolean}>){
  const link=await authorizedLink({kind:'admin'},businessId,sql);
  if(!link.enabled||!link.ai_consent)return {drafted:false};
  const activationAt=reviewTaskBoundary(link.initial_import_completed_at,link.consent_at);

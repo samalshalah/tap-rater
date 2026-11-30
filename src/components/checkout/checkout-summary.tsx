@@ -10,7 +10,8 @@ import {formatPrice} from '@/lib/products';
 import {OfferSummary} from '@/components/cart/offer-summary';
 export const CheckoutSummary = memo(function CheckoutSummary({
   marketing,
-  promotion, offers,
+  promotion,
+  offers,
   compact = false,
   dueTodayCents,
   recurringTotalCents,
@@ -18,8 +19,7 @@ export const CheckoutSummary = memo(function CheckoutSummary({
   shippingAmountCents,
   standTotalCents,
   taxAmountCents,
-  taxCalculationPending,
-  taxSettings,
+  taxCalculationPending
 }: {
   marketing?:MarketingPurchase;
   promotion: OfferQuote; offers: OffersSettings;
