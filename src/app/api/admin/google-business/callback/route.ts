@@ -1,4 +1,4 @@
-import {customerLocationConnection,customerLocationFlowCookie} from '@/lib/google-business/customer-location-connection';
+import {customerLocationConnection,customerLocationFlowCookie,customerReturnCookie} from '@/lib/google-business/customer-location-connection';
 import {liveDb} from '@/lib/google-business/live-reviews';
 import {z} from 'zod';
 import {hasCustomerMarketingAccess} from '@/lib/customer-marketing-access';
@@ -57,6 +57,9 @@ export async function GET(request: Request) {
     // Only an enumerated provider error code is returned, never descriptions, codes or tokens.
     if (error instanceof GoogleTokenExchangeError) reason = error.reason;
   }
-  if(customerFlow){(await cookies()).delete(customerFlowCookie);(await cookies()).delete(customerLocationFlowCookie);}
+  const backToLocations=customerFlow&&businessId&&(await cookies()).get(customerReturnCookie)?.value==='locations';
+  if(customerFlow){(await cookies()).delete(customerFlowCookie);(await cookies()).delete(customerLocationFlowCookie);(await cookies()).delete(customerReturnCookie);}
+  // Started from Locations: return there with ?connect=ID so its popup reopens on the Google location list.
+  if(backToLocations)return NextResponse.redirect(`${origin}/account/locations?connection=${outcome}&connect=${businessId}${outcome === "failed" ? `&step=${stage}${reason ? `&reason=${reason}` : ""}` : ""}`, { status: 303, headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
   return NextResponse.redirect(`${origin}${customerFlow?(businessId?"/account/reviews":"/account"):"/admin/google-reviews"}?connection=${outcome}${businessId?`&location=${businessId}`:""}${outcome === "failed" ? `&step=${stage}${reason ? `&reason=${reason}` : ""}` : ""}`, { status: 303, headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 }

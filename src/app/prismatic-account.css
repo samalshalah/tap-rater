@@ -328,3 +328,13 @@ div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content
 /* Listings: scan row under each location profile. */
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-listing-scan{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid #eef0f6;font-size:13px;color:#4b536f}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-listing-scan strong{color:#090e36}
+
+/* New location, last step: review replies pre-selected and explained. */
+div.tr-prismatic-account .tr-activate-options{display:grid;border:1px solid #e6e7f0;border-radius:10px;overflow:hidden}
+div.tr-prismatic-account .tr-activate-option{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid #eef0f6;cursor:pointer;background:#fff}
+div.tr-prismatic-account .tr-activate-option:first-child{border-top:0}
+div.tr-prismatic-account .tr-activate-option input{margin-top:3px;width:18px;height:18px;flex-shrink:0;accent-color:#6035ff}
+div.tr-prismatic-account .tr-activate-option span{display:flex;flex-direction:column;gap:2px}
+div.tr-prismatic-account .tr-activate-option strong{font-size:14px;color:#090e36}
+div.tr-prismatic-account .tr-activate-option small{font-size:13px;color:#4b536f}
+div.tr-prismatic-account .tr-activate-option.is-disabled{opacity:.55;cursor:default}

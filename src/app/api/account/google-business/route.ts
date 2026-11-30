@@ -7,10 +7,10 @@ import {beginGoogleConnection,googleConnectionSummary} from '@/lib/google-busine
 import {googleSameOrigin} from '@/lib/google-business/http';
 import {bindGoogleLocation,clientFor,liveDb,LiveReviewError} from '@/lib/google-business/live-reviews';
 import {GoogleBusinessError} from '@/lib/google-business/client';
-import {customerLocationConnection,customerLocationFlowCookie} from '@/lib/google-business/customer-location-connection';
+import {customerLocationConnection,customerLocationFlowCookie,customerReturnCookie} from '@/lib/google-business/customer-location-connection';
 const resource=z.string().regex(/^accounts\/[A-Za-z0-9_-]+$/);
 const bodySchema=z.discriminatedUnion('action',[
- z.object({action:z.literal('connect'),businessId:z.string().uuid()}).strict(),
+ z.object({action:z.literal('connect'),businessId:z.string().uuid(),returnTo:z.literal('locations').optional()}).strict(),
  z.object({action:z.literal('disconnect'),businessId:z.string().uuid(),confirm:z.literal(true)}).strict(),
  z.object({action:z.literal('accounts'),businessId:z.string().uuid(),parent:resource.optional(),pageToken:z.string().max(4096).optional()}).strict(),
  z.object({action:z.literal('locations'),businessId:z.string().uuid(),account:resource,pageToken:z.string().max(4096).optional()}).strict(),
@@ -40,6 +40,7 @@ async function marketingPOST(request:Request){
   const state=new URL(authorizationUrl).searchParams.get('state')!;
   (await cookies()).set(customerFlowCookie,state,{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:600});
   (await cookies()).set(customerLocationFlowCookie,v.businessId,{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:600});
+  (await cookies()).set(customerReturnCookie,v.returnTo??'reviews',{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:600});
   result={authorizationUrl};
  }else if(v.action==='disconnect'){
   await liveDb()`WITH stopped AS (UPDATE google_review_links SET enabled=false,auto_enabled=false,ai_consent=false,profile_ai_enabled=false,settings_version=settings_version+1 WHERE business_id=${v.businessId}::uuid AND (owner=${scope.owner} OR owner=${scope.connectionOwner}) RETURNING business_id), attempts AS (DELETE FROM google_business_oauth_attempts WHERE owner=${scope.owner}) DELETE FROM google_business_connections WHERE owner=${scope.owner}`;

@@ -1,5 +1,7 @@
 import {liveDb,LiveReviewError} from './live-reviews';
 export const customerLocationFlowCookie='taprater_google_location_flow';
+/** Where the customer started connecting from, so Google sends them back there (Locations reopens its popup). */
+export const customerReturnCookie='taprater_google_return';
 export const locationConnectionOwner=(owner:string,businessId:string)=>`${owner}:location:${businessId}`;
 export async function customerLocationConnection(identity:{owner:string;email:string},businessId:string,sql=liveDb()){
  const owner=locationConnectionOwner(identity.owner,businessId);

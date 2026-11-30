@@ -5,7 +5,7 @@ import {GoogleLocationPicker} from './google-location-picker';
 import {findMatchingGoogleLocation,prioritizeMatchingGoogleLocation,useGoogleLocationSearch} from './google-location-search';
 import {discoverGoogleLocations,type GoogleLocationChoice} from '@/lib/google-business/location-discovery';
 type Setup={managedConnection?:boolean;connection:{email:string}|null;businesses:{id:string;business_name:string;address?:string}[]};
-export function GoogleConnectionWizard({onLinked,onClose,businessId,compact=false}:{onLinked:()=>Promise<void>;onClose?:()=>void;businessId?:string;compact?:boolean}){
+export function GoogleConnectionWizard({onLinked,onClose,businessId,compact=false,returnTo}:{onLinked:()=>Promise<void>;onClose?:()=>void;businessId?:string;compact?:boolean;returnTo?:'locations'}){
  const [setup,setSetup]=useState<Setup|null>(null),[locations,setLocations]=useState<GoogleLocationChoice[]>([]),[account,setAccount]=useState(''),[location,setLocation]=useState(''),[business,setBusiness]=useState(''),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [filter,setFilter]=useState('');
  const [connectionTab,setConnectionTab]=useState<'google'|'manual'>('google');
@@ -24,7 +24,7 @@ export function GoogleConnectionWizard({onLinked,onClose,businessId,compact=fals
  },[setup]);
  async function run(action:'connect'|'accounts'|'bind'|'disconnect'){
   setBusy(true);setError('');try{
-   if(action==='connect'){const d=await post({action});window.location.assign(d.authorizationUrl);return;}
+   if(action==='connect'){const d=await post({action,...(returnTo?{returnTo}:{})});window.location.assign(d.authorizationUrl);return;}
    if(action==='disconnect'){await post({action,confirm:true});setPickerOpen(false);setDisconnectPrompt(false);setLocations([]);setLocation('');setAccount('');setConfirmed(false);setSetup(current=>current?{...current,connection:null}:current);return;}
    if(action==='bind'){if(!confirmed||!location||!business||!locations.some(l=>l.name===location&&l.account===account))throw Error('Choose and confirm one business first.');await post({action,businessId:business,account,location,confirmAssignment:true});setPickerOpen(false);setLocations([]);setConfirmed(false);await onLinked();return;}
    setPickerOpen(true);setLocation('');setAccount('');setConfirmed(false);setLocations([]);
