@@ -1,3 +1,4 @@
+import "../workspace-base.css";
 import "../workspace.css";
 import "../admin-workspace.css";
 import "../prismatic-admin.css";
