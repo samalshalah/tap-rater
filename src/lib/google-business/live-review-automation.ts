@@ -185,9 +185,14 @@ export async function runLiveReviewMaintenance(sql=liveDb(),makeClient=clientFor
  await Promise.all(Array.from({length:4},async()=>{while(draftCursor<draftLinks.length&&Date.now()<deadline){const id=String(draftLinks[draftCursor++].business_id);try{await queueHistoricalPositives(id,sql);const result=await prepareAutomaticDraft(id,sql,generate);if(result.drafted)drafted++;}catch{await reviewWorkerFailure(sql,id,'draft');}}}));
  if(draftCursor<draftLinks.length)await sql`UPDATE google_review_links SET draft_due_at=now() WHERE business_id=ANY(${draftLinks.slice(draftCursor).map(r=>String(r.business_id))}::uuid[])`;
  // Once a day (06:00 UTC run): save recent Google performance numbers so reports keep 24 months of history.
- if(businessOptimizationEnabled&&new Date().getUTCHours()===6&&new Date().getUTCMinutes()<10){
-  const metricLinks=await sql`SELECT l.business_id FROM google_review_links l JOIN businesses b ON b.id=l.business_id JOIN customers c ON c.id=b.customer_id WHERE l.enabled AND c.account_status='active' AND marketing_location_allowed(l.business_id) ORDER BY l.business_id LIMIT 200`;
+ // Read-only from Google; runs for preview accounts too so their monthly report has real numbers.
+ if(new Date().getUTCHours()===6&&new Date().getUTCMinutes()<10){
+  const metricLinks=await sql`SELECT l.business_id FROM google_review_links l JOIN businesses b ON b.id=l.business_id JOIN customers c ON c.id=b.customer_id WHERE l.enabled AND c.account_status='active' AND marketing_location_allowed(l.business_id) AND (${businessOptimizationEnabled} OR c.feature_preview) ORDER BY l.business_id LIMIT 200`;
   for(const row of metricLinks){if(Date.now()>=deadline)break;try{await captureRecentMetrics(String(row.business_id),sql,makeClient);}catch{/* Next day's run fills any gap. */}}
+ }
+ // Once a day (14:00 UTC run, 9am Eastern): Local Pro weekly post drafts, holiday-hours reminders, monthly reports.
+ if(new Date().getUTCHours()===14&&new Date().getUTCMinutes()<10&&Date.now()<deadline){
+  try{const {runLocalProAutomation}=await import('../local-pro-automation');await runLocalProAutomation(sql);}catch{console.warn('Local Pro automation unavailable');}
  }
  // Advisory checks run independently of reply generation and its monthly allowance.
  if(Date.now()<deadline){
