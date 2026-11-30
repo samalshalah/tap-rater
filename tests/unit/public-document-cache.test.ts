@@ -27,7 +27,7 @@ describe("anonymous catalog document cache", () => {
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("content-security-policy")).toBe("default-src 'self'");
     expect(response.headers.get("x-public-document-cache")).toBe("HIT");
-    expect([...entries.values()][0].headers.get("cache-control")).toBe("public, max-age=60");
+    expect([...entries.values()][0].headers.get("cache-control")).toBe("public, max-age=300");
   });
   it.each([
     new Response("error", { status: 500 }),

@@ -22,9 +22,23 @@ export function PrismaticMotionProvider({ children }: { children: ReactNode }) {
 
 export function PrismaticWave({ variant = "hero", priority = variant === "hero" }: { variant?: string; priority?: boolean }) {
   const { paused } = useContext(MotionContext);
+  const [canAnimate, setCanAnimate] = useState(false);
   const [enhance, setEnhance] = useState(false);
   const poster = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    // Owner-approved mobile treatment: use the same static wave on phones.
+    // Do not fetch Three.js there; desktop retains the approved renderer.
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const change = () => setCanAnimate(desktop.matches);
+    change();
+    desktop.addEventListener("change", change);
+    return () => desktop.removeEventListener("change", change);
+  }, []);
+  useEffect(() => {
+    if (!canAnimate || paused) {
+      setEnhance(false);
+      return;
+    }
     let idle: number | undefined;
     let paint: number | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -62,7 +76,7 @@ export function PrismaticWave({ variant = "hero", priority = variant === "hero" 
       if (idle !== undefined) window.cancelIdleCallback(idle);
       if (timer !== undefined) clearTimeout(timer);
     };
-  }, []);
+  }, [canAnimate, paused]);
   return <>
     <div ref={poster} className={`wave wave-${variant} is-paused`} aria-hidden="true">
       <div className="wave-drift"><img src="/assets/wave-fallback.webp" alt="" fetchPriority={priority ? "high" : "auto"} /></div>

@@ -28,8 +28,8 @@ export async function cachedPublicDocument(
   if (response.status !== 200 || response.headers.has("set-cookie") ||
       !response.headers.get("content-type")?.includes("text/html")) return response;
   const stored = new Response(response.clone().body, response);
-  // Bounded extra catalog staleness of one minute. Checkout always reads live data.
-  stored.headers.set("Cache-Control", "public, max-age=60");
+  // Catalog documents may lag admin edits by five minutes; checkout reads live data.
+  stored.headers.set("Cache-Control", "public, max-age=300");
   stored.headers.delete("vary"); // RSC and every other Next representation bypass above.
   waitUntil(cache.put(key, stored).catch(() => undefined));
   const result = new Response(response.body, response);
