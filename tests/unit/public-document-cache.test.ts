@@ -56,4 +56,26 @@ describe("anonymous catalog document cache", () => {
     await Promise.all(work);
     expect(await cache.put.mock.calls[0][1].text()).toBe("fresh");
   });
+  it.each(["fresh", "expired", "old-release", "session"])("validates shared storage documents: %s", async scenario => {
+    const headers = { "content-type": "text/html", "X-Public-Document-Stored-At": String(Date.now() - (scenario === "expired" ? 301_000 : 1000)), ...(scenario === "session" ? { "set-cookie": "private=1" } : {}) };
+    const shared = {
+      get: vi.fn(async () => ({ body: new Response("shared").body!, customMetadata: { version: scenario === "old-release" ? "old" : "v1", headers: JSON.stringify(headers) } })),
+      put: vi.fn(async () => {}),
+    };
+    const cache = { match: vi.fn(async () => undefined), put: vi.fn(async () => {}) };
+    const render = vi.fn(async () => new Response("rendered", { headers: { "content-type": "text/html" } }));
+    const work: Promise<unknown>[] = [];
+    const response = await cachedPublicDocument(request(), "v1", cache, render, task => work.push(task), shared);
+    expect(await response.text()).toBe(scenario === "fresh" ? "shared" : "rendered");
+    expect(render).toHaveBeenCalledTimes(scenario === "fresh" ? 0 : 1);
+    expect(response.headers.get("X-Public-Document-Cache")).toBe(scenario === "fresh" ? "SHARED" : "MISS");
+    await Promise.all(work);
+  });
+  it("does not access shared storage for a signed-in request", async () => {
+    const shared = { get: vi.fn(), put: vi.fn() };
+    const cache = { match: vi.fn(), put: vi.fn() };
+    await cachedPublicDocument(request("/", { cookie: "session=private" }), "v1", cache, async () => new Response("private"), () => {}, shared);
+    expect(shared.get).not.toHaveBeenCalled();
+    expect(shared.put).not.toHaveBeenCalled();
+  });
 });
