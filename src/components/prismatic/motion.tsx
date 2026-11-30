@@ -26,16 +26,22 @@ export function PrismaticWave({ variant = "hero", priority = variant === "hero" 
   const poster = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let idle: number | undefined;
+    let paint: number | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let scheduled = false;
     const schedule = () => {
       if (scheduled) return;
       scheduled = true;
-      if ("requestIdleCallback" in window) {
-        idle = window.requestIdleCallback(() => setEnhance(true), { timeout: 1500 });
-      } else {
-        timer = setTimeout(() => setEnhance(true), 250);
-      }
+      // Give the loaded poster a paint opportunity before importing/initializing WebGL.
+      paint = requestAnimationFrame(() => {
+        paint = requestAnimationFrame(() => {
+          if ("requestIdleCallback" in window) {
+            idle = window.requestIdleCallback(() => setEnhance(true), { timeout: 1500 });
+          } else {
+            timer = setTimeout(() => setEnhance(true), 250);
+          }
+        });
+      });
     };
     const start = () => {
       if (document.readyState === "complete") schedule();
@@ -52,6 +58,7 @@ export function PrismaticWave({ variant = "hero", priority = variant === "hero" 
     return () => {
       observer.disconnect();
       window.removeEventListener("load", schedule);
+      if (paint !== undefined) cancelAnimationFrame(paint);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       if (timer !== undefined) clearTimeout(timer);
     };
