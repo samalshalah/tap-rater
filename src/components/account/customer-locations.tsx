@@ -71,7 +71,6 @@ export function CustomerLocations({businesses,notifications={},email=''}:{busine
  async function toggleService(){if(!serviceTarget||busy)return;setBusy(true);setError('');try{const paused=!serviceTarget.service_paused;await mutate({action:'setServicePaused',businessId:serviceTarget.id,paused,version:serviceTarget.settings_version});setServiceTarget(null);setView('all');setNotice(paused?'Service paused. Imports and drafting have stopped. Billing and your licence are unchanged.':'Service resumed. Imports and drafting can continue with your saved settings.');}catch(e){setError(e instanceof Error?e.message:'Could not update service.');}finally{setBusy(false);}}
  const canAdd=Boolean(data?.licenses&&(data.licenses.unlimited_locations||data.licenses.used<data.licenses.location_limit));
  const selectedLocationId=params.get('location')||'';
- const selectedLocation=data?.locations.find(l=>l.id===selectedLocationId);
  const matchingLocations=useMemo(()=>data?.locations.filter(l=>{if(selectedLocationId&&l.id!==selectedLocationId)return false;const info=items.find(b=>b.id===l.id);return [info?.draft?.name||l.business_name,info?.draft?.address||l.address].join(' ').toLowerCase().includes(query.toLowerCase());})||[],[data,items,query,selectedLocationId]);
  const summary=useMemo(()=>{
   const locations=data?.locations||[];

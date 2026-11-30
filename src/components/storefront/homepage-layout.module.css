@@ -33,6 +33,10 @@
 .heading > div { min-width: 0; max-width: 670px; }
 .photo { object-fit: contain; }
 .cards { min-width: 0; }
+.popularStands { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.popularStands :global(.tr-product-card) { border:1px solid #e6e7f0; border-radius:16px; background:#fff; }
+@media (min-width:768px) { .popularStands { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } }
+@media (min-width:1024px) { .popularStands { grid-template-columns:repeat(5,minmax(0,1fr)); } }
 .categoryCards :global(.tr-hover-card) { width: 100%; }
 .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .comparison { display: grid; gap: 28px; }
@@ -228,9 +232,43 @@
  .tapSteps p{font-size:13px;line-height:1.6}
 }
 
-/* Phones: a shorter image and tighter text keep Shop Stands on the first screen. */
+/* Approved product images remain fully contained in matching card frames. */
+.productSpotlight { background:#f6f8ff; border-block:1px solid #e6e7f0; }
+.hero + .productSpotlight { padding-top:62px; }
+.productSpotlight .heading { text-align:center; justify-content:center; margin-bottom:36px; }
+.productLines { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.productLine { display:flex; flex-direction:column; gap:14px; min-width:0; padding:20px; border:1px solid #e6e7f0; border-top:3px solid #6035ff; border-radius:16px; background:#fff; box-shadow:0 12px 32px rgb(9 14 54 / 4%); }
+.productVisual { width:100%; aspect-ratio:1; overflow:hidden; border:1px solid #e6e7f0; border-radius:12px; background:#f6f8ff; }
+.productVisual>img { display:block; width:100%; height:100%; object-fit:contain; }
+.home .productLine h3 { font-size:26px; line-height:1.2; min-height:63px; }
+.productLine .body { font-size:15px; line-height:1.6; }
+.productLineFooter { margin-top:auto; padding-top:8px; }
+.productLinePrice { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; }
+.productLinePrice strong { font-size:28px; }
+.productLinePrice span,.productLineNote { font-size:12px; line-height:1.6; color:#4b536f; }
+.home .productLineNote { margin:10px 0 16px; min-height:38px; }
+.productButton { justify-content:space-between; width:100%; font-size:14px; gap:8px; padding:14px!important; }
+.productButton svg { flex-shrink:0; }
+.standCollection,#products { scroll-margin-top:90px; }
+.standIntro { padding-top:40px; }
+.standIntro .body { max-width:760px; }
+@media(max-width:900px) { .productLines { grid-template-columns:1fr; } .home .productLine h3 { min-height:0; } .home .productLineNote { min-height:0; } }
+@media(max-width:767px) { .hero + .productSpotlight { padding-top:40px; } .productSpotlight .heading { text-align:left; justify-content:flex-start; } }
+
+.actionGrid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; }
+.home .standSummary { color:#4b536f; font-size:14px; line-height:1.6; margin:-10px 0 24px; }
+.bulkPrompt { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-top:24px; padding:24px; border:1px solid #e6e7f0; border-radius:14px; background:#f6f8ff; }
+.home .bulkPrompt h3 { font-size:18px; }
+.home .bulkPrompt p { margin-top:6px; font-size:14px; line-height:1.6; color:#4b536f; }
+.bulkPrompt a { flex-shrink:0; gap:12px; }
+@media(max-width:900px) { .actionGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:767px) { .actionGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .bulkPrompt { align-items:flex-start; flex-direction:column; padding:20px; } }
+
+.home section[id] { scroll-margin-top: 90px; }
+/* Phones: give the custom stand enough room for its branding to read clearly. */
 @media (max-width: 767px) {
-  .heroMedia { height: 230px; }
+  .heroMedia { height: 300px; }
+  .heroImage { object-position: center; }
   .heroInner { padding: 14px 20px 28px; }
   .home .heroCopy .heroHeadline { font-size: 34px; margin-top: 8px; }
   .heroBody { font-size: 16px; line-height: 1.55; margin-top: 12px !important; }
@@ -239,7 +277,7 @@
 }
 .multiLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; }
 @media (max-width: 767px) and (max-height: 720px) {
-  .heroMedia { height: 160px; }
+  .heroMedia { height: 250px; }
   .heroInner { padding-top: 10px; }
   .home .heroCopy .heroHeadline { font-size: 30px; }
   .heroBody { font-size: 15px; line-height: 1.5; }
@@ -255,17 +293,16 @@
  .categoryCards > div:first-child { border-top: 0 !important; }
  .categoryCards > div > a { display: flex !important; min-height: 68px; }
  .categoryCards > div > div { display: none !important; }
- /* Featured stands, How it works and Made for your business: swipe sideways. */
- .products, .tapSteps, .home [data-home-business-cards] {
+ /* Legacy featured stands and How it works: swipe sideways. */
+ .products, .tapSteps {
   display: grid !important; grid-auto-flow: column; grid-template-columns: none !important;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
   margin-inline: -24px; padding-inline: 24px; scroll-padding-inline: 24px; gap: 12px !important;
  }
- .products::-webkit-scrollbar, .tapSteps::-webkit-scrollbar, .home [data-home-business-cards]::-webkit-scrollbar { display: none; }
+ .products::-webkit-scrollbar, .tapSteps::-webkit-scrollbar { display: none; }
  .products { grid-auto-columns: 46%; }
  .tapSteps { grid-auto-columns: 72%; }
- .home [data-home-business-cards] { grid-auto-columns: 46%; }
- .products > *, .tapSteps > li, .home [data-home-business-cards] > * { scroll-snap-align: start; min-width: 0; }
+ .products > *, .tapSteps > li { scroll-snap-align: start; min-width: 0; }
  .tapSteps .stepImage { height: 130px; margin-bottom: 12px; }
  .stepNumber { margin-bottom: 8px; }
  /* Custom design card: a smaller photo. */

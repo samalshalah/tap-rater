@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { catalogCategories } from "@/data/migrated-products";
+import { catalogCategories } from "@/lib/client-products";
 import { getCategoryHref } from "@/lib/category-routes";
 
 export const shopByTypeHref = "/shop#stand-types";

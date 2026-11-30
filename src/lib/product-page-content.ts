@@ -3,7 +3,7 @@ export { getProductDestinationCopy } from "./product-destination-copy";
 import type { MigratedProduct } from "@/data/migrated-products";
 import { formatPrice } from "@/lib/products";
 import { hostedMultiLinkServiceAddon, productSupportsMultiLink } from "@/lib/service-addons";
-import { correctKnownPurchaseCopy, getProductPurchaseOptions } from "@/lib/purchase-options";
+import { correctKnownPurchaseCopy } from "@/lib/purchase-options";
 
 export type ProductPageContentItem = {
   title: string;
@@ -230,7 +230,9 @@ export function getProductFaqs(product: MigratedProduct) {
   const hasSubscriptionQuestion = faqs.some((faq) => faq.question.trim().toLowerCase() === subscriptionQuestion.toLowerCase());
   const resolvedFaqs = faqs.map((faq) => faq.question.trim().toLowerCase() === subscriptionQuestion.toLowerCase()
     ? { ...faq, answer: subscriptionAnswer }
-    : { ...faq, answer: correctKnownProductDetailCopy(product, faq.answer) });
+    : { ...faq,
+      question: product.slug === "ubereats-review-stand" ? faq.question.replace(/Uber Eats review stand/gi, "Uber Eats ordering stand") : faq.question,
+      answer: correctKnownProductDetailCopy(product, faq.answer) });
 
   return !hasSubscriptionQuestion && (productSupportsMultiLink(product) || product.requiresSubscription)
     ? [...resolvedFaqs, { question: subscriptionQuestion, answer: subscriptionAnswer }]
@@ -251,7 +253,6 @@ export function getProductSubscriptionAnswer(product: MigratedProduct): string {
 
 function getProductConnectionCopy(product: MigratedProduct): string {
   const destination = getProductDestinationCopy(product);
-  const brandedAvailable = getProductPurchaseOptions(product).some((option) => option.id === "branded_qr_direct");
   return `Customers tap NFC to open your ${destination.highlightTarget} without searching. Your custom stand includes a printed QR code generated from the same destination.`;
 }
 

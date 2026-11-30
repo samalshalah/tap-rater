@@ -70,7 +70,6 @@ const emptyShipping: ShippingForm = {
 };
 
 export function EmbeddedCheckoutClient({
-  marketingAvailable=false,
   offers, shippingSettings,
   stripePublicConfig,
   taxSettings,
@@ -84,7 +83,7 @@ export function EmbeddedCheckoutClient({
   const sessionId = searchParams.get("session_id") ?? "";
   const { items } = useCart();
   const [reminderConsent, setReminderConsent] = useState(false);
-  const [marketing,setMarketing]=useState<MarketingPurchase|undefined>();
+  const [marketing]=useState<MarketingPurchase|undefined>();
   const [customer, setCustomer] = useState<CustomerForm>(emptyCustomer);
   const [shipping, setShipping] = useState<ShippingForm>(emptyShipping);
   const [differentRecipient, setDifferentRecipient] = useState(false);

@@ -1,5 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/setup/google-places/route";
+
+import { checkPublicRateLimit } from "@/lib/public-rate-limit";
+vi.mock("@/lib/public-rate-limit", async original => ({ ...await original<typeof import("@/lib/public-rate-limit")>(), checkPublicRateLimit: vi.fn() }));
+beforeEach(() => vi.mocked(checkPublicRateLimit).mockResolvedValue({ limited: false }));
 
 const originalEnv = { ...process.env };
 
@@ -67,4 +71,18 @@ describe("Google Places setup route", () => {
     expect(body).toMatchObject({ ok: true, configured: true, results: [], googleStatus: "REQUEST_DENIED" });
     expect(JSON.stringify(body)).not.toContain("places-test-key");
   });
+  it("limits public searches before calling Google", async () => {
+    vi.mocked(checkPublicRateLimit).mockResolvedValueOnce({ limited: true });
+    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+    const response = await GET(new Request("https://taprater.test/api/setup/google-places?q=coffee"));
+    expect(response.status).toBe(429);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("returns a usable manual-link fallback when Google times out", async () => {
+    process.env.GOOGLE_PLACES_API_KEY = "test-key";
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("timeout")));
+    const response = await GET(new Request("https://taprater.test/api/setup/google-places?q=coffee"));
+    expect(await response.json()).toMatchObject({ results: [], message: expect.stringContaining("Paste your Google review link") });
+  });
+
 });

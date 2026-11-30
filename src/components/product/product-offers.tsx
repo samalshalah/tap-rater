@@ -1,5 +1,5 @@
 import { freeShippingCountries,thresholdShippingCountries,offerIsActive, type OffersSettings } from "@/lib/offers";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 export function ProductOffers({
   productId = "",
   branded = true,

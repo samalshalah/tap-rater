@@ -43,7 +43,7 @@ export default async function SolutionsPage() {
             {visibleBusinessUses.map((useCase) => {
               const src = useCase.bannerImageUrl || useCase.imageUrl || "/uploads/products/no-photo-available.png";
               return <Link key={useCase.slug} href={`/business/${useCase.slug}`} className={styles.card}>
-                <ResponsiveUpload src={src} alt={useCase.title} sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 60vw" fallbackWidth={1200} style={{ objectPosition: getBusinessUseImagePosition(src) }} />
+                <ResponsiveUpload src={src} alt={useCase.title} sizes="(min-width: 1440px) 419px, (min-width: 1024px) calc((100vw - 136px) / 3), calc((100vw - 44px) / 2)" fallbackWidth={640} style={{ objectPosition: getBusinessUseImagePosition(src) }} />
                 <div className={styles.cardCopy}><h2 className={styles.cardTitle}>{useCase.title}<ArrowUpRight size={20} aria-hidden="true" /></h2><p>{useCase.shortDescription || useCase.description}</p></div>
               </Link>;
             })}

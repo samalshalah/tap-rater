@@ -1,3 +1,4 @@
+import { checkPublicRateLimit, rateLimitResponse } from "@/lib/public-rate-limit";
 import { NextResponse } from "next/server";
 import { generateGoogleReviewUrl } from "@/lib/google-review";
 
@@ -23,6 +24,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "Search for a business name or address." }, { status: 400 });
   }
 
+  if ((await checkPublicRateLimit(request, "google-places", "PUBLIC_FORM_RATE_LIMITER")).limited) return rateLimitResponse();
+
   const apiKey =
     process.env.GOOGLE_PLACES_API_KEY ||
     process.env.GOOGLE_MAPS_API_KEY ||
@@ -45,7 +48,8 @@ export async function GET(request: Request) {
 
   try {
     const response = await fetch(searchUrl, {
-      headers: { Accept: "application/json" }
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(10000)
     });
     const body = (await response.json().catch(() => ({}))) as GooglePlacesTextSearchResponse;
 

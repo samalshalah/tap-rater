@@ -1,3 +1,4 @@
+import { publicDataCache, websiteCacheTag, invalidatePublicData } from "./public-data-cache";
 import { unstable_noStore as noStore } from "next/cache";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/db";
 import { resolveCheckoutShippingRule } from "@/lib/shipping-rules";
@@ -72,6 +73,7 @@ export async function saveShippingSettings(client: ShippingSettingsDbClient, inp
   if (error) {
     throw new Error(error.message);
   }
+  invalidatePublicData(websiteCacheTag);
 }
 
 export function getCheckoutShippingAmountCents(settings: ShippingSettingsInput, subtotalCents = 0) {
@@ -81,3 +83,6 @@ export function getCheckoutShippingAmountCents(settings: ShippingSettingsInput, 
 export function getCheckoutShippingMode(settings: ShippingSettingsInput, subtotalCents = 0): "manual" | "free" | "flat" {
   return resolveCheckoutShippingRule(subtotalCents, settings).mode;
 }
+
+// Public display cache only; checkout keeps using the fresh read above.
+export const getPublicShippingSettings = publicDataCache(getShippingSettings, "public-shipping-v1", websiteCacheTag);

@@ -1,4 +1,4 @@
-import customGalleries from "@/data/custom-product-galleries.json";
+import customThumbnails from "@/data/custom-product-thumbnails.json";
 import type { CatalogCategory, CatalogCategorySlug, MigratedProduct } from "@/data/migrated-products";
 import { multiLinkDemoImage } from "@/lib/marketing-images";
 
@@ -178,7 +178,6 @@ export function getProductVisual(product: Pick<MigratedProduct, "slug" | "title"
   }
 
   if (product.catalogManaged && product.images[0]?.src) return product.images[0];
-  const gallery = (customGalleries as Record<string, { src: string }[]>)[product.slug];
-  const src = gallery?.[0]?.src ?? product.assetSet?.brandedAngledImageUrl ?? product.assetSet?.brandedFrontTemplateUrl;
+  const src = (customThumbnails as Record<string, string>)[product.slug] ?? product.assetSet?.brandedAngledImageUrl ?? product.assetSet?.brandedFrontTemplateUrl;
   return src ? { src, alt: `${product.title} custom design with logo and QR` } : { ...productImageFallback, alt: "Custom artwork preview pending" };
 }

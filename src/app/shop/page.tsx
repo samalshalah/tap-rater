@@ -64,7 +64,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         <div
           className={`tr-container tr-prismatic-shop-intro mb-6 sm:mb-8 ${heroStyles.banner} ${heroStyles.shopBanner}`}
         >
-          <PrismaticWave variant="banner" />
+          <PrismaticWave variant="banner" priority />
           <p className="tr-eyebrow">Tap Rater shop</p>
           <h1 className="tr-page-title mt-4">{query.design === "branded" ? "Stands with Branded + QR." : "Shop NFC and QR stands."}</h1>
           <p className="mt-4 text-sm leading-6 text-muted sm:text-base">Shop custom NFC and QR tabletop stands for Google reviews, social media, menus, bookings, and customer feedback. Every stand includes your logo and business name. Choose your stand and approve your design before payment.</p>

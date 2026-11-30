@@ -2,7 +2,7 @@ import type {CustomerPortalStand,CustomerPortalSubscription} from '@/lib/custome
 import type {HostedPageEditorRecord} from '@/lib/hosted-page-editor-shared';
 import {hostedMultiLinkServiceAddon} from '@/lib/service-addons';
 import type {GrantedStand} from '@/lib/multilink-granted-stand';
-import {badgeTone,date,money,statusText,subscriptionStatus,subscriptionStatusText} from './billing-display';
+import { badgeTone,date,money,subscriptionStatus,subscriptionStatusText } from './billing-display';
 
 export type MultiLinkLicenceStep = {label:string;detail:string;done:boolean};
 export type MultiLinkLicence = {

@@ -467,25 +467,6 @@ export async function markAdminOrderRefundedWithClient(
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
-async function getOrderByStripeCheckoutSessionId(client: OrdersDbClient, stripeCheckoutSessionId: string): Promise<OrderRecord | null> {
-  try {
-    const query = client
-      .from("orders")
-      .select("*")
-      .eq("stripe_checkout_session_id", stripeCheckoutSessionId)
-      .maybeSingle();
-    const { data, error } = await query;
-
-    if (error || !data) {
-      return null;
-    }
-
-    return normalizeOrderRecord(data);
-  } catch {
-    return null;
-  }
-}
-
 /** Production artwork is served only for confirmed, unreversed payments (paid or complimentary, never refunded). */
 export function isOrderArtworkAvailable(order: Pick<OrderRecord, "status" | "payment_status" | "stripe_refund_id" | "refund_status">) {
   return order.status === "paid" && ["paid", "complimentary"].includes(order.payment_status ?? "") && !order.stripe_refund_id && !order.refund_status;

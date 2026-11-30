@@ -6,11 +6,12 @@ import {marketingAmount,type MarketingPurchase} from '@/lib/marketing-plan';
 import type {OffersSettings,OfferQuote} from '@/lib/offers';
 import type {TaxSettingsInput} from '@/lib/validators';
 import type {getCartRows} from '@/lib/cart';
-import {formatPrice} from '@/lib/products';
+import {formatPrice} from '@/lib/format-price';
 import {OfferSummary} from '@/components/cart/offer-summary';
 export const CheckoutSummary = memo(function CheckoutSummary({
   marketing,
-  promotion, offers,
+  promotion,
+  offers,
   compact = false,
   dueTodayCents,
   recurringTotalCents,
@@ -18,8 +19,7 @@ export const CheckoutSummary = memo(function CheckoutSummary({
   shippingAmountCents,
   standTotalCents,
   taxAmountCents,
-  taxCalculationPending,
-  taxSettings,
+  taxCalculationPending
 }: {
   marketing?:MarketingPurchase;
   promotion: OfferQuote; offers: OffersSettings;

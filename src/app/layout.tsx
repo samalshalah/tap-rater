@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { SiteShell } from "@/components/layout/site-shell";
 import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
@@ -6,12 +7,7 @@ import { CartAnalyticsEvents } from "@/components/analytics/ecommerce-events";
 import { getPublicSiteUrl } from "@/lib/public-site-url";
 import { defaultSocialImage } from "@/lib/social-metadata";
 import "./globals.css";
-import "./workspace.css";
-import "./admin-workspace.css";
 import "./prismatic.css";
-import "./prismatic-account.css";
-import "./prismatic-admin.css";
-import "./admin-template.css";
 
 export const metadata: Metadata = {
   ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
@@ -55,6 +51,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  preload("/assets/plus-jakarta-sans-account.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang="en">
       <body>

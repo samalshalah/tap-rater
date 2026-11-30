@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 const supportLinks = [
+  ["Free Google Review Link Generator", "Find your business, copy its review link and download a QR code.", "/google-review-link-generator"],
   ["Request custom work", "Ask about a custom stand, design question, bulk order, or order detail.", "/contact-us"],
   ["Change a link", "Request an update for an existing Tap Rater stand.", "/change-taprater-link"],
   ["Read FAQs", "Quick answers about setup, checkout, artwork, and fulfillment.", "/faqs"],

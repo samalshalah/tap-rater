@@ -101,10 +101,6 @@ function ActionRow({ title, body, href, cta }: { title: string; body: string; hr
   );
 }
 
-function PortalMessage({ message }: { message: string }) {
-  return <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-ink">{message}</div>;
-}
-
 function EmptyState({ message }: { message: string }) {
   return <div className="rounded-md border border-dashed border-line bg-soft p-5 text-sm text-muted">{message}</div>;
 }

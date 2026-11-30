@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
 type History={id:string;action:'uploaded'|'approved'|'corrections';at:string;notes?:string;hasPreview:boolean};
 type Proof={image:string;version:string;quantity:number;history:History[];awaitingRevision:boolean;canRespond:boolean};
-export function CustomerProofReview({orderId,index,canApprove,onDone,onBusyChange}:{orderId:string;index:number;canApprove:boolean;onDone:()=>void;onBusyChange?:(busy:boolean)=>void}){
+export function CustomerProofReview({ orderId, index, canApprove, onBusyChange }:{orderId:string;index:number;canApprove:boolean;onDone:()=>void;onBusyChange?:(busy:boolean)=>void}){
  const [proof,setProof]=useState<Proof|null>(null),[error,setError]=useState(''),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[correcting,setCorrecting]=useState(false),[notes,setNotes]=useState(''),[preview,setPreview]=useState<string|null>(null),[message,setMessage]=useState('');const router=useRouter();
  useEffect(()=>{onBusyChange?.(busy);},[busy,onBusyChange]);
  const endpoint=`/api/account/orders/${orderId}/proof/${index}`;

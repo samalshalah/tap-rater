@@ -1,4 +1,4 @@
-import { emptyPortal, normalizeCustomer, normalizeBusiness, normalizeDevice, normalizeDeliveryAddress, normalizeOrder, normalizeSubscription, normalizeInvoice, deriveInvoicesFromOrders, mergeCustomerInvoices, readRecord, readString, readNumber, readPaymentMethodLabel, readOrderUrl, readOrderValue, capitalize, countLineItems, normalizeOrderItems, buildCustomerStands, readProofPreviewString, normalizeOrderLineItem } from "./customer-portal-normalizers";
+import { emptyPortal, normalizeCustomer, normalizeBusiness, normalizeDevice, normalizeOrder, normalizeSubscription, normalizeInvoice, deriveInvoicesFromOrders, mergeCustomerInvoices, readRecord, readString, buildCustomerStands } from "./customer-portal-normalizers";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/db";
 import { type OrderLineItem, type OrderRecord } from "@/lib/orders";
 import { isOrderPaymentConfirmed } from "@/lib/order-fulfillment-rules";

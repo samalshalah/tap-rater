@@ -1,10 +1,10 @@
-import { MultiLinkDemoVisual } from "@/components/storefront/multi-link-demo-visual";
+import { ProductFamilyHero } from "@/components/storefront/product-family-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqList } from "@/components/storefront/faq-list";
 import { JsonLd, faqJsonLd } from "@/lib/seo";
 import { ProductCard } from "@/components/product/product-card";
-import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
+import { SectionHeader, SectionShell } from "@/components/storefront/section";
 import { getStorefrontProducts } from "@/lib/product-repository";
 import { hostedMultiLinkServiceAddon, productSupportsMultiLink } from "@/lib/service-addons";
 import { formatPrice } from "@/lib/products";
@@ -12,14 +12,7 @@ import { multiLinkDemoImage } from "@/lib/marketing-images";
 
 export const dynamic = "force-dynamic";
 
-const benefits = [
-  "NFC opens one permanent Tap Rater URL; Branded also includes printed QR",
-  "Up to 20 editable links",
-  "Change links anytime",
-  "Customer account included",
-  "No need to replace the stand when links change",
-  "Mobile-friendly hosted landing page"
-];
+const benefits = ["Up to 20 editable links", "Update links anytime", "One tap or QR scan"];
 
 const monthlyPrice = formatPrice(hostedMultiLinkServiceAddon.monthlyPriceCents).replace(".00", "");
 const maxLinks = hostedMultiLinkServiceAddon.maxLinks;
@@ -78,20 +71,23 @@ export default async function MultiLinkPage() {
   return (
     <main className="tr-public-shell text-ink">
       <JsonLd data={faqJsonLd(faqs)} />
-      <PageHero
-        eyebrow="One stand. More ways to connect."
-        title="Multi-Link NFC Stands for Business"
-        body={`Give customers one place to find your menu, bookings, social profiles, reviews and website. Add up to ${maxLinks} editable links to a compatible stand for ${monthlyPrice}/month per hosted page, plus the physical stand. Your custom stand includes NFC and a QR code pointing to the same page.`}
-        cta={{ href: "#compatible-stands", label: "Shop Compatible Stands" }}
-        media={<MultiLinkDemoVisual />}
+      <ProductFamilyHero
+        title="Multi-Link"
+        body={`Up to ${maxLinks} editable links. One page for your business.`}
+        price={`${monthlyPrice}/month per page`}
+        note="Compatible stand sold separately."
+        image="multi-link"
+        alt={multiLinkDemoImage.alt}
+        href="#compatible-stands"
+        cta="Shop Compatible Stands"
       />
 
       <SectionShell tone="soft">
         <div className="tr-container">
           <SectionHeader
             eyebrow="Hosted page"
-            title="One permanent page for every customer action."
-            body="One tap opens your mobile-friendly link page. Customers choose their next action, while you manage the destinations from your Tap Rater account."
+            title="Your links. One place."
+            body="Share reviews, bookings, your website and more."
           />
           <div className="mt-8 tr-mobile-card-grid grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {benefits.map((benefit, index) => (
@@ -118,29 +114,16 @@ export default async function MultiLinkPage() {
         </div>
       </SectionShell>
 
-      <SectionShell>
-        <div className="tr-container">
-          <SectionHeader eyebrow="Built for your counter" title="An NFC stand with multiple links, chosen for your business." />
-          <div className="mt-8 tr-mobile-card-grid grid gap-5 md:grid-cols-3">
-            {[
-              { title: "Restaurants and cafes", body: "Put your digital menu, online ordering, reservations and social profiles on one page. Customers choose the link they need." },
-              { title: "Salons and service businesses", body: "Share appointment booking, service information, contact details and social profiles from a stand at reception." },
-              { title: "Retail and customer service", body: "Connect your shop, product information, feedback and social channels. Update destinations as your business changes." }
-            ].map((item) => <article key={item.title} className="tr-card p-6"><h3 className="text-xl font-semibold">{item.title}</h3><p className="tr-body mt-3">{item.body}</p></article>)}
-          </div>
-        </div>
-      </SectionShell>
-
       <SectionShell tone="soft">
         <div className="tr-container">
           <SectionHeader eyebrow="Choose your setup" title="Direct link or Multi-Link?" body="Choose the experience you want customers to see after they tap." />
           <div className="mt-8 tr-mobile-card-grid grid gap-5 md:grid-cols-2">
             <article className="tr-card p-6">
               <h3 className="text-xl font-semibold">Direct: one destination</h3>
-              <p className="tr-body mt-3">Open one supplied URL, such as a menu or booking page. Direct has no Multi-Link subscription and suits a stand with one clear action.</p>
+              <p className="tr-body mt-3">Open one website, booking or review link. No subscription.</p>
             </article>
             <article className="tr-card p-6">
-              <h3 className="text-xl font-semibold">Multi-Link: a choice of destinations</h3>
+              <h3 className="text-xl font-semibold">Multi-Link: up to 20 links</h3>
               <p className="tr-body mt-3">Open an editable Tap Rater page with up to {maxLinks} links. The service is {monthlyPrice}/month per page, plus the compatible physical stand.</p>
             </article>
           </div>
@@ -155,7 +138,7 @@ export default async function MultiLinkPage() {
             align="left"
             eyebrow="Compatible products"
             title="Shop stands that can add Multi-Link."
-            body="Multi-Link is offered only on products whose physical message can reasonably open multiple customer links."
+            body="Choose your stand, then add Multi-Link during setup."
           />
           <div className="tr-product-grid mt-8">
             {compatibleProducts.map((product) => (

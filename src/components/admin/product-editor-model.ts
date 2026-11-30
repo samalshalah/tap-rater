@@ -80,7 +80,6 @@ export function getOptionMediaRequirements(optionCode: ProductOptionCode, assetS
 }
 
 export function getOrganizationIssues({
-  productKind,
   standTypeSlug,
   primaryPlatformSlug,
   destinationType,
@@ -122,7 +121,7 @@ export function cleanAssetSet(assetSet: AssetSetState, mainImageSrc?: string) {
 export function collectImagesFromMedia(
   mainImage: MediaItemState,
   galleryImages: MediaItemState[],
-  assetSet: AssetSetState,
+  _assetSet: AssetSetState,
   title: string
 ): MigratedProduct["images"] {
   const seen = new Set<string>();

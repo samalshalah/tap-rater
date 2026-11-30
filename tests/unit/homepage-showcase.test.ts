@@ -15,19 +15,21 @@ const render = (content = structuredClone(defaultHomepageContent), products = mi
   renderToStaticMarkup(createElement(HomepageLayout, { content, products }));
 
 describe("homepage shopping flow", () => {
-  it("renders the nine sections in the agreed order without a second mobile catalog", () => {
+  it("renders popular stands after the hero and before the product overview", () => {
     const html = render();
     expect([...html.matchAll(/data-home-section="([^"]+)"/g)].map((match) => match[1]))
-      .toEqual(["hero", "actions", "featured", "custom", "tap", "multilink", "business", "quality", "questions"]);
-    expect(html.match(/data-home-featured-products/g)).toHaveLength(1);
+      .toEqual(["hero", "popular-stands", "product-lines", "business", "actions", "questions"]);
+    expect(html).not.toContain("data-home-featured-products");
     expect(html).not.toContain("Best Sellers");
   });
 
-  it("keeps five real product action images and the Branded checkout intent", () => {
+  it("keeps five real product action images and routes CTAs to related pages", () => {
     expect(defaultHomepageContent.actions.items).toHaveLength(5);
     expect(defaultHomepageContent.actions.items.every((item) => item.image.src.includes("/uploads/products/"))).toBe(true);
     const html = render();
-    expect(html).toContain('href="/product/google-review-stand?design=branded"');
+    expect(html).toContain('href="/product/google-review-stand">Shop Google Review Stands');
+    expect(html).toContain('href="/shop">Shop All Stands');
+    expect(html).not.toContain('href="#');
     expect(html).not.toContain("NFC-only. No printed QR.");
     expect(html).toContain("Approve the preview before payment");
   });
@@ -43,9 +45,7 @@ describe("homepage shopping flow", () => {
       expect(html).toContain(`href="/business/${scene.slug}"`);
       expect(html).toContain(scene.title.replaceAll("&", "&amp;"));
     }
-    for (const product of selectFeaturedHomepageProducts(migratedProducts, defaultHomepageShowcase.featuredProductSlugs)) {
-      expect(html).toContain(renderToStaticMarkup(createElement(ProductCard, { product })));
-    }
+
   });
 
   it("only features configured, active, purchasable inventory and removes duplicates", () => {
@@ -87,20 +87,15 @@ describe("homepage shopping flow", () => {
     expect(html).not.toContain("<video");
     expect(html).not.toContain("See an actual tap.");
     expect(html).not.toContain("testimonial");
-    expect(html).toContain("Nothing is submitted automatically.");
+    expect(html).toContain("Which product is right for me?");
   });
 
-  it("renders real footage with native, non-autoplay controls and an accessible transcript", () => {
+  it("keeps detailed demonstrations off the simplified homepage", () => {
     const content = structuredClone(defaultHomepageContent);
-    Object.assign(content.showcase, { tapVideoUrl: "/uploads/tap.mp4", tapPosterUrl: "/uploads/tap.jpg", tapCaptionsUrl: "/uploads/tap.vtt", tapTranscript: "A phone approaches the stand, opens the notification, then shows the review form." });
-    const html = render(content);
-    expect(html).toContain('controls=""');
-    expect(html).toContain('playsInline=""');
-    expect(html).toContain('preload="none"');
-    expect(html).toContain('kind="captions"');
-    expect(html).toContain(content.showcase.tapTranscript);
-    expect(html).not.toContain('autoPlay');
-    expect(html).toContain("See an actual tap.");
+    content.showcase.tapVideoUrl = "/uploads/tap.mp4";
+    expect(render(content)).not.toContain("<video");
+    expect(render(content)).toContain('href="/bulk-orders"');
+    expect(render(content).match(/<details/g)).toHaveLength(4);
   });
 
   it("keeps optional media empty until supplied and validates URL protocols", () => {

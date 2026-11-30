@@ -327,10 +327,6 @@ function readResendError(result: unknown) {
   return "email_send_failed";
 }
 
-function escapeAttribute(value: string) {
-  return escapeHtml(value);
-}
-
 export function escapeHtml(value: string) {
   return value
     .replaceAll("&", "&amp;")

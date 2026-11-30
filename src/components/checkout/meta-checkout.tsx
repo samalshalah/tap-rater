@@ -7,7 +7,7 @@ import { useCart } from "@/components/cart/cart-provider";
 import { getCartItemKey, type CartItem } from "@/lib/cart";
 import type { parseMetaCheckout } from "@/lib/meta-checkout";
 import type { OffersSettings, OfferQuote } from "@/lib/offers";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 
 export function MetaCheckout({ entries, offers, quote, hasCoupon }: { entries: ReturnType<typeof parseMetaCheckout>; offers: OffersSettings; quote: OfferQuote; hasCoupon: boolean }) {
   const { items } = useCart();

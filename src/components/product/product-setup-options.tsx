@@ -2,9 +2,9 @@
 import type {ProductSetupChooserProduct} from './product-setup-chooser-types';
 import type {PurchaseOption,PurchaseOptionId} from '@/lib/purchase-options';
 import type {ProductSizeOption,ProductColorOption} from '@/data/migrated-products';
-import {singleStandPrice,type OffersSettings} from '@/lib/offers';
-import {formatPrice} from '@/lib/products';
-import {formatSizeLabel,getOptionDisplayLabel,getOptionShortSummary,getOptionSummary} from './product-setup-model';
+import { type OffersSettings } from '@/lib/offers';
+import {formatPrice} from '@/lib/format-price';
+import { formatSizeLabel } from './product-setup-model';
 type Props = {
  product: ProductSetupChooserProduct;
  setupOptions: PurchaseOption[];
@@ -18,7 +18,7 @@ type Props = {
  selectedColor?: ProductColorOption;
  setSelectedColorCode: (code: string) => void;
 };
-export function ProductSetupOptions({product, setupOptions, selectedOptionId, chooseOption, offers, activeSizes, selectedSize, setSelectedSizeCode, activeColors, selectedColor, setSelectedColorCode}: Props) {
+export function ProductSetupOptions({ product, activeSizes, selectedSize, setSelectedSizeCode, activeColors, selectedColor, setSelectedColorCode }: Props) {
  return <>{activeSizes.length ? (
           <div className="grid gap-2">
             <p className="text-sm font-semibold text-ink">Size</p>

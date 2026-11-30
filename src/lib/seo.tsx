@@ -8,6 +8,7 @@ import { getProductPurchaseOptions } from "@/lib/purchase-options";
 import { getProductVisual } from "@/lib/storefront-visuals";
 import { getGalleryImages } from "@/lib/product-gallery";
 import { getPublicSiteUrl } from "@/lib/public-site-url";
+import { productPageHeading } from "@/lib/branded-product-title";
 import { usDeliveryEstimate } from "@/lib/delivery-estimates";
 import { productReviewJsonLd, type PublicProductReviews } from "@/lib/product-review-shared";
 
@@ -29,7 +30,7 @@ export function productJsonLd(product: MigratedProduct, context?: { offers?: Off
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.title,
+    name: productPageHeading(product.title),
     url,
     description: seo.description,
     sku: getProductBaseSku(product),
@@ -95,7 +96,7 @@ export function productJsonLd(product: MigratedProduct, context?: { offers?: Off
     }];
   });
   if (variants.length === 0) return data;
-  if (variants.length === 1) return { "@context": "https://schema.org", ...variants[0], name: product.title, description: seo.description, url, ...productReviewJsonLd(context?.reviews) };
+  if (variants.length === 1) return { "@context": "https://schema.org", ...variants[0], name: productPageHeading(product.title), description: seo.description, url, ...productReviewJsonLd(context?.reviews) };
 
   // Customization is not a size/color variant; do not invent a Google variesBy property.
   const { sku: _sku, ...group } = data;

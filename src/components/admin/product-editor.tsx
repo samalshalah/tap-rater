@@ -48,7 +48,6 @@ export function ProductEditor({
     setSupportsMultiLink,
     publishStatus,
     setPublishStatus,
-    assetSet,
     mainImage,
     setMainImage,
     galleryImages,
@@ -63,7 +62,8 @@ export function ProductEditor({
     setSpecifications,
     includedItems,
     setIncludedItems,
-    faqs, setFaqs,
+    faqs,
+    setFaqs,
     visibleOptions,
     activeVisibleOptions,
     effectiveAssetSet,
@@ -71,7 +71,6 @@ export function ProductEditor({
     canActivate,
     primaryPlatform,
     pricingSummary,
-    basePriceCents,
     seoPreview,
     productMediaReady,
     mediaWarnings,
@@ -89,7 +88,7 @@ export function ProductEditor({
     updateProductKind,
     toggleBusinessUse,
     submit
-  } = useProductEditor({ product, standTypes, businessUses, platforms, optionTemplates, productOptions, mode });
+} = useProductEditor({ product, standTypes, businessUses, platforms, optionTemplates, productOptions, mode });
 
   return (
     <form className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]" onSubmit={submit}>

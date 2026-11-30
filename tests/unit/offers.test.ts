@@ -1,8 +1,8 @@
+import { offersSchema } from "@/lib/offer-schema";
 import { describe, expect, it } from "vitest";
 import {
   defaultOffers,
   offerShippingSettings,
-  offersSchema,
   quoteOffers,
 } from "@/lib/offers";
 import { resolveCheckoutShippingRule } from "@/lib/shipping-rules";

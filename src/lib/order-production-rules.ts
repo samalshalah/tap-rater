@@ -1,12 +1,10 @@
-import type { CheckoutCartRow, ManualProductionWarningCode } from "@/lib/checkout";
 import { buildDirectProductionTargets } from "@/lib/direct-production";
 import { purchaseOptionIdToCustomizationLevel } from "@/lib/product-model";
 import {
   readProductionArtworkReference
 } from "@/lib/production-artwork";
-import type { CheckoutShippingAddressInput } from "@/lib/validators";
-import type { OrderLineItem, OrderLineItemFulfillmentKind, OrderLineItemProductionSummary, OrderRecord, ProductionStatus, ShippingStatus, StripeCheckoutSessionLike } from "./order-types";
-import { normalizeProductionWarningCodes, isManualProductionWarningCode, readString, readSetupString, readProofPreviewString, readNumber, readIntegerString, readOrderStatus, readProductionStatus, readShippingStatus, readShippingMode, readStripeObjectId, readInvoiceDetails, normalizeShippingAddress, normalizePrePaymentShippingAddress, mergeOrderDetails } from "./order-value-readers";
+import type { OrderLineItem, OrderLineItemFulfillmentKind, OrderLineItemProductionSummary, OrderRecord, ProductionStatus } from "./order-types";
+import { normalizeProductionWarningCodes, readSetupString, readProofPreviewString } from "./order-value-readers";
 
 export function applyOrderLineItemFulfillmentInference(item: OrderLineItem): OrderLineItem {
   const fulfillmentKind = getOrderLineItemFulfillmentKind(item);

@@ -1,4 +1,4 @@
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import {freeShippingCountries,thresholdShippingCountries,type OfferQuote,type OffersSettings } from "@/lib/offers";
 export function OfferSummary({
   quote,

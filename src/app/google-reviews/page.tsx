@@ -6,8 +6,7 @@ import {FaqList} from '@/components/storefront/faq-list';
 import {JsonLd, faqJsonLd} from '@/lib/seo';
 import {ReviewsLandingPurchase} from '@/components/account/reviews-landing-purchase';
 import styles from './reviews-landing.module.css';
-import heroStyles from '@/components/storefront/business-pages.module.css';
-import {PrismaticWave} from '@/components/prismatic/motion';
+import {ProductFamilyHero} from '@/components/storefront/product-family-hero';
 
 const faqs=[
  {question:'How do I use my reply drafts?',answer:'Import your reviews, prepare a reply draft, and edit it to match your business. Copy your finished reply and publish it yourself in Google Business Profile when you are ready.'},
@@ -18,37 +17,30 @@ const faqs=[
  {question:'Can I cancel my subscription?',answer:'Yes. Cancel future renewals in Subscription management. The subscription renews monthly until canceled, and access continues through the paid period. Final pricing and any applicable tax are shown before payment.'},
  {question:'Does this include Google Growth?',answer:'No. Google Growth, profile optimization, and ranking scans are not included. This package focuses on importing reviews and preparing reply drafts.'}
 ];
-export const metadata:Metadata={title:'Google Reviews — Imports & Reply Drafts',description:'Bring your Google reviews into one workspace, prepare reply drafts, and choose what to publish yourself. $29 per location per month.',alternates:{canonical:'/google-reviews'},openGraph:{title:'Google Reviews, in your own words | Tap Rater',description:'Import reviews. Prepare thoughtful drafts. Keep the final word.',url:'/google-reviews',type:'website'}};
+export const metadata:Metadata={title:'Google Reviews Management',description:'Bring your Google reviews into one workspace, prepare reply drafts, and choose what to publish yourself. $29 per location per month.',alternates:{canonical:'/google-reviews'},openGraph:{title:'Google Reviews, in your own words | Tap Rater',description:'Import reviews. Prepare thoughtful drafts. Keep the final word.',url:'/google-reviews',type:'website',images:[{url:'/product-families/google-reviews-w960.webp',alt:'Tap Rater reviews dashboard with example insights'}]}};
 
 export const dynamic='force-dynamic';
 export default async function GoogleReviewsLanding({searchParams}:{searchParams?:Promise<{checkout?:string}>}){const params=await searchParams;return <main className="tr-public-shell text-ink">
  <JsonLd data={faqJsonLd(faqs)}/>
- <SectionShell tone="soft" spacing="compact" className={heroStyles.hero}>
-  <div className={`tr-container tr-prismatic-shop-intro ${heroStyles.banner} ${heroStyles.shopBanner}`}>
-   <PrismaticWave variant="banner"/>
-   <p className="tr-eyebrow">Google Reviews · Imports &amp; drafts</p>
-   <h1 className="tr-page-title mt-4">Your reviews. Your voice.</h1>
-   <p className="mt-4 text-sm leading-6 text-muted sm:text-base">Bring your Google reviews into one workspace. Prepare thoughtful reply drafts, make them your own, and choose what to publish yourself.</p>
-  </div>
- </SectionShell>
+ <ProductFamilyHero title="Google Reviews Management" body="Review insights and professional reply drafts in one place." price="$29/location per month" image="google-reviews" alt="Tap Rater reviews dashboard with example review insights and performance" href="#plan" cta="Get started"/>
  <ReviewsLandingPurchase cancelled={params?.checkout==='cancelled'}/>
- <div className={`tr-container ${styles.promiseStrip}`}><span><Check size={17} aria-hidden="true"/>You keep the final word</span><span><Check size={17} aria-hidden="true"/>No stand required</span><span><Check size={17} aria-hidden="true"/>You choose what posts</span></div>
+ <div className={`tr-container ${styles.promiseStrip}`}><span><Check size={17} aria-hidden="true"/>You keep the final word</span><span><Check size={17} aria-hidden="true"/>You choose what posts</span></div>
 
- <SectionShell><div className="tr-container"><SectionHeader eyebrow="A little help with every reply" title="Less time starting from scratch." body="Give each review the attention it deserves, with a clear place to read feedback and work on your response."/>
+ <SectionShell><div className="tr-container"><SectionHeader eyebrow="Reviews, made simpler" title="Insights. Replies. Your voice."/>
  <div className={styles.features}>{[
-  {icon:Download,title:'Bring your reviews together',body:'Connect a Google Business Profile you manage and import its reviews into your Tap Rater workspace.'},
-  {icon:FilePenLine,title:'Find the words, then refine them',body:'Generate reply drafts using the review text and rating. Adjust the wording and tone before saving.'},
-  {icon:Send,title:'Publish on your terms',body:'Edit and copy your finished reply, then publish it yourself in Google Business Profile when you are ready.'}
+  {icon:Download,title:'Review insights',body:'See ratings, feedback and review trends together.'},
+  {icon:FilePenLine,title:'Professional reply drafts',body:'Prepare a thoughtful response to any rating. Edit before you share.'},
+  {icon:Send,title:'You choose what posts',body:'Copy your finished reply and publish it in Google Business Profile.'}
  ].map(({icon:Icon,title,body})=><article className={styles.feature} key={title}><span className={styles.icon}><Icon size={24} strokeWidth={1.5} aria-hidden="true"/></span><h3>{title}</h3><p>{body}</p></article>)}</div>
  </div></SectionShell>
 
- <SectionShell tone="soft" id="how-it-works"><div className="tr-container"><SectionHeader eyebrow="From connected to considered" title="A simple path to a better draft."/>
+ <SectionShell tone="soft" id="how-it-works"><div className="tr-container"><SectionHeader eyebrow="How it works" title="Connect. Review. Respond."/>
  <ol className={styles.steps}>{[
   ['Find and connect','Find your business, then connect the Google account that manages it. No payment is needed to see your review snapshot.'],
   ['See your reviews, then subscribe','See unanswered reviews by star rating. Add your details and pay when you’re ready. We’ll save your business for account setup.'],
   ['Draft, edit, decide','Set your reply preferences, prepare drafts, and make them your own. Copy your finished replies to Google when you’re ready.']
  ].map(([title,body],i)=><li key={title}><span className={styles.stepNumber}>0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
- <p className={styles.existing}>Already using Tap Rater Reviews? <Link href="/account/reviews">Open your workspace <ArrowRight size={15} aria-hidden="true"/></Link> Your existing account features stay as they are.</p>
+ <p className={styles.existing}>Already using Tap Rater Reviews? <Link href="/account/reviews">Open your workspace <ArrowRight size={15} aria-hidden="true"/></Link></p>
  </div></SectionShell>
 
  <SectionShell tone="soft"><div className="tr-container"><SectionHeader align="center" eyebrow="Before you begin" title="A few things worth knowing."/><FaqList faqs={faqs}/></div></SectionShell>

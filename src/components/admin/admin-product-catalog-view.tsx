@@ -36,7 +36,7 @@ export function AdminProductCatalogView({filteredProducts,productMetadata,select
           </thead>
           <tbody>
             {filteredProducts.map((product) => {
-              const {productKind, options, readiness, brandedReadiness, productReady} = productMetadata.get(product)!;
+              const { options, productReady } = productMetadata.get(product)!;
 
               return (
                 <tr
@@ -127,7 +127,7 @@ export function AdminProductCatalogView({filteredProducts,productMetadata,select
             <p className="p-6 text-center text-sm text-muted">No products match these filters.</p>
           ) : (
             filteredProducts.map((product) => {
-              const {productKind, options, readiness, brandedReadiness, productReady} = productMetadata.get(product)!;
+              const { options, productReady } = productMetadata.get(product)!;
 
               return (
                 <article key={product.slug} className={selectedSlugs.has(product.slug) ? "rounded-xl border border-brand bg-teal-50/40 p-4" : "rounded-xl border border-line bg-white p-4"}>

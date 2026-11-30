@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Info } from "lucide-react";
-import { quoteOffers, offerIsActive, offerShippingSettings, type OffersSettings, type OfferQuote } from "@/lib/offers";
+import { quoteOffers, offerIsActive, offerShippingSettings, type OffersSettings } from "@/lib/offers";
 import type { ShippingSettingsInput } from "@/lib/validators";
 import { OfferSummary } from "@/components/cart/offer-summary";
 import { getCartOfferSuggestion } from "@/lib/cart-offer-suggestion";
@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { CartItemList } from "@/components/cart/cart-item-list";
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import {
   getCartRows,
   type CartRow,
@@ -22,7 +22,6 @@ import type { TaxSettingsInput } from "@/lib/validators";
 export function CartTable({
   offers, shippingSettings,
   manualCheckoutEnabled = false,
-  stripeMode = "test",
   stripeCheckoutEnabled = true,
   taxSettings,
 }: {
@@ -170,13 +169,13 @@ export function CartTable({
               {offerIsActive(offers.upgrade, Date.now()) ? <li>Custom stands: save {formatPrice(offers.upgrade.savingCents)} each</li> : null}
             </ul>
             <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={suggestion ? `/product/${suggestion.productId}?design=branded` : "/shop"}>
-              {suggestion ? `Add another · +${formatPrice(suggestion.additionalCostCents)}` : "Shop stands"}
+              {suggestion ? `Add another Â· +${formatPrice(suggestion.additionalCostCents)}` : "Shop stands"}
             </Link>
           </aside>
         ) : null}
       </div>
       {usesStripeCheckout ? <div className="col-span-full flex items-center justify-between gap-3 rounded-xl border border-line bg-white p-4 lg:hidden row-start-1">
-        <div><p className="text-xs text-muted">Including shipping · before tax</p><p className="text-xl font-semibold">{formatPrice(standTotal + recurringTotal + shippingRule.amountCents)}</p>{recurringTotal > 0 ? <p className="text-xs text-muted">Includes {formatPrice(recurringTotal)}/mo hosting</p> : null}</div>
+        <div><p className="text-xs text-muted">Including shipping Â· before tax</p><p className="text-xl font-semibold">{formatPrice(standTotal + recurringTotal + shippingRule.amountCents)}</p>{recurringTotal > 0 ? <p className="text-xs text-muted">Includes {formatPrice(recurringTotal)}/mo hosting</p> : null}</div>
         <button type="button" className="tr-button-primary" onClick={startCheckout}>Checkout</button>
       </div> : null}
       <aside className="tr-card grid gap-4 p-5 sm:p-6 lg:sticky lg:top-24">

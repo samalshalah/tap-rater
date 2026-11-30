@@ -3,7 +3,7 @@
 import { Building2, Check, MapPin, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
 import { getCartItemKey, type CartItem } from "@/lib/cart";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 
 const isPage = (item: CartItem) => item.setup?.serviceAddon === "hosted_multilink";

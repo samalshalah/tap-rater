@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SectionHeader, SectionShell } from "@/components/storefront/section";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import styles from "./google-review-stand-value.module.css";
 import { PhoneCollapse } from "./phone-collapse";

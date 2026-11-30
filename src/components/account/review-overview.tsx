@@ -13,7 +13,7 @@ export function summarizeOverview(locations:OverviewLocation[],now=new Date()){
  for(const l of locations){sum+=Number(l.rating_summary?.sum||0);count+=Number(l.rating_summary?.count||0);for(const r of l.review_growth||[]){const month=months.find(m=>m.key===r.month);if(month)month.counts[Math.max(0,ratings.includes(r.rating)?ratings.indexOf(r.rating):5)]+=Number(r.count);}}
  return {months,average:count?sum/count:null,total:locations.reduce((n,l)=>n+Number(l.review_count||0),0),unanswered:locations.reduce((n,l)=>n+Number(l.unanswered_count||0),0),drafts:locations.reduce((n,l)=>n+Number(l.draft_count||0),0),waiting:locations.reduce((n,l)=>n+Number(l.active_draft_count||0),0),older:Math.max(0,locations.reduce((n,l)=>n+Number(l.unanswered_count||0)-Number(l.active_draft_count||0),0))};
 }
-export function ReviewOverview({locations,onReviews,onProfile,onIssues,onSaved}:{onSaved:()=>Promise<void>;locations:OverviewLocation[];onReviews:()=>void;onProfile:()=>void;onIssues:()=>void}){
+export function ReviewOverview({ locations, onReviews }:{onSaved:()=>Promise<void>;locations:OverviewLocation[];onReviews:()=>void;onProfile:()=>void;onIssues:()=>void}){
  const [range,setRange]=useState(12);
  const summary=summarizeOverview(locations),months=summary.months.slice(-range),max=Math.max(1,...months.map(m=>m.counts.reduce((a,b)=>a+b,0)));
  const panel='tr-card overflow-hidden';

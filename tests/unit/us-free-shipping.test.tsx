@@ -1,7 +1,8 @@
+import { offersSchema } from "@/lib/offer-schema";
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect,it} from 'vitest';
-import {defaultOffers,offerShippingSettings,offersSchema,quoteOffers} from '@/lib/offers';
+import {defaultOffers,offerShippingSettings,quoteOffers} from '@/lib/offers';
 import {resolveCheckoutShippingRule} from '@/lib/shipping-rules';
 import {OfferSummary} from '@/components/cart/offer-summary';
 import {ProductOffers} from '@/components/product/product-offers';

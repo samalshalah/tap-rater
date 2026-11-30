@@ -84,7 +84,7 @@ export function FormSecurity({ action, attempt, onToken }: {
     {siteKey ? <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
       strategy="afterInteractive" onReady={() => setLoaded(true)}
       onError={() => { onToken(""); setError("Security check could not load. Refresh this page to try again."); }} /> : null}
-    <div ref={container} className="min-h-[140px] [@container(min-width:300px)]:min-h-[65px]" aria-label="Security verification" />
+    <div ref={container} role="group" className="min-h-[140px] [@container(min-width:300px)]:min-h-[65px]" aria-label="Security verification" />
     {error ? <div className="flex flex-wrap items-center gap-2 text-sm text-muted" role="status">
       <span>{error}</span>
       <button type="button" className="inline-flex items-center gap-1 text-primary" onClick={() => {

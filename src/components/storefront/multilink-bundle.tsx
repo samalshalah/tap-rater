@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { MigratedProduct } from "@/data/migrated-products";
 import type { BusinessUseGuide } from "@/lib/business-use-guide";
 import { getHostedButtonMark, supportedHostedPageButtons } from "@/lib/hosted-page-editor-shared";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import { getProductPurchaseOptions } from "@/lib/purchase-options";
 import { singleStandPrice, type OffersSettings } from "@/lib/offers";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
@@ -20,7 +20,7 @@ function standPriceCents(product: MigratedProduct, offers?: OffersSettings | nul
 }
 
 // Buy-first section: each card shows the stand, the links its Multi-Link page holds, and the price.
-export function MultiLinkBundleSection({ bundle, products, businessTitle, businessSlug, offers }: { bundle: Bundle; products: MigratedProduct[]; businessTitle: string; businessSlug?: string; offers?: OffersSettings | null }) {
+export function MultiLinkBundleSection({ bundle, products, businessSlug, offers }: { bundle: Bundle; products: MigratedProduct[]; businessTitle: string; businessSlug?: string; offers?: OffersSettings | null }) {
   const industry = isMultiLinkIndustry(businessSlug) ? businessSlug : undefined;
   const items = bundle.items.flatMap((item) => {
     const product = products.find((candidate) => candidate.slug === item.productSlug);

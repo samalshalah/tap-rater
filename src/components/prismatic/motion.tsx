@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 
 
@@ -20,7 +20,67 @@ export function PrismaticMotionProvider({ children }: { children: ReactNode }) {
   return <MotionContext.Provider value={{ paused }}>{children}</MotionContext.Provider>;
 }
 
-export function PrismaticWave({ variant = "hero" }: { variant?: string }) {
+export function PrismaticWave({ variant = "hero", priority = variant === "hero" }: { variant?: string; priority?: boolean }) {
   const { paused } = useContext(MotionContext);
-  return <Wave paused={paused} variant={variant} />;
+  const [canAnimate, setCanAnimate] = useState(false);
+  const [enhance, setEnhance] = useState(false);
+  const poster = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Owner-approved mobile treatment: use the same static wave on phones.
+    // Do not fetch Three.js there; desktop retains the approved renderer.
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const change = () => setCanAnimate(desktop.matches);
+    change();
+    desktop.addEventListener("change", change);
+    return () => desktop.removeEventListener("change", change);
+  }, []);
+  useEffect(() => {
+    if (!canAnimate || paused) {
+      setEnhance(false);
+      return;
+    }
+    let idle: number | undefined;
+    let paint: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let scheduled = false;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      // Give the loaded poster a paint opportunity before importing/initializing WebGL.
+      paint = requestAnimationFrame(() => {
+        paint = requestAnimationFrame(() => {
+          if ("requestIdleCallback" in window) {
+            idle = window.requestIdleCallback(() => setEnhance(true), { timeout: 1500 });
+          } else {
+            timer = setTimeout(() => setEnhance(true), 250);
+          }
+        });
+      });
+    };
+    const start = () => {
+      if (document.readyState === "complete") schedule();
+      else window.addEventListener("load", schedule, { once: true });
+    };
+    // Keep the approved poster visible; initialize each canvas only near the viewport.
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        start();
+        observer.disconnect();
+      }
+    }, { rootMargin: "200px" });
+    if (poster.current) observer.observe(poster.current);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("load", schedule);
+      if (paint !== undefined) cancelAnimationFrame(paint);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      if (timer !== undefined) clearTimeout(timer);
+    };
+  }, [canAnimate, paused]);
+  return <>
+    <div ref={poster} className={`wave wave-${variant} is-paused`} aria-hidden="true">
+      <div className="wave-drift"><img src="/assets/wave-fallback.webp" alt="" fetchPriority={priority ? "high" : "auto"} /></div>
+    </div>
+    {enhance ? <div className="wave-enhancement" style={{ display: "contents" }}><Wave paused={paused} variant={variant} /></div> : null}
+  </>;
 }
