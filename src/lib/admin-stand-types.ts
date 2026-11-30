@@ -1,3 +1,4 @@
+import { publicDataCache, catalogCacheTag, invalidatePublicData } from "@/lib/public-data-cache";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/db";
 import { lockedStandTypes, type StandType } from "@/lib/catalog-architecture";
 import { standTypeColumns } from "@/lib/catalog-architecture-repository";
@@ -37,21 +38,24 @@ export async function getAdminStandTypeBySlug(slug: string): Promise<StandType |
   return standTypes.find((standType) => standType.slug === slug);
 }
 
-export async function getAdminStandTypesFromClient(client: AdminStandTypeClient): Promise<StandType[]> {
+export async function getAdminStandTypesFromClient(client: AdminStandTypeClient, strict = false): Promise<StandType[]> {
   const { data, error } = await client.from("stand_types").select(standTypeColumns).order("sort_order", { ascending: true });
   if (error || !Array.isArray(data)) {
+    if (strict) throw new Error("Stand categories could not be loaded.");
     return [];
   }
 
   return data.map(normalizeStandType).filter((standType): standType is StandType => Boolean(standType));
 }
 
+const readPublicStandTypes = publicDataCache(() => getAdminStandTypesFromClient(getSupabaseAdmin() as AdminStandTypeClient, true), "public-stand-types-v1", catalogCacheTag);
+
 export async function getPublicStandTypes(): Promise<StandType[]> {
   if (!hasSupabaseAdminConfig()) {
     return lockedStandTypes.filter((standType) => standType.isActive);
   }
 
-  const standTypes = await getAdminStandTypesFromClient(getSupabaseAdmin() as AdminStandTypeClient);
+  const standTypes = await readPublicStandTypes();
   return standTypes.filter((standType) => standType.isActive);
 }
 
@@ -87,6 +91,7 @@ export async function saveStandTypeContent(client: AdminStandTypeClient, input: 
   if (error) {
     throw new Error(error.message);
   }
+  invalidatePublicData(catalogCacheTag);
 }
 
 function normalizeStandType(row: unknown): StandType | null {

@@ -33,7 +33,7 @@
     "test": "vitest run",
     "check:unused": "next typegen && tsc --project tsconfig.app.json --noEmit",
     "predev": "node scripts/prepare-logo-converters.mjs",
-    "prebuild": "node scripts/prepare-logo-converters.mjs"
+    "prebuild": "node scripts/prepare-logo-converters.mjs && node --import tsx scripts/generate-client-catalog.ts"
   },
   "dependencies": {
     "@imagemagick/magick-wasm": "0.0.45",

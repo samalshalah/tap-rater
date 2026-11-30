@@ -20,7 +20,7 @@ export function PrismaticMotionProvider({ children }: { children: ReactNode }) {
   return <MotionContext.Provider value={{ paused }}>{children}</MotionContext.Provider>;
 }
 
-export function PrismaticWave({ variant = "hero" }: { variant?: string }) {
+export function PrismaticWave({ variant = "hero", priority = variant === "hero" }: { variant?: string; priority?: boolean }) {
   const { paused } = useContext(MotionContext);
   const [enhance, setEnhance] = useState(false);
   const poster = useRef<HTMLDivElement>(null);
@@ -58,7 +58,7 @@ export function PrismaticWave({ variant = "hero" }: { variant?: string }) {
   }, []);
   return <>
     <div ref={poster} className={`wave wave-${variant} is-paused`} aria-hidden="true">
-      <div className="wave-drift"><img src="/assets/wave-fallback.webp" alt="" fetchPriority={variant === "hero" ? "high" : "auto"} /></div>
+      <div className="wave-drift"><img src="/assets/wave-fallback.webp" alt="" fetchPriority={priority ? "high" : "auto"} /></div>
     </div>
     {enhance ? <div className="wave-enhancement" style={{ display: "contents" }}><Wave paused={paused} variant={variant} /></div> : null}
   </>;

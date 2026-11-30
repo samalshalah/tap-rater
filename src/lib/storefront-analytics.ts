@@ -1,6 +1,6 @@
 import type { CartItem } from "@/lib/cart";
-import { getCatalogCategories, getProductBySlug } from "@/lib/products";
-import { lockedBusinessUses } from "@/lib/catalog-architecture";
+import { getCatalogCategories, getProductBySlug } from "@/lib/client-products";
+import { businessPages } from "@/lib/client-products";
 import { getCategoryHref } from "@/lib/category-routes";
 import { getPurchaseOption } from "@/lib/purchase-options";
 import { getConfiguredUnitPriceCents } from "@/lib/product-model";
@@ -131,7 +131,7 @@ const publicPages = new Set([
 
 const landingPages = new Map([
   ...getCatalogCategories().map((category) => [getCategoryHref(category.slug), `Tap Rater | ${category.title}`] as const),
-  ...lockedBusinessUses.filter((business) => business.isActive).map((business) => [`/business/${business.slug}`, `Tap Rater | ${business.title}`] as const),
+  ...businessPages.map((business) => [`/business/${business.slug}`, `Tap Rater | ${business.title}`] as const),
 ]);
 
 export function analyticsPage(pathname: string) {

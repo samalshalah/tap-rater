@@ -1,3 +1,4 @@
+import { publicDataCache, catalogCacheTag, invalidatePublicData } from "@/lib/public-data-cache";
 import { unstable_noStore as noStore } from "next/cache";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/db";
 import { lockedBusinessUses, type BusinessUse } from "@/lib/catalog-architecture";
@@ -46,27 +47,32 @@ export async function getAdminBusinessUseBySlug(slug: string): Promise<AdminBusi
   return businessUse ? { ...businessUse, guide: await getBusinessUseGuide(slug) } : undefined;
 }
 
-export async function getAdminBusinessUsesFromClient(client: AdminBusinessUseClient): Promise<AdminBusinessUse[]> {
-  const { data, error } = await client.from("business_uses").select(businessUseColumns).order("sort_order", { ascending: true });
+export async function getAdminBusinessUsesFromClient(client: AdminBusinessUseClient, strict = false): Promise<AdminBusinessUse[]> {
+  const [{ data, error }, productSlugsByBusinessUse] = await Promise.all([
+    client.from("business_uses").select(businessUseColumns).order("sort_order", { ascending: true }),
+    getProductSlugsByBusinessUse(client, strict),
+  ]);
   if (error || !Array.isArray(data)) {
+    if (strict) throw new Error("Business catalog could not be loaded.");
     return [];
   }
 
-  const productSlugsByBusinessUse = await getProductSlugsByBusinessUse(client);
   return data.map(normalizeBusinessUse).filter((businessUse): businessUse is BusinessUse => Boolean(businessUse)).map((businessUse) => ({
     ...businessUse,
     productSlugs: productSlugsByBusinessUse.get(businessUse.slug) ?? []
   }));
 }
 
-export async function getPublicBusinessUses(): Promise<AdminBusinessUse[]> {
-  noStore();
+const readPublicBusinessUses = publicDataCache(() => getAdminBusinessUsesFromClient(getSupabaseAdmin() as AdminBusinessUseClient, true), "public-business-uses-v1", catalogCacheTag);
 
+export async function getPublicBusinessUses(): Promise<AdminBusinessUse[]> {
+  // Resolve production data at request time; cache the public reads, not build-time fallbacks.
+  noStore();
   if (!hasSupabaseAdminConfig()) {
     return lockedBusinessUses.filter((businessUse) => businessUse.isActive).map((businessUse) => ({ ...businessUse, productSlugs: [] }));
   }
 
-  const businessUses = await getAdminBusinessUsesFromClient(getSupabaseAdmin() as AdminBusinessUseClient);
+  const businessUses = await readPublicBusinessUses();
   return businessUses.filter((businessUse) => businessUse.isActive).map(applyBusinessUseAssetFallback);
 }
 
@@ -102,13 +108,17 @@ export async function saveBusinessUseContent(client: AdminBusinessUseClient, inp
     throw new Error(error.message);
   }
 
-  await replaceBusinessUseProducts(client, input.slug, input.productSlugs);
-  if (input.guide) {
-    const { error: guideError } = await client.from("site_content").upsert({
-      key: `business-guide.${input.slug}`, type: "page", status: "published",
-      payload: input.guide, updated_at: new Date().toISOString()
-    }, { onConflict: "key" });
-    if (guideError) throw new Error(guideError.message);
+  try {
+    await replaceBusinessUseProducts(client, input.slug, input.productSlugs);
+    if (input.guide) {
+      const { error: guideError } = await client.from("site_content").upsert({
+        key: `business-guide.${input.slug}`, type: "page", status: "published",
+        payload: input.guide, updated_at: new Date().toISOString()
+      }, { onConflict: "key" });
+      if (guideError) throw new Error(guideError.message);
+    }
+  } finally {
+    invalidatePublicData(catalogCacheTag);
   }
 }
 
@@ -134,10 +144,11 @@ async function replaceBusinessUseProducts(client: AdminBusinessUseClient, busine
   }
 }
 
-async function getProductSlugsByBusinessUse(client: AdminBusinessUseClient) {
+async function getProductSlugsByBusinessUse(client: AdminBusinessUseClient, strict = false) {
   const productSlugsByBusinessUse = new Map<string, string[]>();
   const { data, error } = await client.from("product_business_uses").select("product_slug,business_use_slug,sort_order").order("sort_order", { ascending: true });
   if (error || !Array.isArray(data)) {
+    if (strict) throw new Error("Business product assignments could not be loaded.");
     return productSlugsByBusinessUse;
   }
 

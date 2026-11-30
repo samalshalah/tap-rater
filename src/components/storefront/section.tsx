@@ -112,7 +112,7 @@ export function PageHero({
 
   return (
     <SectionShell spacing={spacing} className={cx(styles.hero, spacing === "hero" && "tr-prismatic-page-intro")}>
-      {spacing === "hero" ? <PrismaticWave variant="banner" /> : null}
+      {spacing === "hero" ? <PrismaticWave variant="banner" priority /> : null}
       <div className={cx(
         "tr-container tr-page-hero",
         styles.banner,

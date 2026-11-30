@@ -1,5 +1,5 @@
 import { hostedPageButtonLimit } from "@/lib/hosted-page-editor-shared";
-import { getActiveProducts, getProductBySlug } from "@/lib/products";
+import { getActiveProducts, getProductBySlug } from "@/lib/client-products";
 import {
   getProductPurchaseOptions,
   getPurchaseOption,
