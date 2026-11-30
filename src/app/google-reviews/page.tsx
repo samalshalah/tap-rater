@@ -22,9 +22,9 @@ export const metadata:Metadata={title:'Google Reviews Management',description:'B
 export const dynamic='force-dynamic';
 export default async function GoogleReviewsLanding({searchParams}:{searchParams?:Promise<{checkout?:string}>}){const params=await searchParams;return <main className="tr-public-shell text-ink">
  <JsonLd data={faqJsonLd(faqs)}/>
- <ProductFamilyHero title="Google Reviews Management" body="Review insights and professional reply drafts in one place." price="$29/location per month" note="1,000 drafts/month. No stand required." image="google-reviews" alt="Tap Rater reviews dashboard with example review insights and performance" href="#plan" cta="Get started"/>
+ <ProductFamilyHero title="Google Reviews Management" body="Review insights and professional reply drafts in one place." price="$29/location per month" image="google-reviews" alt="Tap Rater reviews dashboard with example review insights and performance" href="#plan" cta="Get started"/>
  <ReviewsLandingPurchase cancelled={params?.checkout==='cancelled'}/>
- <div className={`tr-container ${styles.promiseStrip}`}><span><Check size={17} aria-hidden="true"/>You keep the final word</span><span><Check size={17} aria-hidden="true"/>No stand required</span><span><Check size={17} aria-hidden="true"/>You choose what posts</span></div>
+ <div className={`tr-container ${styles.promiseStrip}`}><span><Check size={17} aria-hidden="true"/>You keep the final word</span><span><Check size={17} aria-hidden="true"/>You choose what posts</span></div>
 
  <SectionShell><div className="tr-container"><SectionHeader eyebrow="Reviews, made simpler" title="Insights. Replies. Your voice."/>
  <div className={styles.features}>{[

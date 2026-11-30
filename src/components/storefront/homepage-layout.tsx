@@ -64,7 +64,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
           {[
             { image: "custom-nfc-platforms", alt: "Custom Google, Yelp and Facebook NFC stands with red logo and QR placeholders", title: "Custom NFC Stands", body: "Your logo. One tap to reviews, bookings or your website.", price: customPrices.length ? compactPrice(Math.min(...customPrices)) : null, billing: "one-time per stand", note: "No subscription for Direct.", href: "/shop", cta: "Explore Stands" },
             ...(isHostedPurchaseOptionEnabled() ? [{ image: "multi-link", alt: "Rate Your Experience stand beside an automotive Multi-Link landing page", title: "Multi-Link", body: `Up to ${hostedMultiLinkServiceAddon.maxLinks} editable links. One page for your business.`, price: formatPrice(hostedMultiLinkServiceAddon.monthlyPriceCents), billing: "/month per page", note: "Compatible stand sold separately.", href: "/multi-link", cta: "Explore Multi-Link" }] : []),
-            { image: "google-reviews", alt: "Tap Rater Google Reviews Performance dashboard on a tablet, showing example data", title: "Google Reviews Management", body: "Review insights and professional reply drafts in one place.", price: "$29", billing: "/location per month", note: "1,000 drafts/month. No stand required.", href: "/google-reviews", cta: "Explore Reviews" }
+            { image: "google-reviews", alt: "Tap Rater Google Reviews Performance dashboard on a tablet, showing example data", title: "Google Reviews Management", body: "Review insights and professional reply drafts in one place.", price: "$29", billing: "/location per month", note: "", href: "/google-reviews", cta: "Explore Reviews" }
           ].map((product) => <article className={styles.productLine} key={product.title}>
             <div className={styles.productVisual}>
               <img src={`/product-families/${product.image}-w960.webp`} srcSet={`/product-families/${product.image}-w480.webp 480w, /product-families/${product.image}-w960.webp 960w`} sizes="(max-width: 900px) calc(100vw - 96px), 380px" alt={product.alt} width={960} height={960} loading="lazy" decoding="async" />
@@ -73,7 +73,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
             <p className={styles.body}>{product.body}</p>
             <div className={styles.productLineFooter}>
               {product.price ? <p className={styles.productLinePrice}><strong>{product.price}</strong> <span>{product.billing}</span></p> : null}
-              <p className={styles.productLineNote}>{product.note}</p>
+              {product.note ? <p className={styles.productLineNote}>{product.note}</p> : null}
               <Link className={`tr-button-primary ${styles.productButton}`} href={product.href}>{product.cta}<ArrowRight size={17} aria-hidden="true" /></Link>
               {product.image === "multi-link" ? <Link className={styles.textLink} href="/multi-link/demo">See a live demo<ArrowRight size={16} aria-hidden="true" /></Link> : null}
             </div>

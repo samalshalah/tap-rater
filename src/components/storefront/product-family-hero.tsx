@@ -3,7 +3,7 @@ import { PrismaticWave } from "@/components/prismatic/motion";
 import styles from "./product-family-hero.module.css";
 
 export function ProductFamilyHero({ title, body, price, note, image, alt, href, cta }: {
-  title: string; body: string; price: string; note: string; image: string; alt: string; href: string; cta: string;
+  title: string; body: string; price: string; note?: string; image: string; alt: string; href: string; cta: string;
 }) {
   return <section className={styles.hero}>
     <PrismaticWave variant="banner" />
@@ -13,7 +13,7 @@ export function ProductFamilyHero({ title, body, price, note, image, alt, href, 
         <h1 className="tr-page-title">{title}</h1>
         <p className={styles.body}>{body}</p>
         <p className={styles.price}>{price}</p>
-        <p className={styles.note}>{note}</p>
+        {note ? <p className={styles.note}>{note}</p> : null}
         <Link href={href} className="tr-button-primary">{cta}</Link>
       </div>
       <div className={styles.image}>
