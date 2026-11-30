@@ -18,7 +18,7 @@ describe("homepage shopping flow", () => {
   it("renders popular stands after the hero and before the product overview", () => {
     const html = render();
     expect([...html.matchAll(/data-home-section="([^"]+)"/g)].map((match) => match[1]))
-      .toEqual(["hero", "popular-stands", "product-lines", "actions", "business", "questions"]);
+      .toEqual(["hero", "popular-stands", "product-lines", "business", "actions", "questions"]);
     expect(html).not.toContain("data-home-featured-products");
     expect(html).not.toContain("Best Sellers");
   });

@@ -103,17 +103,6 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
       </div>
     </section> : null}
 
-    {content.actions.enabled && actions.length ? <section id="custom-nfc-stands" className={styles.section} aria-labelledby="home-actions" data-home-section="actions">
-      <div className={styles.container}>
-        <Heading id="home-actions" eyebrow="Custom NFC Stand Designs" title="What would you like customers to do?" href="/shop" link="View all stands" />
-        <p className={styles.standSummary}>Your logo, business name, NFC and QR included. Approve the preview before payment.</p>
-        <div className={styles.actionGrid} data-home-category-cards>
-          {actions.map((item) => <HomepageBrowseCard key={item.href} href={item.href} title={item.title} description={item.description} image={item.image} variant="type" />)}
-        </div>
-        <div className={styles.bulkPrompt}><div><h3>Ordering for a team or several locations?</h3><p>Tell us what you need. We’ll help you plan your bulk order.</p></div><Link href="/bulk-orders" className="tr-button-outline">Bulk Orders<ArrowRight size={17} aria-hidden="true" /></Link></div>
-      </div>
-    </section> : null}
-
     {content.featuredUses.enabled && showcase.scenes.length ? <section className={`${styles.section} ${styles.soft}`} id="shop-by-use" aria-labelledby="home-business" data-home-section="business">
       <div className={styles.container}>
         <Heading id="home-business" eyebrow={content.featuredUses.eyebrow} title={content.featuredUses.headline} href="/business" link="Shop by business" />
@@ -126,6 +115,17 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
           return [{ slug: scene.slug, title: scene.title, body: scene.body,
             image: { src, alt: src === scene.image.src ? scene.image.alt : `Tap Rater in ${scene.title.toLowerCase()}` } }];
         })} />
+      </div>
+    </section> : null}
+
+    {content.actions.enabled && actions.length ? <section id="custom-nfc-stands" className={styles.section} aria-labelledby="home-actions" data-home-section="actions">
+      <div className={styles.container}>
+        <Heading id="home-actions" eyebrow="Custom NFC Stand Designs" title="What would you like customers to do?" href="/shop" link="View all stands" />
+        <p className={styles.standSummary}>Your logo, business name, NFC and QR included. Approve the preview before payment.</p>
+        <div className={styles.actionGrid} data-home-category-cards>
+          {actions.map((item) => <HomepageBrowseCard key={item.href} href={item.href} title={item.title} description={item.description} image={item.image} variant="type" />)}
+        </div>
+        <div className={styles.bulkPrompt}><div><h3>Ordering for a team or several locations?</h3><p>Tell us what you need. We’ll help you plan your bulk order.</p></div><Link href="/bulk-orders" className="tr-button-outline">Bulk Orders<ArrowRight size={17} aria-hidden="true" /></Link></div>
       </div>
     </section> : null}
 

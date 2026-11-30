@@ -293,17 +293,16 @@
  .categoryCards > div:first-child { border-top: 0 !important; }
  .categoryCards > div > a { display: flex !important; min-height: 68px; }
  .categoryCards > div > div { display: none !important; }
- /* Featured stands, How it works and Made for your business: swipe sideways. */
- .products, .tapSteps, .home [data-home-business-cards] {
+ /* Legacy featured stands and How it works: swipe sideways. */
+ .products, .tapSteps {
   display: grid !important; grid-auto-flow: column; grid-template-columns: none !important;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
   margin-inline: -24px; padding-inline: 24px; scroll-padding-inline: 24px; gap: 12px !important;
  }
- .products::-webkit-scrollbar, .tapSteps::-webkit-scrollbar, .home [data-home-business-cards]::-webkit-scrollbar { display: none; }
+ .products::-webkit-scrollbar, .tapSteps::-webkit-scrollbar { display: none; }
  .products { grid-auto-columns: 46%; }
  .tapSteps { grid-auto-columns: 72%; }
- .home [data-home-business-cards] { grid-auto-columns: 46%; }
- .products > *, .tapSteps > li, .home [data-home-business-cards] > * { scroll-snap-align: start; min-width: 0; }
+ .products > *, .tapSteps > li { scroll-snap-align: start; min-width: 0; }
  .tapSteps .stepImage { height: 130px; margin-bottom: 12px; }
  .stepNumber { margin-bottom: 8px; }
  /* Custom design card: a smaller photo. */
