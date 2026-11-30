@@ -176,6 +176,16 @@ export async function syncLiveReviews(actor:ReviewActor,businessId:string,sql=li
  finally{await sql`UPDATE google_review_links SET sync_lock=NULL,sync_lock_until=NULL WHERE business_id=${businessId} AND sync_lock=${lock}`;}
 }
 
+/** Queue every unanswered, undrafted older review of a location for an AI reply (4–5★) or owner draft (1–3★). */
+export async function queueOlderReviews(businessId:string,ratings:{four:boolean;five:boolean;lowStars:boolean},sql=liveDb()){
+ const rows=await sql`UPDATE google_live_reviews SET old_reply_requested_at=now()
+  WHERE business_id=${businessId} AND NOT suspected_spam AND draft='' AND draft_generated_at IS NULL AND publish_state='idle' AND approved_version IS NULL
+   AND old_reply_requested_at IS NULL AND NOT auto_schedule_cancelled AND coalesce(data->'reviewReply'->>'comment','')=''
+   AND ((data->>'starRating'='FIVE' AND ${ratings.five}) OR (data->>'starRating'='FOUR' AND ${ratings.four}) OR (data->>'starRating' IN ('ONE','TWO','THREE') AND ${ratings.lowStars}))
+  RETURNING id`;
+ return rows.length;
+}
+
 export const liveSettingsSchema=z.object({businessId:z.string().uuid(),aiConsent:z.boolean(),autoEnabled:z.boolean(),four:z.boolean(),five:z.boolean(),style:z.enum(['friendly','professional','personal','short']),version:z.number().int().positive(),confirmAutomaticPosting:z.boolean(),lowStars:z.boolean().optional(),delayMinutes:z.union([z.literal(5),z.literal(20),z.literal(60),z.literal(120),z.literal(360),z.literal(1440)]).optional()}).strict();
 
 export async function saveLiveSettings(actor:ReviewActor,input:z.infer<typeof liveSettingsSchema>,sql=liveDb()){
@@ -186,7 +196,12 @@ export async function saveLiveSettings(actor:ReviewActor,input:z.infer<typeof li
  consent_at=CASE WHEN ${v.autoEnabled} THEN CASE WHEN auto_enabled AND auto_four=${v.four} AND auto_five=${v.five} THEN consent_at ELSE now() END ELSE NULL END,settings_version=settings_version+1
  WHERE business_id=${v.businessId} AND customer_id=${settingsLink.customer_id} AND parent=${settingsLink.parent} AND google_subject=${settingsLink.google_subject} AND enabled AND settings_version=${v.version} RETURNING settings_version`;
  if(!rows.length)throw new LiveReviewError('Settings changed. Reload and try again.');
- await sql`UPDATE google_live_reviews r SET scheduled_at=NULL,old_reply_requested_at=NULL FROM google_review_links l WHERE r.business_id=l.business_id AND l.business_id=${v.businessId} AND (NOT l.auto_enabled OR NOT l.ai_consent OR (r.scheduled_at IS NOT NULL AND r.schedule_consent_at IS DISTINCT FROM l.consent_at) OR (r.data->>'starRating'='FOUR' AND NOT l.auto_four) OR (r.data->>'starRating'='FIVE' AND NOT l.auto_five))`;return rows[0];
+ await sql`UPDATE google_live_reviews r SET scheduled_at=NULL,old_reply_requested_at=NULL FROM google_review_links l WHERE r.business_id=l.business_id AND l.business_id=${v.businessId} AND (NOT l.auto_enabled OR NOT l.ai_consent OR (r.scheduled_at IS NOT NULL AND r.schedule_consent_at IS DISTINCT FROM l.consent_at) OR (r.data->>'starRating'='FOUR' AND NOT l.auto_four) OR (r.data->>'starRating'='FIVE' AND NOT l.auto_five))`;
+ // Turning automatic replies on answers the location's whole history too (worker drafts them newest first):
+ // 4–5★ in the selected ratings get replies, 1–3★ get drafts for the owner when that option is on. Only on the off→on switch.
+ const lowStars=v.lowStars??settingsLink.draft_low_stars??true;
+ if(v.aiConsent&&v.autoEnabled&&!(settingsLink.ai_consent&&settingsLink.auto_enabled))await queueOlderReviews(v.businessId,{four:v.four,five:v.five,lowStars},sql);
+ return rows[0];
 }
 
 const replyDelaySchema=z.union([z.literal(5),z.literal(20),z.literal(60),z.literal(120),z.literal(360),z.literal(1440)]);

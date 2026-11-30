@@ -33,7 +33,7 @@ export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),gener
  ), candidate AS (
  SELECT r.id,r.auto_attempt_at AS prior_attempt FROM google_live_reviews r JOIN eligible ON eligible.id=r.id
  WHERE r.auto_attempt_at IS NULL OR r.auto_attempt_at<now()-interval '15 minutes'
- ORDER BY CASE WHEN ${Boolean(link.auto_enabled)} AND NULLIF(r.data->>'createTime','')::timestamptz>${activationAt}::timestamptz AND ((r.data->>'starRating'='FOUR' AND ${Boolean(link.auto_four)}) OR (r.data->>'starRating'='FIVE' AND ${Boolean(link.auto_five)})) THEN 0 ELSE 1 END,r.auto_attempt_at NULLS FIRST,r.created_at,r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED
+ ORDER BY CASE WHEN ${Boolean(link.auto_enabled)} AND NULLIF(r.data->>'createTime','')::timestamptz>${activationAt}::timestamptz AND ((r.data->>'starRating'='FOUR' AND ${Boolean(link.auto_four)}) OR (r.data->>'starRating'='FIVE' AND ${Boolean(link.auto_five)})) THEN 0 ELSE 1 END,r.auto_attempt_at NULLS FIRST,NULLIF(r.data->>'createTime','')::timestamptz DESC NULLS LAST,r.created_at,r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED
  ), claimed AS (
  UPDATE google_live_reviews r SET auto_attempt_at=${claimTime}::timestamptz FROM candidate WHERE r.id=candidate.id
  AND NOT r.suspected_spam AND r.draft='' AND r.draft_generated_at IS NULL AND r.publish_state='idle' AND r.approved_version IS NULL

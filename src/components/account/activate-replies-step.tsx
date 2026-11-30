@@ -40,7 +40,7 @@ export function ActivateRepliesStep({businessId,name,onDone}:{businessId:string;
    {option(ai&&positive&&!draftOnly,setPositive,'Post replies to 4★ and 5★ reviews automatically',draftOnly?'Your plan keeps every reply as a draft, so nothing is posted automatically.':`Posted to Google about ${delay} minutes after a new review arrives. No action needed from you.`,!ai||draftOnly)}
    {option(ai&&low,setLow,'Draft replies to 1★–3★ reviews for you to approve','Unhappy reviews are never posted automatically. You review, edit and approve each one.',!ai)}
   </div>
-  <p className="text-xs text-muted">Only reviews posted from now on are answered automatically. Older reviews stay as they are.</p>
+  <p className="text-xs text-muted">Your older reviews without a reply are answered too, newest first, a few each hour so Google sees a natural pace.</p>
   {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
   <footer className="flex flex-wrap justify-end gap-2"><button type="button" className="tr-button-ghost" disabled={busy} onClick={()=>onDone(false)}>Not now</button><button type="button" className="tr-button-primary" disabled={busy||!workspace} onClick={turnOn}>{busy?'Turning on…':'Turn on'}</button></footer>
  </div></ModalDialog>;

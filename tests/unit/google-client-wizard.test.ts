@@ -53,9 +53,19 @@ describe('client connection and authorized publishing',()=>{
  });
  it('saves confirmed client autopilot settings and invalidates stale queued replies',async()=>{
  vi.stubEnv('GOOGLE_REVIEWS_PUBLISHING_ENABLED','true');
- const sql=rows([{enabled:true,owner:'customer:client@example.com',customer_id:id,parent:'accounts/a/locations/l',google_subject:'s'}],[{settings_version:2}],[]);
+ const sql=rows([{enabled:true,owner:'customer:client@example.com',customer_id:id,parent:'accounts/a/locations/l',google_subject:'s'}],[{settings_version:2}],[],[{id:'r1'},{id:'r2'}]);
  expect(await saveLiveSettings(actor,{businessId:id,aiConsent:true,autoEnabled:true,four:false,five:true,style:'friendly',version:1,confirmAutomaticPosting:true},sql)).toEqual({settings_version:2});
  expect(sql.mock.calls[1][0].join('?')).toContain('settings_version=');
  expect(sql.mock.calls[2][0].join('?')).toContain('scheduled_at=NULL');
+ // Switching automatic replies on queues the location's older unanswered reviews.
+ const queue=sql.mock.calls[3];
+ expect(queue[0].join('?')).toContain('SET old_reply_requested_at=now()');
+ expect(queue[0].join('?')).toContain("coalesce(data->'reviewReply'->>'comment','')=''");
+ });
+ it('does not queue older reviews again when replies were already on',async()=>{
+ vi.stubEnv('GOOGLE_REVIEWS_PUBLISHING_ENABLED','true');
+ const sql=rows([{enabled:true,ai_consent:true,auto_enabled:true,owner:'customer:client@example.com',customer_id:id,parent:'accounts/a/locations/l',google_subject:'s'}],[{settings_version:3}],[]);
+ await saveLiveSettings(actor,{businessId:id,aiConsent:true,autoEnabled:true,four:true,five:true,style:'friendly',version:2,confirmAutomaticPosting:true},sql);
+ expect(sql).toHaveBeenCalledTimes(3);
  });
 });
