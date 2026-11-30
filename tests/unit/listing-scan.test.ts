@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { breadcrumbHost, breadcrumbUrl, cityOf, cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle, unwrapLink } from "@/lib/listing-scan";
+import { breadcrumbHost, breadcrumbUrl, cityOf, cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle, unwrapLink, keyDirectorySites } from "@/lib/listing-scan";
 
 const bingo = { business_name: "Bingo Tires & Auto Services", address: "1330 Old Bridge Rd, Woodbridge, VA 22192, USA", phone: "+1 703-555-0142" };
 
@@ -108,11 +108,13 @@ describe("listing scan run", () => {
       .mockResolvedValue([{ created_at: "2026-11-28T22:00:00Z" }]);
     const fetcher = vi.fn()
       .mockResolvedValueOnce(ok([{ type: "organic", url: "https://www.yelp.com/biz/bingo", title: "Bingo Tires & Auto Services - Yelp", description: "(703) 555-0142" }]))
-      .mockResolvedValueOnce(ok([]));
+      .mockImplementation(async () => ok([]));
     const result = await scanListings({ kind: "customer", email: "owner@example.com" }, "b1", sql as never, fetcher as never, env);
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(2 + keyDirectorySites.length);
     expect(JSON.parse(fetcher.mock.calls[1][1].body)[0].keyword).toBe('"Bingo Tires & Auto Services" Woodbridge VA');
-    expect(result).toMatchObject({ found: 1, needsUpdate: 0, costMicroUsd: 4000, checked: scannableDirectories.length });
+    expect(result).toMatchObject({ found: 1, needsUpdate: 0, costMicroUsd: 2000 * (2 + keyDirectorySites.length), checked: scannableDirectories.length });
+    const siteSearch = JSON.parse(fetcher.mock.calls[2][1].body)[0];
+    expect(siteSearch).toMatchObject({ keyword: 'site:yelp.com "Bingo Tires & Auto Services" Woodbridge VA', depth: 10 });
     expect(result.notFound).toHaveLength(scannableDirectories.length - 1);
     const upsert = sql.mock.calls[2][0].join("?");
     expect(upsert).toContain("ON CONFLICT (business_id,directory)");

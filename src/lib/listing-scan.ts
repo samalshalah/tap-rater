@@ -132,14 +132,14 @@ type RawItem = { type?: unknown; url?: unknown; domain?: unknown; title?: unknow
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /** One Google search (US, English, top 50 results) through DataForSEO's live organic endpoint. */
-export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env) {
+export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env, depth = 50) {
   if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) throw new LiveReviewError("The listing scanner isn't configured yet.", 503);
   let response: Response;
   try {
     response = await fetcher('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', {
       method: 'POST', cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(40000),
       headers: { Authorization: `Basic ${Buffer.from(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`).toString('base64')}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify([{ keyword, location_code: 2840, language_code: 'en', device: 'desktop', depth: 50 }]),
+      body: JSON.stringify([{ keyword, location_code: 2840, language_code: 'en', device: 'desktop', depth }]),
     });
   } catch (error) {
     // A slow or unreachable provider gets a plain message instead of the generic "unavailable".
@@ -167,6 +167,8 @@ export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetc
 }
 
 export const scanCooldownHours = 20;
+/** Directories searched one by one with site: (the ones customers actually use). */
+export const keyDirectorySites = ['yelp.com', 'facebook.com', 'bbb.org', 'yellowpages.com', 'mapquest.com', 'foursquare.com', 'tripadvisor.com', 'nextdoor.com'] as const;
 
 /** The location's primary phone straight from its connected Google profile; empty if not connected or unavailable. */
 async function googlePhone(businessId: string, sql: ReturnType<typeof liveDb>) {
@@ -192,13 +194,19 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
   let phone = phoneDigits(location.phone as string | null);
   if (!phone) phone = phoneDigits(await googlePhone(businessId, sql));
   if (!name) throw new LiveReviewError('Add the business name before scanning.', 400);
-  const queries = [...(phone ? [`"${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)}"`] : []), `"${name.replace(/"/g, '')}" ${cityState(location.address as string | null)}`.trim()];
+  const place = cityState(location.address as string | null), quotedName = `"${name.replace(/"/g, '')}"`;
+  // Two broad searches, plus one search inside each key directory (small locations rarely surface in broad results).
+  const queries: { keyword: string; depth: number }[] = [
+    ...(phone ? [{ keyword: `"${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)}"`, depth: 50 }] : []),
+    { keyword: `${quotedName} ${place}`.trim(), depth: 50 },
+    ...keyDirectorySites.map((site) => ({ keyword: `site:${site} ${quotedName} ${place}`.trim(), depth: 10 })),
+  ];
   let cost = 0; const items: SearchItem[] = [], searches: { query: string; results: number; sites: string[]; sample: unknown[] }[] = [];
   let lastError: unknown = null;
   // Both searches run at the same time, so a scan takes as long as the slower one, not both added up.
-  const settled = await Promise.allSettled(queries.map((query) => searchGoogle(query, fetcher, env)));
+  const settled = await Promise.allSettled(queries.map((query) => searchGoogle(query.keyword, fetcher, env, query.depth)));
   settled.forEach((outcome, index) => {
-    const query = queries[index];
+    const query = queries[index].keyword;
     if (outcome.status === 'fulfilled') {
       const result = outcome.value; cost += result.costMicroUsd; items.push(...result.items);
       searches.push({ query, results: result.items.length, sites: [...new Set(result.items.map((i) => (i.domain || domainOf(i.url)).replace(/^www\./, '')).filter(Boolean))].slice(0, 25), sample: result.sample });
