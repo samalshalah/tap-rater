@@ -36,6 +36,8 @@
 .tr-prismatic-storefront .wave-drift{position:absolute;inset:0;animation:none!important;transform:none;will-change:auto}
 .tr-prismatic-storefront .wave-drift>img,.tr-prismatic-storefront .wave-drift>canvas{position:absolute;width:100%;height:100%;object-fit:cover}
 .tr-prismatic-storefront .wave-drift>canvas{opacity:0}.tr-prismatic-storefront .wave-drift>canvas.ready{opacity:1}.tr-prismatic-storefront .wave-drift:has(canvas.ready)>img{visibility:hidden}
+/* The server-rendered poster stays underneath the unchanged animation, including on WebGL failure. */
+.tr-prismatic-storefront .wave-enhancement .wave-drift>img{display:none}
 .tr-prismatic-storefront .wave-hero{left:250px;right:auto;top:-84px;width:110%;height:638px;opacity:1}
 .tr-prismatic-storefront .tr-motion-toggle{position:absolute;right:28px;bottom:16px;z-index:2;display:flex;align-items:center;gap:7px;background:#fffffff0;border:1px solid #e6e7f0;border-radius:20px;padding:8px 12px;font-size:10px;color:#4b536f}
 .tr-prismatic-shop-intro{border:1px solid #e6e7f0;background:#fff}

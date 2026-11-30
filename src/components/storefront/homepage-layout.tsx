@@ -1,6 +1,5 @@
 import { type OffersSettings } from "@/lib/offers";
 import Link from "next/link";
-import { preload } from "react-dom";
 import { ArrowRight, Check } from "lucide-react";
 import type { MigratedProduct } from "@/data/migrated-products";
 import { lockedBusinessUses, type BusinessUse } from "@/lib/catalog-architecture";
@@ -26,7 +25,6 @@ const popularStandSlugs = [
 
 export function HomepageLayout({ content, products, businessUses = [] }: { offers?: OffersSettings; content: HomepageThemeContent; products: MigratedProduct[]; businessUses?: BusinessUse[] }) {
   const { showcase } = content;
-  if (content.hero.enabled) preload("/assets/wave-fallback.webp", { as: "image", fetchPriority: "high" });
   const popularStands = popularStandSlugs.flatMap((slug) => {
     const product = products.find((item) => item.slug === slug && item.isActive);
     return product ? [product] : [];
