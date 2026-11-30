@@ -108,6 +108,7 @@
     "GOOGLE_REVIEWS_PUBLISHING_ENABLED": "true",
     "GOOGLE_PUBSUB_TOPIC": "projects/taprater-review-replies/topics/tap-rater-reviews",
     "GOOGLE_PUBSUB_PUSH_SERVICE_ACCOUNT": "tap-rater-review-alerts@taprater-review-replies.iam.gserviceaccount.com",
+    "GOOGLE_REVIEW_POLL_MINUTES": "60",
     "NEXT_PUBLIC_SITE_URL": "https://taprater.com",
     "NEXT_PUBLIC_ACCOUNT_APP_URL": "https://taprater.com",
     "GA4_MEASUREMENT_ID": "G-MVBHN8KW2S",

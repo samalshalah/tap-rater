@@ -1,6 +1,7 @@
 import { checkPublicRateLimit, rateLimitResponse } from "@/lib/public-rate-limit";
 import { NextResponse } from "next/server";
 import { generateGoogleReviewUrl } from "@/lib/google-review";
+import { withinDailyCap } from "@/lib/public-daily-cap";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,16 @@ export async function GET(request: Request) {
       configured: false,
       results: [],
       message: "Search is unavailable right now. Paste your Google review link manually."
+    });
+  }
+
+  // Daily cap across all visitors, so bots on many addresses can't run up Google charges.
+  if (!(await withinDailyCap("google-places-search"))) {
+    return NextResponse.json({
+      ok: true,
+      configured: true,
+      results: [],
+      message: "Search is busy right now. Paste your Google review link manually."
     });
   }
 
