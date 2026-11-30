@@ -5,6 +5,7 @@ import type { MigratedProduct } from "@/data/migrated-products";
 import { lockedBusinessUses, type BusinessUse } from "@/lib/catalog-architecture";
 import { FaqList } from "@/components/storefront/faq-list";
 import { HomepageBrowseCard } from "@/components/storefront/homepage-browse-card";
+import { ProductCard } from "@/components/product/product-card";
 import { getProductPurchaseOptions, isHostedPurchaseOptionEnabled } from "@/lib/purchase-options";
 import { formatPrice } from "@/lib/products";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
@@ -15,8 +16,18 @@ import { BusinessShowcase, type BusinessScene } from "./business-showcase";
 
 const compactPrice = (cents: number) => formatPrice(cents).replace(/\.00$/, "");
 
+// Curated merchandising order, not a live sales ranking.
+const popularStandSlugs = [
+  "google-review-stand", "yelp-review-stand", "facebook-review-stand", "instagram-follow-stand",
+  "tiktok-follow-stand", "tripadvisor-review-stand", "rate-your-experience-stand", "visit-our-website-stand"
+];
+
 export function HomepageLayout({ content, products, businessUses = [] }: { offers?: OffersSettings; content: HomepageThemeContent; products: MigratedProduct[]; businessUses?: BusinessUse[] }) {
   const { showcase } = content;
+  const popularStands = popularStandSlugs.flatMap((slug) => {
+    const product = products.find((item) => item.slug === slug && item.isActive);
+    return product ? [product] : [];
+  });
   const heroCaption = showcase.heroCaption.trim().toLowerCase() === "ai-edited product illustration" ? "" : showcase.heroCaption;
   // Replace the two legacy hero compositions with the approved transparent stand.
   // Future custom CMS image overrides still render normally.
@@ -53,6 +64,15 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
             <Link className={styles.textLink} href="/shop">Shop All Stands<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <ul className={styles.heroProof}>{content.hero.proofPoints.map((point) => <li key={point}><Check size={15} aria-hidden="true" />{point}</li>)}</ul>
+        </div>
+      </div>
+    </section> : null}
+
+    {popularStands.length ? <section className={styles.section} id="popular-stands" aria-labelledby="home-popular-stands" data-home-section="popular-stands">
+      <div className={styles.container}>
+        <Heading id="home-popular-stands" eyebrow="Custom NFC Stands" title="Popular stands." href="/shop" link="Shop all stands" />
+        <div className={`${styles.cards} ${styles.popularStands}`}>
+          {popularStands.map((product) => <ProductCard key={product.slug} product={product} design="branded" />)}
         </div>
       </div>
     </section> : null}

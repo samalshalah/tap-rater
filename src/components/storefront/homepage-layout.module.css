@@ -33,6 +33,10 @@
 .heading > div { min-width: 0; max-width: 670px; }
 .photo { object-fit: contain; }
 .cards { min-width: 0; }
+.popularStands { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.popularStands :global(.tr-product-card) { border:1px solid #e6e7f0; border-radius:16px; background:#fff; }
+@media (min-width:768px) { .popularStands { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } }
+@media (min-width:1024px) { .popularStands { grid-template-columns:repeat(5,minmax(0,1fr)); } }
 .categoryCards :global(.tr-hover-card) { width: 100%; }
 .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .comparison { display: grid; gap: 28px; }
