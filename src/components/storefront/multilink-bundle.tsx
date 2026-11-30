@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { MigratedProduct } from "@/data/migrated-products";
 import type { BusinessUseGuide } from "@/lib/business-use-guide";
 import { getHostedButtonMark, supportedHostedPageButtons } from "@/lib/hosted-page-editor-shared";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import { getProductPurchaseOptions } from "@/lib/purchase-options";
 import { singleStandPrice, type OffersSettings } from "@/lib/offers";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";

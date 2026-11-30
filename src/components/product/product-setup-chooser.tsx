@@ -4,7 +4,7 @@ import type { ProductSetupChooserProps, SetupStep } from "./product-setup-choose
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { maxCartItemQuantity } from "@/lib/cart";
 import { freeShippingCountries,quoteOffers } from "@/lib/offers";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import { BadgeCheck, CircleDollarSign, Flag, Minus, PencilLine, Plus, Truck, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";

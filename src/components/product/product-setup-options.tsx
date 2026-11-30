@@ -3,7 +3,7 @@ import type {ProductSetupChooserProduct} from './product-setup-chooser-types';
 import type {PurchaseOption,PurchaseOptionId} from '@/lib/purchase-options';
 import type {ProductSizeOption,ProductColorOption} from '@/data/migrated-products';
 import { type OffersSettings } from '@/lib/offers';
-import {formatPrice} from '@/lib/products';
+import {formatPrice} from '@/lib/format-price';
 import { formatSizeLabel } from './product-setup-model';
 type Props = {
  product: ProductSetupChooserProduct;

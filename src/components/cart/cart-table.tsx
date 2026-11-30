@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { CartItemList } from "@/components/cart/cart-item-list";
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import {
   getCartRows,
   type CartRow,

@@ -7,7 +7,7 @@ import { FaqList } from "@/components/storefront/faq-list";
 import { HomepageBrowseCard } from "@/components/storefront/homepage-browse-card";
 import { ProductCard } from "@/components/product/product-card";
 import { getProductPurchaseOptions, isHostedPurchaseOptionEnabled } from "@/lib/purchase-options";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import { type HomepageThemeContent, defaultHomepageContent } from "@/lib/website-content";
 import styles from "./homepage-layout.module.css";

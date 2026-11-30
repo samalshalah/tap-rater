@@ -1,5 +1,5 @@
 "use client";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import { StandLogoField } from "./stand-logo-field";
 import dynamic from "next/dynamic";
 import { useEffect } from "react";

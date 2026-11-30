@@ -1,6 +1,6 @@
 "use client";
 import { optimizedUploadSrc } from "@/lib/optimized-upload";
-import { formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/format-price";
 import { type PurchaseOption } from "@/lib/purchase-options";
 import { CheckCircle2 } from "lucide-react";
 import Image from "next/image";
