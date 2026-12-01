@@ -118,12 +118,12 @@ export function matchListings(items: SearchItem[], location: ScanLocation): List
 type RawItem = { type?: unknown; url?: unknown; domain?: unknown; title?: unknown; description?: unknown; breadcrumb?: unknown; website_name?: unknown };
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
-/** One Google search (US, English, top 50 results) through DataForSEO's live organic endpoint. */
-export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env, depth = 50) {
+/** One Google (or Bing) search (US, English, top results) through DataForSEO's live organic endpoint. */
+export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env, depth = 50, engine: 'google' | 'bing' = 'google') {
   if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) throw new LiveReviewError("The listing scanner isn't configured yet.", 503);
   let response: Response;
   try {
-    response = await fetcher('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', {
+    response = await fetcher(`https://api.dataforseo.com/v3/serp/${engine}/organic/live/advanced`, {
       method: 'POST', cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(40000),
       headers: { Authorization: `Basic ${Buffer.from(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`).toString('base64')}`, 'Content-Type': 'application/json' },
       body: JSON.stringify([{ keyword, location_code: 2840, language_code: 'en', device: 'desktop', depth }]),
@@ -153,6 +153,14 @@ export async function searchGoogle(keyword: string, fetcher: typeof fetch = fetc
   return { items, sample, costMicroUsd: Math.ceil((typeof task.cost === 'number' ? task.cost : 0) * 1e6) };
 }
 
+/** Where the business shows up in a Bing search for its own name and city: its website's position, or any page naming it. */
+export function bingPresence(items: SearchItem[], website: string | null, name: string) {
+  const host = website ? domainOf(/^https?:/i.test(website) ? website : `https://${website}`) : '';
+  const index = host ? items.findIndex((i) => { const d = (i.domain || domainOf(i.url)).replace(/^www\./, '').toLowerCase(); return d === host || d.endsWith('.' + host); }) : -1;
+  const mentions = items.filter((i) => nameMatches(name, i.title)).length;
+  return { websitePosition: index >= 0 ? index + 1 : null, mentions, results: items.length };
+}
+
 export const scanCooldownHours = 20;
 /** Directories searched one by one with site: (the ones customers actually use). */
 export const keyDirectorySites = ['yelp.com', 'facebook.com', 'bbb.org', 'yellowpages.com', 'mapquest.com', 'foursquare.com', 'tripadvisor.com', 'nextdoor.com'] as const;
@@ -170,7 +178,7 @@ async function googlePhone(businessId: string, sql: ReturnType<typeof liveDb>) {
 /** Scan one location's listings and save what was found. At most one scan per location every 20 hours. */
 export async function scanListings(actor: ReviewActor, businessId: string, sql = liveDb(), fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env) {
   const email = actor.kind === 'customer' ? actor.email.trim().toLowerCase() : '';
-  const [location] = await sql`SELECT b.id,b.customer_id,b.business_name,b.address,
+  const [location] = await sql`SELECT b.id,b.customer_id,b.business_name,b.address,b.website_url,
       coalesce(nullif(b.phone,''),(SELECT p.observed->>'phone' FROM google_profile_drafts p WHERE p.business_id=b.id ORDER BY p.synced_at DESC NULLS LAST LIMIT 1),'') AS phone
     FROM businesses b JOIN customers c ON c.id=b.customer_id
     WHERE b.id=${businessId} AND c.account_status='active' AND b.status IS DISTINCT FROM 'marketing_removed' AND (${actor.kind === 'admin'} OR lower(c.email)=${email})`;
@@ -183,17 +191,19 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
   if (!name) throw new LiveReviewError('Add the business name before scanning.', 400);
   const place = cityState(location.address as string | null), quotedName = `"${name.replace(/"/g, '')}"`;
   // Two broad searches, plus one search inside each key directory (small locations rarely surface in broad results).
-  const queries: { keyword: string; depth: number }[] = [
+  // Plus one Bing search: ChatGPT's web search uses Bing, so a business Bing can't find is invisible there too.
+  const queries: { keyword: string; depth: number; engine?: 'bing' }[] = [
     ...(phone ? [{ keyword: `"${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)}"`, depth: 50 }] : []),
     { keyword: `${quotedName} ${place}`.trim(), depth: 50 },
     ...keyDirectorySites.map((site) => ({ keyword: `site:${site} ${quotedName} ${place}`.trim(), depth: 10 })),
+    { keyword: `${name} ${place}`.trim(), depth: 30, engine: 'bing' },
   ];
   let cost = 0; const items: SearchItem[] = [], searches: { query: string; results: number; sites: string[]; sample: unknown[] }[] = [];
   let lastError: unknown = null;
   // Both searches run at the same time, so a scan takes as long as the slower one, not both added up.
-  const settled = await Promise.allSettled(queries.map((query) => searchGoogle(query.keyword, fetcher, env, query.depth)));
+  const settled = await Promise.allSettled(queries.map((query) => searchGoogle(query.keyword, fetcher, env, query.depth, query.engine)));
   settled.forEach((outcome, index) => {
-    const query = queries[index].keyword;
+    const query = (queries[index].engine === 'bing' ? 'Bing: ' : '') + queries[index].keyword;
     if (outcome.status === 'fulfilled') {
       const result = outcome.value; cost += result.costMicroUsd; items.push(...result.items);
       searches.push({ query, results: result.items.length, sites: [...new Set(result.items.map((i) => (i.domain || domainOf(i.url)).replace(/^www\./, '')).filter(Boolean))].slice(0, 25), sample: result.sample });
@@ -202,6 +212,8 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
   // Only give up when every search failed; one failed search still leaves useful results.
   if (lastError && searches.every((x) => x.results === 0 && x.sites.length === 0 && x.sample.some((v) => typeof v === 'object' && v !== null && 'error' in v))) throw lastError;
   const findings = matchListings(items, { business_name: name, address: location.address as string | null, phone });
+  const bingIndex = queries.findIndex((q) => q.engine === 'bing'), bingOutcome = settled[bingIndex];
+  const bing = bingOutcome?.status === 'fulfilled' ? bingPresence(bingOutcome.value.items, location.website_url as string | null, name) : null;
   const foundNames = new Set(findings.map((f) => f.directory));
   const notFound = scannableDirectories.filter((d) => !foundNames.has(d.name)).map((d) => d.name);
   for (const f of findings) {
@@ -219,7 +231,7 @@ export async function scanListings(actor: ReviewActor, businessId: string, sql =
     WHERE business_id=${businessId} AND customer_id=${location.customer_id} AND found_by_scan_at IS NOT NULL AND NOT (directory = ANY(${[...foundNames]}::text[]))`;
   const needsUpdate = findings.filter((f) => f.status === 'needs_update').length;
   const [saved] = await sql`INSERT INTO local_listing_scans (business_id,found,needs_update,not_found,cost_microusd,results)
-    VALUES (${businessId},${findings.length},${needsUpdate},${notFound.length},${cost},${JSON.stringify([...findings, { searches }])}::jsonb)
+    VALUES (${businessId},${findings.length},${needsUpdate},${notFound.length},${cost},${JSON.stringify([...findings, { searches, bing }])}::jsonb)
     RETURNING created_at`;
-  return { scannedAt: new Date(saved.created_at as string).toISOString(), found: findings.length, needsUpdate, notFound, checked: scannableDirectories.length, costMicroUsd: cost, searchResults: searches.reduce((n, s) => n + s.results, 0) };
+  return { scannedAt: new Date(saved.created_at as string).toISOString(), found: findings.length, needsUpdate, notFound, checked: scannableDirectories.length, costMicroUsd: cost, searchResults: searches.reduce((n, s) => n + s.results, 0), bing };
 }

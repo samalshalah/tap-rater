@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { breadcrumbHost, breadcrumbUrl, cityOf, cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle, unwrapLink, keyDirectorySites } from "@/lib/listing-scan";
+import { bingPresence, breadcrumbHost, breadcrumbUrl, cityOf, cityState, matchListings, nameMatches, phoneDigits, scanListings, scannableDirectories, searchGoogle, unwrapLink, keyDirectorySites } from "@/lib/listing-scan";
 
 const bingo = { business_name: "Bingo Tires & Auto Services", address: "1330 Old Bridge Rd, Woodbridge, VA 22192, USA", phone: "+1 703-555-0142" };
 
@@ -101,6 +101,12 @@ describe("listing scan run", () => {
     await expect(scanListings({ kind: "customer", email: "owner@example.com" }, "b1", again as never, vi.fn() as never, env)).rejects.toThrow(/last day/);
   });
 
+  it("finds the business website in Bing results", () => {
+    const items = [{ url: "https://www.yelp.com/biz/bingo", title: "Bingo Tires & Auto Services - Yelp", description: "" }, { url: "https://www.bingotires.com/", title: "Home", description: "" }];
+    expect(bingPresence(items, "bingotires.com", "Bingo Tires & Auto Services")).toEqual({ websitePosition: 2, mentions: 1, results: 2 });
+    expect(bingPresence(items, null, "Other Shop")).toEqual({ websitePosition: null, mentions: 0, results: 2 });
+  });
+
   it("saves findings without overwriting manual checks, and records the scan", async () => {
     const sql = vi.fn()
       .mockResolvedValueOnce([{ id: "b1", customer_id: "c1", ...bingo }])
@@ -110,9 +116,13 @@ describe("listing scan run", () => {
       .mockResolvedValueOnce(ok([{ type: "organic", url: "https://www.yelp.com/biz/bingo", title: "Bingo Tires & Auto Services - Yelp", description: "(703) 555-0142" }]))
       .mockImplementation(async () => ok([]));
     const result = await scanListings({ kind: "customer", email: "owner@example.com" }, "b1", sql as never, fetcher as never, env);
-    expect(fetcher).toHaveBeenCalledTimes(2 + keyDirectorySites.length);
+    expect(fetcher).toHaveBeenCalledTimes(3 + keyDirectorySites.length);
+    const bingCall = fetcher.mock.calls.at(-1)!;
+    expect(bingCall[0]).toBe("https://api.dataforseo.com/v3/serp/bing/organic/live/advanced");
+    expect(JSON.parse(bingCall[1].body)[0]).toMatchObject({ keyword: "Bingo Tires & Auto Services Woodbridge VA", depth: 30 });
+    expect(result.bing).toEqual({ websitePosition: null, mentions: 0, results: 0 });
     expect(JSON.parse(fetcher.mock.calls[1][1].body)[0].keyword).toBe('"Bingo Tires & Auto Services" Woodbridge VA');
-    expect(result).toMatchObject({ found: 1, needsUpdate: 0, costMicroUsd: 2000 * (2 + keyDirectorySites.length), checked: scannableDirectories.length });
+    expect(result).toMatchObject({ found: 1, needsUpdate: 0, costMicroUsd: 2000 * (3 + keyDirectorySites.length), checked: scannableDirectories.length });
     const siteSearch = JSON.parse(fetcher.mock.calls[2][1].body)[0];
     expect(siteSearch).toMatchObject({ keyword: 'site:yelp.com "Bingo Tires & Auto Services" Woodbridge VA', depth: 10 });
     expect(result.notFound).toHaveLength(scannableDirectories.length - 1);

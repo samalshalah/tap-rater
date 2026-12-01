@@ -10,7 +10,9 @@ import {DirectoryProfileDialog} from './directory-profile-dialog';
 import {DirectoryCheckDialog} from './directory-check-dialog';
 import {DirectoryDetailDialog} from './directory-detail-dialog';
 type ScanSummary={business_id:string;created_at:string;found:number;needs_update:number;not_found:number};
-type ScanResult={found:number;needsUpdate:number;notFound:string[];checked:number;searchResults?:number};
+type ScanResult={found:number;needsUpdate:number;notFound:string[];checked:number;searchResults?:number;bing?:{websitePosition:number|null;mentions:number;results:number}|null};
+/** ChatGPT searches the web with Bing, so say whether Bing finds the business for its own name. */
+export const bingNotice=(b:ScanResult['bing'])=>!b?'':b.websitePosition?` Bing shows your website at #${b.websitePosition} for your name.`:b.mentions?` Bing finds pages about you, but not your website. Claim your free Bing Places listing (it can import your Google profile).`:` Bing doesn't find you for your own name yet. Claim your free Bing Places listing (it can import your Google profile) — ChatGPT searches with Bing.`;
 /** Search cost per location scan (10 Google searches), shown before Scan all runs. */
 export const scanCostUsd=0.04;
 const scanCooldownMs=20*3600_000;
@@ -21,7 +23,7 @@ export function planScanAll(locations:DirectoryLocation[],scans:ScanSummary[],no
  return {due:named.filter(l=>!recent(l.id)),skipped:named.filter(l=>recent(l.id))};
 }
 export const scanAllConfirm=(due:number,skipped:number)=>`Scan ${due} location${due===1?'':'s'}?\n\nThis costs about $${(due*scanCostUsd).toFixed(2)} in search fees (about $${scanCostUsd.toFixed(2)} per location).${skipped?` ${skipped} already scanned today ${skipped===1?'is':'are'} skipped.`:''}\n\nEach location takes up to 40 seconds. Keep this page open until it finishes.`;
-const scanNotice=(r:unknown)=>{const s=r as ScanResult;return `Scan done: ${s.found} found${s.needsUpdate?`, ${s.needsUpdate} need updates`:''}, ${s.notFound.length} of ${s.checked} directories not found${typeof s.searchResults==='number'?` in ${s.searchResults} Google results`:' in Google results'}.`;};
+const scanNotice=(r:unknown)=>{const s=r as ScanResult;return `Scan done: ${s.found} found${s.needsUpdate?`, ${s.needsUpdate} need updates`:''}, ${s.notFound.length} of ${s.checked} directories not found${typeof s.searchResults==='number'?` in ${s.searchResults} Google results`:' in Google results'}.${bingNotice(s.bing)}`;};
 export function DirectoryManager({locations,records,scans=[],save,busy}:{locations:DirectoryLocation[];records:DirectoryRecord[];scans?:ScanSummary[];save:(body:unknown,notice?:string|((result:unknown)=>string))=>Promise<unknown>;busy:boolean}){
  const [tab,setTab]=useState<'listings'|'corrections'|'duplicates'>('listings'),[detail,setDetail]=useState<DirectoryRecord&{location:DirectoryLocation}|null>(null);
  const [filter,setFilter]=useState(''),[query,setQuery]=useState(''),[edit,setEdit]=useState<Edit|null>(null),[profile,setProfile]=useState<DirectoryLocation|null>(null);
