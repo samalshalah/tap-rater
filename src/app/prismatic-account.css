@@ -473,3 +473,18 @@ div.tr-prismatic-account .tr-gap-pill{display:inline-flex;border-radius:999px;pa
 div.tr-prismatic-account .tr-gap-pill.is-behind{background:#fdeeee;color:#b42318}
 div.tr-prismatic-account .tr-gap-pill.is-ahead{background:#e8f7f2;color:#047857}
 div.tr-prismatic-account .tr-gap-note{font-size:12px;color:#4b536f;margin:0;padding:10px 16px}
+
+/* AI visibility → What to do next. */
+div.tr-prismatic-account .tr-ai-fixes{border:1px solid #e6e7f0;border-radius:14px;background:#fff;overflow:hidden}
+div.tr-prismatic-account .tr-ai-fixes>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:12px 16px;border-bottom:1px solid #eef0f6}
+div.tr-prismatic-account .tr-ai-fixes>header h3{font-size:14px;font-weight:600;color:#090e36;margin:0}
+div.tr-prismatic-account .tr-ai-fixes>header span{font-size:12px;color:#4b536f}
+div.tr-prismatic-account .tr-ai-fixes ul{margin:0;padding:0;list-style:none}
+div.tr-prismatic-account .tr-ai-fixes li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 16px;border-top:1px solid #eef0f6}
+div.tr-prismatic-account .tr-ai-fixes li:first-child{border-top:0}
+div.tr-prismatic-account .tr-ai-fixes li>svg{margin-top:1px;color:#6035ff}
+div.tr-prismatic-account .tr-ai-fixes li.is-fix>svg{color:#b42318}
+div.tr-prismatic-account .tr-ai-fixes li.is-ok>svg{color:#047857}
+div.tr-prismatic-account .tr-ai-fixes strong{display:block;font-size:13px;font-weight:600;color:#090e36}
+div.tr-prismatic-account .tr-ai-fixes p{margin:2px 0 0;font-size:12px;line-height:1.5;color:#4b536f}
+div.tr-prismatic-account .tr-ai-fixes a{font-size:12px;font-weight:600;color:#6035ff;white-space:nowrap}

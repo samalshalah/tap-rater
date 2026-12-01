@@ -190,11 +190,13 @@ export async function runAiVisibilityMaintenance(sql: Sql = liveDb(), deps: Deps
 /** Latest results for one location: the most recent week per keyword and AI, plus the week before for the trend. */
 export async function aiVisibilitySnapshot(actor: ReviewActor, businessId: string, sql: Sql = liveDb()) {
   const email = actor.kind === 'customer' ? actor.email.trim().toLowerCase() : '';
-  const [location] = await sql`SELECT b.id,b.business_name FROM businesses b JOIN customers c ON c.id=b.customer_id
+  const [location] = await sql`SELECT b.id,b.business_name,b.website_url FROM businesses b JOIN customers c ON c.id=b.customer_id
     WHERE b.id=${businessId} AND c.account_status='active' AND (${actor.kind === 'admin'} OR lower(c.email)=${email})`;
   if (!location) throw new LiveReviewError('Location unavailable.', 404);
   const rows = await sql`SELECT keyword,engine,week::text AS week,mentioned,position,businesses,sources,answer,created_at FROM ai_visibility_checks
     WHERE business_id=${businessId} AND week>=(SELECT max(week) FROM ai_visibility_checks WHERE business_id=${businessId})-7 ORDER BY week DESC,keyword,engine`;
   const keywords = await sql`SELECT DISTINCT keyword FROM local_heatmap_tracks WHERE business_id=${businessId} AND active ORDER BY keyword LIMIT 5`;
-  return { businessName: location.business_name, keywords: keywords.map((k) => String(k.keyword)), checks: rows, thisWeek: weeklyScanPeriod() };
+  const listings = await sql`SELECT directory,status,listing_url FROM local_directory_listings WHERE business_id=${businessId}`;
+  return { businessName: location.business_name, website: (location.website_url as string | null) || '', keywords: keywords.map((k) => String(k.keyword)), checks: rows, thisWeek: weeklyScanPeriod(),
+    listings: listings.map((l) => ({ directory: String(l.directory), status: String(l.status), url: String(l.listing_url || '') })) };
 }

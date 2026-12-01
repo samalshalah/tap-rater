@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { CircleAlert, CircleCheck, CirclePlus, Sparkles } from "lucide-react";
+import { buildAiFixes } from "@/lib/ai-fix-list";
 import { WorkspaceLoading } from "./workspace-ui";
 
 type Source = { title: string; url: string; domain: string };
 type Check = { keyword: string; engine: "chatgpt" | "gemini"; week: string; mentioned: boolean; position: number | null; businesses: string[]; sources: Source[]; answer: string };
-type Snapshot = { businessName: string; keywords: string[]; checks: Check[]; thisWeek: string };
+type Snapshot = { businessName: string; website: string; keywords: string[]; checks: Check[]; thisWeek: string; listings: { directory: string; status: string; url: string }[] };
 const engines = [["chatgpt", "ChatGPT"], ["gemini", "Gemini"]] as const;
 const weekLabel = (week: string) => new Date(week.slice(0, 10) + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
@@ -55,6 +56,18 @@ export function HeatmapAiVisibility({ businessId }: { businessId: string }) {
     {summary && data && data.keywords.length > 0 && <>
       <div className="tr-ai-totals">{summary.totals.map((t) => <div key={t.engine}><span>{t.label}</span><strong>{t.checked ? `${t.mentioned} of ${t.checked}` : "—"}</strong><small>{t.checked ? "keywords recommend you" : "not checked yet"}</small></div>)}
         <div><span>Last checked</span><strong>{summary.latest ? `Week of ${weekLabel(summary.latest)}` : "—"}</strong><small>Checks run every Monday</small></div></div>
+      {(() => {
+        const fixes = buildAiFixes(data.checks.filter((c) => c.week.slice(0, 10) === summary.latest?.slice(0, 10)), data.listings, data.website);
+        if (!fixes.length) return null;
+        return <section className="tr-ai-fixes" aria-labelledby="ai-fixes-title">
+          <header><h3 id="ai-fixes-title">What to do next</h3><span>From the websites ChatGPT and Gemini used this week</span></header>
+          <ul>{fixes.map((f) => <li key={f.kind + f.domain} className={"is-" + f.state}>
+            {f.state === "ok" ? <CircleCheck size={18} aria-hidden="true" /> : f.state === "fix" ? <CircleAlert size={18} aria-hidden="true" /> : <CirclePlus size={18} aria-hidden="true" />}
+            <div><strong>{f.title}</strong><p>{f.detail}</p></div>
+            {f.url && <a href={f.url} target="_blank" rel="noreferrer">{f.state === "ok" || f.state === "fix" ? "Open" : "View site"}</a>}
+          </li>)}</ul>
+        </section>;
+      })()}
       <section className="tr-ai-table" aria-label="AI visibility by keyword">
         <header><span>Keyword</span>{engines.map(([, label]) => <span key={label}>{label}</span>)}<span>Recommended instead</span></header>
         {summary.rows.map((row) => {
