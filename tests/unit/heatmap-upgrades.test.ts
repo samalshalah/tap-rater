@@ -16,8 +16,8 @@ describe("Heat Map grid and keyword limits", () => {
     expect(() => buildGrid(38.9, -77.2, 17, 1)).toThrow();
   });
 
-  it("allows 10 keywords per location in code and in the database", () => {
-    expect(HEATMAP_KEYWORD_LIMIT).toBe(10);
+  it("allows 5 keywords per location in code (the database keeps room for 10)", () => {
+    expect(HEATMAP_KEYWORD_LIMIT).toBe(5);
     const migration = readFileSync("supabase/2026-11-28-heatmap-larger-grids.sql", "utf8");
     expect(migration).toContain("point_index <= 224");
     expect(migration).toContain("cost_microusd <= 135000");

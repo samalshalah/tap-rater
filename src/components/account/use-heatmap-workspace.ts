@@ -7,7 +7,7 @@ import {compareCompetitors} from '@/lib/heatmap-competitors';
 import {formatHeatmapDistance,type DistanceUnit} from '@/lib/heatmap-distance';
 import type {HeatmapSnapshot} from './location-heatmap-types';
 import {useHeatmapRankStats,createHeatmapPointDisplay} from './heatmap-rank-stats';
-const initial:GridSettings={keyword:'',size:5,spacingKm:0.5,language:'en'};
+const initial:GridSettings={keyword:'',size:7,spacingKm:0.5,language:'en'};
 export function useHeatmapWorkspace({businessId,admin=false}:{businessId:string;admin?:boolean}){
  const [data,setData]=useState<HeatmapSnapshot|null>(null),[selected,setSelected]=useState(''),[form,setForm]=useState<GridSettings>(initial),[editing,setEditing]=useState(false),[dirty,setDirty]=useState(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[point,setPoint]=useState<number|null>(null),[streets,setStreets]=useState(true),[tileError,setTileError]=useState(false),[latitude,setLatitude]=useState(''),[longitude,setLongitude]=useState('');

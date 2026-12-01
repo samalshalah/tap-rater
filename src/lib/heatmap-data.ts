@@ -3,7 +3,8 @@ import {z} from 'zod';
 /** Grid sizes, point spacing and keywords per location (Semrush-style ranges, up to 15 × 15). */
 export const GRID_SIZES=[3,5,7,9,11,13,15] as const;
 export const GRID_SPACINGS_KM=[0.25,0.5,1,2,3,5] as const;
-export const HEATMAP_KEYWORD_LIMIT=10;
+// 5 keywords per location, scanned weekly (owner decision 2026-12-01). The database allows up to 10 slots.
+export const HEATMAP_KEYWORD_LIMIT=5;
 
 export const gridSettingsSchema=z.object({
  keyword:z.string().trim().min(2).max(120).regex(/^[\p{L}\p{N}\s'’&.,-]+$/u,'Use a plain search phrase without search operators.').transform(v=>v.replace(/\s+/g,' ')),
