@@ -7,7 +7,8 @@ import { writeProfilePost } from "./google-business/profile-posts";
  * Local Pro "done for you" jobs, run once a day by the review worker:
  *  - weekly Google Post drafts for locations with the Google Profile AI agent on (drafts only; the owner approves),
  *  - holiday-hours reminders two weeks ahead when Google has no special hours for that day,
- *  - a monthly report email on the 1st (reviews, replies, calls, directions, website clicks).
+ *  - a monthly report email on the 1st (reviews, replies, calls, directions, website clicks, and when there is data:
+ *    Google Maps top-3 coverage from the heat map, AI recommendations and the website check score).
  * Runs for every customer once Google Profile tools are released, and for preview accounts before that.
  */
 type Sql = ReturnType<typeof liveDb>;
@@ -134,6 +135,17 @@ export async function sendHolidayReminders(sql: Sql, now: Date, deps: Deps = {})
   return sent;
 }
 
+type SearchStats = { top3_now?: unknown; top3_before?: unknown; ai_mentioned?: unknown; ai_checked?: unknown; site_score?: unknown };
+const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
+/** "Google Maps: in the top 3 across 65% of your area (up from 58%). AI assistants recommended you in 6 of 20 answers. Website score 89/100." */
+export function localSearchLine(s: SearchStats) {
+  const parts: string[] = [], now = num(s.top3_now), before = num(s.top3_before), checked = num(s.ai_checked) ?? 0, score = num(s.site_score);
+  if (now !== null) parts.push(`Google Maps: in the top 3 across ${now}% of your area${before === null || before === now ? '' : ` (${now > before ? 'up' : 'down'} from ${before}%)`}`);
+  if (checked > 0) parts.push(`AI assistants recommended you in ${num(s.ai_mentioned) ?? 0} of ${checked} answers`);
+  if (score !== null) parts.push(`Website score ${score}/100`);
+  return parts.length ? parts.join('. ') + '.' : '';
+}
+
 /** Monthly report (sent on the 1st for the previous month): one email per customer with a section per location. */
 export async function sendMonthlyReports(sql: Sql, now: Date, deps: Deps = {}) {
   if (now.getUTCDate() !== 1) return 0;
@@ -155,9 +167,16 @@ export async function sendMonthlyReports(sql: Sql, now: Date, deps: Deps = {}) {
         (SELECT count(*)::int FROM google_live_reviews r WHERE r.business_id=b.id AND r.publish_state='published' AND nullif(r.data->'reviewReply'->>'updateTime','')::timestamptz>=${start.toISOString()} AND nullif(r.data->'reviewReply'->>'updateTime','')::timestamptz<${end.toISOString()}) AS replies,
         (SELECT coalesce(sum(value),0)::int FROM google_profile_metrics_daily m WHERE m.business_id=b.id AND m.metric='CALL_CLICKS' AND m.day>=${iso(start)}::date AND m.day<${iso(end)}::date) AS calls,
         (SELECT coalesce(sum(value),0)::int FROM google_profile_metrics_daily m WHERE m.business_id=b.id AND m.metric='BUSINESS_DIRECTION_REQUESTS' AND m.day>=${iso(start)}::date AND m.day<${iso(end)}::date) AS directions,
-        (SELECT coalesce(sum(value),0)::int FROM google_profile_metrics_daily m WHERE m.business_id=b.id AND m.metric='WEBSITE_CLICKS' AND m.day>=${iso(start)}::date AND m.day<${iso(end)}::date) AS website
+        (SELECT coalesce(sum(value),0)::int FROM google_profile_metrics_daily m WHERE m.business_id=b.id AND m.metric='WEBSITE_CLICKS' AND m.day>=${iso(start)}::date AND m.day<${iso(end)}::date) AS website,
+        (SELECT round(avg((p.rank IS NOT NULL AND p.rank<=3)::int)*100)::int FROM local_rank_points p JOIN local_rank_runs r ON r.id=p.run_id WHERE r.business_id=b.id AND p.state='complete'
+          AND r.period=(SELECT max(period) FROM local_rank_runs x WHERE x.business_id=b.id AND x.period>=${iso(start)}::date AND x.period<${iso(end)}::date)) AS top3_now,
+        (SELECT round(avg((p.rank IS NOT NULL AND p.rank<=3)::int)*100)::int FROM local_rank_points p JOIN local_rank_runs r ON r.id=p.run_id WHERE r.business_id=b.id AND p.state='complete'
+          AND r.period=(SELECT max(period) FROM local_rank_runs x WHERE x.business_id=b.id AND x.period<${iso(start)}::date)) AS top3_before,
+        (SELECT count(*) FILTER (WHERE a.mentioned)::int FROM ai_visibility_checks a WHERE a.business_id=b.id AND a.week=(SELECT max(week) FROM ai_visibility_checks x WHERE x.business_id=b.id AND x.week<${iso(end)}::date)) AS ai_mentioned,
+        (SELECT count(*)::int FROM ai_visibility_checks a WHERE a.business_id=b.id AND a.week=(SELECT max(week) FROM ai_visibility_checks x WHERE x.business_id=b.id AND x.week<${iso(end)}::date)) AS ai_checked,
+        (SELECT (w.report->>'score')::int FROM website_checks w WHERE w.business_id=b.id AND w.report->>'error' IS NULL) AS site_score
       FROM businesses b WHERE b.id=ANY(${entry.ids}::uuid[])`;
-    const body = stats.map((s) => `${entry.names.get(String(s.id))}: ${s.new_reviews} new reviews${s.rating ? ` (average ${s.rating}★)` : ""}, ${s.replies} replies posted, ${s.calls} calls, ${s.directions} direction requests, ${s.website} website visits.`);
+    const body = stats.map((s) => `${entry.names.get(String(s.id))}: ${s.new_reviews} new reviews${s.rating ? ` (average ${s.rating}★)` : ""}, ${s.replies} replies posted, ${s.calls} calls, ${s.directions} direction requests, ${s.website} website visits.${localSearchLine(s) ? ` ${localSearchLine(s)}` : ""}`);
     const result = await send({
       to: entry.email, subject: `Your Google results for ${month}`,
       html: buildEmailHtml({ title: `Your Google results for ${month}`, intro: "Here's what your Google listing brought in last month, and what Tap Rater did for you.", body, cta: { label: "See full performance", url: `${SITE}/account/reviews/overview` } }),

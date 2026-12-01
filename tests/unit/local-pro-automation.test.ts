@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { hasSpecialHours, prepareWeeklyPostDrafts, sendHolidayReminders, sendMonthlyReports, upcomingHolidays, usHolidays, weeklyTopic } from "@/lib/local-pro-automation";
+import { hasSpecialHours, localSearchLine, prepareWeeklyPostDrafts, sendHolidayReminders, sendMonthlyReports, upcomingHolidays, usHolidays, weeklyTopic } from "@/lib/local-pro-automation";
 
 const location = (over: object = {}) => ({ business_id: "b1", customer_id: "c1", profile_ai_enabled: true, business_name: "Bingo Tires", email: "owner@example.com", observed: { name: "Bingo Tires", categories: "Tire shop", description: "Tires and repairs", specialHours: "" }, ...over });
 
@@ -70,6 +70,13 @@ describe("monthly report", () => {
       .mockResolvedValueOnce([{ id: "b1", new_reviews: 12, rating: "4.8", replies: 11, calls: 40, directions: 25, website: 18 }]).mockResolvedValue([]);
     expect(await sendMonthlyReports(sql as never, new Date("2026-12-01T14:00:00Z"), { send, released: true })).toBe(1);
     expect(send.mock.calls[0][0].subject).toBe("Your Google results for November 2026");
-    expect(send.mock.calls[0][0].html).toContain("12 new reviews (average 4.8★), 11 replies posted, 40 calls, 25 direction requests, 18 website visits");
+    expect(send.mock.calls[0][0].html).toContain("12 new reviews (average 4.8★), 11 replies posted, 40 calls, 25 direction requests, 18 website visits.<");
+  });
+
+  it("adds Google Maps, AI and website lines only when there is data", () => {
+    expect(localSearchLine({ top3_now: 65, top3_before: 58, ai_mentioned: 6, ai_checked: 20, site_score: 89 }))
+      .toBe("Google Maps: in the top 3 across 65% of your area (up from 58%). AI assistants recommended you in 6 of 20 answers. Website score 89/100.");
+    expect(localSearchLine({ top3_now: 40, top3_before: 52, ai_checked: 0 })).toBe("Google Maps: in the top 3 across 40% of your area (down from 52%).");
+    expect(localSearchLine({ top3_now: null, ai_checked: 0, site_score: null })).toBe("");
   });
 });
