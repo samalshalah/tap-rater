@@ -15,10 +15,21 @@ const reviewSchema = z.object({
 export type GoogleReview = z.infer<typeof reviewSchema>;
 export type GoogleBusinessErrorCode = "reconnect" | "access_denied" | "not_found" | "quota" | "unavailable" | "invalid_response";
 export class GoogleBusinessError extends Error {
+  /** Google's machine reason (e.g. PUBSUB_TOPIC_NOT_IN_CALLER_PROJECT), when it sent one. Never the raw body. */
+  public reason?: string;
   constructor(public readonly code: GoogleBusinessErrorCode, public readonly status: number) {
     super({ not_found: "Google could not find the requested business information. Check that your Google account owns or manages this business, then reconnect and select the business again.", reconnect: "Reconnect your Google account.", access_denied: "Google denied access. Check API approval, enabled APIs, and business permissions.", quota: "Google request quota is unavailable or exhausted. Check the project quota before retrying.", unavailable: "Google Business Profile is temporarily unavailable.", invalid_response: "Google returned an unexpected response." }[code]);
     this.name = "GoogleBusinessError";
   }
+}
+
+/** The ErrorInfo reason from a Google error body ("PUBSUB_TOPIC_NOT_IN_CALLER_PROJECT"), or undefined. */
+export async function errorReason(response: Response) {
+  try {
+    const body = (await response.json()) as { error?: { details?: { reason?: unknown }[] } };
+    const reason = body?.error?.details?.map((d) => d?.reason).find((r) => typeof r === "string" && /^[A-Z][A-Z0-9_]{2,80}$/.test(r));
+    return typeof reason === "string" ? reason : undefined;
+  } catch { return undefined; }
 }
 
 function resource(value: string, pattern: RegExp): string {
@@ -48,8 +59,11 @@ export function createGoogleBusinessClient(accessToken: string, fetcher: typeof 
     } catch { throw new GoogleBusinessError("unavailable", 0); }
     if (!response.ok) {
       const code = response.status === 401 ? "reconnect" : response.status === 403 ? "access_denied" : response.status === 404 ? "not_found" : response.status === 429 ? "quota" : "unavailable";
-      // Never surface Google's raw body: it can contain account or credential details.
-      throw new GoogleBusinessError(code, response.status);
+      // Never surface Google's raw body: it can contain account or credential details. Only the uppercase reason code is kept.
+      const error = new GoogleBusinessError(code, response.status);
+      // Only a 400 carries a reason worth acting on (e.g. a Pub/Sub topic in the wrong Cloud project).
+      if (response.status === 400) error.reason = await errorReason(response);
+      throw error;
     }
     try { return schema.parse(await response.json()); }
     catch { throw new GoogleBusinessError("invalid_response", response.status); }

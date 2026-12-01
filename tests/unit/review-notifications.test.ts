@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleReviewNotificationPush, parseReviewNotification, registerReviewNotifications, validPushToken } from "@/lib/google-business/review-notifications";
 import { reviewPollMinutes } from "@/lib/google-business/review-poll";
+import { createGoogleBusinessClient } from "@/lib/google-business/client";
 
 const token = "a".repeat(32);
 const push = (data: object, t = token) => new Request(`https://taprater.com/api/google/business-notifications?token=${t}`, { method: "POST", body: JSON.stringify({ message: { data: Buffer.from(JSON.stringify(data)).toString("base64"), messageId: "1" } }) });
@@ -47,6 +48,20 @@ describe("instant review alerts", () => {
     expect(result).toMatchObject({ accounts: 2, registered: 2 });
     expect(client.updateNotificationSetting).toHaveBeenCalledWith("accounts/1", "projects/tap-rater/topics/reviews", ["NEW_REVIEW", "UPDATED_REVIEW"]);
     await expect(registerReviewNotifications("", sql as never)).rejects.toThrow(/GOOGLE_PUBSUB_TOPIC/);
+  });
+
+  it("reports Google's reason when the topic is in another Cloud project, without its raw message", async () => {
+    const body = { error: { code: 400, message: "secret detail about accounts/1", status: "INVALID_ARGUMENT", details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "PUBSUB_TOPIC_NOT_IN_CALLER_PROJECT" }] } };
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 400 }));
+    const client = createGoogleBusinessClient("token", fetcher as never);
+    const sql = vi.fn().mockResolvedValue([{ owner: "o1", account: "accounts/1" }]);
+    const result = await registerReviewNotifications("projects/taprater-review-replies/topics/tap-rater-reviews", sql as never, async () => client);
+    expect(result.registered).toBe(0);
+    expect(result.results[0].error).toMatch(/^PUBSUB_TOPIC_NOT_IN_CALLER_PROJECT: /);
+    expect(result.results[0].error).not.toContain("secret detail");
+    const [url, init] = fetcher.mock.calls[0];
+    expect(String(url)).toBe("https://mybusinessnotifications.googleapis.com/v1/accounts/1/notificationSetting?updateMask=pubsubTopic%2CnotificationTypes");
+    expect(init.method).toBe("PATCH");
   });
 
   it("keeps routine checks between 15 and 120 minutes", () => {

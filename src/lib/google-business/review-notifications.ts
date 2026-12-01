@@ -64,7 +64,10 @@ export async function registerReviewNotifications(topic = process.env.GOOGLE_PUB
   const results: { account: string; ok: boolean; error?: string }[] = [];
   for (const row of accounts) {
     try { await (await makeClient(String(row.owner))).updateNotificationSetting(String(row.account), topic, [...reviewNotificationTypes]); results.push({ account: String(row.account), ok: true }); }
-    catch (error) { results.push({ account: String(row.account), ok: false, error: error instanceof Error ? error.message : "Failed" }); }
+    catch (error) {
+      const reason = error && typeof error === "object" && "reason" in error && typeof error.reason === "string" ? error.reason : "";
+      results.push({ account: String(row.account), ok: false, error: (reason ? reason + ": " : "") + (error instanceof Error ? error.message : "Failed") });
+    }
   }
   return { accounts: results.length, registered: results.filter((r) => r.ok).length, results };
 }

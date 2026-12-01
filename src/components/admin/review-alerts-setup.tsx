@@ -10,7 +10,9 @@ export function ReviewAlertsSetup({ topicSet, tokenSet, pollMinutes }: { topicSe
     try {
       const r = await fetch('/api/admin/google-business/notifications', { method: 'POST' }); const d = await r.json();
       if (!r.ok) throw new Error(d.error);
-      setMessage(`Instant alerts are on for ${d.registered} of ${d.accounts} Google account${d.accounts === 1 ? '' : 's'}.${d.registered < d.accounts ? ' Reconnect the others in Google, then try again.' : ''}`);
+      // Google's own error per account (e.g. PUBSUB_TOPIC_NOT_IN_CALLER_PROJECT) so a project mismatch is visible.
+      const failed = ((d.results || []) as { account: string; ok: boolean; error?: string }[]).filter((r) => !r.ok);
+      setMessage(`Instant alerts are on for ${d.registered} of ${d.accounts} Google account${d.accounts === 1 ? '' : 's'}.${failed.length ? ` Not saved: ${failed.map((r) => `${r.account} (${(r.error || 'failed').slice(0, 160)})`).join('; ')}.` : ' Google accepted the topic for every account.'}`);
     } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not turn on review alerts.'); } finally { setBusy(false); }
   }
   return <section className="mb-4 rounded-lg border border-line bg-white p-4" aria-labelledby="review-alerts-title">
