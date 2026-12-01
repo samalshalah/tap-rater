@@ -22,9 +22,9 @@ export async function runHeatmapMaintenance(sql=liveDb(),provider=createRankProv
    if(result.state==='complete')collected++;
   }catch{await sql`UPDATE local_rank_points SET checked_at=now(),error_code='retrieval_unavailable' WHERE id=${p.id} AND state IN ('pending','uncertain')`;}
  }));
- // Finish free retrieval of already submitted tasks, but create/claim/submit no new work.
- if(!heatmapFeatureEnabled)return {status:'paused',submitted:0,collected};
  if(!config.enabled||config.halt_reason)return {status:config.halt_reason?'halted':'disabled',submitted:0,collected};
+ // While paused, no scheduled scans are created. Points already approved (only feature_preview accounts can
+ // approve while paused) are still submitted, within the provider's monthly cap.
  const period=scanPeriod(now),weeklyPeriod=weeklyScanPeriod(now);
  const locations=await sql`SELECT a.*,CASE WHEN s.cadence='weekly' THEN ${weeklyPeriod}::date ELSE ${period}::date END AS scan_period,coalesce(jsonb_agg(jsonb_build_object('id',t.id,'version',t.version,'settings',t.settings) ORDER BY t.slot) FILTER(WHERE t.id IS NOT NULL),'[]'::jsonb) AS tracks
   FROM local_rank_schedules s JOIN local_heatmap_locations a ON a.business_id=s.business_id AND a.customer_id=s.customer_id AND a.parent=s.parent AND a.google_subject=s.google_subject
@@ -32,7 +32,7 @@ export async function runHeatmapMaintenance(sql=liveDb(),provider=createRankProv
   JOIN google_review_links l ON l.business_id=a.business_id AND l.customer_id=a.customer_id AND l.parent=a.parent AND l.google_subject=a.google_subject AND l.enabled
   JOIN google_business_connections g ON g.owner=l.owner AND g.google_subject=l.google_subject
   LEFT JOIN local_heatmap_tracks t ON t.business_id=a.business_id AND t.customer_id=a.customer_id AND t.parent=a.parent AND t.google_subject=a.google_subject AND t.active
-  WHERE s.enabled AND marketing_location_allowed(a.business_id) AND EXISTS(SELECT 1 FROM customer_marketing_access ma WHERE ma.customer_id=c.id AND ma.status IN ('active','testing') AND (ma.expires_at IS NULL OR ma.expires_at>now()))
+  WHERE ${heatmapFeatureEnabled} AND s.enabled AND marketing_location_allowed(a.business_id) AND EXISTS(SELECT 1 FROM customer_marketing_access ma WHERE ma.customer_id=c.id AND ma.status IN ('active','testing') AND (ma.expires_at IS NULL OR ma.expires_at>now()))
   AND NOT EXISTS(SELECT 1 FROM local_rank_runs r WHERE r.business_id=a.business_id AND r.customer_id=a.customer_id AND r.parent=a.parent AND r.google_subject=a.google_subject AND r.period=CASE WHEN s.cadence='weekly' THEN ${weeklyPeriod}::date ELSE ${period}::date END)
   AND (s.cadence<>'weekly' OR (SELECT count(*) FROM local_rank_runs r WHERE r.business_id=a.business_id AND r.customer_id=a.customer_id AND r.parent=a.parent AND r.google_subject=a.google_subject AND r.request_key='scheduled' AND date_trunc('month',r.created_at AT TIME ZONE 'America/New_York')=date_trunc('month',${now.toISOString()}::timestamptz AT TIME ZONE 'America/New_York'))<4)
   GROUP BY a.business_id,s.cadence ORDER BY a.business_id LIMIT 20`;
