@@ -428,3 +428,36 @@ div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card footer
 div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card footer>button{color:#6035ff!important;font-weight:600!important;font-size:13px!important}
 div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-title{color:#090e36!important;font-size:13px!important;font-weight:600!important}
 div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-meta>.tr-competitor-average{color:#6035ff!important;background:#f6f8ff!important}
+
+/* Heat map → AI visibility tab, in the backend design. */
+div.tr-prismatic-account .tr-ai-visibility{color:#090e36;font-size:14px}
+div.tr-prismatic-account .tr-ai-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px;border:1px solid #e6e7f0;border-radius:14px;background:#fff;padding:16px 20px}
+div.tr-prismatic-account .tr-ai-head h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#090e36;margin:0}
+div.tr-prismatic-account .tr-ai-head h2 svg{color:#6035ff}
+div.tr-prismatic-account .tr-ai-head p{max-width:640px;margin:4px 0 0;font-size:13px;line-height:1.5;color:#4b536f}
+div.tr-prismatic-account .tr-ai-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #e6e7f0;border-radius:14px;background:#fff;overflow:hidden}
+div.tr-prismatic-account .tr-ai-totals>div{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-left:1px solid #eef0f6}
+div.tr-prismatic-account .tr-ai-totals>div:first-child{border-left:0}
+div.tr-prismatic-account .tr-ai-totals span{font-size:12px;font-weight:500;color:#4b536f}
+div.tr-prismatic-account .tr-ai-totals strong{font-size:22px;font-weight:600;line-height:1.1;color:#090e36}
+div.tr-prismatic-account .tr-ai-totals small{font-size:12px;color:#4b536f}
+div.tr-prismatic-account .tr-ai-table{border:1px solid #e6e7f0;border-radius:14px;background:#fff;overflow:hidden}
+div.tr-prismatic-account .tr-ai-table>header,div.tr-prismatic-account .tr-ai-table>article>button{display:grid;grid-template-columns:minmax(140px,1.2fr) 130px 130px minmax(160px,2fr);gap:12px;align-items:center;width:100%;padding:12px 16px;text-align:left}
+div.tr-prismatic-account .tr-ai-table>header{font-size:12px;font-weight:600;color:#4b536f;background:#f6f8ff;border-bottom:1px solid #e6e7f0}
+div.tr-prismatic-account .tr-ai-table>article{border-top:1px solid #eef0f6}
+div.tr-prismatic-account .tr-ai-table>article:first-of-type{border-top:0}
+div.tr-prismatic-account .tr-ai-table>article>button{background:#fff;border:0;cursor:pointer;font-size:13px}
+div.tr-prismatic-account .tr-ai-table>article>button:hover,div.tr-prismatic-account .tr-ai-table>article.is-open>button{background:#faf9ff}
+div.tr-prismatic-account .tr-ai-keyword{font-weight:600;color:#090e36}
+div.tr-prismatic-account .tr-ai-instead{color:#4b536f;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+div.tr-prismatic-account .tr-ai-pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+div.tr-prismatic-account .tr-ai-pill.is-yes{background:#e8f7f2;color:#047857}
+div.tr-prismatic-account .tr-ai-pill.is-no{background:#fdeeee;color:#b42318}
+div.tr-prismatic-account .tr-ai-pill.is-empty{background:#f1f2f7;color:#4b536f;font-weight:500}
+div.tr-prismatic-account .tr-ai-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:4px 16px 16px;background:#faf9ff}
+div.tr-prismatic-account .tr-ai-details h3{font-size:13px;font-weight:600;color:#090e36;margin:8px 0 6px}
+div.tr-prismatic-account .tr-ai-answer{white-space:pre-line;font-size:13px;line-height:1.5;color:#4b536f;margin:0;max-height:260px;overflow:auto;background:#fff;border:1px solid #e6e7f0;border-radius:10px;padding:10px 12px}
+div.tr-prismatic-account .tr-ai-sources{font-size:12px;color:#4b536f;margin:8px 0 0}
+div.tr-prismatic-account .tr-ai-sources a{color:#6035ff}
+div.tr-prismatic-account .tr-ai-note,div.tr-prismatic-account .tr-ai-empty{font-size:12px;color:#4b536f;margin:0}
+@media(max-width:760px){div.tr-prismatic-account .tr-ai-table>header{display:none}div.tr-prismatic-account .tr-ai-table>article>button{grid-template-columns:1fr 1fr}div.tr-prismatic-account .tr-ai-keyword,div.tr-prismatic-account .tr-ai-instead{grid-column:1/-1}div.tr-prismatic-account .tr-ai-details,div.tr-prismatic-account .tr-ai-totals{grid-template-columns:1fr}}

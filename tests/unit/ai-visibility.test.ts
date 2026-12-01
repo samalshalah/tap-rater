@@ -1,0 +1,79 @@
+import { describe, expect, it, vi } from "vitest";
+import { aiQuestion, askAi, checkLocation, findMention, recommendedNames } from "@/lib/ai-visibility";
+import { summarizeAiChecks } from "@/components/account/heatmap-ai-visibility";
+
+const answer = `Here are some of the best dog groomers in Winchester, VA:
+
+1. **The Dog House (Grooming Gals)** – Highly rated for gentle handling.
+2. **Jurassic Bark Grooming** - Known for spa packages and friendly staff.
+3. [Creekside Grooming](https://creekside.example): convenient location.
+4. Classy Critters (Valley Ave) – small and personal.`;
+const location = { business_name: "Jurassic Bark Grooming in Winchester", address: "2229 Valley Ave, Winchester, VA 22601, USA", website_url: "https://jurassicbark.example" };
+const env = { DATAFORSEO_LOGIN: "l", DATAFORSEO_PASSWORD: "p" };
+
+describe("AI visibility", () => {
+  it("asks the customer's question in their city", () => {
+    expect(aiQuestion("dog groomers", "Winchester VA")).toBe("What are the best dog groomers in Winchester VA? Recommend the top local businesses as a numbered list, most recommended first, with one short reason each.");
+  });
+
+  it("reads business names from the numbered list", () => {
+    expect(recommendedNames(answer)).toEqual(["The Dog House (Grooming Gals)", "Jurassic Bark Grooming", "Creekside Grooming", "Classy Critters"]);
+  });
+
+  it("finds the business and its position, and lists the others", () => {
+    const r = findMention({ text: answer, sources: [], costMicroUsd: 30000 }, location);
+    expect(r).toMatchObject({ mentioned: true, position: 2 });
+    expect(r.businesses).toEqual(["The Dog House (Grooming Gals)", "Creekside Grooming", "Classy Critters"]);
+  });
+
+  it("doesn't count a similar-sounding competitor as the business", () => {
+    const r = findMention({ text: "1. **Bark Avenue Grooming** – great\n2. **Jurassic Pet Spa** – ok", sources: [], costMicroUsd: 0 }, location);
+    expect(r).toMatchObject({ mentioned: false, position: null });
+  });
+
+  it("counts the business website among the cited sources as a mention", () => {
+    const r = findMention({ text: "Many options exist.", sources: [{ title: "Jurassic Bark", url: "https://jurassicbark.example/", domain: "jurassicbark.example" }], costMicroUsd: 0 }, location);
+    expect(r).toMatchObject({ mentioned: true, position: null });
+  });
+
+  it("calls DataForSEO with web search on and reads text, sources and cost", async () => {
+    const body = { status_code: 20000, tasks: [{ status_code: 20000, cost: 0.0362, result: [{ items: [{ type: "message", sections: [{ text: answer, annotations: [{ title: "yelp.com", url: "https://vertexaisearch.cloud.google.com/x", direct_url: "https://www.yelp.com/biz/x" }, { title: "yelp.com", url: "https://www.yelp.com/biz/y" }] }] }] }] }] };
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(body)));
+    const r = await askAi("gemini", "dog groomers", "Winchester VA", fetcher as never, env);
+    const [url, init] = fetcher.mock.calls[0];
+    expect(url).toBe("https://api.dataforseo.com/v3/ai_optimization/gemini/llm_responses/live");
+    expect(JSON.parse(init.body)[0]).toMatchObject({ model_name: "gemini-2.5-flash", web_search: true });
+    expect(r.sources).toEqual([{ title: "yelp.com", url: "https://www.yelp.com/biz/x", domain: "yelp.com" }]);
+    expect(r.costMicroUsd).toBe(36200);
+    const chat = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status_code: 20000, tasks: [{ status_code: 20000, cost: 0.03, result: [{ items: [] }] }] })));
+    await askAi("chatgpt", "dog groomers", "Winchester VA", chat as never, env);
+    expect(JSON.parse(chat.mock.calls[0][1].body)[0]).toMatchObject({ model_name: "gpt-4.1-mini", web_search: true, web_search_country_iso_code: "US", web_search_city: "Winchester" });
+  });
+
+  it("never pays twice for a keyword and AI in the same week", async () => {
+    const sql = vi.fn()
+      .mockResolvedValueOnce([{ id: "b1", customer_id: "c1", ...location }])
+      .mockResolvedValueOnce([{ keyword: "dog grooming" }])
+      .mockResolvedValueOnce([{ keyword: "dog grooming", engine: "chatgpt" }, { keyword: "dog grooming", engine: "gemini" }]);
+    const fetcher = vi.fn();
+    expect(await checkLocation(sql as never, "b1", { fetcher: fetcher as never, env })).toMatchObject({ checked: 0, alreadyChecked: true });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("stops at the monthly spending limit", async () => {
+    const sql = vi.fn()
+      .mockResolvedValueOnce([{ id: "b1", customer_id: "c1", ...location }])
+      .mockResolvedValueOnce([{ keyword: "dog grooming" }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ spent: 19_990_000 }]);
+    await expect(checkLocation(sql as never, "b1", { fetcher: vi.fn() as never, env })).rejects.toMatchObject({ status: 429 });
+  });
+
+  it("summarizes the latest week with a trend against the week before", () => {
+    const c = (week: string, engine: "chatgpt" | "gemini", mentioned: boolean, position: number | null = null) => ({ keyword: "dog grooming", engine, week, mentioned, position, businesses: [], sources: [], answer: "" });
+    const s = summarizeAiChecks([c("2026-12-07", "chatgpt", true, 2), c("2026-12-07", "gemini", false), c("2026-11-30", "chatgpt", false)], ["dog grooming", "cat grooming"]);
+    expect(s.latest).toBe("2026-12-07");
+    expect(s.totals).toEqual([{ engine: "chatgpt", label: "ChatGPT", mentioned: 1, checked: 1 }, { engine: "gemini", label: "Gemini", mentioned: 0, checked: 1 }]);
+    expect(s.rows[0].cells[0]).toMatchObject({ now: { position: 2 }, before: { mentioned: false } });
+  });
+});
