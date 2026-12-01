@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, CirclePlus, Sparkles } from "lucide-react";
 import { buildAiFixes } from "@/lib/ai-fix-list";
+import { WebsiteCheck } from "./website-check";
 import { WorkspaceLoading } from "./workspace-ui";
 
 type Source = { title: string; url: string; domain: string };
@@ -68,6 +69,7 @@ export function HeatmapAiVisibility({ businessId }: { businessId: string }) {
           </li>)}</ul>
         </section>;
       })()}
+      <WebsiteCheck businessId={businessId} />
       <section className="tr-ai-table" aria-label="AI visibility by keyword">
         <header><span>Keyword</span>{engines.map(([, label]) => <span key={label}>{label}</span>)}<span>Recommended instead</span></header>
         {summary.rows.map((row) => {
