@@ -435,14 +435,14 @@ div.tr-prismatic-account .tr-ai-head{display:flex;flex-wrap:wrap;align-items:fle
 div.tr-prismatic-account .tr-ai-head h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#090e36;margin:0}
 div.tr-prismatic-account .tr-ai-head h2 svg{color:#6035ff}
 div.tr-prismatic-account .tr-ai-head p{max-width:640px;margin:4px 0 0;font-size:13px;line-height:1.5;color:#4b536f}
-div.tr-prismatic-account .tr-ai-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #e6e7f0;border-radius:14px;background:#fff;overflow:hidden}
+div.tr-prismatic-account .tr-ai-totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid #e6e7f0;border-radius:14px;background:#fff;overflow:hidden}
 div.tr-prismatic-account .tr-ai-totals>div{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-left:1px solid #eef0f6}
 div.tr-prismatic-account .tr-ai-totals>div:first-child{border-left:0}
 div.tr-prismatic-account .tr-ai-totals span{font-size:12px;font-weight:500;color:#4b536f}
 div.tr-prismatic-account .tr-ai-totals strong{font-size:22px;font-weight:600;line-height:1.1;color:#090e36}
 div.tr-prismatic-account .tr-ai-totals small{font-size:12px;color:#4b536f}
 div.tr-prismatic-account .tr-ai-table{border:1px solid #e6e7f0;border-radius:14px;background:#fff;overflow:hidden}
-div.tr-prismatic-account .tr-ai-table>header,div.tr-prismatic-account .tr-ai-table>article>button{display:grid;grid-template-columns:minmax(140px,1.2fr) 130px 130px minmax(160px,2fr);gap:12px;align-items:center;width:100%;padding:12px 16px;text-align:left}
+div.tr-prismatic-account .tr-ai-table>header,div.tr-prismatic-account .tr-ai-table>article>button{display:grid;grid-template-columns:minmax(140px,1.2fr) repeat(4,116px) minmax(160px,2fr);gap:12px;align-items:center;width:100%;padding:12px 16px;text-align:left}
 div.tr-prismatic-account .tr-ai-table>header{font-size:12px;font-weight:600;color:#4b536f;background:#f6f8ff;border-bottom:1px solid #e6e7f0}
 div.tr-prismatic-account .tr-ai-table>article{border-top:1px solid #eef0f6}
 div.tr-prismatic-account .tr-ai-table>article:first-of-type{border-top:0}

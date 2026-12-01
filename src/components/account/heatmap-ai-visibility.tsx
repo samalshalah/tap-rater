@@ -5,9 +5,9 @@ import { buildAiFixes } from "@/lib/ai-fix-list";
 import { WorkspaceLoading } from "./workspace-ui";
 
 type Source = { title: string; url: string; domain: string };
-type Check = { keyword: string; engine: "chatgpt" | "gemini"; week: string; mentioned: boolean; position: number | null; businesses: string[]; sources: Source[]; answer: string };
+type Check = { keyword: string; engine: "chatgpt" | "gemini" | "perplexity" | "claude"; week: string; mentioned: boolean; position: number | null; businesses: string[]; sources: Source[]; answer: string };
 type Snapshot = { businessName: string; website: string; keywords: string[]; checks: Check[]; thisWeek: string; listings: { directory: string; status: string; url: string }[] };
-const engines = [["chatgpt", "ChatGPT"], ["gemini", "Gemini"]] as const;
+const engines = [["chatgpt", "ChatGPT"], ["gemini", "Gemini"], ["perplexity", "Perplexity"], ["claude", "Claude"]] as const;
 const weekLabel = (week: string) => new Date(week.slice(0, 10) + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 /** Summary of the latest and previous week for each keyword and AI. */
@@ -47,8 +47,8 @@ export function HeatmapAiVisibility({ businessId }: { businessId: string }) {
   const summary = data ? summarizeAiChecks(data.checks, data.keywords) : null;
   return <div className="tr-ai-visibility space-y-3">
     <section className="tr-ai-head">
-      <div><h2><Sparkles size={16} aria-hidden="true" />AI visibility</h2><p>Every week we ask ChatGPT and Gemini “What are the best [keyword] in [your city]?” for each heat map keyword, with web search on, and check whether they recommend you.</p></div>
-      <button type="button" className="tr-button-primary" disabled={busy || !data?.keywords.length} onClick={checkNow}>{busy ? "Asking ChatGPT and Gemini… (up to 2 min)" : "Check now"}</button>
+      <div><h2><Sparkles size={16} aria-hidden="true" />AI visibility</h2><p>Every week we ask ChatGPT, Gemini, Perplexity and Claude “What are the best [keyword] in [your city]?” for each heat map keyword, with web search on, and check whether they recommend you.</p></div>
+      <button type="button" className="tr-button-primary" disabled={busy || !data?.keywords.length} onClick={checkNow}>{busy ? "Asking the AIs… (up to 2 min)" : "Check now"}</button>
     </section>
     {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
     {error && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
@@ -60,7 +60,7 @@ export function HeatmapAiVisibility({ businessId }: { businessId: string }) {
         const fixes = buildAiFixes(data.checks.filter((c) => c.week.slice(0, 10) === summary.latest?.slice(0, 10)), data.listings, data.website);
         if (!fixes.length) return null;
         return <section className="tr-ai-fixes" aria-labelledby="ai-fixes-title">
-          <header><h3 id="ai-fixes-title">What to do next</h3><span>From the websites ChatGPT and Gemini used this week</span></header>
+          <header><h3 id="ai-fixes-title">What to do next</h3><span>From the websites the AIs used this week</span></header>
           <ul>{fixes.map((f) => <li key={f.kind + f.domain} className={"is-" + f.state}>
             {f.state === "ok" ? <CircleCheck size={18} aria-hidden="true" /> : f.state === "fix" ? <CircleAlert size={18} aria-hidden="true" /> : <CirclePlus size={18} aria-hidden="true" />}
             <div><strong>{f.title}</strong><p>{f.detail}</p></div>

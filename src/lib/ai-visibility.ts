@@ -12,16 +12,20 @@ import type { ReviewActor } from './review-workspaces';
  * websites the AI cited. Nothing is sent to any AI about the customer beyond the public question.
  */
 
-export const aiEngines = ['chatgpt', 'gemini'] as const;
+export const aiEngines = ['chatgpt', 'gemini', 'perplexity', 'claude'] as const;
 export type AiEngine = (typeof aiEngines)[number];
-export const aiEngineLabels: Record<AiEngine, string> = { chatgpt: 'ChatGPT', gemini: 'Gemini' };
+export const aiEngineLabels: Record<AiEngine, string> = { chatgpt: 'ChatGPT', gemini: 'Gemini', perplexity: 'Perplexity', claude: 'Claude' };
 const endpoints: Record<AiEngine, { path: string; model: string; family: RegExp }> = {
   chatgpt: { path: 'chat_gpt', model: 'gpt-4.1-mini', family: /^gpt-[\d.]+-mini$/ },
   gemini: { path: 'gemini', model: 'gemini-2.5-flash', family: /^gemini-[\d.]+-flash$/ },
+  // Perplexity always searches the web (Sonar models). Claude uses the small Haiku model: the large ones cost 10–20× more per answer.
+  perplexity: { path: 'perplexity', model: 'sonar', family: /^sonar$/ },
+  claude: { path: 'claude', model: 'claude-haiku-4-5', family: /^claude-haiku-\d+(-\d+)?$/ },
 };
 type ModelInfo = { model_name?: string; web_search_supported?: boolean };
-const versionOf = (name: string) => (name.match(/(\d+(?:\.\d+)?)/)?.[1] ?? '0').split('.').map(Number);
-const newer = (a: string, b: string) => { const x = versionOf(a), y = versionOf(b); return (y[0] - x[0]) || ((y[1] ?? 0) - (x[1] ?? 0)); };
+/** Version numbers in a model name, without date suffixes: gpt-4.1-mini → [4,1], claude-haiku-4-5 → [4,5]. */
+const versionOf = (name: string) => (name.match(/\d+/g) ?? []).filter((d) => d.length < 8).map(Number);
+const newer = (a: string, b: string) => { const x = versionOf(a), y = versionOf(b); return ((y[0] ?? 0) - (x[0] ?? 0)) || ((y[1] ?? 0) - (x[1] ?? 0)); };
 
 /**
  * DataForSEO retires model names over time, so the model is picked from its (free) models list:
@@ -95,7 +99,7 @@ export function findMention(answer: AiAnswer, location: AiLocation): AiCheckResu
   };
 }
 
-type RawTask = { status_code?: number; status_message?: string; cost?: number; result?: { items?: { type?: string; sections?: { text?: string; annotations?: { title?: string; url?: string; direct_url?: string }[] | null }[] }[] | null }[] | null };
+type RawTask = { status_code?: number; status_message?: string; cost?: number; result?: { items?: { type?: string; sections?: { text?: string; annotations?: { title?: string; url?: string; direct_url?: string }[] | null }[] }[] | null; search_results?: { title?: string; url?: string }[] | null }[] | null };
 
 /** One question to one AI, with web search, through DataForSEO's live LLM Responses endpoint (up to ~2 minutes). */
 export async function askAi(engine: AiEngine, keyword: string, place: string, fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env): Promise<AiAnswer> {
@@ -103,8 +107,10 @@ export async function askAi(engine: AiEngine, keyword: string, place: string, fe
   const auth = `Basic ${Buffer.from(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`).toString('base64')}`;
   const { path } = endpoints[engine], model = await currentModel(engine, fetcher, auth), city = place.split(' ').slice(0, -1).join(' ');
   const task = {
-    user_prompt: aiQuestion(keyword, place), model_name: model, web_search: true, temperature: 0.3, max_output_tokens: 900,
-    ...(engine === 'chatgpt' ? { web_search_country_iso_code: 'US', ...(city ? { web_search_city: city } : {}) } : {}),
+    user_prompt: aiQuestion(keyword, place), model_name: model, temperature: 0.3, max_output_tokens: 900,
+    // Perplexity has no web_search switch (it always searches); the others need it turned on.
+    ...(engine === 'perplexity' ? { web_search_country_iso_code: 'US' } : { web_search: true }),
+    ...(engine === 'chatgpt' || engine === 'claude' ? { web_search_country_iso_code: 'US', ...(city ? { web_search_city: city } : {}) } : {}),
   };
   let response: Response;
   try {
@@ -125,12 +131,17 @@ export async function askAi(engine: AiEngine, keyword: string, place: string, fe
   }
   const sections = (t.result?.[0]?.items || []).filter((i) => i.type === 'message').flatMap((i) => i.sections || []);
   const seen = new Set<string>(), sources: AiSource[] = [];
-  for (const a of sections.flatMap((s) => s.annotations || [])) {
-    const url = a.direct_url || a.url || '', domain = domainOf(url);
+  const annotations = sections.flatMap((s) => s.annotations || []);
+  // Without inline citations (Perplexity sometimes), fall back to the search results the AI read.
+  const cited: { title?: string; url?: string; direct_url?: string }[] = annotations.length ? annotations : (t.result?.[0]?.search_results || []);
+  for (const a of cited) {
+    const url = String(a.direct_url || a.url || ''), domain = domainOf(url);
     if (!domain || seen.has(domain) || domain.endsWith('vertexaisearch.cloud.google.com')) continue;
     seen.add(domain); sources.push({ title: String(a.title || domain).slice(0, 120), url: url.slice(0, 500), domain });
   }
-  return { text: sections.map((s) => s.text || '').join('\n').trim(), sources, costMicroUsd: Math.ceil((typeof t.cost === 'number' ? t.cost : 0) * 1e6) };
+  // Claude splits one answer across many text sections mid-sentence, so those are joined without breaks.
+  const text = sections.map((s) => s.text || '').join(engine === 'claude' ? '' : '\n').trim();
+  return { text, sources, costMicroUsd: Math.ceil((typeof t.cost === 'number' ? t.cost : 0) * 1e6) };
 }
 
 type Sql = ReturnType<typeof liveDb>;
@@ -179,7 +190,7 @@ export async function runAiVisibilityMaintenance(sql: Sql = liveDb(), deps: Deps
       AND EXISTS (SELECT 1 FROM local_heatmap_tracks t WHERE t.business_id=b.id AND t.active)
       -- This week isn't finished (every keyword × AI), and nothing new in the last hour, so a failing AI is retried hourly, not every run.
       AND (SELECT count(*) FROM ai_visibility_checks a WHERE a.business_id=b.id AND a.week=${week}::date)
-        < 2 * LEAST(5, (SELECT count(DISTINCT t.keyword) FROM local_heatmap_tracks t WHERE t.business_id=b.id AND t.active))
+        < ${aiEngines.length} * LEAST(5, (SELECT count(DISTINCT t.keyword) FROM local_heatmap_tracks t WHERE t.business_id=b.id AND t.active))
       AND NOT EXISTS (SELECT 1 FROM ai_visibility_checks a WHERE a.business_id=b.id AND a.week=${week}::date AND a.created_at>now()-interval '1 hour')
     ORDER BY b.id LIMIT 2`;
   let locations = 0;
