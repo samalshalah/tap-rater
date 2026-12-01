@@ -125,7 +125,7 @@ async function readLimited(r: Response) {
 type Sql = ReturnType<typeof liveDb>;
 async function ownedLocation(actor: ReviewActor, businessId: string, sql: Sql) {
   const email = actor.kind === 'customer' ? actor.email.trim().toLowerCase() : '';
-  const [location] = await sql`SELECT b.id,b.business_name,b.address,b.website_url,
+  const [location] = await sql`SELECT b.id,b.business_name,b.address,coalesce(nullif(b.website_url,''),(SELECT gp.observed->>'website' FROM google_profile_drafts gp WHERE gp.business_id=b.id ORDER BY gp.synced_at DESC NULLS LAST LIMIT 1),'') AS website_url,
       coalesce(nullif(b.phone,''),(SELECT p.observed->>'phone' FROM google_profile_drafts p WHERE p.business_id=b.id ORDER BY p.synced_at DESC NULLS LAST LIMIT 1),'') AS phone
     FROM businesses b JOIN customers c ON c.id=b.customer_id
     WHERE b.id=${businessId} AND c.account_status='active' AND b.status IS DISTINCT FROM 'marketing_removed' AND (${actor.kind === 'admin'} OR lower(c.email)=${email})`;
@@ -140,7 +140,7 @@ export async function websiteCheck(actor: ReviewActor, businessId: string, refre
   const age = saved ? Date.now() - new Date(saved.checked_at as string).getTime() : Infinity;
   if (saved && (age < 10 * 60_000 || (!refresh && age < 7 * 86_400_000))) return saved.report as WebsiteReport;
   const website = String(location.website_url || '').trim();
-  if (!website) { if (refresh) throw new LiveReviewError('Add your website to the location (or your Google profile) first.', 400); return null; }
+  if (!website) { if (refresh) throw new LiveReviewError('Add your website to your Google profile first.', 400); return null; }
   if (!refresh && !saved) return null;
   const url = safeSiteUrl(website);
   if (!url) throw new LiveReviewError('This website address can’t be checked.', 400);

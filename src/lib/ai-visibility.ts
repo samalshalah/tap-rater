@@ -155,7 +155,7 @@ async function monthSpentMicroUsd(sql: Sql) {
 /** Runs this week's missing checks for one location (keywords × AIs). Already-checked pairs are never paid for again. */
 export async function checkLocation(sql: Sql, businessId: string, deps: Deps = {}) {
   const now = deps.now ?? new Date(), week = weeklyScanPeriod(now), env = deps.env ?? process.env;
-  const [location] = await sql`SELECT b.id,b.customer_id,b.business_name,b.address,b.website_url FROM businesses b WHERE b.id=${businessId} AND b.status IS DISTINCT FROM 'marketing_removed'`;
+  const [location] = await sql`SELECT b.id,b.customer_id,b.business_name,b.address,coalesce(nullif(b.website_url,''),(SELECT gp.observed->>'website' FROM google_profile_drafts gp WHERE gp.business_id=b.id ORDER BY gp.synced_at DESC NULLS LAST LIMIT 1),'') AS website_url FROM businesses b WHERE b.id=${businessId} AND b.status IS DISTINCT FROM 'marketing_removed'`;
   if (!location) throw new LiveReviewError('Location unavailable.', 404);
   const tracks = await sql`SELECT DISTINCT t.keyword FROM local_heatmap_tracks t WHERE t.business_id=${businessId} AND t.active ORDER BY t.keyword LIMIT 5`;
   if (!tracks.length) throw new LiveReviewError('Add heat map keywords first. AI visibility uses the same keywords.', 400);
@@ -201,7 +201,7 @@ export async function runAiVisibilityMaintenance(sql: Sql = liveDb(), deps: Deps
 /** Latest results for one location: the most recent week per keyword and AI, plus the week before for the trend. */
 export async function aiVisibilitySnapshot(actor: ReviewActor, businessId: string, sql: Sql = liveDb()) {
   const email = actor.kind === 'customer' ? actor.email.trim().toLowerCase() : '';
-  const [location] = await sql`SELECT b.id,b.business_name,b.website_url FROM businesses b JOIN customers c ON c.id=b.customer_id
+  const [location] = await sql`SELECT b.id,b.business_name,coalesce(nullif(b.website_url,''),(SELECT gp.observed->>'website' FROM google_profile_drafts gp WHERE gp.business_id=b.id ORDER BY gp.synced_at DESC NULLS LAST LIMIT 1),'') AS website_url FROM businesses b JOIN customers c ON c.id=b.customer_id
     WHERE b.id=${businessId} AND c.account_status='active' AND (${actor.kind === 'admin'} OR lower(c.email)=${email})`;
   if (!location) throw new LiveReviewError('Location unavailable.', 404);
   const rows = await sql`SELECT keyword,engine,week::text AS week,mentioned,position,businesses,sources,answer,created_at FROM ai_visibility_checks

@@ -178,7 +178,7 @@ async function googlePhone(businessId: string, sql: ReturnType<typeof liveDb>) {
 /** Scan one location's listings and save what was found. At most one scan per location every 20 hours. */
 export async function scanListings(actor: ReviewActor, businessId: string, sql = liveDb(), fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env) {
   const email = actor.kind === 'customer' ? actor.email.trim().toLowerCase() : '';
-  const [location] = await sql`SELECT b.id,b.customer_id,b.business_name,b.address,b.website_url,
+  const [location] = await sql`SELECT b.id,b.customer_id,b.business_name,b.address,coalesce(nullif(b.website_url,''),(SELECT gp.observed->>'website' FROM google_profile_drafts gp WHERE gp.business_id=b.id ORDER BY gp.synced_at DESC NULLS LAST LIMIT 1),'') AS website_url,
       coalesce(nullif(b.phone,''),(SELECT p.observed->>'phone' FROM google_profile_drafts p WHERE p.business_id=b.id ORDER BY p.synced_at DESC NULLS LAST LIMIT 1),'') AS phone
     FROM businesses b JOIN customers c ON c.id=b.customer_id
     WHERE b.id=${businessId} AND c.account_status='active' AND b.status IS DISTINCT FROM 'marketing_removed' AND (${actor.kind === 'admin'} OR lower(c.email)=${email})`;
