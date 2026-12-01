@@ -328,6 +328,7 @@ div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content
 /* Listings: scan row under each location profile. */
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-listing-scan{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid #eef0f6;font-size:13px;color:#4b536f}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-listing-scan strong{color:#090e36}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-listing-scan.tr-listing-scan-all{border:1px solid #e3e6f2;border-radius:12px;background:#f6f8ff;margin-bottom:12px}
 
 /* New location, last step: review replies pre-selected and explained. */
 div.tr-prismatic-account .tr-activate-options{display:grid;border:1px solid #e6e7f0;border-radius:10px;overflow:hidden}
