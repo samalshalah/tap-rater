@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { businessOptimizationEnabled } from "../business-optimization-feature";
+import { googleProfileEnabled } from "../business-optimization-feature";
 import { getProductMediaBucket } from "../admin-media-storage";
 import { sanitizeReviewPhoto } from "../product-review-photo";
 import { getPublicSiteUrl } from "../public-site-url";
@@ -20,7 +20,7 @@ export async function listPhotos(actor: ReviewActor, businessId: string, sql = l
   const link = await authorizedLink(actor, businessId, sql);
   const photos = await sql`SELECT id,public_url,category,status,error,created_at FROM google_profile_photos
     WHERE business_id=${businessId} AND customer_id=${link.customer_id} ORDER BY created_at DESC LIMIT 60`;
-  return { photos: photos as ProfilePhoto[], publishingEnabled: businessOptimizationEnabled };
+  return { photos: photos as ProfilePhoto[], publishingEnabled: googleProfileEnabled };
 }
 
 /** Stores a cleaned JPEG (no GPS or camera data) that Google can later fetch from a public link. */
@@ -49,7 +49,7 @@ export async function mutatePhoto(actor: ReviewActor, input: z.infer<typeof phot
     try { await (await getProductMediaBucket())?.delete?.(String(rows[0].storage_key)); } catch { /* The row is gone; storage cleanup can be retried by support. */ }
     return { deleted: true };
   }
-  if (!businessOptimizationEnabled) throw new LiveReviewError("Adding photos to Google is off while this tool is paused. The photo is saved in Tap Rater.", 410);
+  if (!googleProfileEnabled) throw new LiveReviewError("Adding photos to Google is off while this tool is paused. The photo is saved in Tap Rater.", 410);
   const rows = await sql`UPDATE google_profile_photos SET status='queued',error=NULL,updated_at=now() WHERE id=${input.id} AND business_id=${input.businessId}
     AND customer_id=${link.customer_id} AND status IN ('saved','failed') RETURNING id`;
   if (!rows.length) throw new LiveReviewError("This photo is already on Google or being added.", 409);
@@ -57,8 +57,8 @@ export async function mutatePhoto(actor: ReviewActor, input: z.infer<typeof phot
 }
 
 /** Adds queued photos to Google (only while Google Profile tools are on). One attempt each. */
-export async function publishQueuedPhotos(sql = liveDb(), makeClient = clientFor) {
-  if (!businessOptimizationEnabled) return { published: 0, paused: true };
+export async function publishQueuedPhotos(sql = liveDb(), makeClient = clientFor, released = googleProfileEnabled) {
+  if (!released) return { published: 0, paused: true };
   const due = await sql`UPDATE google_profile_photos p SET status='publishing',updated_at=now() FROM google_review_links l
     WHERE p.id IN (SELECT q.id FROM google_profile_photos q WHERE q.status='queued' ORDER BY q.updated_at LIMIT 10 FOR UPDATE SKIP LOCKED)
       AND l.business_id=p.business_id AND l.customer_id=p.customer_id AND l.enabled

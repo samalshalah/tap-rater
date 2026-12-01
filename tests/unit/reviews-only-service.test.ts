@@ -1,5 +1,7 @@
 import {describe,it,expect,vi} from 'vitest';
 const gate=vi.hoisted(()=>({preview:false}));
+// Tests the switched-off path: if googleProfileEnabled is turned off again, customers are blocked as before.
+vi.mock('@/lib/business-optimization-feature',()=>({businessOptimizationEnabled:false,googleProfileEnabled:false,optimizationPausedMessage:'Google Business optimization is paused. Google Reviews remains available.'}));
 vi.mock('@/lib/customer-auth',async original=>({...await original<object>(),requireCustomerApi:async()=>({session:{email:'owner@example.com'}})}));
 vi.mock('@/lib/feature-preview',()=>({customerFeaturePreview:async()=>gate.preview}));
 vi.mock('@/lib/google-business/profile-management',async original=>({...await original<object>(),profileSnapshot:async()=>({profile:null}),mutateProfile:async()=>({saved:true})}));
@@ -10,7 +12,7 @@ import {handleLocalIssues} from '@/lib/local-issue-http';
 import {handleProfile} from '@/lib/google-business/profile-http';
 import {accountBusinesses} from '@/lib/account-business-drafts';
 
-describe('Google Reviews only service',()=>{
+describe('Google Reviews only service (Google Profile switched off)',()=>{
  it('keeps reviews navigation without optimization destinations',()=>{
   expect(businessOptimizationEnabled).toBe(false);
   expect(locationTools.map(x=>x.href)).toEqual(['/account/reviews/overview','/account/reviews','/account/locations']);

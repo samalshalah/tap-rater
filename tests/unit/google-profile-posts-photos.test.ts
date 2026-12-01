@@ -51,11 +51,16 @@ describe("Google Posts", () => {
     expect(makeClient).not.toHaveBeenCalled();
   });
 
-  it("never adds photos to Google while Google Profile tools are paused", async () => {
+  it("never adds photos to Google if Google Profile is switched off again", async () => {
     const sql = vi.fn(), makeClient = vi.fn();
-    expect(await publishQueuedPhotos(sql as never, makeClient)).toEqual({ published: 0, paused: true });
+    expect(await publishQueuedPhotos(sql as never, makeClient, false)).toEqual({ published: 0, paused: true });
     expect(sql).not.toHaveBeenCalled();
     expect(makeClient).not.toHaveBeenCalled();
-    await expect(mutatePhoto({ kind: "customer", email: "owner@example.com" }, { action: "addPhotoToGoogle", businessId: id, id }, vi.fn() as never)).rejects.toThrow(/off while this tool is paused/);
+  });
+
+  it("released: queues a saved photo for Google", async () => {
+    const sql = vi.fn().mockResolvedValue([{ id }]);
+    expect(await mutatePhoto({ kind: "customer", email: "owner@example.com" }, { action: "addPhotoToGoogle", businessId: id, id }, sql as never)).toEqual({ queued: true });
+    expect(sql.mock.calls[0][0].join("?")).toContain("status='queued'");
   });
 });

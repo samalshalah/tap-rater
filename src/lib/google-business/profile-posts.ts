@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { businessOptimizationEnabled } from "../business-optimization-feature";
+import { googleProfileEnabled } from "../business-optimization-feature";
 import { customerFeaturePreview } from "../feature-preview";
 import { invokeMeteredAi, type AiUsageContext } from "../ai-usage-meter";
 import { reviewAiModel } from "../review-ai-provider";
@@ -46,7 +46,7 @@ export async function listPosts(actor: ReviewActor, businessId: string, sql = li
   const posts = await sql`SELECT id,summary,cta_type,cta_url,photo_url,status,scheduled_at,published_at,error,version,created_at
     FROM google_profile_posts WHERE business_id=${businessId} AND customer_id=${link.customer_id}
     ORDER BY coalesce(published_at,scheduled_at,created_at) DESC LIMIT 50`;
-  const publishingEnabled = businessOptimizationEnabled || (actor.kind === "customer" && await customerFeaturePreview(actor.email, sql));
+  const publishingEnabled = googleProfileEnabled || (actor.kind === "customer" && await customerFeaturePreview(actor.email, sql));
   return { posts: posts as ProfilePost[], publishingEnabled };
 }
 
@@ -121,7 +121,7 @@ export function postText(value: unknown): string {
  * (the owner's own test account) post, so the real Google round trip can be checked before release.
  * Posts that missed their time while posting was paused are not published late.
  */
-export async function publishDuePosts(sql = liveDb(), makeClient = clientFor, released = businessOptimizationEnabled) {
+export async function publishDuePosts(sql = liveDb(), makeClient = clientFor, released = googleProfileEnabled) {
   await sql`UPDATE google_profile_posts q SET status='failed',error='This post missed its scheduled time while posting was off. Reschedule it.',updated_at=now()
     WHERE q.status='scheduled' AND q.scheduled_at<now()-interval '24 hours'
       AND (${released} OR EXISTS (SELECT 1 FROM customers c WHERE c.id=q.customer_id AND c.feature_preview))`;

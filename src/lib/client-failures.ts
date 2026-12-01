@@ -1,4 +1,4 @@
-import {businessOptimizationEnabled} from './business-optimization-feature';
+import {googleProfileEnabled} from './business-optimization-feature';
 import {describeClientFailure,failureAlertKind,failureAlertSubject,failureAlertTitle,type Failure,type FailureAlertKind} from './client-failure-message';
 import {createHash} from 'node:crypto';
 import {neon} from '@neondatabase/serverless';
@@ -56,7 +56,7 @@ export async function collectBackgroundFailures(sql=db()){
  FROM draft_state WHERE nullif(draft_error,'') IS NOT NULL AND (NOT allowed OR exhausted)
  UNION SELECT b.customer_id,a.business_id,'review_'||a.stage FROM review_worker_alerts a JOIN businesses b ON b.id=a.business_id WHERE a.resolved_at IS NULL AND a.stage IN ('import','draft') AND a.failures>=CASE WHEN a.stage='draft' THEN 10 ELSE 3 END AND (b.status IS DISTINCT FROM 'marketing_removed' AND EXISTS(SELECT 1 FROM google_review_links running WHERE running.business_id=b.id AND running.enabled AND (a.stage<>'draft' OR running.ai_consent))) AND (a.stage<>'draft' OR NOT EXISTS(SELECT 1 FROM draft_state d WHERE d.business_id=a.business_id AND (NOT d.allowed OR d.exhausted OR d.waiting)))
  UNION SELECT r.customer_id,r.business_id,'heatmap_result' FROM local_rank_runs r JOIN local_rank_points p ON p.run_id=r.id WHERE p.state IN ('error','failed','uncertain') AND r.created_at>now()-interval '30 days'
- UNION SELECT i.customer_id,i.business_id,'profile_draft' FROM local_issues i JOIN local_issue_drafts d ON d.issue_id=i.id AND d.fingerprint=i.fingerprint WHERE ${businessOptimizationEnabled} AND i.active AND d.status='failed'
+ UNION SELECT i.customer_id,i.business_id,'profile_draft' FROM local_issues i JOIN local_issue_drafts d ON d.issue_id=i.id AND d.fingerprint=i.fingerprint WHERE ${googleProfileEnabled} AND i.active AND d.status='failed'
  UNION SELECT NULL::uuid,NULL::uuid,'worker_'||name FROM system_worker_health WHERE status='failed'
  UNION SELECT NULL::uuid,NULL::uuid,'heatmap_provider_hold' FROM local_rank_provider WHERE halt_reason IS NOT NULL
  UNION SELECT NULL::uuid,NULL::uuid,'email_delivery' FROM email_deliveries WHERE status IN ('failed','bounced') AND created_at>now()-interval '24 hours' AND message_type IS DISTINCT FROM 'client_failure_alert'`;

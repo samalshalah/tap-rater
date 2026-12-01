@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { businessOptimizationEnabled, optimizationPausedMessage } from "@/lib/business-optimization-feature";
+import { googleProfileEnabled, optimizationPausedMessage } from "@/lib/business-optimization-feature";
 import { requireCustomerApi } from "../customer-auth";
 import { customerFeaturePreview } from "../feature-preview";
 import { LiveReviewError } from "./live-review-core";
@@ -12,7 +12,7 @@ const noStore = { "Cache-Control": "no-store" };
 export async function handleProfilePhotos(request: Request) {
   const auth = await requireCustomerApi(); if (auth.response) return auth.response;
   const actor = { kind: "customer" as const, email: auth.session.email };
-  if (!businessOptimizationEnabled && !await customerFeaturePreview(actor.email)) return NextResponse.json({ error: optimizationPausedMessage, code: "OPTIMIZATION_PAUSED" }, { status: 410, headers: noStore });
+  if (!googleProfileEnabled && !await customerFeaturePreview(actor.email)) return NextResponse.json({ error: optimizationPausedMessage, code: "OPTIMIZATION_PAUSED" }, { status: 410, headers: noStore });
   try {
     if (request.method === "GET") {
       const id = z.string().uuid().safeParse(new URL(request.url).searchParams.get("businessId"));

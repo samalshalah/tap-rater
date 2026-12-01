@@ -1,4 +1,4 @@
-import {businessOptimizationEnabled,optimizationPausedMessage} from '@/lib/business-optimization-feature';
+import {googleProfileEnabled,optimizationPausedMessage} from '@/lib/business-optimization-feature';
 import {customerFeaturePreview} from '@/lib/feature-preview';
 import {denyAdminClientContent} from '@/lib/admin-client-privacy';
 import {NextResponse} from 'next/server';
@@ -15,8 +15,8 @@ export async function handleProfile(request:Request,kind:'admin'|'customer'){
  let actor:ReviewActor;
  if(kind==='admin'){if(!await googleAdminIdentity())return NextResponse.json({error:'Sign in to continue.'},{status:401});actor={kind:'admin'};}
  else{const auth=await requireCustomerApi();if(auth.response)return auth.response;actor={kind:'customer',email:auth.session.email};}
- // Paused: only feature_preview accounts get in, and they can never publish to Google.
- const paused=!businessOptimizationEnabled;
+ // Released with googleProfileEnabled; if it is switched off again, only feature_preview accounts get in and profile edits never publish.
+ const paused=!googleProfileEnabled;
  if(paused&&!(actor.kind==='customer'&&await customerFeaturePreview(actor.email)))return NextResponse.json({error:optimizationPausedMessage,code:'OPTIMIZATION_PAUSED'},{status:410,headers:{'Cache-Control':'no-store'}});
  try{
   let result;
