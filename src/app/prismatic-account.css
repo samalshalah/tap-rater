@@ -427,3 +427,4 @@ div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card .tr-ra
 div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card footer{border-top:1px solid #eef0f6!important;padding:10px 16px!important;font-size:12px!important;color:#4b536f!important}
 div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card footer>button{color:#6035ff!important;font-weight:600!important;font-size:13px!important}
 div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-title{color:#090e36!important;font-size:13px!important;font-weight:600!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-meta>.tr-competitor-average{color:#6035ff!important;background:#f6f8ff!important}
