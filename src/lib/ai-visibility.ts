@@ -139,8 +139,12 @@ export async function askAi(engine: AiEngine, keyword: string, place: string, fe
     if (!domain || seen.has(domain) || domain.endsWith('vertexaisearch.cloud.google.com')) continue;
     seen.add(domain); sources.push({ title: String(a.title || domain).slice(0, 120), url: url.slice(0, 500), domain });
   }
-  // Claude splits one answer across many text sections mid-sentence, so those are joined without breaks.
-  const text = sections.map((s) => s.text || '').join(engine === 'claude' ? '' : '\n').trim();
+  // Claude splits one answer across many text sections mid-sentence, so those are joined without breaks,
+  // except where a section ends a sentence and the next starts a new one ("…for you." + "Based on…").
+  const parts = sections.map((s) => s.text || '');
+  const text = (engine === 'claude'
+    ? parts.reduce((all, part) => all + (/[.!?:]$/.test(all) && /^[A-Z0-9*#]/.test(part) ? '\n\n' : '') + part, '')
+    : parts.join('\n')).trim();
   return { text, sources, costMicroUsd: Math.ceil((typeof t.cost === 'number' ? t.cost : 0) * 1e6) };
 }
 

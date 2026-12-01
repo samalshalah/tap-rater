@@ -75,10 +75,10 @@ describe("AI visibility", () => {
     expect(pBody).toMatchObject({ model_name: "sonar", web_search_country_iso_code: "US" });
     expect(pBody).not.toHaveProperty("web_search");
     expect(p.sources).toEqual([{ title: "Yelp", url: "https://www.yelp.com/biz/jb", domain: "yelp.com" }]);
-    const claude = vi.fn((url: string) => Promise.resolve(url.endsWith("/models") ? models("claude-haiku-4-5") : reply([{ text: "1. **Jurassic Bark", annotations: null }, { text: " Grooming** – good", annotations: [{ title: "bbb.org", url: "https://www.bbb.org/x" }] }])));
+    const claude = vi.fn((url: string) => Promise.resolve(url.endsWith("/models") ? models("claude-haiku-4-5") : reply([{ text: "I'll search for you.", annotations: null }, { text: "1. **Jurassic Bark", annotations: null }, { text: " Grooming** – good", annotations: [{ title: "bbb.org", url: "https://www.bbb.org/x" }] }])));
     const c = await askAi("claude", "dog groomers", "Winchester VA", claude as never, env);
     expect(JSON.parse(String((claude.mock.calls[1] as unknown as [string, RequestInit])[1].body))[0]).toMatchObject({ model_name: "claude-haiku-4-5", web_search: true, web_search_country_iso_code: "US", web_search_city: "Winchester" });
-    expect(c.text).toBe("1. **Jurassic Bark Grooming** – good");
+    expect(c.text).toBe("I'll search for you.\n\n1. **Jurassic Bark Grooming** – good");
     expect(c.sources.map((x) => x.domain)).toEqual(["bbb.org"]);
   });
 
