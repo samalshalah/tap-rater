@@ -374,3 +374,8 @@ div.tr-prismatic-account .tr-post-actions{display:flex;justify-content:flex-end;
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-heatmap-status select.tr-heatmap-units{width:auto!important;min-width:64px!important;height:32px!important;min-height:32px!important;padding:4px 24px 4px 10px!important;font-size:13px!important}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-scan-progress{color:#4b536f}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-scan-progress strong{color:#6035ff;font-weight:600}
+/* Heat map: icon-only "Add keyword" button keeps room for its icon; Sort menu fills the competitor panel. */
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-heatmap-icon{width:38px!important;min-width:38px!important;height:38px!important;padding:0!important;display:inline-grid!important;place-items:center!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-heatmap-icon>svg{flex:none;width:18px;height:18px}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-competitor-sort{display:flex!important;align-items:center;gap:8px}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-competitor-sort select{flex:1 1 auto!important;width:auto!important;min-width:0!important;font-size:13px!important;padding:5px 24px 5px 8px!important}

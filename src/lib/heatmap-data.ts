@@ -30,12 +30,19 @@ export function buildGrid(latitude:number,longitude:number,size:number,spacingKm
  return points;
 }
 
+/**
+ * Places the grid on a street map, zoomed so the grid fills the map (like Semrush and Birdeye).
+ * The zoom can fall between map tile levels: tiles are drawn at the level below and scaled up.
+ */
 export function mapLayout(points:GridPoint[],latitude:number,longitude:number,width=800,height=600){
- const project=(lat:number,lng:number,zoom:number)=>{const scale=256*2**zoom,s=Math.sin(lat*Math.PI/180);return {x:(lng+180)/360*scale,y:(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*scale};};
- let zoom=17;
- for(;zoom>2;zoom--){const center=project(latitude,longitude,zoom),scale=256*2**zoom;const fits=points.every(p=>{const q=project(p.latitude,p.longitude,zoom),dx=((q.x-center.x+scale*1.5)%scale)-scale/2;return Math.abs(dx)<width/2-70&&Math.abs(q.y-center.y)<height/2-70;});if(fits)break;}
- const center=project(latitude,longitude,zoom),left=center.x-width/2,top=center.y-height/2,tiles=[];
- for(let y=Math.floor(top/256);y<=Math.floor((top+height)/256);y++)for(let x=Math.floor(left/256);x<=Math.floor((left+width)/256);x++)if(y>=0&&y<2**zoom)tiles.push({x:((x%2**zoom)+2**zoom)%2**zoom,y,left:x*256-left,top:y*256-top,zoom});
- const scale=256*2**zoom;
- return {zoom,tiles,points:points.map(p=>{const q=project(p.latitude,p.longitude,zoom);return {...p,x:width/2+((q.x-center.x+scale*1.5)%scale)-scale/2,y:q.y-top};})};
+ const world=(lat:number,lng:number)=>{const s=Math.sin(lat*Math.PI/180);return {x:(lng+180)/360,y:0.5-Math.log((1+s)/(1-s))/(4*Math.PI)};};
+ const c=world(latitude,longitude);
+ // Offsets from the center as a share of the world, wrapped across the date line.
+ const offsets=points.map(p=>{const q=world(p.latitude,p.longitude);return {dx:((q.x-c.x+1.5)%1)-0.5,dy:q.y-c.y};});
+ const spanX=Math.max(1e-9,...offsets.map(o=>Math.abs(o.dx))),spanY=Math.max(1e-9,...offsets.map(o=>Math.abs(o.dy)));
+ const margin=56,fit=Math.min((width/2-margin)/(256*spanX),(height/2-margin)/(256*spanY));
+ const zoom=Math.max(2,Math.min(17,Math.log2(fit))),tileZoom=Math.floor(zoom),size=256*2**(zoom-tileZoom),world_px=256*2**zoom;
+ const left=c.x*world_px-width/2,top=c.y*world_px-height/2,count=2**tileZoom,tiles=[];
+ for(let y=Math.floor(top/size);y<=Math.floor((top+height)/size);y++)for(let x=Math.floor(left/size);x<=Math.floor((left+width)/size);x++)if(y>=0&&y<count)tiles.push({x:((x%count)+count)%count,y,left:x*size-left,top:y*size-top,zoom:tileZoom,size});
+ return {zoom,tiles,points:points.map((p,i)=>({...p,x:width/2+offsets[i].dx*world_px,y:height/2+offsets[i].dy*world_px}))};
 }
