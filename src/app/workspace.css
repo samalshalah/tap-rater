@@ -225,6 +225,7 @@ main.tr-app-shell.tr-client-shell .tr-rank-layout>div>div.flex p { margin:0; }
 main.tr-app-shell.tr-client-shell .tr-rank-capture-status { display:flex; align-items:center; gap:8px; padding:3px 8px!important; font-size:11px!important; }
 @media(min-width:1350px) {
  main.tr-app-shell.tr-client-shell .tr-heatmap-view { display:grid; grid-template-columns:minmax(520px,1fr) auto; gap:6px; }
+ main.tr-app-shell.tr-client-shell .tr-heatmap-view[hidden] { display:none; }
  main.tr-app-shell.tr-client-shell .tr-heatmap-view>* { grid-column:1/-1; margin-top:0!important; }
  main.tr-app-shell.tr-client-shell .tr-heatmap-view>.tr-heatmap-toolbar { grid-column:1; }
  main.tr-app-shell.tr-client-shell .tr-heatmap-view>.tr-heatmap-scan-bar { grid-column:2; align-self:end; max-width:370px; }

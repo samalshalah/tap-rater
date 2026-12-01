@@ -46,7 +46,7 @@ export function HeatmapAiVisibility({ businessId }: { businessId: string }) {
   const summary = data ? summarizeAiChecks(data.checks, data.keywords) : null;
   return <div className="tr-ai-visibility space-y-3">
     <section className="tr-ai-head">
-      <div><h2><Sparkles size={16} aria-hidden="true" />AI visibility</h2><p>Every week we ask ChatGPT and Gemini “What are the best <em>keyword</em> in your city?” for each heat map keyword, with web search on, and check whether they recommend you.</p></div>
+      <div><h2><Sparkles size={16} aria-hidden="true" />AI visibility</h2><p>Every week we ask ChatGPT and Gemini “What are the best [keyword] in [your city]?” for each heat map keyword, with web search on, and check whether they recommend you.</p></div>
       <button type="button" className="tr-button-primary" disabled={busy || !data?.keywords.length} onClick={checkNow}>{busy ? "Asking ChatGPT and Gemini… (up to 2 min)" : "Check now"}</button>
     </section>
     {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
