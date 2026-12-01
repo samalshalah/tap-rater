@@ -461,3 +461,15 @@ div.tr-prismatic-account .tr-ai-sources{font-size:12px;color:#4b536f;margin:8px 
 div.tr-prismatic-account .tr-ai-sources a{color:#6035ff}
 div.tr-prismatic-account .tr-ai-note,div.tr-prismatic-account .tr-ai-empty{font-size:12px;color:#4b536f;margin:0}
 @media(max-width:760px){div.tr-prismatic-account .tr-ai-table>header{display:none}div.tr-prismatic-account .tr-ai-table>article>button{grid-template-columns:1fr 1fr}div.tr-prismatic-account .tr-ai-keyword,div.tr-prismatic-account .tr-ai-instead{grid-column:1/-1}div.tr-prismatic-account .tr-ai-details,div.tr-prismatic-account .tr-ai-totals{grid-template-columns:1fr}}
+
+/* Heat map → Competitors → Review gap, in the backend design. */
+div.tr-prismatic-account .tr-review-gap{border:1px solid #e6e7f0;border-radius:14px;background:#fff;overflow:hidden;color:#090e36;font-size:14px;margin-bottom:12px}
+div.tr-prismatic-account .tr-review-gap>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 16px;border-bottom:1px solid #eef0f6}
+div.tr-prismatic-account .tr-review-gap>header h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;margin:0;color:#090e36}
+div.tr-prismatic-account .tr-review-gap>header h2 svg{color:#6035ff}
+div.tr-prismatic-account .tr-review-gap>header span{font-size:12px;color:#4b536f}
+div.tr-prismatic-account .tr-gap-lines{margin:0;padding:12px 16px 12px 34px;background:#f6f8ff;border-bottom:1px solid #eef0f6;font-size:13px;line-height:1.55;color:#090e36;list-style:disc}
+div.tr-prismatic-account .tr-gap-pill{display:inline-flex;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+div.tr-prismatic-account .tr-gap-pill.is-behind{background:#fdeeee;color:#b42318}
+div.tr-prismatic-account .tr-gap-pill.is-ahead{background:#e8f7f2;color:#047857}
+div.tr-prismatic-account .tr-gap-note{font-size:12px;color:#4b536f;margin:0;padding:10px 16px}
