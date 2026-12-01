@@ -379,3 +379,51 @@ div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-heatmap-icon{widt
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-heatmap-icon>svg{flex:none;width:18px;height:18px}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-competitor-sort{display:flex!important;align-items:center;gap:8px}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-competitor-sort select{flex:1 1 auto!important;width:auto!important;min-width:0!important;font-size:13px!important;padding:5px 24px 5px 8px!important}
+
+/* Heat map in the backend design: ink #090e36, gray #4b536f, borders #e6e7f0, 12-14px corners, purple accent,
+   13-14px text. Replaces the older navy/teal heat map styles. */
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm){color:#090e36;font-size:14px}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-heatmap-tabs{display:flex;gap:4px;border-bottom:1px solid #e6e7f0;padding:0}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-heatmap-tabs>button{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin-bottom:-1px;padding:10px 12px!important;min-height:0!important;font-size:14px!important;font-weight:500!important;color:#4b536f!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-heatmap-tabs>button:hover{color:#090e36!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-heatmap-tabs>button[aria-pressed=true]{color:#6035ff!important;border-bottom-color:#6035ff!important;font-weight:600!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-heatmap-status,div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-heatmap-status *{font-size:13px!important;color:#4b536f}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) :is(.tr-heatmap-toolbar,.tr-scan-tracking) label,div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-select{font-size:13px!important;font-weight:500!important;color:#4b536f!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) select{border:1px solid #e6e7f0!important;border-radius:10px!important;color:#090e36!important;font-size:14px!important;background-color:#fff!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-scan-details>summary{border:1px solid #e6e7f0;border-radius:10px;padding:8px 12px;font-size:13px!important;color:#4b536f!important;background:#fff;cursor:pointer}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid #e6e7f0!important;border-radius:14px!important;background:#fff!important;overflow:hidden;box-shadow:none!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-metrics>div{padding:14px 16px!important;border-left:1px solid #eef0f6!important;display:flex;flex-direction:column;gap:6px;align-items:flex-start!important;justify-content:flex-start!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-metrics>div:first-child{border-left:0!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-metrics>div>span{font-size:12px!important;font-weight:500!important;color:#4b536f!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-metrics>div>strong{font-size:22px!important;line-height:1.1!important;font-weight:600!important;color:#090e36!important;letter-spacing:-.01em}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-layout{border:1px solid #e6e7f0!important;border-radius:14px!important;background:#fff!important;overflow:hidden;font-size:13px!important;color:#090e36!important;box-shadow:none!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-layout>div{border:0!important;border-radius:0!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-businesses{border-right:1px solid #e6e7f0!important;background:#fff!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-businesses button{padding:10px 14px!important;border:0!important;border-bottom:1px solid #eef0f6!important;border-radius:0!important;background:#fff!important;text-align:left}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-businesses button[aria-pressed=true]{background:#f6f8ff!important;box-shadow:inset 3px 0 #6035ff!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-name{font-size:13px!important;font-weight:600!important;color:#090e36!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-meta,div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-meta>span{font-size:12px!important;color:#4b536f!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-average{background:#f6f8ff!important;color:#6035ff!important;border:0!important;border-radius:999px!important;padding:2px 8px!important;font-size:12px!important;font-weight:600!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-sort{border-bottom:1px solid #eef0f6!important;padding:10px 14px!important;font-size:13px!important;color:#4b536f!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-layout h3{font-size:16px!important;font-weight:600!important;color:#090e36!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-capture-status{background:#f6f8ff!important;color:#4b536f!important;font-size:13px!important;border-color:#e6e7f0!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .border-line{border-color:#e6e7f0!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .text-muted{color:#4b536f!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) :is(.tr-keyword-card,.tr-voice-panel,.tr-competitor-table-panel,.tr-keyword-overview>section,.tr-comparison-toolbar){border-color:#e6e7f0!important;border-radius:14px!important;box-shadow:none!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) :is(.tr-voice-name,.tr-competitor-title){color:#090e36!important;font-size:13px!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-address{color:#4b536f!important;font-size:12px!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) :is(h2,h3,strong){font-family:inherit!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-card-status{background:#f6f8ff!important;color:#6035ff!important;border-radius:999px!important}
+/* Switches use the purple accent everywhere in the backend. */
+div.tr-prismatic-account [role=switch] .bg-teal-600{background-color:#6035ff!important}
+@media(min-width:901px){div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-layout{grid-template-columns:250px minmax(0,1fr)!important}}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-metrics{margin-bottom:12px!important}
+@media(max-width:900px){div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-metrics>div:nth-child(4){border-left:0!important}div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-rank-metrics>div:nth-child(n+4){border-top:1px solid #eef0f6!important}}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card{border:1px solid #e6e7f0!important;border-radius:14px!important;overflow:hidden;background:#fff!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card>header{background:#fff!important;border-bottom:1px solid #eef0f6!important;padding:12px 16px!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card>header>button{font-size:15px!important;font-weight:600!important;color:#090e36!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card>header>span{font-size:12px!important;color:#4b536f!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card .tr-rank-metrics{border:0!important;border-radius:0!important;margin:0!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card footer{border-top:1px solid #eef0f6!important;padding:10px 16px!important;font-size:12px!important;color:#4b536f!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-keyword-card footer>button{color:#6035ff!important;font-weight:600!important;font-size:13px!important}
+div.tr-prismatic-account .tr-heatmap-feature:not(#tr-hm) .tr-competitor-title{color:#090e36!important;font-size:13px!important;font-weight:600!important}
