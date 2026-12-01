@@ -7,7 +7,7 @@ type Source = { title: string; url: string; domain: string };
 type Check = { keyword: string; engine: "chatgpt" | "gemini"; week: string; mentioned: boolean; position: number | null; businesses: string[]; sources: Source[]; answer: string };
 type Snapshot = { businessName: string; keywords: string[]; checks: Check[]; thisWeek: string };
 const engines = [["chatgpt", "ChatGPT"], ["gemini", "Gemini"]] as const;
-const weekLabel = (week: string) => new Date(week + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const weekLabel = (week: string) => new Date(week.slice(0, 10) + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 /** Summary of the latest and previous week for each keyword and AI. */
 export function summarizeAiChecks(checks: Check[], keywords: string[]) {

@@ -15,10 +15,38 @@ import type { ReviewActor } from './review-workspaces';
 export const aiEngines = ['chatgpt', 'gemini'] as const;
 export type AiEngine = (typeof aiEngines)[number];
 export const aiEngineLabels: Record<AiEngine, string> = { chatgpt: 'ChatGPT', gemini: 'Gemini' };
-const endpoints: Record<AiEngine, { path: string; model: string }> = {
-  chatgpt: { path: 'chat_gpt', model: 'gpt-4.1-mini' },
-  gemini: { path: 'gemini', model: 'gemini-2.5-flash' },
+const endpoints: Record<AiEngine, { path: string; model: string; family: RegExp }> = {
+  chatgpt: { path: 'chat_gpt', model: 'gpt-4.1-mini', family: /^gpt-[\d.]+-mini$/ },
+  gemini: { path: 'gemini', model: 'gemini-2.5-flash', family: /^gemini-[\d.]+-flash$/ },
 };
+type ModelInfo = { model_name?: string; web_search_supported?: boolean };
+const versionOf = (name: string) => (name.match(/(\d+(?:\.\d+)?)/)?.[1] ?? '0').split('.').map(Number);
+const newer = (a: string, b: string) => { const x = versionOf(a), y = versionOf(b); return (y[0] - x[0]) || ((y[1] ?? 0) - (x[1] ?? 0)); };
+
+/**
+ * DataForSEO retires model names over time, so the model is picked from its (free) models list:
+ * the preferred model if it is still offered with web search, otherwise the newest model of the same family
+ * (for Gemini: the newest "gemini-X-flash"), otherwise the preferred name as a last resort.
+ */
+export function pickModel(engine: AiEngine, models: ModelInfo[]) {
+  const { model, family } = endpoints[engine];
+  const names = models.filter((m) => m.web_search_supported && m.model_name).map((m) => String(m.model_name));
+  if (names.includes(model)) return model;
+  return names.filter((n) => family.test(n)).sort(newer)[0] ?? model;
+}
+const modelCache = new Map<AiEngine, { model: string; at: number }>();
+async function currentModel(engine: AiEngine, fetcher: typeof fetch, auth: string) {
+  const hit = modelCache.get(engine);
+  if (hit && Date.now() - hit.at < 6 * 3600_000) return hit.model;
+  let model = endpoints[engine].model;
+  try {
+    const r = await fetcher(`https://api.dataforseo.com/v3/ai_optimization/${endpoints[engine].path}/llm_responses/models`, { method: 'GET', cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(20000), headers: { Authorization: auth } });
+    const body = (await r.json().catch(() => null)) as { tasks?: { result?: ModelInfo[] | null }[] | null } | null;
+    const models = body?.tasks?.[0]?.result ?? [];
+    if (models.length) { model = pickModel(engine, models); modelCache.set(engine, { model, at: Date.now() }); }
+  } catch { /* Fall back to the preferred name. */ }
+  return model;
+}
 /** Spending stop for all AI visibility checks in a calendar month (USD). */
 export const aiVisibilityMonthlyCapUsd = (env: Record<string, string | undefined> = process.env) => Number(env.AI_VISIBILITY_MONTHLY_CAP_USD) > 0 ? Number(env.AI_VISIBILITY_MONTHLY_CAP_USD) : 20;
 
@@ -72,7 +100,8 @@ type RawTask = { status_code?: number; status_message?: string; cost?: number; r
 /** One question to one AI, with web search, through DataForSEO's live LLM Responses endpoint (up to ~2 minutes). */
 export async function askAi(engine: AiEngine, keyword: string, place: string, fetcher: typeof fetch = fetch, env: Record<string, string | undefined> = process.env): Promise<AiAnswer> {
   if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) throw new LiveReviewError('AI visibility isn’t configured yet.', 503);
-  const { path, model } = endpoints[engine], city = place.split(' ').slice(0, -1).join(' ');
+  const auth = `Basic ${Buffer.from(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`).toString('base64')}`;
+  const { path } = endpoints[engine], model = await currentModel(engine, fetcher, auth), city = place.split(' ').slice(0, -1).join(' ');
   const task = {
     user_prompt: aiQuestion(keyword, place), model_name: model, web_search: true, temperature: 0.3, max_output_tokens: 900,
     ...(engine === 'chatgpt' ? { web_search_country_iso_code: 'US', ...(city ? { web_search_city: city } : {}) } : {}),
@@ -81,7 +110,7 @@ export async function askAi(engine: AiEngine, keyword: string, place: string, fe
   try {
     response = await fetcher(`https://api.dataforseo.com/v3/ai_optimization/${path}/llm_responses/live`, {
       method: 'POST', cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(150000),
-      headers: { Authorization: `Basic ${Buffer.from(`${env.DATAFORSEO_LOGIN}:${env.DATAFORSEO_PASSWORD}`).toString('base64')}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: auth, 'Content-Type': 'application/json' },
       body: JSON.stringify([task]),
     });
   } catch {
@@ -90,7 +119,8 @@ export async function askAi(engine: AiEngine, keyword: string, place: string, fe
   const body = (await response.json().catch(() => null)) as { status_code?: number; tasks?: RawTask[] | null } | null;
   const t = body?.tasks?.[0];
   if (!response.ok || body?.status_code !== 20000 || !t || t.status_code !== 20000) {
-    console.warn('AI visibility check failed', { engine, code: t?.status_code ?? body?.status_code, message: String(t?.status_message || '').slice(0, 120) });
+    if (t?.status_code === 40501) modelCache.delete(engine);
+    console.warn('AI visibility check failed', { engine, model, code: t?.status_code ?? body?.status_code, message: String(t?.status_message || '').slice(0, 120) });
     throw new LiveReviewError(`${aiEngineLabels[engine]} didn't return an answer. It will be retried.`, 502);
   }
   const sections = (t.result?.[0]?.items || []).filter((i) => i.type === 'message').flatMap((i) => i.sections || []);
@@ -137,7 +167,7 @@ export async function checkLocation(sql: Sql, businessId: string, deps: Deps = {
 
 /**
  * Weekly job (runs with the heat map job every 15 minutes). Checks at most 2 locations per run that have heat map
- * keywords and no results yet this week. While the heat map is paused, only feature_preview accounts are checked.
+ * keywords and this week's checks not finished (a failed AI is retried hourly). While the heat map is paused, only feature_preview accounts are checked.
  */
 export async function runAiVisibilityMaintenance(sql: Sql = liveDb(), deps: Deps = {}) {
   const env = deps.env ?? process.env;
@@ -147,7 +177,10 @@ export async function runAiVisibilityMaintenance(sql: Sql = liveDb(), deps: Deps
     JOIN local_rank_schedules s ON s.business_id=b.id AND s.enabled
     WHERE c.account_status='active' AND b.status IS DISTINCT FROM 'marketing_removed' AND (${heatmapFeatureEnabled} OR c.feature_preview)
       AND EXISTS (SELECT 1 FROM local_heatmap_tracks t WHERE t.business_id=b.id AND t.active)
-      AND NOT EXISTS (SELECT 1 FROM ai_visibility_checks a WHERE a.business_id=b.id AND a.week=${week}::date)
+      -- This week isn't finished (every keyword × AI), and nothing new in the last hour, so a failing AI is retried hourly, not every run.
+      AND (SELECT count(*) FROM ai_visibility_checks a WHERE a.business_id=b.id AND a.week=${week}::date)
+        < 2 * LEAST(5, (SELECT count(DISTINCT t.keyword) FROM local_heatmap_tracks t WHERE t.business_id=b.id AND t.active))
+      AND NOT EXISTS (SELECT 1 FROM ai_visibility_checks a WHERE a.business_id=b.id AND a.week=${week}::date AND a.created_at>now()-interval '1 hour')
     ORDER BY b.id LIMIT 2`;
   let locations = 0;
   for (const row of due) { try { await checkLocation(sql, String(row.id), deps); locations++; } catch { /* The next run retries. */ } }
@@ -160,7 +193,7 @@ export async function aiVisibilitySnapshot(actor: ReviewActor, businessId: strin
   const [location] = await sql`SELECT b.id,b.business_name FROM businesses b JOIN customers c ON c.id=b.customer_id
     WHERE b.id=${businessId} AND c.account_status='active' AND (${actor.kind === 'admin'} OR lower(c.email)=${email})`;
   if (!location) throw new LiveReviewError('Location unavailable.', 404);
-  const rows = await sql`SELECT keyword,engine,week,mentioned,position,businesses,sources,answer,created_at FROM ai_visibility_checks
+  const rows = await sql`SELECT keyword,engine,week::text AS week,mentioned,position,businesses,sources,answer,created_at FROM ai_visibility_checks
     WHERE business_id=${businessId} AND week>=(SELECT max(week) FROM ai_visibility_checks WHERE business_id=${businessId})-7 ORDER BY week DESC,keyword,engine`;
   const keywords = await sql`SELECT DISTINCT keyword FROM local_heatmap_tracks WHERE business_id=${businessId} AND active ORDER BY keyword LIMIT 5`;
   return { businessName: location.business_name, keywords: keywords.map((k) => String(k.keyword)), checks: rows, thisWeek: weeklyScanPeriod() };

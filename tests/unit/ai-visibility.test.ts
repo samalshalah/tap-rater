@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { aiQuestion, askAi, checkLocation, findMention, recommendedNames } from "@/lib/ai-visibility";
+import { aiQuestion, askAi, checkLocation, findMention, pickModel, recommendedNames } from "@/lib/ai-visibility";
 import { summarizeAiChecks } from "@/components/account/heatmap-ai-visibility";
 
 const answer = `Here are some of the best dog groomers in Winchester, VA:
@@ -36,18 +36,28 @@ describe("AI visibility", () => {
     expect(r).toMatchObject({ mentioned: true, position: null });
   });
 
+  it("picks a model DataForSEO still offers with web search", () => {
+    const m = (model_name: string, web_search_supported = true) => ({ model_name, web_search_supported });
+    expect(pickModel("gemini", [m("gemini-2.5-flash"), m("gemini-3-flash")])).toBe("gemini-2.5-flash");
+    expect(pickModel("gemini", [m("gemini-2.5-pro"), m("gemini-3-flash"), m("gemini-3.1-flash"), m("gemini-3.5-flash", false), m("gemini-3.1-flash-lite")])).toBe("gemini-3.1-flash");
+    expect(pickModel("chatgpt", [m("gpt-4o"), m("gpt-5-mini")])).toBe("gpt-5-mini");
+    expect(pickModel("gemini", [])).toBe("gemini-2.5-flash");
+  });
+
   it("calls DataForSEO with web search on and reads text, sources and cost", async () => {
     const body = { status_code: 20000, tasks: [{ status_code: 20000, cost: 0.0362, result: [{ items: [{ type: "message", sections: [{ text: answer, annotations: [{ title: "yelp.com", url: "https://vertexaisearch.cloud.google.com/x", direct_url: "https://www.yelp.com/biz/x" }, { title: "yelp.com", url: "https://www.yelp.com/biz/y" }] }] }] }] }] };
-    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(body)));
+    const models = (names: string[]) => new Response(JSON.stringify({ status_code: 20000, tasks: [{ status_code: 20000, result: names.map((model_name) => ({ model_name, web_search_supported: true })) }] }));
+    const fetcher = vi.fn((url: string) => Promise.resolve(url.endsWith("/models") ? models(["gemini-2.0-flash", "gemini-3-flash"]) : new Response(JSON.stringify(body))));
     const r = await askAi("gemini", "dog groomers", "Winchester VA", fetcher as never, env);
-    const [url, init] = fetcher.mock.calls[0];
+    const [url, init] = fetcher.mock.calls[1] as unknown as [string, RequestInit];
+    expect(fetcher.mock.calls[0][0]).toBe("https://api.dataforseo.com/v3/ai_optimization/gemini/llm_responses/models");
     expect(url).toBe("https://api.dataforseo.com/v3/ai_optimization/gemini/llm_responses/live");
-    expect(JSON.parse(init.body)[0]).toMatchObject({ model_name: "gemini-2.5-flash", web_search: true });
+    expect(JSON.parse(String(init.body))[0]).toMatchObject({ model_name: "gemini-3-flash", web_search: true });
     expect(r.sources).toEqual([{ title: "yelp.com", url: "https://www.yelp.com/biz/x", domain: "yelp.com" }]);
     expect(r.costMicroUsd).toBe(36200);
-    const chat = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status_code: 20000, tasks: [{ status_code: 20000, cost: 0.03, result: [{ items: [] }] }] })));
+    const chat = vi.fn((url: string) => Promise.resolve(url.endsWith("/models") ? models(["gpt-4.1-mini"]) : new Response(JSON.stringify({ status_code: 20000, tasks: [{ status_code: 20000, cost: 0.03, result: [{ items: [] }] }] }))));
     await askAi("chatgpt", "dog groomers", "Winchester VA", chat as never, env);
-    expect(JSON.parse(chat.mock.calls[0][1].body)[0]).toMatchObject({ model_name: "gpt-4.1-mini", web_search: true, web_search_country_iso_code: "US", web_search_city: "Winchester" });
+    expect(JSON.parse(String((chat.mock.calls[1] as unknown as [string, RequestInit])[1].body))[0]).toMatchObject({ model_name: "gpt-4.1-mini", web_search: true, web_search_country_iso_code: "US", web_search_city: "Winchester" });
   });
 
   it("never pays twice for a keyword and AI in the same week", async () => {
