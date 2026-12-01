@@ -346,7 +346,7 @@ div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-location-picker>header h2{font-size:16px;font-weight:600;color:#090e36;margin:0}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-location-picker>header p{font-size:13px;color:#4b536f;margin:2px 0 0}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-location-picker>header label{display:flex;align-items:center;gap:6px;border:1px solid #e6e7f0;border-radius:10px;padding:6px 10px;color:#4b536f;min-width:220px}
-div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-location-picker>header input{border:0;outline:0;font-size:13px;width:100%;background:transparent}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-location-picker>header input{border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;outline:0;font-size:13px;width:100%;background:transparent}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-location-picker .tr-location-line.is-muted{cursor:default}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-location-picker .tr-location-line.is-muted h3{color:#4b536f}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-location-picker-empty{padding:16px;font-size:13px;color:#4b536f}
