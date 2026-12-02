@@ -3,13 +3,14 @@ import { z } from "zod";
 import { clientFor, liveDb } from "./live-review-core";
 import { syncLiveReviews } from "./live-review-workspaces";
 import { verifyGoogleIdToken } from "./google-oidc";
+import { reviewNotificationTypes } from "./review-alert-registration";
 
 /**
  * Instant review alerts. Google Business Profile publishes NEW_REVIEW / UPDATED_REVIEW messages to a Pub/Sub
  * topic; a push subscription sends them here. We refresh that one location right away and queue its reply draft.
  * The regular polling stays as a fallback, so a missed message only delays a review, never loses it.
  */
-export const reviewNotificationTypes = ["NEW_REVIEW", "UPDATED_REVIEW"] as const;
+export { reviewNotificationTypes };
 
 const pushBody = z.object({ message: z.object({ data: z.string().max(20_000), messageId: z.string().optional() }) });
 const notification = z.object({ type: z.string().optional(), notificationType: z.string().optional(), location: z.string().optional(), locationName: z.string().optional(), review: z.string().optional() }).passthrough();

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ReviewActor } from "../review-workspaces";
 import { GoogleBusinessError } from "./client";
 import { reviewPollMinutes } from "./review-poll";
+import { registerAccountAlerts } from "./review-alert-registration";
 import { livePublishingEnabled, liveDb, LiveReviewError, ReviewAiWaitError, actorEmail, reviewStars, clientFor, authorizedLink } from "./live-review-core";
 
 const reviewFilterKeys=['all','tasks','unanswered','processing','queued','drafts','approved','attention','replied','spam'] as const;
@@ -127,6 +128,8 @@ export async function bindGoogleLocation(owner:string,businessId:string,account:
  const rows=await sql`WITH linked AS (INSERT INTO google_review_links (business_id,customer_id,owner,google_subject,parent,title,ai_consent,auto_enabled,auto_four,auto_five,draft_low_stars,consent_at,review_total)
  VALUES (${businessId},${businesses[0].customer_id},${owner},${connections[0].google_subject},${parent},${title},false,false,false,false,false,NULL,${preview.totalReviewCount??null}) ON CONFLICT (business_id) DO UPDATE SET owner=EXCLUDED.owner,google_subject=EXCLUDED.google_subject,title=EXCLUDED.title,enabled=true,reconnected_to=NULL,last_error=NULL,sync_lock=NULL,sync_lock_until=NULL,maintenance_due_at=now(),settings_version=google_review_links.settings_version+1 WHERE google_review_links.customer_id=EXCLUDED.customer_id AND google_review_links.parent=EXCLUDED.parent RETURNING business_id), named AS (UPDATE businesses b SET business_name=${title},address=${selectedAddress} FROM linked l,customers c WHERE b.id=l.business_id AND b.customer_id=c.id AND c.marketing_onboarding_business_id=b.id AND c.marketing_onboarding_completed_at IS NULL RETURNING b.id) SELECT business_id FROM linked`;
  if(!rows.length)throw new LiveReviewError('This customer workspace or Google location is already assigned. Stop and remove its previous assignment first.');
+ // Instant review alerts for this Google account (best effort; the routine check is the fallback).
+ await registerAccountAlerts(client,account);
  return {linked:true};
 }
 

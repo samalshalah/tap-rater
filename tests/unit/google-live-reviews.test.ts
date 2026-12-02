@@ -12,7 +12,19 @@ describe('live Google review safety',()=>{
   const google=client();google.listLocations.mockResolvedValue({locations:[{name:'locations/l',title:'Dubai Shawarma & Cafe',storefrontAddress:{addressLines:['10180 Lakeridge Pkwy'],locality:'Ashland',administrativeArea:'VA',postalCode:'23005'}}]} as any);
   const sql=sqlRows([{customer_id:id}],[{google_subject:'subject'}],[{business_id:id}]);
   expect(await bindGoogleLocation('customer:client@example.com',id,'accounts/a','locations/l',sql,async()=>google,'client@example.com')).toEqual({linked:true});
+  expect(google.updateNotificationSetting).not.toHaveBeenCalled(); // No topic configured: nothing to register.
   const write=sql.mock.calls[2];expect(write).toContain('Dubai Shawarma & Cafe');expect(write).toContain('10180 Lakeridge Pkwy, Ashland, VA, 23005');expect(write[0].join('?')).toContain('FROM linked l,customers c');expect(write[0].join('?')).toContain('c.marketing_onboarding_completed_at IS NULL');expect(write[0].join('?')).not.toContain('google_place_id=NULL');expect(write[0].join('?')).not.toContain('google_review_url=NULL');
+ });
+ it('turns on instant review alerts for the Google account when a location is linked, without failing the link if Google refuses',async()=>{
+  vi.stubEnv('GOOGLE_PUBSUB_TOPIC','projects/taprater-review-replies/topics/tap-rater-reviews');
+  const google=client();google.listLocations.mockResolvedValue({locations:[{name:'locations/l',title:'Shop'}]} as any);
+  expect(await bindGoogleLocation('admin@example.com',id,'accounts/a','locations/l',sqlRows([{customer_id:id}],[{google_subject:'subject'}],[{business_id:id}]),async()=>google)).toEqual({linked:true});
+  expect(google.updateNotificationSetting).toHaveBeenCalledWith('accounts/a','projects/taprater-review-replies/topics/tap-rater-reviews',['NEW_REVIEW','UPDATED_REVIEW']);
+  const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
+  google.updateNotificationSetting.mockRejectedValueOnce(Object.assign(new Error('secret raw detail'),{reason:'PUBSUB_TOPIC_NOT_IN_CALLER_PROJECT'}));
+  expect(await bindGoogleLocation('admin@example.com',id,'accounts/a','locations/l',sqlRows([{customer_id:id}],[{google_subject:'subject'}],[{business_id:id}]),async()=>google)).toEqual({linked:true});
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('PUBSUB_TOPIC_NOT_IN_CALLER_PROJECT'));expect(String(warn.mock.calls[0][0])).not.toContain('secret raw detail');
+  warn.mockRestore();
  });
  it('keeps pagination and progress totals scoped to the selected location',async()=>{
   const google=client();google.listReviews.mockResolvedValue({reviews:[data],nextPageToken:'next-page',totalReviewCount:605} as any);
