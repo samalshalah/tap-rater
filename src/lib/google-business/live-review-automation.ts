@@ -190,6 +190,9 @@ export async function runLiveReviewMaintenance(sql=liveDb(),makeClient=clientFor
  if(new Date().getUTCHours()===6&&new Date().getUTCMinutes()<10){
   const metricLinks=await sql`SELECT l.business_id FROM google_review_links l JOIN businesses b ON b.id=l.business_id JOIN customers c ON c.id=b.customer_id WHERE l.enabled AND c.account_status='active' AND marketing_location_allowed(l.business_id) AND (${googleProfileEnabled} OR c.feature_preview) ORDER BY l.business_id LIMIT 200`;
   for(const row of metricLinks){if(Date.now()>=deadline)break;try{await captureRecentMetrics(String(row.business_id),sql,makeClient);}catch{/* Next day's run fills any gap. */}}
+  // Profile change watch backup: Google's own edits are normally pushed to us; this catches any missed alert.
+  const {checkGoogleUpdates}=await import('./profile-change-watch');
+  for(const row of metricLinks){if(Date.now()>=deadline)break;try{await checkGoogleUpdates(String(row.business_id),sql,makeClient);}catch{/* Checked again tomorrow. */}}
  }
  // Once a day (14:00 UTC run, 9am Eastern): Local Pro weekly post drafts, holiday-hours reminders, monthly reports.
  if(new Date().getUTCHours()===14&&new Date().getUTCMinutes()<10&&Date.now()<deadline){

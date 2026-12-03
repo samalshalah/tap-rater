@@ -1,5 +1,7 @@
 /** The Google review alerts Tap Rater listens for. */
 export const reviewNotificationTypes = ["NEW_REVIEW", "UPDATED_REVIEW"] as const;
+/** Everything we register for: reviews, plus Google's own edits to a profile (profile change watch). */
+export const alertNotificationTypes = [...reviewNotificationTypes, "GOOGLE_UPDATE"] as const;
 
 type AlertClient = { updateNotificationSetting?: (account: string, topic: string, types: string[]) => Promise<unknown> };
 
@@ -11,7 +13,7 @@ type AlertClient = { updateNotificationSetting?: (account: string, topic: string
 export async function registerAccountAlerts(client: AlertClient, account: string, topic = process.env.GOOGLE_PUBSUB_TOPIC || "") {
   if (!topic || typeof client.updateNotificationSetting !== "function") return false;
   try {
-    await client.updateNotificationSetting(account, topic, [...reviewNotificationTypes]);
+    await client.updateNotificationSetting(account, topic, [...alertNotificationTypes]);
     return true;
   } catch (error) {
     // Only Google's uppercase reason code, never its raw message.

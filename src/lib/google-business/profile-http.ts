@@ -10,6 +10,8 @@ import {GoogleBusinessError} from './client';
 import {profileMutation,profileSnapshot,mutateProfile,locationPerformance,searchCategories} from './profile-management';
 import {listPosts,mutatePost,postMutation} from './profile-posts';
 import type {ReviewActor} from '../review-workspaces';
+import {resolveGoogleUpdate} from './profile-change-watch';
+const googleUpdateChoice=z.object({action:z.literal('googleUpdate'),businessId:z.string().uuid(),choice:z.enum(['restore','accept']),fingerprint:z.string().min(2).max(20000)}).strict();
 export async function handleProfile(request:Request,kind:'admin'|'customer'){
  if(isStaffContentRequest(kind))return denyAdminClientContent();
  let actor:ReviewActor;
@@ -28,6 +30,11 @@ export async function handleProfile(request:Request,kind:'admin'|'customer'){
    if(request.headers.get('origin')!==new URL(request.url).origin)return NextResponse.json({error:'Invalid request origin.'},{status:403});
    const raw=await request.text();if(raw.length>2000000)return NextResponse.json({error:'Request too large.'},{status:413});
    let body;try{body=JSON.parse(raw);}catch{return NextResponse.json({error:'Invalid request.'},{status:400});}
+   const googleUpdate=googleUpdateChoice.safeParse(body);
+   if(googleUpdate.success){
+    if(paused)return NextResponse.json({error:'Publishing to Google is off while this tool is paused.',code:'OPTIMIZATION_PAUSED'},{status:410,headers:{'Cache-Control':'no-store'}});
+    return NextResponse.json(await resolveGoogleUpdate(actor,googleUpdate.data.businessId,googleUpdate.data.choice,googleUpdate.data.fingerprint),{headers:{'Cache-Control':'no-store'}});
+   }
    const post=postMutation.safeParse(body);
    if(post.success)return NextResponse.json(await mutatePost(actor,post.data),{headers:{'Cache-Control':'no-store'}});
    const input=profileMutation.safeParse(body);if(!input.success)return NextResponse.json({error:'Check the draft fields.'},{status:400});

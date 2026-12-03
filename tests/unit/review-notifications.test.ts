@@ -41,12 +41,26 @@ describe("instant review alerts", () => {
     expect((await handleReviewNotificationPush(push({ type: "UPDATED_REVIEW", location: "accounts/1/locations/22" }), sql as never, sync)).status).toBe(204);
   });
 
+  it("checks the profile right away when Google says it edited it, without touching reviews", async () => {
+    vi.stubEnv("GOOGLE_PUBSUB_PUSH_TOKEN", token);
+    const sql = vi.fn().mockResolvedValue([{ business_id: "b1" }]), sync = vi.fn(), check = vi.fn().mockResolvedValue({ changes: 1 });
+    const response = await handleReviewNotificationPush(push({ type: "GOOGLE_UPDATE", location_name: "locations/22" }), sql as never, sync, undefined, check);
+    expect(response.status).toBe(204);
+    expect(sql.mock.calls[0][0].join("?")).toContain("parent LIKE 'accounts/%/locations/' || ?");
+    expect(sql.mock.calls[0].slice(1)).toEqual(["22"]);
+    expect(check).toHaveBeenCalledWith("b1");
+    expect(sync).not.toHaveBeenCalled();
+    // A failed check still answers 204; the daily check is the backup.
+    check.mockRejectedValueOnce(new Error("quota"));
+    expect((await handleReviewNotificationPush(push({ type: "GOOGLE_UPDATE", location: "accounts/1/locations/22" }), sql as never, sync, undefined, check)).status).toBe(204);
+  });
+
   it("registers every connected Google account once", async () => {
     const client = { updateNotificationSetting: vi.fn().mockResolvedValue({ name: "accounts/1/notificationSetting" }) };
     const sql = vi.fn().mockResolvedValue([{ owner: "o1", account: "accounts/1" }, { owner: "o2", account: "accounts/2" }]);
     const result = await registerReviewNotifications("projects/tap-rater/topics/reviews", sql as never, async () => client as never);
     expect(result).toMatchObject({ accounts: 2, registered: 2 });
-    expect(client.updateNotificationSetting).toHaveBeenCalledWith("accounts/1", "projects/tap-rater/topics/reviews", ["NEW_REVIEW", "UPDATED_REVIEW"]);
+    expect(client.updateNotificationSetting).toHaveBeenCalledWith("accounts/1", "projects/tap-rater/topics/reviews", ["NEW_REVIEW", "UPDATED_REVIEW", "GOOGLE_UPDATE"]);
     await expect(registerReviewNotifications("", sql as never)).rejects.toThrow(/GOOGLE_PUBSUB_TOPIC/);
   });
 

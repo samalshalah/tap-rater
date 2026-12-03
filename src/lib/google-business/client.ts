@@ -37,7 +37,7 @@ function resource(value: string, pattern: RegExp): string {
   return value;
 }
 
-function displayHours(periods:unknown[],special=false):string {
+export function displayHours(periods:unknown[],special=false):string {
  const time=(v:unknown)=>{const t=v as {hours?:number;minutes?:number}|undefined;return `${String(t?.hours||0).padStart(2,'0')}:${String(t?.minutes||0).padStart(2,'0')}`;};
  const date=(v:unknown)=>{const d=v as {year:number;month:number;day:number}|undefined;return d?`${d.year}-${String(d.month).padStart(2,'0')}-${String(d.day).padStart(2,'0')}`:'';};
  return periods.map(value=>{const p=value as Record<string,unknown>;return special?`${date(p.startDate)}${p.endDate&&date(p.endDate)!==date(p.startDate)?' – '+date(p.endDate):''}: ${p.closed?'Closed':time(p.openTime)+' – '+time(p.closeTime)}`:`${String(p.openDay||'')}: ${time(p.openTime)} – ${time(p.closeTime)}${p.closeDay!==p.openDay?' ('+String(p.closeDay)+')':''}`;}).join('\n');
@@ -83,6 +83,16 @@ export function createGoogleBusinessClient(accessToken: string, fetcher: typeof 
       const result=await request(url,z.object({name:z.string()}).passthrough());
       if(result.name!==location)throw new GoogleBusinessError('invalid_response',200);
       return result;
+    },
+    /** What Maps and Search show (may include Google's own edits) and which fields differ from the owner's version. */
+    async getGoogleUpdated(location:string,fields:string[]) {
+      const url=new URL(`https://mybusinessbusinessinformation.googleapis.com/v1/${resource(location,/^locations\/[A-Za-z0-9_-]+$/)}:getGoogleUpdated`);
+      if(!fields.length||fields.some(f=>!/^[a-zA-Z.]+$/.test(f)))throw new Error('Invalid profile fields.');
+      url.searchParams.set('readMask',['name',...fields].join(','));
+      const data=await request(url,z.object({location:z.object({name:z.string()}).passthrough(),diffMask:z.string().optional(),pendingMask:z.string().optional()}));
+      if(data.location.name!==location)throw new GoogleBusinessError('invalid_response',200);
+      const mask=(v?:string)=>(v||'').split(',').map(s=>s.trim()).filter(Boolean);
+      return {location:data.location as Record<string,unknown>,diffMask:mask(data.diffMask),pendingMask:mask(data.pendingMask)};
     },
     async listCategories(regionCode:string,query:string,pageToken='') {
       if(!/^[A-Z]{2}$/.test(regionCode)||query.length>100||/[\r\n=<>"\\]/.test(query)||pageToken.length>2048)throw new Error('Invalid category search.');

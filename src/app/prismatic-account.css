@@ -514,3 +514,25 @@ div.tr-prismatic-account .tr-site-check li strong{display:block;font-size:13px;f
 div.tr-prismatic-account .tr-site-check li p{margin:2px 0 0;font-size:12px;line-height:1.5;color:#4b536f}
 div.tr-prismatic-account .tr-site-note{margin:0;padding:10px 16px;font-size:12px;color:#92400e;background:#fffbeb}
 @media(max-width:760px){div.tr-prismatic-account .tr-site-check ul{grid-template-columns:1fr}div.tr-prismatic-account .tr-site-check li:nth-child(2){border-top:1px solid #eef0f6}div.tr-prismatic-account .tr-site-check li:nth-child(odd){border-right:0}}
+/* Profile change watch: Google edited the profile without the owner. */
+div.tr-prismatic-account .tr-google-update{border:1px solid #f3d38a;border-radius:14px;background:#fffaf0;padding:14px 16px;display:grid;gap:10px}
+div.tr-prismatic-account .tr-google-update h3{margin:0;font-size:14px;font-weight:600;color:#090e36}
+div.tr-prismatic-account .tr-google-update p{margin:0}
+div.tr-prismatic-account .tr-google-update table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:10px;overflow:hidden}
+div.tr-prismatic-account .tr-google-update th,div.tr-prismatic-account .tr-google-update td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #f1ead8;white-space:pre-line}
+div.tr-prismatic-account .tr-google-update thead th{font-size:12px;font-weight:600;color:#4b536f;background:#fdf6e3}
+div.tr-prismatic-account .tr-google-update tbody th{font-weight:600;color:#090e36;width:22%}
+div.tr-prismatic-account .tr-google-update em{color:#4b536f}
+div.tr-prismatic-account .tr-google-update-actions{display:flex;flex-wrap:wrap;gap:8px}
+/* Heat map → Competitors → Competitor alerts (last two weekly scans). */
+div.tr-prismatic-account .tr-competitor-alerts{border:1px solid #e6e7f0;border-radius:14px;background:#fff;overflow:hidden;color:#090e36;font-size:14px;margin-bottom:12px}
+div.tr-prismatic-account .tr-competitor-alerts>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 16px;border-bottom:1px solid #eef0f6}
+div.tr-prismatic-account .tr-competitor-alerts>header h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;margin:0;color:#090e36}
+div.tr-prismatic-account .tr-competitor-alerts>header h2 svg{color:#6035ff}
+div.tr-prismatic-account .tr-competitor-alerts>header span{font-size:12px;color:#4b536f}
+div.tr-prismatic-account .tr-competitor-alerts ul{margin:0;padding:0;list-style:none}
+div.tr-prismatic-account .tr-competitor-alerts li{padding:10px 16px 10px 30px;border-bottom:1px solid #f1f2f7;font-size:13px;line-height:1.5;position:relative}
+div.tr-prismatic-account .tr-competitor-alerts li:last-child{border-bottom:0}
+div.tr-prismatic-account .tr-competitor-alerts li::before{content:"";position:absolute;left:14px;top:17px;width:7px;height:7px;border-radius:50%;background:#6035ff}
+div.tr-prismatic-account .tr-competitor-alerts li.is-overtook::before,div.tr-prismatic-account .tr-competitor-alerts li.is-rating::before{background:#d92d20}
+div.tr-prismatic-account .tr-competitor-alerts li.is-reviews::before{background:#f79009}

@@ -5,7 +5,7 @@ const data={reviewId:'r1',starRating:'FIVE' as const,comment:'Lovely dress',crea
 const review={id,business_id:id,resource:'accounts/a/locations/l/reviews/r1',data,draft:'Thank you for visiting!',version:2,publish_state:'idle'};
 const link={business_id:id,customer_id:id,google_subject:'subject',owner:'admin@example.com',business_name:'Norah',parent:'accounts/a/locations/l',enabled:true,auto_enabled:true,ai_consent:true,auto_four:false,auto_five:true,settings_version:1,consent_at:'2026-10-20T10:00:00Z'};
 const sqlRows=(...rows:unknown[])=>{const sql=vi.fn();for(const r of rows)sql.mockResolvedValueOnce(r);return sql as any;};
-const client=()=>({updateProfile:vi.fn(),getProfileFields:vi.fn(),listCategories:vi.fn(),getBusinessDetails:vi.fn(),getMapAnchor:vi.fn(),getProfile:vi.fn(),getPerformance:vi.fn(),getReview:vi.fn().mockResolvedValue(data),publishReply:vi.fn().mockResolvedValue({comment:review.draft}),listReviews:vi.fn().mockResolvedValue({reviews:[data],nextPageToken:'next'}),listLocations:vi.fn(),listAccounts:vi.fn(),createLocalPost:vi.fn(),createMedia:vi.fn(),updateNotificationSetting:vi.fn()});
+const client=()=>({updateProfile:vi.fn(),getProfileFields:vi.fn(),listCategories:vi.fn(),getBusinessDetails:vi.fn(),getMapAnchor:vi.fn(),getProfile:vi.fn(),getPerformance:vi.fn(),getReview:vi.fn().mockResolvedValue(data),publishReply:vi.fn().mockResolvedValue({comment:review.draft}),listReviews:vi.fn().mockResolvedValue({reviews:[data],nextPageToken:'next'}),listLocations:vi.fn(),listAccounts:vi.fn(),createLocalPost:vi.fn(),createMedia:vi.fn(),updateNotificationSetting:vi.fn(),getGoogleUpdated:vi.fn()});
 afterEach(()=>vi.unstubAllEnvs());
 describe('live Google review safety',()=>{
  it('uses the confirmed Google name and address for a new service workspace atomically with binding',async()=>{
@@ -19,7 +19,7 @@ describe('live Google review safety',()=>{
   vi.stubEnv('GOOGLE_PUBSUB_TOPIC','projects/taprater-review-replies/topics/tap-rater-reviews');
   const google=client();google.listLocations.mockResolvedValue({locations:[{name:'locations/l',title:'Shop'}]} as any);
   expect(await bindGoogleLocation('admin@example.com',id,'accounts/a','locations/l',sqlRows([{customer_id:id}],[{google_subject:'subject'}],[{business_id:id}]),async()=>google)).toEqual({linked:true});
-  expect(google.updateNotificationSetting).toHaveBeenCalledWith('accounts/a','projects/taprater-review-replies/topics/tap-rater-reviews',['NEW_REVIEW','UPDATED_REVIEW']);
+  expect(google.updateNotificationSetting).toHaveBeenCalledWith('accounts/a','projects/taprater-review-replies/topics/tap-rater-reviews',['NEW_REVIEW','UPDATED_REVIEW','GOOGLE_UPDATE']);
   const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
   google.updateNotificationSetting.mockRejectedValueOnce(Object.assign(new Error('secret raw detail'),{reason:'PUBSUB_TOPIC_NOT_IN_CALLER_PROJECT'}));
   expect(await bindGoogleLocation('admin@example.com',id,'accounts/a','locations/l',sqlRows([{customer_id:id}],[{google_subject:'subject'}],[{business_id:id}]),async()=>google)).toEqual({linked:true});

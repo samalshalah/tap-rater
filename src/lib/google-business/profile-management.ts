@@ -1,4 +1,5 @@
 import {publishProfile} from './profile-publishing';
+import {openGoogleUpdate} from './profile-change-watch';
 import {z} from 'zod';
 import {authorizedLink,clientFor,liveDb,LiveReviewError} from './live-reviews';
 import {metricNames,profileFields,reportingRange,summarizePerformance} from './profile-data';
@@ -12,7 +13,7 @@ export const profileMutation=z.discriminatedUnion('action',[
 export async function profileSnapshot(actor:ReviewActor,businessId:string,sql=liveDb()){
  const link=await authorizedLink(actor,businessId,sql);if(!link.enabled)throw new LiveReviewError('Google access is stopped.');
  const rows=await sql`SELECT observed,draft,version,synced_at,updated_at,publish_state,submitted_at FROM google_profile_drafts WHERE business_id=${businessId} AND parent=${link.parent} AND google_subject=${link.google_subject}`;
- return {profile:rows[0]||null};
+ return {profile:rows[0]||null,googleUpdate:await openGoogleUpdate(businessId,String(link.parent),sql)};
 }
 export async function mutateProfile(actor:ReviewActor,input:z.infer<typeof profileMutation>,sql=liveDb(),makeClient=clientFor){
  if(input.action==='publish'||input.action==='checkPublish')return publishProfile(actor,input,sql,makeClient);
