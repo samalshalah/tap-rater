@@ -46,11 +46,11 @@ const e = (value: string) => value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const month = (iso: string) => { const d = new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : ''; };
 const starRow = (n: number) => '★★★★★'.slice(0, n) + '<span class="off">' + '★★★★★'.slice(0, 5 - n) + '</span>';
 
-/** The widget's HTML, placed in a shadow root on the business's site so its styles never clash with theirs. */
+/** The widget's HTML, placed in a shadow root on the business's site so its styles never clash with theirs. It uses the site's own font. */
 export function renderReviewWidget(data: WidgetData, theme: WidgetSettings['theme'] = 'light', site = getPublicSiteUrl()) {
   const dark = theme === 'dark';
-  const css = `:host{all:initial;display:block}*{box-sizing:border-box}
-.w{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:${dark ? '#f1f4f8' : '#1f2933'};background:${dark ? '#151b23' : 'transparent'};padding:${dark ? '20px' : '0'};border-radius:14px}
+  const css = `:host{display:block}*{box-sizing:border-box}
+.w{font-family:inherit;font-size:14px;line-height:1.5;text-align:left;color:${dark ? '#f1f4f8' : '#1f2933'};background:${dark ? '#151b23' : 'transparent'};padding:${dark ? '20px' : '0'};border-radius:14px}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .sum{display:flex;align-items:center;gap:10px;font-size:15px}.avg{font-size:30px;font-weight:700;line-height:1}
 .st{color:#f5b301;letter-spacing:1px}.st .off{color:${dark ? '#3a4553' : '#d6dbe1'}}
