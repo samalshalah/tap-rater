@@ -156,16 +156,14 @@ const settingsFrom = (row: Record<string, unknown> | undefined): WidgetSettings 
   perRow: Math.min(4, Math.max(1, Number(row?.widget_per_row) || 3)), colors: cleanWidgetColors(row?.widget_colors),
 });
 
-export type WidgetSnapshot = WidgetSettings & { enabled: boolean; key: string; embed: string; previewHtml: string; shown: number; connected: boolean };
+export type WidgetSnapshot = WidgetSettings & { enabled: boolean; key: string; embed: string; connected: boolean };
 
 export async function widgetSnapshot(actor: ReviewActor, businessId: string, sql: Sql = liveDb(), makeClient?: MakeClient): Promise<WidgetSnapshot> {
   const location = await toolLocation(actor, businessId, sql);
   await ensureReviewUrl(location, sql, makeClient);
   await sql`INSERT INTO review_tools (business_id) VALUES (${businessId}) ON CONFLICT (business_id) DO NOTHING`;
   const [row] = await sql`SELECT widget_key, widget_enabled, widget_min_stars, widget_count, widget_theme, widget_layout, widget_display, widget_per_row, widget_colors FROM review_tools WHERE business_id=${businessId}`;
-  const settings = settingsFrom(row), data = await widgetData(location, settings, sql);
-  return { ...settings, enabled: row?.widget_enabled === true, key: String(row?.widget_key), embed: embedCode(String(row?.widget_key)),
-    previewHtml: renderReviewWidget(data, settings), shown: data.reviews.length, connected: Boolean(location.owner) };
+  return { ...settingsFrom(row), enabled: row?.widget_enabled === true, key: String(row?.widget_key), embed: embedCode(String(row?.widget_key)), connected: Boolean(location.owner) };
 }
 
 export const widgetSettingsSchema = z.object({ enabled: z.boolean(), minStars: z.number().int().min(1).max(5), count: z.number().int().min(3).max(12), theme: z.enum(['match', 'light', 'dark', 'custom']), layout: z.enum(['full', 'reviews']),

@@ -30,7 +30,7 @@ export function ReviewWidgetSettings({ businessId }: { businessId: string }) {
   return <ReviewWidget businessId={businessId} data={data} reload={load} />;
 }
 
-function WidgetPreview({ html, className = "tr-grow-preview" }: { html: string; className?: string }) {
+function WidgetPreview({ html }: { html: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -39,7 +39,7 @@ function WidgetPreview({ html, className = "tr-grow-preview" }: { html: string; 
     root.innerHTML = html;
     wireReviewCarousel(root);
   }, [html]);
-  return <div ref={ref} className={className} />;
+  return <div ref={ref} />;
 }
 
 const layoutName = { full: "Reviews + Write a review button", reviews: "Reviews only" } as const;
@@ -60,7 +60,7 @@ function ColorField({ label, value, disabled, allowNone, onChange }: { label: st
     </div></div>;
 }
 const displayName = { grid: "Grid", carousel: "Carousel" } as const;
-type WidgetForm = Omit<WidgetSnapshot, "key" | "embed" | "previewHtml" | "shown" | "connected">;
+type WidgetForm = Omit<WidgetSnapshot, "key" | "embed" | "connected">;
 
 /** How the widget will look with the settings on screen, before they are saved. */
 function PreviewDialog({ html, form, onClose }: { html: string; form: WidgetForm; onClose: () => void }) {
@@ -78,7 +78,7 @@ function PreviewDialog({ html, form, onClose }: { html: string; form: WidgetForm
         <button type="button" aria-pressed={page === "light"} onClick={() => setPage("light")}>light website</button>
         <button type="button" aria-pressed={page === "dark"} onClick={() => setPage("dark")}>dark website</button>
       </div>}
-      <div className={"tr-widget-dialog-page" + (seeThrough(form) && page === "dark" ? " is-dark" : "")}><WidgetPreview html={html} className="" /></div>
+      <div className={"tr-widget-dialog-page" + (seeThrough(form) && page === "dark" ? " is-dark" : "")}><WidgetPreview html={html} /></div>
       </div>
     </div>
   </ModalDialog>;
@@ -101,7 +101,7 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
       const r = await fetch(`${endpoint}?${query}`, { cache: "no-store" });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "The preview is unavailable.");
-      if (!d.shown) throw new Error("No reviews with written text match these settings yet.");
+      if (!d.shown) throw new Error(data.connected ? "No reviews with written text match these settings yet." : "No reviews yet. Connect this location to Google first.");
       setPreview(d.html);
     } catch (e) { setError(e instanceof Error ? e.message : "The preview is unavailable."); } finally { setBusy(false); }
   }
@@ -152,11 +152,6 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
         </div>
       </div>
 
-      <div className="tr-grow-section">
-        <p className="tr-field-label">Preview</p>
-        {data.shown > 0 ? <WidgetPreview html={data.previewHtml} />
-          : <p className="text-xs text-muted">No reviews with written text match these settings yet{data.connected ? "" : ". Connect this location to Google first"}.</p>}
-      </div>
     </div>
   {preview !== null && <PreviewDialog html={preview} form={form} onClose={() => setPreview(null)} />}
   </section>;
