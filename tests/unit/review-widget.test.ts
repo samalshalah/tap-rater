@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { wireReviewCarousel } from "@/lib/review-widget-carousel";
 import { cleanReviewText, embedCode, pickWidgetReviews, publicWidgetHtml, renderReviewWidget, widgetLoaderScript, widgetPreview } from "@/lib/review-widget";
 
 const review = (stars: string, comment: string, createTime: string, name = "Jane Smith") => ({ reviewer: { displayName: name }, starRating: stars, comment, createTime });
@@ -49,6 +50,28 @@ describe("website reviews widget", () => {
     expect(script).toContain('"https://taprater.com"');
     expect(script).toContain("attachShadow");
     expect(() => new Function(script)).not.toThrow();
+    expect(script).toContain("wire(root)");
+    expect(script).toContain("data-tr-carousel");
+    expect(String(wireReviewCarousel)).not.toMatch(/\bimport\b|\brequire\(|__name/);
+  });
+
+  it("shows cards in a grid or a carousel with up to the chosen number per row", () => {
+    const data = { business: "Bark", average: 4.7, total: 135, reviewUrl: null, allUrl: null,
+      reviews: [1, 2, 3, 4, 5].map((n) => ({ author: "Jane", stars: 5, text: "Lovely " + n, date: "2026-11-20T00:00:00Z" })) };
+    const grid = renderReviewWidget(data, { theme: "match", layout: "reviews", display: "grid", perRow: 4 });
+    expect(grid).toContain('<div class="list grid">');
+    expect(grid).not.toContain("data-tr-carousel");
+    expect(grid).toContain(".list{--n:4}");
+    expect(grid).toContain("@container (width < 922px){.list{--n:3}}");
+    expect(grid).toContain("@container (width < 454px){.list{--n:1}}");
+    const carousel = renderReviewWidget(data, { theme: "match", layout: "reviews", display: "carousel", perRow: 2 });
+    expect(carousel).toContain("data-tr-carousel");
+    expect(carousel).toContain('class="list track"');
+    expect(carousel).toContain('<div class="nav" hidden>');
+    expect(carousel).toContain(".list{--n:2}");
+    expect(carousel).not.toContain("--n:3");
+    expect(carousel.match(/<article/g)).toHaveLength(5);
+    expect(renderReviewWidget(data, { theme: "light", layout: "full" })).toContain(".list{--n:3}");
   });
 
   it("shows nothing for an unknown or switched-off widget", async () => {
@@ -62,13 +85,15 @@ describe("website reviews widget", () => {
 
   it("renders a live widget from saved reviews", async () => {
     const sql = vi.fn()
-      .mockResolvedValueOnce([{ widget_min_stars: 4, widget_count: 3, widget_theme: "match", widget_layout: "reviews", id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null }])
+      .mockResolvedValueOnce([{ widget_min_stars: 4, widget_count: 3, widget_theme: "match", widget_layout: "reviews", widget_display: "carousel", widget_per_row: 4, id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null }])
       .mockResolvedValueOnce([{ data: review("FIVE", "Lovely staff", "2026-11-20T00:00:00Z") }])
       .mockResolvedValueOnce([{ average: "4.8", saved: 10, total: 12 }]);
     const html = await publicWidgetHtml("a".repeat(32), sql as never);
     expect(html).toContain("Lovely staff");
     expect(html).not.toContain("Write a review");
     expect(html).toContain("Reviews from Google");
+    expect(html).toContain("data-tr-carousel");
+    expect(html).toContain(".list{--n:4}");
   });
 
   it("previews unsaved settings for the owner's own location without saving anything", async () => {
@@ -76,10 +101,11 @@ describe("website reviews widget", () => {
       .mockResolvedValueOnce([{ id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null, owner: "o1", parent: "accounts/1/locations/2" }])
       .mockResolvedValueOnce([{ data: review("FIVE", "Lovely staff", "2026-11-20T00:00:00Z") }])
       .mockResolvedValueOnce([{ average: "4.8", saved: 10, total: 12 }]);
-    const result = await widgetPreview({ kind: "customer", email: "Owner@Example.com" }, "b1", { minStars: 5, count: 3, theme: "dark", layout: "reviews" }, sql as never);
+    const result = await widgetPreview({ kind: "customer", email: "Owner@Example.com" }, "b1", { minStars: 5, count: 3, theme: "dark", layout: "reviews", display: "carousel", perRow: 2 }, sql as never);
     expect(result.shown).toBe(1);
     expect(result.html).toContain("Lovely staff");
     expect(result.html).not.toContain("Write a review");
+    expect(result.html).toContain("data-tr-carousel");
     expect(sql.mock.calls[0]).toContain("owner@example.com");
     expect(sql.mock.calls.map((c) => (c[0] as string[]).join("?")).some((q) => /INSERT|UPDATE/.test(q))).toBe(false);
   });

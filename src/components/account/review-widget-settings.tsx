@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Copy, Code2, Eye, X } from "lucide-react";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import type { WidgetSnapshot } from "@/lib/review-widget";
+import { wireReviewCarousel } from "@/lib/review-widget-carousel";
 
 const endpoint = "/api/account/reviews/widget";
 
@@ -35,21 +36,24 @@ function WidgetPreview({ html, className = "tr-grow-preview" }: { html: string; 
     if (!el) return;
     const root = el.shadowRoot || el.attachShadow({ mode: "open" });
     root.innerHTML = html;
+    wireReviewCarousel(root);
   }, [html]);
   return <div ref={ref} className={className} />;
 }
 
 const layoutName = { full: "Reviews + Write a review button", reviews: "Reviews only" } as const;
 const styleName = { match: "Match my website", light: "White cards", dark: "Dark" } as const;
+const displayName = { grid: "Grid", carousel: "Carousel" } as const;
+type WidgetForm = Omit<WidgetSnapshot, "key" | "embed" | "previewHtml" | "shown" | "connected">;
 
 /** How the widget will look with the settings on screen, before they are saved. */
-function PreviewDialog({ html, form, onClose }: { html: string; form: { minStars: number; count: number; theme: keyof typeof styleName; layout: keyof typeof layoutName }; onClose: () => void }) {
+function PreviewDialog({ html, form, onClose }: { html: string; form: WidgetForm; onClose: () => void }) {
   const [page, setPage] = useState<"light" | "dark">("light");
   return <ModalDialog labelledBy="widget-preview-title" onClose={onClose}>
     <div className="tr-card tr-widget-dialog">
       <header>
         <div><h2 id="widget-preview-title" data-dialog-heading tabIndex={-1}>Preview</h2>
-          <p>{layoutName[form.layout]} · {form.minStars === 1 ? "All ratings" : form.minStars === 5 ? "5★ only" : `${form.minStars}★ and up`} · {form.count} reviews · {styleName[form.theme]}. Not saved yet.</p></div>
+          <p>{layoutName[form.layout]} · {form.minStars === 1 ? "All ratings" : form.minStars === 5 ? "5★ only" : `${form.minStars}★ and up`} · {form.count} reviews · {displayName[form.display]}, up to {form.perRow} per row · {styleName[form.theme]}. Not saved yet.</p></div>
         <button type="button" className="tr-widget-dialog-close" aria-label="Close preview" onClick={onClose}><X size={18} aria-hidden="true" /></button>
       </header>
       <div>
@@ -65,9 +69,9 @@ function PreviewDialog({ html, form, onClose }: { html: string; form: { minStars
 }
 
 function ReviewWidget({ businessId, data, reload }: { businessId: string; data: WidgetSnapshot; reload: () => Promise<void> }) {
-  const [form, setForm] = useState({ enabled: data.enabled, minStars: data.minStars, count: data.count, theme: data.theme, layout: data.layout });
+  const [form, setForm] = useState<WidgetForm>({ enabled: data.enabled, minStars: data.minStars, count: data.count, theme: data.theme, layout: data.layout, display: data.display, perRow: data.perRow });
   const [busy, setBusy] = useState(false), [notice, setNotice] = useState(""), [error, setError] = useState("");
-  const dirty = form.enabled !== data.enabled || form.minStars !== data.minStars || form.count !== data.count || form.theme !== data.theme || form.layout !== data.layout;
+  const dirty = form.enabled !== data.enabled || form.minStars !== data.minStars || form.count !== data.count || form.theme !== data.theme || form.layout !== data.layout || form.display !== data.display || form.perRow !== data.perRow;
   async function save() {
     setBusy(true); setError(""); setNotice("");
     try { await post({ businessId, ...form }); await reload(); setNotice(form.enabled ? "Saved. Your website shows the new settings within 10 minutes." : "Saved. The widget is off and shows nothing on your website."); }
@@ -77,7 +81,7 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
   async function showPreview() {
     setBusy(true); setError(""); setNotice("");
     try {
-      const query = new URLSearchParams({ businessId, preview: "1", minStars: String(form.minStars), count: String(form.count), theme: form.theme, layout: form.layout });
+      const query = new URLSearchParams({ businessId, preview: "1", minStars: String(form.minStars), count: String(form.count), theme: form.theme, layout: form.layout, display: form.display, perRow: String(form.perRow) });
       const r = await fetch(`${endpoint}?${query}`, { cache: "no-store" });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "The preview is unavailable.");
@@ -90,7 +94,7 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
     <header><h2 id="review-widget-title"><Code2 size={16} aria-hidden="true" />Reviews on your website</h2>
       <span>{data.enabled ? "Showing on your website" : "Off"}</span></header>
     <div className="tr-grow-body">
-      <p className="tr-grow-intro">Show your latest Google reviews on your own website, either on their own or with your overall rating and a &ldquo;Write a review&rdquo; button. &ldquo;Match my website&rdquo; has no background and uses your site&apos;s colours and font. It updates by itself as new reviews come in.</p>
+      <p className="tr-grow-intro">Show your latest Google reviews on your own website, either on their own or with your overall rating and a &ldquo;Write a review&rdquo; button. &ldquo;Match my website&rdquo; has no background and uses your site&apos;s colours and font. Show them in a grid or a carousel, with up to 4 per row; phones and narrow spaces show fewer. It updates by itself as new reviews come in.</p>
 
       <div className="tr-grow-section">
         <button type="button" role="switch" aria-checked={form.enabled} disabled={busy} onClick={() => setForm({ ...form, enabled: !form.enabled })} className="inline-flex items-center gap-2 text-sm font-medium">
@@ -100,6 +104,10 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
         <div className="tr-grow-fields">
           <label className={field}>Layout<select value={form.layout} disabled={busy} onChange={(e) => setForm({ ...form, layout: e.target.value as "full" | "reviews" })}>
             <option value="full">Reviews + Write a review button</option><option value="reviews">Reviews only</option></select></label>
+          <label className={field}>Display<select value={form.display} disabled={busy} onChange={(e) => setForm({ ...form, display: e.target.value as "grid" | "carousel" })}>
+            <option value="grid">Grid</option><option value="carousel">Carousel</option></select></label>
+          <label className={field}>Per row<select value={form.perRow} disabled={busy} onChange={(e) => setForm({ ...form, perRow: Number(e.target.value) })}>
+            {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n === 1 ? "1 card" : `${n} cards`}</option>)}</select></label>
           <label className={field}>Reviews to show<select value={form.minStars} disabled={busy} onChange={(e) => setForm({ ...form, minStars: Number(e.target.value) })}>
             <option value={1}>All ratings</option><option value={3}>3★ and up</option><option value={4}>4★ and up</option><option value={5}>5★ only</option></select></label>
           <label className={field}>How many<select value={form.count} disabled={busy} onChange={(e) => setForm({ ...form, count: Number(e.target.value) })}>

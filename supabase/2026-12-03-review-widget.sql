@@ -22,3 +22,7 @@ ALTER TABLE review_tools DROP CONSTRAINT IF EXISTS review_tools_widget_theme_che
 ALTER TABLE review_tools ADD CONSTRAINT review_tools_widget_theme_check CHECK (widget_theme IN ('match', 'light', 'dark'));
 ALTER TABLE review_tools ALTER COLUMN widget_theme SET DEFAULT 'match';
 UPDATE review_tools SET widget_theme='match' WHERE NOT widget_enabled AND widget_theme='light';
+
+-- Grid or carousel, and how many cards sit side by side (the most; narrow spaces and phones show fewer).
+ALTER TABLE review_tools ADD COLUMN IF NOT EXISTS widget_display text NOT NULL DEFAULT 'grid' CHECK (widget_display IN ('grid', 'carousel'));
+ALTER TABLE review_tools ADD COLUMN IF NOT EXISTS widget_per_row smallint NOT NULL DEFAULT 3 CHECK (widget_per_row BETWEEN 1 AND 4);

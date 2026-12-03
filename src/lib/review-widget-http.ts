@@ -19,7 +19,8 @@ export async function handleReviewWidget(request: Request, sql = liveDb()) {
     if (!id.success) return NextResponse.json({ error: 'Choose a location.' }, { status: 400, headers: noStore });
     const params = new URL(request.url).searchParams;
     if (params.get('preview') === '1') {
-      const look = widgetLookSchema.safeParse({ minStars: Number(params.get('minStars')), count: Number(params.get('count')), theme: params.get('theme'), layout: params.get('layout') });
+      const look = widgetLookSchema.safeParse({ minStars: Number(params.get('minStars')), count: Number(params.get('count')), theme: params.get('theme'), layout: params.get('layout'),
+        display: params.get('display'), perRow: Number(params.get('perRow')) });
       if (!look.success) return NextResponse.json({ error: 'Check the settings and try again.' }, { status: 400, headers: noStore });
       try { return NextResponse.json(await widgetPreview(actor, id.data, look.data, sql), { headers: noStore }); }
       catch (error) { return fail(error, 'The preview is unavailable. Please try again.'); }
