@@ -113,7 +113,7 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
       <p className="tr-grow-intro">Show your latest Google reviews on your own website, either on their own or with your overall rating and a &ldquo;Write a review&rdquo; button. &ldquo;Match my website&rdquo; has no background and uses your site&apos;s colours and font, or pick your own with &ldquo;Custom colours&rdquo;. Show them in a grid or a carousel, with up to 4 per row; phones and narrow spaces show fewer. It updates by itself as new reviews come in.</p>
 
       <div className="tr-grow-section">
-        <button type="button" role="switch" aria-checked={form.enabled} disabled={busy} onClick={() => setForm({ ...form, enabled: !form.enabled })} className="inline-flex items-center gap-2 text-sm font-medium">
+        <button type="button" role="switch" aria-checked={form.enabled} disabled={busy} onClick={() => setForm({ ...form, enabled: !form.enabled })} className="tr-field-label inline-flex items-center gap-2">
           <span className={"relative inline-block h-5 w-9 rounded-full transition-colors " + (form.enabled ? "bg-teal-600" : "bg-slate-300")}><span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all " + (form.enabled ? "left-[18px]" : "left-0.5")} /></span>
           Show on my website<span className="text-xs font-normal text-muted">{form.enabled ? "On" : "Off"}</span>
         </button>

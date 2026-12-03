@@ -549,7 +549,10 @@ div.tr-prismatic-account .tr-grow-section:last-child{border-bottom:0}
 div.tr-prismatic-account .tr-grow-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,240px));gap:12px}
 div.tr-prismatic-account .tr-grow-section .tr-field-label{margin:0;font-weight:600}
 div.tr-prismatic-account .tr-grow-fields .tr-field-label{font-weight:500}
-div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-grow-section textarea{font-size:12px!important;line-height:1.6;resize:vertical}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-grow-section textarea{line-height:1.6;resize:vertical}
+/* Fields in these cards use the account's body size, not bigger or bolder than their labels. Phones keep 16px so iOS does not zoom. */
+@media(min-width:601px){div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-grow-section:not(#tr-grow) :is(select,input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file])){font-size:13px!important;font-weight:400!important}
+div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-grow-section:not(#tr-grow) textarea{font-size:12px!important;font-weight:400!important}}
 div.tr-prismatic-account .tr-grow-section :is(.tr-button-primary,.tr-button-ghost){display:inline-flex;align-items:center;gap:6px}
 div.tr-prismatic-account .tr-grow-preview{border:1px dashed #e6e7f0;border-radius:12px;padding:14px;background:#fafbff}
 div.tr-prismatic-account dialog.tr-modal-overlay>div.tr-widget-dialog:not(#tr-popup){width:min(1040px,calc(100vw - 32px))!important}
