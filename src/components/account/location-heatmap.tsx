@@ -9,6 +9,7 @@ import {HeatmapResultsView} from './heatmap-results-view';
 import {HeatmapScanToolbar} from './heatmap-scan-toolbar';
 import {HeatmapSetupHeader} from './heatmap-setup-header';
 const HeatmapReviewGap=dynamic(()=>import('./heatmap-review-gap').then(module=>module.HeatmapReviewGap),{loading:()=>null});
+const HeatmapCompetitorAlerts=dynamic(()=>import('./heatmap-competitor-alerts').then(module=>module.HeatmapCompetitorAlerts),{loading:()=>null});
 const HeatmapAiVisibility=dynamic(()=>import('./heatmap-ai-visibility').then(module=>module.HeatmapAiVisibility),{loading:()=> <p role="status">Loading AI visibility…</p>});
 const HeatmapCompetitors=dynamic(()=>import('./heatmap-competitors').then(module=>module.HeatmapCompetitors),{loading:()=> <p role="status">Loading competitor comparison…</p>});
 export type {HeatmapSnapshot} from './location-heatmap-types';
@@ -28,6 +29,7 @@ function LocationHeatmapWorkspace(props:{businessId:string;admin?:boolean}){
    {view==='ai'&&<HeatmapAiVisibility businessId={businessId}/>}
    {view==='keywords'&&<HeatmapKeywordOverview data={data} busy={busy} dirty={dirty} distance={distance} distanceUnit={distanceUnit} choose={choose} setView={setView} onAdd={()=>{setView('heatmap');setQuote(null);setScanId('');setSelected('');setForm(initial);setEditing(true);setPoint(null);}}/>}
 
+   {view==='competitors'&&!editing&&<HeatmapCompetitorAlerts businessId={businessId}/>}
    {view==='competitors'&&!editing&&<HeatmapReviewGap businessId={businessId}/>}
    {view==='competitors'&&!editing&&<HeatmapCompetitors keyword={settings.keyword} scanDate={scan?formatHeatmapScanDate(scan):undefined} key={`${selected}:${scan?.id||'none'}`} points={measurements} trackId={selected} target={anchor||data.anchor} size={settings.size} busy={busy} hasScan={Boolean(scan)} onRecover={async()=>{if(!scan)return;setBusy(true);setError('');setNotice('');try{const result=await request({action:'competitors',businessId,runId:scan.id,trackId:selected});setData(await request());setNotice(`Loaded competitors for ${result.recovered} points at no additional cost.${result.unavailable?' Some points could not be retrieved; you can retry.':''}`);}catch(e){setError(e instanceof Error?e.message:'Unable to load competitors.');}finally{setBusy(false);}}}/>}
   </>}
