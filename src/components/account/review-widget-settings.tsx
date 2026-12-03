@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Copy, Code2 } from "lucide-react";
+import { Copy, Code2, Eye, X } from "lucide-react";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import type { WidgetSnapshot } from "@/lib/review-widget";
 
 const endpoint = "/api/account/reviews/widget";
@@ -27,7 +28,7 @@ export function ReviewWidgetSettings({ businessId }: { businessId: string }) {
   return <ReviewWidget businessId={businessId} data={data} reload={load} />;
 }
 
-function WidgetPreview({ html }: { html: string }) {
+function WidgetPreview({ html, className = "tr-grow-preview" }: { html: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -35,7 +36,32 @@ function WidgetPreview({ html }: { html: string }) {
     const root = el.shadowRoot || el.attachShadow({ mode: "open" });
     root.innerHTML = html;
   }, [html]);
-  return <div ref={ref} className="tr-grow-preview" />;
+  return <div ref={ref} className={className} />;
+}
+
+const layoutName = { full: "Reviews + Write a review button", reviews: "Reviews only" } as const;
+const styleName = { match: "Match my website", light: "White cards", dark: "Dark" } as const;
+
+/** How the widget will look with the settings on screen, before they are saved. */
+function PreviewDialog({ html, form, onClose }: { html: string; form: { minStars: number; count: number; theme: keyof typeof styleName; layout: keyof typeof layoutName }; onClose: () => void }) {
+  const [page, setPage] = useState<"light" | "dark">("light");
+  return <ModalDialog labelledBy="widget-preview-title" onClose={onClose}>
+    <div className="tr-card tr-widget-dialog">
+      <header>
+        <div><h2 id="widget-preview-title" data-dialog-heading tabIndex={-1}>Preview</h2>
+          <p>{layoutName[form.layout]} · {form.minStars === 1 ? "All ratings" : form.minStars === 5 ? "5★ only" : `${form.minStars}★ and up`} · {form.count} reviews · {styleName[form.theme]}. Not saved yet.</p></div>
+        <button type="button" className="tr-widget-dialog-close" aria-label="Close preview" onClick={onClose}><X size={18} aria-hidden="true" /></button>
+      </header>
+      <div>
+      {form.theme === "match" && <div className="tr-widget-dialog-pages" role="group" aria-label="Website background">
+        <span>On a</span>
+        <button type="button" aria-pressed={page === "light"} onClick={() => setPage("light")}>light website</button>
+        <button type="button" aria-pressed={page === "dark"} onClick={() => setPage("dark")}>dark website</button>
+      </div>}
+      <div className={"tr-widget-dialog-page" + (form.theme === "match" && page === "dark" ? " is-dark" : "")}><WidgetPreview html={html} className="" /></div>
+      </div>
+    </div>
+  </ModalDialog>;
 }
 
 function ReviewWidget({ businessId, data, reload }: { businessId: string; data: WidgetSnapshot; reload: () => Promise<void> }) {
@@ -46,6 +72,18 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
     setBusy(true); setError(""); setNotice("");
     try { await post({ businessId, ...form }); await reload(); setNotice(form.enabled ? "Saved. Your website shows the new settings within 10 minutes." : "Saved. The widget is off and shows nothing on your website."); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not save."); } finally { setBusy(false); }
+  }
+  const [preview, setPreview] = useState<string | null>(null);
+  async function showPreview() {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const query = new URLSearchParams({ businessId, preview: "1", minStars: String(form.minStars), count: String(form.count), theme: form.theme, layout: form.layout });
+      const r = await fetch(`${endpoint}?${query}`, { cache: "no-store" });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "The preview is unavailable.");
+      if (!d.shown) throw new Error("No reviews with written text match these settings yet.");
+      setPreview(d.html);
+    } catch (e) { setError(e instanceof Error ? e.message : "The preview is unavailable."); } finally { setBusy(false); }
   }
   const field = "tr-field-label grid min-w-0 gap-1";
   return <section className="tr-grow-card" aria-labelledby="review-widget-title">
@@ -72,6 +110,7 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
         <div className="flex flex-wrap items-center justify-end gap-3">
           {notice && <p role="status" className="mr-auto text-xs text-emerald-800">{notice}</p>}
           {error && <p role="alert" className="mr-auto text-xs text-red-700">{error}</p>}
+          <button type="button" className="tr-button-ghost" disabled={busy} onClick={showPreview}><Eye size={14} aria-hidden="true" />Preview</button>
           <button type="button" className="tr-button-primary" disabled={busy || !dirty} onClick={save}>Save</button>
         </div>
       </div>
@@ -91,5 +130,6 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
           : <p className="text-xs text-muted">No reviews with written text match these settings yet{data.connected ? "" : ". Connect this location to Google first"}.</p>}
       </div>
     </div>
+  {preview !== null && <PreviewDialog html={preview} form={form} onClose={() => setPreview(null)} />}
   </section>;
 }

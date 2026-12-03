@@ -551,3 +551,13 @@ div.tr-prismatic-account .tr-grow-fields .tr-field-label{font-weight:500}
 div.tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-grow-section textarea{font-size:12px!important;line-height:1.6;resize:vertical}
 div.tr-prismatic-account .tr-grow-section :is(.tr-button-primary,.tr-button-ghost){display:inline-flex;align-items:center;gap:6px}
 div.tr-prismatic-account .tr-grow-preview{border:1px dashed #e6e7f0;border-radius:12px;padding:14px;background:#fafbff}
+div.tr-prismatic-account dialog.tr-modal-overlay>div.tr-widget-dialog:not(#tr-popup){width:min(1040px,calc(100vw - 32px))!important}
+div.tr-prismatic-account .tr-widget-dialog>header h2{margin:0;font-size:16px;font-weight:600;color:#090e36;outline:0}
+div.tr-prismatic-account .tr-widget-dialog>header p{margin:4px 0 0;font-size:12px;color:#4b536f}
+div.tr-prismatic-account .tr-widget-dialog-close{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:#4b536f;flex:none}
+div.tr-prismatic-account .tr-widget-dialog-close:hover{background:#f3f4f9}
+div.tr-prismatic-account .tr-widget-dialog-pages{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:12px;color:#4b536f}
+div.tr-prismatic-account .tr-widget-dialog-pages button{border:1px solid #e6e7f0;border-radius:999px;padding:4px 10px;font-size:12px;color:#4b536f;background:#fff}
+div.tr-prismatic-account .tr-widget-dialog-pages button[aria-pressed=true]{border-color:#6035ff;color:#6035ff;background:#f4f1ff}
+div.tr-prismatic-account .tr-widget-dialog-page{padding:24px;border:1px solid #eef0f6;border-radius:12px;background:#fff;color:#1f2933}
+div.tr-prismatic-account .tr-widget-dialog-page.is-dark{background:#14221c;color:#f3efe6;border-color:#14221c}

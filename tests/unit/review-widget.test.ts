@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cleanReviewText, embedCode, pickWidgetReviews, publicWidgetHtml, renderReviewWidget, widgetLoaderScript } from "@/lib/review-widget";
+import { cleanReviewText, embedCode, pickWidgetReviews, publicWidgetHtml, renderReviewWidget, widgetLoaderScript, widgetPreview } from "@/lib/review-widget";
 
 const review = (stars: string, comment: string, createTime: string, name = "Jane Smith") => ({ reviewer: { displayName: name }, starRating: stars, comment, createTime });
 
@@ -69,5 +69,18 @@ describe("website reviews widget", () => {
     expect(html).toContain("Lovely staff");
     expect(html).not.toContain("Write a review");
     expect(html).toContain("Reviews from Google");
+  });
+
+  it("previews unsaved settings for the owner's own location without saving anything", async () => {
+    const sql = vi.fn()
+      .mockResolvedValueOnce([{ id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null, owner: "o1", parent: "accounts/1/locations/2" }])
+      .mockResolvedValueOnce([{ data: review("FIVE", "Lovely staff", "2026-11-20T00:00:00Z") }])
+      .mockResolvedValueOnce([{ average: "4.8", saved: 10, total: 12 }]);
+    const result = await widgetPreview({ kind: "customer", email: "Owner@Example.com" }, "b1", { minStars: 5, count: 3, theme: "dark", layout: "reviews" }, sql as never);
+    expect(result.shown).toBe(1);
+    expect(result.html).toContain("Lovely staff");
+    expect(result.html).not.toContain("Write a review");
+    expect(sql.mock.calls[0]).toContain("owner@example.com");
+    expect(sql.mock.calls.map((c) => (c[0] as string[]).join("?")).some((q) => /INSERT|UPDATE/.test(q))).toBe(false);
   });
 });

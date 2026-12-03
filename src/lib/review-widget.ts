@@ -133,6 +133,14 @@ export async function widgetSnapshot(actor: ReviewActor, businessId: string, sql
 }
 
 export const widgetSettingsSchema = z.object({ enabled: z.boolean(), minStars: z.number().int().min(1).max(5), count: z.number().int().min(3).max(12), theme: z.enum(['match', 'light', 'dark']), layout: z.enum(['full', 'reviews']) });
+export const widgetLookSchema = widgetSettingsSchema.omit({ enabled: true });
+
+/** The widget with settings the owner is trying out, before saving. Nothing is stored. */
+export async function widgetPreview(actor: ReviewActor, businessId: string, look: z.infer<typeof widgetLookSchema>, sql: Sql = liveDb()) {
+  const location = await toolLocation(actor, businessId, sql);
+  const data = await widgetData(location, look, sql);
+  return { html: renderReviewWidget(data, look), shown: data.reviews.length };
+}
 
 export async function saveWidgetSettings(actor: ReviewActor, businessId: string, input: z.infer<typeof widgetSettingsSchema>, sql: Sql = liveDb()) {
   await toolLocation(actor, businessId, sql);
