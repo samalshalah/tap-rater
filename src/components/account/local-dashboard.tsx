@@ -3,7 +3,7 @@ import {WorkspacePageHeader,WorkspaceLoading} from './workspace-ui';
 
 
 import {restoreCustomerLocation} from '@/lib/customer-location-selection';
-import {getMoreReviewsPath,reviewPerformancePath} from '@/lib/customer-navigation';
+import {reviewWidgetPath,reviewPerformancePath} from '@/lib/customer-navigation';
 import {useRouter,useSearchParams} from 'next/navigation';
 import {useEffect,useState,type FormEvent} from 'react';
 import {Plus} from 'lucide-react';
@@ -17,17 +17,17 @@ import {LocalLocationControls,LocalLocationForm} from './local-location-controls
 
 
 
-export function LocalDashboard({admin=false,preview=false,reviewInsights=false,initialTab='overview',preferenceKey,initialSnapshot=null}:{admin?:boolean;preview?:boolean;reviewInsights?:boolean;initialTab?:'overview'|'heatmap'|'performance'|'reviews'|'grow'|'profile'|'listings'|'notifications'|'business';preferenceKey?:string;initialSnapshot?:Snapshot|null}) {
+export function LocalDashboard({admin=false,preview=false,reviewInsights=false,initialTab='overview',preferenceKey,initialSnapshot=null}:{admin?:boolean;preview?:boolean;reviewInsights?:boolean;initialTab?:'overview'|'heatmap'|'performance'|'reviews'|'widget'|'profile'|'listings'|'notifications'|'business';preferenceKey?:string;initialSnapshot?:Snapshot|null}) {
  const router=useRouter();
  const requestedLocation=useSearchParams().get('location');
  const [data,setData]=useState<Snapshot|null>(admin?null:initialSnapshot),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  // Paused tools open only for admins and preview accounts; everyone else stays on Reviews.
- const clientTab=admin||preview||['overview','reviews','grow'].includes(initialTab)?initialTab:'reviews';
- const [tab,setTab]=useState<'overview'|'listings'|'reviews'|'grow'|'profile'|'performance'|'heatmap'|'notifications'|'business'>(clientTab),[storedLocation,setLocation]=useState(''),[customer,setCustomer]=useState(''),[query,setQuery]=useState('');
+ const clientTab=admin||preview||['overview','reviews','widget'].includes(initialTab)?initialTab:'reviews';
+ const [tab,setTab]=useState<'overview'|'listings'|'reviews'|'widget'|'profile'|'performance'|'heatmap'|'notifications'|'business'>(clientTab),[storedLocation,setLocation]=useState(''),[customer,setCustomer]=useState(''),[query,setQuery]=useState('');
  // Start the selected view's code download alongside its data request.
  useEffect(()=>{
   const pending=tab==='reviews'?import('./google-live-reviews'):
-   tab==='grow'?import('./get-more-reviews'):
+   tab==='widget'?import('./review-widget-settings'):
    tab==='listings'?import('./directory-manager'):
    tab==='notifications'?import('./local-issue-center'):
    tab==='heatmap'?import('./location-heatmap'):
@@ -43,7 +43,7 @@ export function LocalDashboard({admin=false,preview=false,reviewInsights=false,i
  }
  function restorePreference(d:Snapshot){
   if(storageKey){
-   let saved:string|null=null;try{const params=new URLSearchParams(window.location.search);saved=params.get('location')??(initialTab==='overview'?'':window.localStorage.getItem(storageKey));const view=params.get('view');if((preview?['overview','profile','performance','heatmap','listings','reviews','grow','notifications','business']:['overview','reviews','grow']).includes(view||''))setTab(view as typeof tab);}catch{/* Storage may be unavailable in private browsing. */}
+   let saved:string|null=null;try{const params=new URLSearchParams(window.location.search);saved=params.get('location')??(initialTab==='overview'?'':window.localStorage.getItem(storageKey));const view=params.get('view');if((preview?['overview','profile','performance','heatmap','listings','reviews','widget','notifications','business']:['overview','reviews','widget']).includes(view||''))setTab(view as typeof tab);}catch{/* Storage may be unavailable in private browsing. */}
    // A saved preference never grants access; accept only locations returned for this account.
    const restored=restoreCustomerLocation(saved,d.locations);setLocation(restored);try{window.localStorage.setItem(storageKey,restored);}catch{}
   }
@@ -56,12 +56,12 @@ export function LocalDashboard({admin=false,preview=false,reviewInsights=false,i
  const {accountLocations,visible,selected,listingStatus,businessIds}=useLocalDashboardData(data,customer,location,query);
  const canAdd=admin||Boolean(data?.licenses&&(data.licenses.unlimited_locations||data.licenses.used<data.licenses.location_limit));
  async function addLocation(e:FormEvent<HTMLFormElement>){e.preventDefault();const f=new FormData(e.currentTarget);const d=await save({action:'createLocation',...(admin?{customerId:f.get('customerId')}:{}),name:f.get('name'),address:f.get('address'),phone:f.get('phone'),website:f.get('website')});if(d){setAdding(false);choose(d.id);}}
- function openTab(next:typeof tab,id=location){if(admin){setTab(next);return;}const routes={overview:reviewPerformancePath,reviews:'/account/reviews',grow:getMoreReviewsPath,profile:'/account/profile',heatmap:'/account/heatmap',listings:'/account/local',performance:'/account/reports',notifications:'/account/notifications',business:'/account/business'};router.push(routes[next]+'?location='+encodeURIComponent(id));}
+ function openTab(next:typeof tab,id=location){if(admin){setTab(next);return;}const routes={overview:reviewPerformancePath,reviews:'/account/reviews',widget:reviewWidgetPath,profile:'/account/profile',heatmap:'/account/heatmap',listings:'/account/local',performance:'/account/reports',notifications:'/account/notifications',business:'/account/business'};router.push(routes[next]+'?location='+encodeURIComponent(id));}
  function choose(id:string){setLocation(id);setQuery('');if(!admin){const url=new URL(window.location.href);url.searchParams.set('location',id);window.history.replaceState(null,'',url);}if(storageKey)try{window.localStorage.setItem(storageKey,id);}catch{/* Selection still works without storage. */}}
 
  if(!admin&&data&&location&&!data.locations.some(l=>l.id===location))return <section className="tr-card p-5"><p>This location is unavailable.</p><a className="tr-button-ghost mt-3" href="/account/locations">View locations</a></section>;
  return <section className="tr-local-workspace">
-  <WorkspacePageHeader title={admin?'Locations & client work':({overview:'Google Reviews Performance',reviews:'Reviews',grow:'Get More Reviews',profile:'Google Profile',performance:'Reports',heatmap:'Heat Map',listings:'Directory Listings',notifications:'Issues & Approvals',business:'Business Information'}[tab])} description={({overview:'Your review activity and next actions.',reviews:'Read reviews, prepare replies, and manage approvals.',grow:'Email customers a review link and show your best Google reviews on your website.',profile:'Improve your Google presence and review suggested changes.',performance:'Understand how customers find and engage with your business.',heatmap:'Track your visibility across local search results.',listings:'Monitor directory accuracy and resolve listing issues.',notifications:'Review the items that need your attention.',business:'Keep your business details accurate and up to date.'}[tab])} actions={admin?<button className="tr-button-primary" onClick={()=>setAdding(!adding)}><Plus size={16}/>Add location</button>:tab==='reviews'?<div id="tr-review-page-actions" className="tr-review-page-actions" aria-label="Review actions"/>:undefined}/>
+  <WorkspacePageHeader title={admin?'Locations & client work':({overview:'Google Reviews Performance',reviews:'Reviews',widget:'Website Widget',profile:'Google Profile',performance:'Reports',heatmap:'Heat Map',listings:'Directory Listings',notifications:'Issues & Approvals',business:'Business Information'}[tab])} description={({overview:'Your review activity and next actions.',reviews:'Read reviews, prepare replies, and manage approvals.',widget:'Show your Google reviews on your own website.',profile:'Improve your Google presence and review suggested changes.',performance:'Understand how customers find and engage with your business.',heatmap:'Track your visibility across local search results.',listings:'Monitor directory accuracy and resolve listing issues.',notifications:'Review the items that need your attention.',business:'Keep your business details accurate and up to date.'}[tab])} actions={admin?<button className="tr-button-primary" onClick={()=>setAdding(!adding)}><Plus size={16}/>Add location</button>:tab==='reviews'?<div id="tr-review-page-actions" className="tr-review-page-actions" aria-label="Review actions"/>:undefined}/>
   <LocalLocationControls admin={admin} data={data} customer={customer} setCustomer={setCustomer} choose={choose} location={location} accountLocations={accountLocations}/>
   {error&&<div role="alert" className="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-800">{error} <button className="underline" onClick={()=>{setError('');refresh().catch(e=>setError(e.message));}}>Try again</button></div>}
   {preview&&['heatmap','listings'].includes(tab)&&<p role="note" className="mb-4 rounded-lg border border-line bg-[#f6f8ff] px-3 py-2 text-xs text-muted">{previewNotice}</p>}

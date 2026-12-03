@@ -1,13 +1,13 @@
 import {googleProfileEnabled} from './business-optimization-feature';
 
 export const reviewPerformancePath = '/account/reviews/overview';
-export const getMoreReviewsPath = '/account/reviews/get-more';
+export const reviewWidgetPath = '/account/reviews/widget';
 
 export const customerNavigation = [
   {href:'/account',label:'Overview'},
   {href:reviewPerformancePath,label:'Performance'},
   {href:'/account/reviews',label:'Reviews'},
-  {href:getMoreReviewsPath,label:'Get More Reviews'},
+  {href:reviewWidgetPath,label:'Website Widget'},
   {href:'/account/locations',label:'Locations'},
   {href:'/account/stands',label:'My Stands'},
   {href:'/account/multilink',label:'Multi-Link'},
@@ -16,7 +16,7 @@ export const customerNavigation = [
 ];
 
 export function isNavigationActive(pathname: string, href: string) {
-  if(href==='/account/reviews'&&(pathname===reviewPerformancePath||pathname===getMoreReviewsPath))return false;
+  if(href==='/account/reviews'&&(pathname===reviewPerformancePath||pathname===reviewWidgetPath))return false;
   if(href==='/account/stands'&&pathname==='/account/stands/overview')return false;
   return pathname === href || (href.startsWith("/account/") && pathname.startsWith(`${href}/`));
 }
@@ -46,7 +46,7 @@ export function groupCustomerNavigation(links:typeof customerNavigation){
  return ([['overview','Overview'],['reviews','Google Reviews'],['local','Google Profile'],['stands','Stands'],['multilink','Multi-Link'],['account','Account']] as const).map(([id,label])=>({id,label,links:links.filter(link=>group(link.href)===id)})).filter(section=>section.links.length);
 }
 
-export const locationTools=customerNavigation.filter(link=>[reviewPerformancePath,'/account/reviews',getMoreReviewsPath,'/account/locations'].includes(link.href));
+export const locationTools=customerNavigation.filter(link=>[reviewPerformancePath,'/account/reviews',reviewWidgetPath,'/account/locations'].includes(link.href));
 /** Location-scoped links: the Google Reviews tools, plus preview tools for feature_preview accounts. */
 export function isLocationTool(href:string){return locationTools.some(tool=>tool.href===href)||previewNavigation.some(tool=>tool.href===href);}
 export function locationToolHref(href:string,id:string){return `${href}?location=${encodeURIComponent(id)}`;}
