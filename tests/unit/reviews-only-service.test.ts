@@ -15,7 +15,7 @@ import {accountBusinesses} from '@/lib/account-business-drafts';
 describe('Google Reviews only service (Google Profile switched off)',()=>{
  it('keeps reviews navigation without optimization destinations',()=>{
   expect(businessOptimizationEnabled).toBe(false);
-  expect(locationTools.map(x=>x.href)).toEqual(['/account/reviews/overview','/account/reviews','/account/locations']);
+  expect(locationTools.map(x=>x.href)).toEqual(['/account/reviews/overview','/account/reviews','/account/reviews/get-more','/account/locations']);
  });
  it('blocks profile and issue endpoints before any work or mutation',async()=>{
   gate.preview=false;

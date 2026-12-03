@@ -9,7 +9,7 @@ import {
 type EmailClient = {
   emails: {
     send: (
-      input: { from: string; to: string | string[]; subject: string; html: string; replyTo?: string | string[]; attachments?: EmailAttachment[] },
+      input: { from: string; to: string | string[]; subject: string; html: string; replyTo?: string | string[]; attachments?: EmailAttachment[]; headers?: Record<string, string> },
       options?: { idempotencyKey?: string }
     ) => Promise<unknown>;
   };
@@ -33,6 +33,7 @@ export type SendEmailInput = {
   attachments?: EmailAttachment[];
   from?: string;
   replyTo?: string | string[];
+  headers?: Record<string, string>;
   resendClient?: EmailClient;
   delivery?: EmailDeliveryTracking;
 };
@@ -139,7 +140,8 @@ export async function sendEmail(input: SendEmailInput): Promise<EmailResult> {
         subject: input.subject,
         html: input.html,
         ...(input.attachments?.length ? { attachments: input.attachments } : {}),
-        ...(input.replyTo ? { replyTo: input.replyTo } : {})
+        ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+        ...(input.headers ? { headers: input.headers } : {})
       },
       { idempotencyKey: identity.idempotencyKey }
     );

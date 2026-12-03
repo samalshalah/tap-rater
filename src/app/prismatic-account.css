@@ -536,3 +536,11 @@ div.tr-prismatic-account .tr-competitor-alerts li:last-child{border-bottom:0}
 div.tr-prismatic-account .tr-competitor-alerts li::before{content:"";position:absolute;left:14px;top:17px;width:7px;height:7px;border-radius:50%;background:#6035ff}
 div.tr-prismatic-account .tr-competitor-alerts li.is-overtook::before,div.tr-prismatic-account .tr-competitor-alerts li.is-rating::before{background:#d92d20}
 div.tr-prismatic-account .tr-competitor-alerts li.is-reviews::before{background:#f79009}
+div.tr-prismatic-account .tr-grow-card{border:1px solid #e6e7f0;border-radius:14px;background:#fff;overflow:hidden;color:#090e36;font-size:14px;margin-bottom:12px}
+div.tr-prismatic-account .tr-grow-card>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 16px;border-bottom:1px solid #eef0f6}
+div.tr-prismatic-account .tr-grow-card>header h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;margin:0;color:#090e36}
+div.tr-prismatic-account .tr-grow-card>header h2 svg{color:#6035ff}
+div.tr-prismatic-account .tr-grow-card>header span{font-size:12px;color:#4b536f}
+div.tr-prismatic-account .tr-grow-body{padding:14px 16px 16px}
+div.tr-prismatic-account .tr-grow-body .tr-button-primary,div.tr-prismatic-account .tr-grow-body .tr-button-ghost{display:inline-flex;align-items:center;gap:6px}
+div.tr-prismatic-account .tr-grow-body .tr-gap-note{padding:0}

@@ -1,0 +1,60 @@
+import { describe, expect, it, vi } from "vitest";
+import { cleanReviewText, embedCode, pickWidgetReviews, publicWidgetHtml, renderReviewWidget, widgetLoaderScript } from "@/lib/review-widget";
+
+const review = (stars: string, comment: string, createTime: string, name = "Jane Smith") => ({ reviewer: { displayName: name }, starRating: stars, comment, createTime });
+
+describe("website reviews widget", () => {
+  it("keeps the reviewer's own words from Google-translated reviews", () => {
+    expect(cleanReviewText("(Translated by Google) Great dogs\n\n(Original)\nPerros geniales")).toBe("Perros geniales");
+    expect(cleanReviewText("Great place!\n\n(Translated by Google)\nGran lugar")).toBe("Great place!");
+    expect(cleanReviewText("(Translated by Google) Only translation")).toBe("Only translation");
+  });
+
+  it("picks the newest written reviews at or above the chosen rating", () => {
+    const rows = [review("FIVE", "Old", "2026-01-01T00:00:00Z"), review("THREE", "Meh", "2026-11-01T00:00:00Z"), review("FOUR", "Good", "2026-10-01T00:00:00Z"),
+      review("FIVE", "", "2026-11-20T00:00:00Z"), { ...review("FIVE", "Anon", "2026-09-01T00:00:00Z"), reviewer: { isAnonymous: true } }];
+    expect(pickWidgetReviews(rows, { minStars: 4, count: 2 }).map((r) => r.text)).toEqual(["Good", "Anon"]);
+    expect(pickWidgetReviews(rows, { minStars: 4, count: 6 }).at(-1)).toMatchObject({ author: "Jane Smith", stars: 5, text: "Old" });
+    expect(pickWidgetReviews(rows, { minStars: 4, count: 3 })[1].author).toBe("A Google user");
+  });
+
+  it("escapes review text and always shows the overall rating and link to every review", () => {
+    const html = renderReviewWidget({ business: "Bark", average: 4.7, total: 135, reviewUrl: "https://search.google.com/local/writereview?placeid=P1", allUrl: "https://search.google.com/local/reviews?placeid=P1",
+      reviews: [{ author: "<img src=x>", stars: 5, text: "<script>alert(1)</script>", date: "2026-11-20T00:00:00Z" }] }, "dark", "https://taprater.com");
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;script&gt;");
+    expect(html).toContain(">4.7<");
+    expect(html).toContain("135 Google reviews");
+    expect(html).toContain('href="https://search.google.com/local/reviews?placeid=P1"');
+    expect(html).toContain("Write a review");
+    expect(html).toContain("Nov 2026");
+  });
+
+  it("gives a paste-once snippet that only loads valid keys", () => {
+    expect(embedCode("a".repeat(32), "https://taprater.com")).toBe(`<div data-taprater-reviews="${"a".repeat(32)}"></div>\n<script src="https://taprater.com/api/widget/embed" async></script>`);
+    const script = widgetLoaderScript("https://taprater.com");
+    expect(script).toContain('"https://taprater.com"');
+    expect(script).toContain("attachShadow");
+    expect(() => new Function(script)).not.toThrow();
+  });
+
+  it("shows nothing for an unknown or switched-off widget", async () => {
+    expect(await publicWidgetHtml("not-a-key", vi.fn() as never)).toBeNull();
+    const sql = vi.fn().mockResolvedValueOnce([]);
+    expect(await publicWidgetHtml("a".repeat(32), sql as never)).toBeNull();
+    const text = (sql.mock.calls[0][0] as string[]).join("?");
+    expect(text).toContain("t.widget_enabled");
+    expect(text).toContain("marketing_location_allowed(b.id)");
+  });
+
+  it("renders a live widget from saved reviews", async () => {
+    const sql = vi.fn()
+      .mockResolvedValueOnce([{ widget_min_stars: 4, widget_count: 3, widget_theme: "light", id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null }])
+      .mockResolvedValueOnce([{ data: review("FIVE", "Lovely staff", "2026-11-20T00:00:00Z") }])
+      .mockResolvedValueOnce([{ average: "4.8", saved: 10, total: 12 }]);
+    const html = await publicWidgetHtml("a".repeat(32), sql as never);
+    expect(html).toContain("Lovely staff");
+    expect(html).toContain("12 Google reviews");
+  });
+});

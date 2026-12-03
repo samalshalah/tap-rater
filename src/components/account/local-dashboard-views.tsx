@@ -15,10 +15,11 @@ const LocalIssueCenter=dynamic(()=>import('./local-issue-center').then(m=>m.Loca
 const LocationHeatmap=dynamic(()=>import('./location-heatmap').then(m=>m.LocationHeatmap),{loading:()=> <WorkspaceLoading label="Loading workspace view"/>});
 const GoogleProfileManager=dynamic(()=>import('./google-profile-manager').then(m=>m.GoogleProfileManager),{loading:()=> <WorkspaceLoading label="Loading workspace view"/>});
 const ReviewGrowthInsights=dynamic(()=>import('./review-growth-insights').then(m=>m.ReviewGrowthInsights),{loading:()=> <WorkspaceLoading label="Loading review growth"/>});
+const GetMoreReviews=dynamic(()=>import('./get-more-reviews').then(m=>m.GetMoreReviews),{loading:()=> <WorkspaceLoading label="Loading Get More Reviews"/>});
 const GoogleLiveReviews=dynamic(()=>import('./google-live-reviews').then(m=>m.GoogleLiveReviews),{loading:()=> <WorkspaceLoading label="Loading workspace view"/>});
 
 
-type Tab='overview'|'heatmap'|'performance'|'reviews'|'profile'|'listings'|'notifications'|'business';
+type Tab='overview'|'heatmap'|'performance'|'reviews'|'grow'|'profile'|'listings'|'notifications'|'business';
 type Props={tab:Tab;data:Snapshot|null;visible:Location[];selected:Location|undefined;location:string;customer:string;accountLocations:Location[];query:string;setQuery:(value:string)=>void;listingStatus:Map<string,ListingStatus>;choose:(id:string)=>void;openTab:(tab:Tab,id?:string)=>void;refresh:()=>Promise<void>;admin:boolean;save:(body:unknown)=>Promise<any>;busy:boolean;businessIds:string[]|undefined;preview?:boolean;reviewInsights?:boolean};
 export function LocalDashboardViews({tab,data,visible,selected,location,customer,accountLocations,query,setQuery,listingStatus,choose,openTab,refresh,admin,save,busy,businessIds,preview=false,reviewInsights=false}:Props){return <>
   {reviewInsights&&tab==='overview'&&selected&&<div className="mt-3"><ReviewGrowthInsights key={selected.id} businessId={selected.id}/></div>}
@@ -30,5 +31,6 @@ export function LocalDashboardViews({tab,data,visible,selected,location,customer
   {tab==='listings'&&data&&<DirectoryManager key={location+customer} locations={visible} records={data?.listings||[]} scans={data?.listingScans||[]} save={save} busy={busy}/>}
   {tab==='notifications'&&data&&<LocalIssueCenter key={location||'all'} businessId={location||undefined}/>}
   {/* Customer review reads enforce ownership themselves and can run alongside the workspace read. */}
+  {data&&tab==='grow'&&(selected?<GetMoreReviews key={selected.id} businessId={selected.id}/>:<LocationPicker locations={visible} choose={choose} title="Choose a location" hint="Review requests and the website widget are set up separately for each location."/>)}
   {tab==='reviews'&&(data||!admin)&&<GoogleLiveReviews key={location+customer} admin={admin} businessId={location||undefined} businessIds={businessIds} promoteActions/>}
 </>;}
