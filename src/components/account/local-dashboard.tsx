@@ -54,7 +54,7 @@ export function LocalDashboard({admin=false,preview=false,reviewInsights=false,i
   if(!admin&&initialSnapshot){setData(initialSnapshot);restorePreference(initialSnapshot);}
   else{
    // The widget only needs its own settings: start them now instead of after the workspace.
-   if(!admin&&tab==='widget'){let id=requestedLocation;try{id??=storageKey?window.localStorage.getItem(storageKey):null;}catch{}if(id)prefetchWidget(id);}
+   if(!admin&&tab==='widget'&&requestedLocation)prefetchWidget(requestedLocation);
    refresh(true).catch(e=>setError(e.message));
   }
  },[endpoint,storageKey,initialSnapshot]);
