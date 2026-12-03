@@ -20,7 +20,8 @@ export async function handleReviewWidget(request: Request, sql = liveDb()) {
     const params = new URL(request.url).searchParams;
     if (params.get('preview') === '1') {
       const look = widgetLookSchema.safeParse({ minStars: Number(params.get('minStars')), count: Number(params.get('count')), theme: params.get('theme'), layout: params.get('layout'),
-        display: params.get('display'), perRow: Number(params.get('perRow')) });
+        display: params.get('display'), perRow: Number(params.get('perRow')),
+        colors: (() => { try { return JSON.parse(params.get('colors') || 'null'); } catch { return null; } })() });
       if (!look.success) return NextResponse.json({ error: 'Check the settings and try again.' }, { status: 400, headers: noStore });
       try { return NextResponse.json(await widgetPreview(actor, id.data, look.data, sql), { headers: noStore }); }
       catch (error) { return fail(error, 'The preview is unavailable. Please try again.'); }

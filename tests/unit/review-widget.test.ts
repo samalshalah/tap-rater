@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { wireReviewCarousel } from "@/lib/review-widget-carousel";
+import { cleanWidgetColors, defaultWidgetColors } from "@/lib/review-widget-colors";
 import { cleanReviewText, embedCode, pickWidgetReviews, publicWidgetHtml, renderReviewWidget, widgetLoaderScript, widgetPreview } from "@/lib/review-widget";
 
 const review = (stars: string, comment: string, createTime: string, name = "Jane Smith") => ({ reviewer: { displayName: name }, starRating: stars, comment, createTime });
@@ -44,6 +45,22 @@ describe("website reviews widget", () => {
     expect(renderReviewWidget(data, { theme: "light", layout: "full" })).toContain(".card{background:#fff");
   });
 
+  it("uses the business's own colours and never lets anything but a colour into the CSS", () => {
+    const data = { business: "Bark", average: 4.7, total: 135, reviewUrl: null, allUrl: null, reviews: [{ author: "Jane", stars: 5, text: "Lovely", date: "2026-11-20T00:00:00Z" }] };
+    const html = renderReviewWidget(data, { theme: "custom", layout: "full", colors: { background: "#102030", card: "#aabbcc", name: "#ff0000", date: "#00ff00", text: "#0000ff" } });
+    expect(html).toContain("background:#102030;padding:20px");
+    expect(html).toContain(".card{background:#aabbcc");
+    expect(html).toContain(".card,.nav>button{color:#0000ff}.nm,.avg{color:#ff0000}.dt{color:#00ff00;opacity:1}.tx{color:#0000ff}");
+    expect(html).toContain("color:#ffffff;background:#102030");
+    expect(renderReviewWidget(data, { theme: "custom", layout: "full", colors: { ...defaultWidgetColors, background: "#fff8e7" } })).toContain("color:#1f2933;background:#fff8e7");
+    expect(renderReviewWidget(data, { theme: "custom", layout: "full", colors: { ...defaultWidgetColors, background: "transparent" } })).toContain("color:inherit;background:transparent");
+    expect(renderReviewWidget(data, { theme: "custom", layout: "full", colors: { ...defaultWidgetColors, background: "transparent" } })).toContain("background:transparent;padding:0");
+    const bad = cleanWidgetColors({ background: "red;}</style><script>", card: "#ABCDEF", name: "url(x)", date: 5, text: "#12345" });
+    expect(bad).toEqual({ ...defaultWidgetColors, card: "#abcdef" });
+    expect(renderReviewWidget(data, { theme: "custom", layout: "full", colors: bad as never })).not.toContain("<script>");
+    expect(renderReviewWidget(data, { theme: "light", layout: "full", colors: { ...defaultWidgetColors, card: "#123456" } })).not.toContain("#123456");
+  });
+
   it("gives a paste-once snippet that only loads valid keys", () => {
     expect(embedCode("a".repeat(32), "https://taprater.com")).toBe(`<div data-taprater-reviews="${"a".repeat(32)}"></div>\n<script src="https://taprater.com/api/widget/embed" async></script>`);
     const script = widgetLoaderScript("https://taprater.com");
@@ -85,7 +102,7 @@ describe("website reviews widget", () => {
 
   it("renders a live widget from saved reviews", async () => {
     const sql = vi.fn()
-      .mockResolvedValueOnce([{ widget_min_stars: 4, widget_count: 3, widget_theme: "match", widget_layout: "reviews", widget_display: "carousel", widget_per_row: 4, id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null }])
+      .mockResolvedValueOnce([{ widget_min_stars: 4, widget_count: 3, widget_theme: "match", widget_layout: "reviews", widget_display: "carousel", widget_per_row: 4, widget_colors: null, id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null }])
       .mockResolvedValueOnce([{ data: review("FIVE", "Lovely staff", "2026-11-20T00:00:00Z") }])
       .mockResolvedValueOnce([{ average: "4.8", saved: 10, total: 12 }]);
     const html = await publicWidgetHtml("a".repeat(32), sql as never);
@@ -101,7 +118,7 @@ describe("website reviews widget", () => {
       .mockResolvedValueOnce([{ id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null, owner: "o1", parent: "accounts/1/locations/2" }])
       .mockResolvedValueOnce([{ data: review("FIVE", "Lovely staff", "2026-11-20T00:00:00Z") }])
       .mockResolvedValueOnce([{ average: "4.8", saved: 10, total: 12 }]);
-    const result = await widgetPreview({ kind: "customer", email: "Owner@Example.com" }, "b1", { minStars: 5, count: 3, theme: "dark", layout: "reviews", display: "carousel", perRow: 2 }, sql as never);
+    const result = await widgetPreview({ kind: "customer", email: "Owner@Example.com" }, "b1", { minStars: 5, count: 3, theme: "dark", layout: "reviews", display: "carousel", perRow: 2, colors: defaultWidgetColors }, sql as never);
     expect(result.shown).toBe(1);
     expect(result.html).toContain("Lovely staff");
     expect(result.html).not.toContain("Write a review");
