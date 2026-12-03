@@ -5,6 +5,7 @@ import { ModalDialog } from "@/components/ui/modal-dialog";
 import type { WidgetSnapshot } from "@/lib/review-widget";
 import { wireReviewCarousel } from "@/lib/review-widget-carousel";
 import type { WidgetColors } from "@/lib/review-widget-colors";
+import { loadWidget } from "./review-widget-load";
 
 const endpoint = "/api/account/reviews/widget";
 
@@ -18,13 +19,8 @@ async function post(body: Record<string, unknown>) {
 /** Website Widget: show the business's Google reviews on its own website. */
 export function ReviewWidgetSettings({ businessId }: { businessId: string }) {
   const [data, setData] = useState<WidgetSnapshot | null>(null), [error, setError] = useState("");
-  const load = useCallback(async () => {
-    const r = await fetch(`${endpoint}?businessId=${businessId}`, { cache: "no-store" });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    setData(d);
-  }, [businessId]);
-  useEffect(() => { load().catch((e) => setError(e instanceof Error ? e.message : "The website widget is unavailable.")); }, [load]);
+  const load = useCallback(async (fresh = true) => { setData(await loadWidget(businessId, fresh)); }, [businessId]);
+  useEffect(() => { load(false).catch((e) => setError(e instanceof Error ? e.message : "The website widget is unavailable.")); }, [load]);
   if (error && !data) return <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800">{error}</p>;
   if (!data) return <p role="status" className="text-sm text-muted">Loading…</p>;
   return <ReviewWidget businessId={businessId} data={data} reload={load} />;

@@ -11,6 +11,7 @@ import {previewNotice} from '@/lib/feature-preview-copy';
 import type {Snapshot} from './local-dashboard-types';
 import {useLocalDashboardData} from './local-dashboard-data';
 import {LocalDashboardViews} from './local-dashboard-views';
+import {fetchJson,prefetchWidget} from './review-widget-load';
 import {LocalLocationControls,LocalLocationForm} from './local-location-controls';
 
 
@@ -39,7 +40,8 @@ export function LocalDashboard({admin=false,preview=false,reviewInsights=false,i
  const [adding,setAdding]=useState(false);
  const endpoint=admin?'/api/admin/local':'/api/account/local';
  const storageKey=!admin&&preferenceKey?`taprater:local-location:${preferenceKey}`:null;
- async function refresh(restore=false){const r=await fetch(endpoint,{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error);setData(d);if(restore)restorePreference(d);
+ // A stalled request is retried once, then shows Try again, so the page never sits on loading for good.
+ async function refresh(restore=false){let res;try{res=await fetchJson(endpoint,admin?60000:10000);}catch{res=await fetchJson(endpoint,admin?60000:20000).catch(()=>{throw new Error('Your workspace is taking too long to load.');});}const r=res.response,d=res.data;if(!r.ok)throw new Error(d.error||'Your workspace is unavailable.');setData(d);if(restore)restorePreference(d);
  }
  function restorePreference(d:Snapshot){
   if(storageKey){
@@ -50,7 +52,11 @@ export function LocalDashboard({admin=false,preview=false,reviewInsights=false,i
  }
  useEffect(()=>{
   if(!admin&&initialSnapshot){setData(initialSnapshot);restorePreference(initialSnapshot);}
-  else refresh(true).catch(e=>setError(e.message));
+  else{
+   // The widget only needs its own settings: start them now instead of after the workspace.
+   if(!admin&&tab==='widget'){let id=requestedLocation;try{id??=storageKey?window.localStorage.getItem(storageKey):null;}catch{}if(id)prefetchWidget(id);}
+   refresh(true).catch(e=>setError(e.message));
+  }
  },[endpoint,storageKey,initialSnapshot]);
  async function save(body:unknown,doneNotice:string|((result:unknown)=>string)='Saved in Tap Rater. Nothing was published.'){setBusy(true);setError('');setNotice('');try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error);await refresh();setNotice(typeof doneNotice==='function'?doneNotice(d):doneNotice);return d;}catch(e){setError(e instanceof Error?e.message:'Unable to save.');return null;}finally{setBusy(false);}}
  const {accountLocations,visible,selected,listingStatus,businessIds}=useLocalDashboardData(data,customer,location,query);

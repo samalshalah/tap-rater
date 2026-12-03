@@ -20,6 +20,6 @@ it.each([false,true])('retains client loading for fallback and admin (admin=%s)'
  const html=renderToStaticMarkup(<LocalDashboard admin={admin} initialSnapshot={admin?snapshot:null}/>);
  expect(html).toContain('Loading your workspace');
  m.effects.at(-1)!();
- expect(m.fetch).toHaveBeenCalledWith(admin?'/api/admin/local':'/api/account/local',{cache:'no-store'});
+ expect(m.fetch).toHaveBeenCalledWith(admin?'/api/admin/local':'/api/account/local',expect.objectContaining({cache:'no-store',signal:expect.any(AbortSignal)}));
  await Promise.resolve();
 });
