@@ -20,7 +20,7 @@ describe("website reviews widget", () => {
 
   it("escapes review text and always shows the overall rating and link to every review", () => {
     const html = renderReviewWidget({ business: "Bark", average: 4.7, total: 135, reviewUrl: "https://search.google.com/local/writereview?placeid=P1", allUrl: "https://search.google.com/local/reviews?placeid=P1",
-      reviews: [{ author: "<img src=x>", stars: 5, text: "<script>alert(1)</script>", date: "2026-11-20T00:00:00Z" }] }, "dark", "https://taprater.com");
+      reviews: [{ author: "<img src=x>", stars: 5, text: "<script>alert(1)</script>", date: "2026-11-20T00:00:00Z" }] }, { theme: "dark", layout: "full" }, "https://taprater.com");
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("<img");
     expect(html).toContain("&lt;script&gt;");
@@ -29,6 +29,18 @@ describe("website reviews widget", () => {
     expect(html).toContain('href="https://search.google.com/local/reviews?placeid=P1"');
     expect(html).toContain("Write a review");
     expect(html).toContain("Nov 2026");
+  });
+
+  it("offers a reviews-only layout and a transparent style that takes the site's colours", () => {
+    const data = { business: "Bark", average: 4.7, total: 135, reviewUrl: "https://search.google.com/local/writereview?placeid=P1", allUrl: "https://search.google.com/local/reviews?placeid=P1",
+      reviews: [{ author: "Jane", stars: 5, text: "Lovely", date: "2026-11-20T00:00:00Z" }] };
+    const only = renderReviewWidget(data, { theme: "match", layout: "reviews" }, "https://taprater.com");
+    expect(only).not.toContain("Write a review");
+    expect(only).not.toContain("135 Google reviews");
+    expect(only).toContain('<a href="https://search.google.com/local/reviews?placeid=P1" target="_blank" rel="noopener">Reviews from Google</a>');
+    expect(only).toContain("color:inherit;background:transparent");
+    expect(only).toContain(".card{background:transparent");
+    expect(renderReviewWidget(data, { theme: "light", layout: "full" })).toContain(".card{background:#fff");
   });
 
   it("gives a paste-once snippet that only loads valid keys", () => {
@@ -50,11 +62,12 @@ describe("website reviews widget", () => {
 
   it("renders a live widget from saved reviews", async () => {
     const sql = vi.fn()
-      .mockResolvedValueOnce([{ widget_min_stars: 4, widget_count: 3, widget_theme: "light", id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null }])
+      .mockResolvedValueOnce([{ widget_min_stars: 4, widget_count: 3, widget_theme: "match", widget_layout: "reviews", id: "b1", business_name: "Bark", google_place_id: "P1", google_review_url: null }])
       .mockResolvedValueOnce([{ data: review("FIVE", "Lovely staff", "2026-11-20T00:00:00Z") }])
       .mockResolvedValueOnce([{ average: "4.8", saved: 10, total: 12 }]);
     const html = await publicWidgetHtml("a".repeat(32), sql as never);
     expect(html).toContain("Lovely staff");
-    expect(html).toContain("12 Google reviews");
+    expect(html).not.toContain("Write a review");
+    expect(html).toContain("Reviews from Google");
   });
 });

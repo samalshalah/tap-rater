@@ -14,3 +14,11 @@ ALTER TABLE review_tools ENABLE ROW LEVEL SECURITY;
 DROP TABLE IF EXISTS review_request_optouts;
 DROP TABLE IF EXISTS review_requests;
 ALTER TABLE review_tools DROP COLUMN IF EXISTS request_message, DROP COLUMN IF EXISTS request_reminder;
+
+-- Two layouts (reviews only, or with the rating and "Write a review" button) and a transparent style
+-- that takes the website's own colours, now the default.
+ALTER TABLE review_tools ADD COLUMN IF NOT EXISTS widget_layout text NOT NULL DEFAULT 'full' CHECK (widget_layout IN ('full', 'reviews'));
+ALTER TABLE review_tools DROP CONSTRAINT IF EXISTS review_tools_widget_theme_check;
+ALTER TABLE review_tools ADD CONSTRAINT review_tools_widget_theme_check CHECK (widget_theme IN ('match', 'light', 'dark'));
+ALTER TABLE review_tools ALTER COLUMN widget_theme SET DEFAULT 'match';
+UPDATE review_tools SET widget_theme='match' WHERE NOT widget_enabled AND widget_theme='light';

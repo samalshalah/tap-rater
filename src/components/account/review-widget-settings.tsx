@@ -39,9 +39,9 @@ function WidgetPreview({ html }: { html: string }) {
 }
 
 function ReviewWidget({ businessId, data, reload }: { businessId: string; data: WidgetSnapshot; reload: () => Promise<void> }) {
-  const [form, setForm] = useState({ enabled: data.enabled, minStars: data.minStars, count: data.count, theme: data.theme });
+  const [form, setForm] = useState({ enabled: data.enabled, minStars: data.minStars, count: data.count, theme: data.theme, layout: data.layout });
   const [busy, setBusy] = useState(false), [notice, setNotice] = useState(""), [error, setError] = useState("");
-  const dirty = form.enabled !== data.enabled || form.minStars !== data.minStars || form.count !== data.count || form.theme !== data.theme;
+  const dirty = form.enabled !== data.enabled || form.minStars !== data.minStars || form.count !== data.count || form.theme !== data.theme || form.layout !== data.layout;
   async function save() {
     setBusy(true); setError(""); setNotice("");
     try { await post({ businessId, ...form }); await reload(); setNotice(form.enabled ? "Saved. Your website shows the new settings within 10 minutes." : "Saved. The widget is off and shows nothing on your website."); }
@@ -52,7 +52,7 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
     <header><h2 id="review-widget-title"><Code2 size={16} aria-hidden="true" />Reviews on your website</h2>
       <span>{data.enabled ? "Showing on your website" : "Off"}</span></header>
     <div className="tr-grow-body">
-      <p className="tr-grow-intro">Show your latest Google reviews on your own website, with your overall rating and a &ldquo;Write a review&rdquo; button. It updates by itself as new reviews come in.</p>
+      <p className="tr-grow-intro">Show your latest Google reviews on your own website, either on their own or with your overall rating and a &ldquo;Write a review&rdquo; button. &ldquo;Match my website&rdquo; has no background and uses your site&apos;s colours and font. It updates by itself as new reviews come in.</p>
 
       <div className="tr-grow-section">
         <button type="button" role="switch" aria-checked={form.enabled} disabled={busy} onClick={() => setForm({ ...form, enabled: !form.enabled })} className="inline-flex items-center gap-2 text-sm font-medium">
@@ -60,12 +60,14 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
           Show on my website<span className="text-xs font-normal text-muted">{form.enabled ? "On" : "Off"}</span>
         </button>
         <div className="tr-grow-fields">
+          <label className={field}>Layout<select value={form.layout} disabled={busy} onChange={(e) => setForm({ ...form, layout: e.target.value as "full" | "reviews" })}>
+            <option value="full">Reviews + Write a review button</option><option value="reviews">Reviews only</option></select></label>
           <label className={field}>Reviews to show<select value={form.minStars} disabled={busy} onChange={(e) => setForm({ ...form, minStars: Number(e.target.value) })}>
             <option value={1}>All ratings</option><option value={3}>3★ and up</option><option value={4}>4★ and up</option><option value={5}>5★ only</option></select></label>
           <label className={field}>How many<select value={form.count} disabled={busy} onChange={(e) => setForm({ ...form, count: Number(e.target.value) })}>
             {[3, 6, 9, 12].map((n) => <option key={n} value={n}>{n} reviews</option>)}</select></label>
-          <label className={field}>Style<select value={form.theme} disabled={busy} onChange={(e) => setForm({ ...form, theme: e.target.value as "light" | "dark" })}>
-            <option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label className={field}>Style<select value={form.theme} disabled={busy} onChange={(e) => setForm({ ...form, theme: e.target.value as "match" | "light" | "dark" })}>
+            <option value="match">Match my website</option><option value="light">White cards</option><option value="dark">Dark</option></select></label>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3">
           {notice && <p role="status" className="mr-auto text-xs text-emerald-800">{notice}</p>}

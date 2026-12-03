@@ -16,7 +16,7 @@ const STARS = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
 
 export type WidgetReview = { author: string; stars: number; text: string; date: string };
 export type WidgetData = { business: string; average: number | null; total: number; reviewUrl: string | null; allUrl: string | null; reviews: WidgetReview[] };
-export type WidgetSettings = { minStars: number; count: number; theme: 'light' | 'dark' };
+export type WidgetSettings = { minStars: number; count: number; theme: 'match' | 'light' | 'dark'; layout: 'full' | 'reviews' };
 
 /** Google sends translated reviews as "(Translated by Google) …\n\n(Original)\n…". Keep the reviewer's own words. */
 export function cleanReviewText(comment: string) {
@@ -46,30 +46,43 @@ const e = (value: string) => value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const month = (iso: string) => { const d = new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : ''; };
 const starRow = (n: number) => '★★★★★'.slice(0, n) + '<span class="off">' + '★★★★★'.slice(0, 5 - n) + '</span>';
 
-/** The widget's HTML, placed in a shadow root on the business's site so its styles never clash with theirs. It uses the site's own font. */
-export function renderReviewWidget(data: WidgetData, theme: WidgetSettings['theme'] = 'light', site = getPublicSiteUrl()) {
-  const dark = theme === 'dark';
+export type WidgetLook = { theme: WidgetSettings['theme']; layout: WidgetSettings['layout'] };
+
+/**
+ * The widget's HTML, placed in a shadow root on the business's site so its styles never clash with theirs.
+ * It uses the site's own font. "match" has no background and takes the site's text colour, so it fits light and dark sites.
+ * The "reviews" layout shows only the cards; "full" adds the overall rating and a "Write a review" button.
+ * Both keep a small "Reviews from Google" link to the full Google listing.
+ */
+export function renderReviewWidget(data: WidgetData, look: WidgetLook = { theme: 'match', layout: 'full' }, site = getPublicSiteUrl()) {
+  const t = look.theme;
+  const ink = t === 'dark' ? '#f1f4f8' : t === 'light' ? '#1f2933' : 'inherit';
+  const line = t === 'dark' ? '#2c3643' : t === 'light' ? '#e3e7ec' : 'color-mix(in srgb, currentColor 18%, transparent)';
+  const card = t === 'dark' ? '#1f2732' : t === 'light' ? '#fff' : 'transparent';
+  const off = t === 'dark' ? '#3a4553' : t === 'light' ? '#d6dbe1' : 'color-mix(in srgb, currentColor 22%, transparent)';
   const css = `:host{display:block}*{box-sizing:border-box}
-.w{font-family:inherit;font-size:14px;line-height:1.5;text-align:left;color:${dark ? '#f1f4f8' : '#1f2933'};background:${dark ? '#151b23' : 'transparent'};padding:${dark ? '20px' : '0'};border-radius:14px}
+.w{font-family:inherit;font-size:14px;line-height:1.5;text-align:left;color:${ink};background:${t === 'dark' ? '#151b23' : 'transparent'};padding:${t === 'dark' ? '20px' : '0'};border-radius:14px}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .sum{display:flex;align-items:center;gap:10px;font-size:15px}.avg{font-size:30px;font-weight:700;line-height:1}
-.st{color:#f5b301;letter-spacing:1px}.st .off{color:${dark ? '#3a4553' : '#d6dbe1'}}
+.st{color:#f5b301;letter-spacing:1px}.st .off{color:${off}}
 .sum a{color:inherit;opacity:.75}
 .btn{display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 16px;border-radius:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.card{background:${dark ? '#1f2732' : '#fff'};border:1px solid ${dark ? '#2c3643' : '#e3e7ec'};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card{background:${card};border:1px solid ${line};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .who{display:flex;align-items:center;gap:10px}.av{width:34px;height:34px;border-radius:50%;background:#1a73e8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
 .nm{font-weight:600;font-size:14px}.dt{font-size:12px;opacity:.65}
 .tx{font-size:14px;line-height:1.5;margin:0;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .ft{margin-top:12px;font-size:11px;opacity:.6;text-align:right}.ft a{color:inherit}`;
-  const header = '<div class="top"><div class="sum">' +
+  const count = `${data.total.toLocaleString('en-US')} Google reviews`;
+  const header = look.layout === 'reviews' ? '' : '<div class="top"><div class="sum">' +
     (data.average != null ? `<span class="avg">${data.average.toFixed(1)}</span><span><span class="st" aria-label="${data.average.toFixed(1)} out of 5 stars">${starRow(Math.round(data.average))}</span><br>` : '<span>') +
-    (data.allUrl ? `<a href="${e(data.allUrl)}" target="_blank" rel="noopener">${data.total.toLocaleString('en-US')} Google reviews</a>` : `${data.total.toLocaleString('en-US')} Google reviews`) + '</span></div>' +
+    (data.allUrl ? `<a href="${e(data.allUrl)}" target="_blank" rel="noopener">${count}</a>` : count) + '</span></div>' +
     (data.reviewUrl ? `<a class="btn" href="${e(data.reviewUrl)}" target="_blank" rel="noopener">Write a review</a>` : '') + '</div>';
   const cards = data.reviews.map((r) => `<article class="card"><div class="who"><span class="av" aria-hidden="true">${e(r.author.charAt(0).toUpperCase() || 'G')}</span><div><div class="nm">${e(r.author)}</div><div class="dt">${e(month(r.date))}</div></div></div>` +
     `<div class="st" aria-label="${r.stars} out of 5 stars">${starRow(r.stars)}</div><p class="tx">${e(r.text)}</p></article>`).join('');
+  const source = data.allUrl ? `<a href="${e(data.allUrl)}" target="_blank" rel="noopener">Reviews from Google</a>` : 'Reviews from Google';
   return `<style>${css}</style><section class="w" aria-label="${e(data.business)} Google reviews">${header}<div class="grid">${cards}</div>` +
-    `<div class="ft">Reviews from Google · <a href="${e(site)}" target="_blank" rel="noopener">Tap Rater</a></div></section>`;
+    `<div class="ft">${source} · <a href="${e(site)}" target="_blank" rel="noopener">Tap Rater</a></div></section>`;
 }
 
 /** The loader the business pastes once. It fills every element with data-taprater-reviews. */
@@ -103,7 +116,8 @@ async function widgetData(location: { id: string; business_name: string; google_
 }
 
 const settingsFrom = (row: Record<string, unknown> | undefined): WidgetSettings => ({
-  minStars: Number(row?.widget_min_stars) || 4, count: Number(row?.widget_count) || 6, theme: row?.widget_theme === 'dark' ? 'dark' : 'light',
+  minStars: Number(row?.widget_min_stars) || 4, count: Number(row?.widget_count) || 6, theme: row?.widget_theme === 'dark' || row?.widget_theme === 'light' ? row.widget_theme : 'match',
+  layout: row?.widget_layout === 'reviews' ? 'reviews' : 'full',
 });
 
 export type WidgetSnapshot = WidgetSettings & { enabled: boolean; key: string; embed: string; previewHtml: string; shown: number; connected: boolean };
@@ -112,31 +126,31 @@ export async function widgetSnapshot(actor: ReviewActor, businessId: string, sql
   const location = await toolLocation(actor, businessId, sql);
   await ensureReviewUrl(location, sql, makeClient);
   await sql`INSERT INTO review_tools (business_id) VALUES (${businessId}) ON CONFLICT (business_id) DO NOTHING`;
-  const [row] = await sql`SELECT widget_key, widget_enabled, widget_min_stars, widget_count, widget_theme FROM review_tools WHERE business_id=${businessId}`;
+  const [row] = await sql`SELECT widget_key, widget_enabled, widget_min_stars, widget_count, widget_theme, widget_layout FROM review_tools WHERE business_id=${businessId}`;
   const settings = settingsFrom(row), data = await widgetData(location, settings, sql);
   return { ...settings, enabled: row?.widget_enabled === true, key: String(row?.widget_key), embed: embedCode(String(row?.widget_key)),
-    previewHtml: renderReviewWidget(data, settings.theme), shown: data.reviews.length, connected: Boolean(location.owner) };
+    previewHtml: renderReviewWidget(data, settings), shown: data.reviews.length, connected: Boolean(location.owner) };
 }
 
-export const widgetSettingsSchema = z.object({ enabled: z.boolean(), minStars: z.number().int().min(1).max(5), count: z.number().int().min(3).max(12), theme: z.enum(['light', 'dark']) });
+export const widgetSettingsSchema = z.object({ enabled: z.boolean(), minStars: z.number().int().min(1).max(5), count: z.number().int().min(3).max(12), theme: z.enum(['match', 'light', 'dark']), layout: z.enum(['full', 'reviews']) });
 
 export async function saveWidgetSettings(actor: ReviewActor, businessId: string, input: z.infer<typeof widgetSettingsSchema>, sql: Sql = liveDb()) {
   await toolLocation(actor, businessId, sql);
-  await sql`INSERT INTO review_tools (business_id, widget_enabled, widget_min_stars, widget_count, widget_theme)
-    VALUES (${businessId}, ${input.enabled}, ${input.minStars}, ${input.count}, ${input.theme})
+  await sql`INSERT INTO review_tools (business_id, widget_enabled, widget_min_stars, widget_count, widget_theme, widget_layout)
+    VALUES (${businessId}, ${input.enabled}, ${input.minStars}, ${input.count}, ${input.theme}, ${input.layout})
     ON CONFLICT (business_id) DO UPDATE SET widget_enabled=excluded.widget_enabled, widget_min_stars=excluded.widget_min_stars,
-      widget_count=excluded.widget_count, widget_theme=excluded.widget_theme, updated_at=now()`;
+      widget_count=excluded.widget_count, widget_theme=excluded.widget_theme, widget_layout=excluded.widget_layout, updated_at=now()`;
 }
 
 /** What a business's website shows. Null when the key is unknown, the widget is off, or the service has ended. */
 export async function publicWidgetHtml(key: string, sql: Sql = liveDb()) {
   if (!/^[a-f0-9]{32}$/.test(key)) return null;
-  const [row] = await sql`SELECT t.widget_min_stars, t.widget_count, t.widget_theme, b.id, b.business_name, b.google_place_id, b.google_review_url
+  const [row] = await sql`SELECT t.widget_min_stars, t.widget_count, t.widget_theme, t.widget_layout, b.id, b.business_name, b.google_place_id, b.google_review_url
     FROM review_tools t JOIN businesses b ON b.id=t.business_id JOIN customers c ON c.id=b.customer_id
     WHERE t.widget_key=${key} AND t.widget_enabled AND c.account_status='active' AND marketing_location_allowed(b.id)`;
   if (!row) return null;
   const settings = settingsFrom(row);
   const data = await widgetData({ id: String(row.id), business_name: String(row.business_name), google_place_id: (row.google_place_id as string | null) ?? null,
     google_review_url: (row.google_review_url as string | null) ?? null }, settings, sql);
-  return data.reviews.length ? renderReviewWidget(data, settings.theme) : null;
+  return data.reviews.length ? renderReviewWidget(data, settings) : null;
 }
