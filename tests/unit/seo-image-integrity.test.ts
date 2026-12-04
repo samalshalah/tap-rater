@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { PrismaticShopMenu } from "@/components/prismatic/shop-menu";
 import { migratedProducts, type MigratedProduct } from "@/data/migrated-products";
 import { defaultOffers } from "@/lib/offers";
 import { buildMerchantFeed } from "@/lib/merchant-feed";
@@ -71,6 +74,14 @@ describe("one primary product image for every channel", () => {
   });
 });
 
+describe("site header", () => {
+  it("keeps the shop menu's Google stand photo out of the server HTML, so it can't become another product's search thumbnail", () => {
+    const html = renderToStaticMarkup(createElement(PrismaticShopMenu, { label: "Shop", pathname: "/product/yelp-review-stand" }));
+    expect(html).toContain('href="/product/google-review-stand"');
+    expect(html).not.toMatch(/<img[^>]*google/);
+  });
+});
+
 describe("retired product URLs", () => {
   it("leaves retired and renamed slugs out of the Merchant feed", () => {
     const retired = migratedProducts.filter((p) => ["book-appointment-stand", "view-menu-stand", "book-your-next-visit-stand", "view-our-menu-stand"].includes(p.slug));
@@ -101,6 +112,12 @@ describe("production SEO audit checks", () => {
   it("fails when the feed shows a Google stand for Yelp", () => {
     const google = `${base}/product-galleries/google-custom/tap-rater-custom-google-review-stand-01-white-background-angled.webp`;
     expect(check({ item: { image: google } }).join("\n")).toMatch(/feed image_link .* shows the google stand/);
+  });
+  it("fails when another platform's stand appears in the page before its own photo", () => {
+    const own = "/product-galleries/custom-v3/yelp-review-stand/01-white-background-angled-w1200.webp";
+    expect(check({ page: { pageImages: ["/uploads-optimized/brand/tap-rater-logo-w160.webp", own, "/product-galleries/google-custom/x-google-review-stand-w640.webp"] } })).toEqual([]);
+    expect(check({ page: { pageImages: ["/assets/custom-google.webp", own] } }).join("\n")).toMatch(/custom-google\.webp \(the google stand\) before its own photo/);
+    expect(check({ page: { pageImages: ["/uploads-optimized/brand/tap-rater-logo-w160.webp"] } }).join("\n")).toMatch(/never shows its main photo/);
   });
   it("fails on price, SKU or canonical conflicts", () => {
     const problems = check({ item: { price: "59.00 USD", mpn: "OTHER" }, page: { canonical: `${base}/product/google-review-stand` } }).join("\n");

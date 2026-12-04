@@ -71,7 +71,7 @@ No Google Merchant Center or Search Console access was available. Every point th
 ### Suspected issues (hypotheses, not confirmed)
 
 - **H1: Google merged near-identical images.** All 52 main images use the same stand photo and differ only in the platform logo (see the contact sheet in section 3). Google's image index groups near-duplicate images, so it may have attached the more-linked Google stand image to the Yelp result. This fits a correct feed and correct markup alongside a wrong thumbnail, but only Google's tools can confirm it.
-- **H2: Google picked an image from elsewhere on the page.** Every page includes `/assets/custom-google.webp` in the shop menu, and the Yelp page's "More stands" row includes a Google stand card with a descriptive alt. Google normally prefers the Product JSON-LD image and the Merchant image, so this is less likely than H1. It is a design choice, so it was left unchanged.
+- **H2: Google picked an image from elsewhere on the page.** Every page includes `/assets/custom-google.webp` in the shop menu, and the Yelp page's "More stands" row includes a Google stand card with a descriptive alt. Google normally prefers the Product JSON-LD image and the Merchant image, so this is less likely than H1. Confirmed by the 4 December mobile screenshot and fixed; see section 2.
 - **H3: Merchant Center holds an older image or a second data source.** Not checkable without Merchant Center access. The `srsltid` parameter on the live Tap Rater result shows it is linked to Merchant Center.
 
 ### Resolved in this change
@@ -89,7 +89,13 @@ Confirmed issues 1, 2, 3 and 5 are resolved in code, and issue 4 is ready as SQL
 
 ## 2. Root cause analysis
 
-**Why Google showed a Google stand for the Yelp product: not conclusively established.**
+**Why Google showed a Google stand for the Yelp product: confirmed (H2).**
+
+A mobile Google result for "yelp review stand" (screenshot supplied on 4 December 2026) shows the organic Tap Rater Yelp result with a thumbnail that is exactly `/assets/custom-google.webp`: the red "ADD YOUR LOGO / YOUR COMPANY NAME" placeholders, the Google G and "TAP OR SCAN TO REVIEW US ON GOOGLE". That image is the shop menu's feature photo. The menu is in the header of every page, so in the server HTML it was the first stand image on the Yelp page, before the Yelp hero photo. Google chose the organic thumbnail from the page's images and took the first stand it found. The Product JSON-LD, og:image and Merchant feed were correct; they did not control this thumbnail.
+
+**Fix:** the shop menu renders its photo only after a visitor opens the menu (`src/components/prismatic/shop-menu.tsx`), so the server HTML of a product page now shows its own photo first. `npm run audit:seo:production` now fails any product page whose HTML shows another platform's stand before its own main photo. Google updates the thumbnail after it recrawls the page; requesting indexing for `/product/yelp-review-stand` in Search Console speeds that up.
+
+The analysis below was written before the screenshot and is kept for the record.
 
 **Ruled out (confirmed facts):**
 - **The application:** every Yelp image signal it publishes is correct and agrees across channels.

@@ -60,6 +60,8 @@ export function parseProductPage(html) {
   const offerNode = product?.offers ?? product?.hasVariant?.[0]?.offers;
   const offer = Array.isArray(offerNode) ? offerNode[0] : offerNode;
   const images = [product?.image].flat().filter(Boolean).map((image) => typeof image === "string" ? image : image.url);
+  // Every <img> in document order: Google picks a search thumbnail from these, often the first stand it sees.
+  const pageImages = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g)].map((m) => decode(m[1]));
   const h1 = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => decode(m[1].replace(/<[^>]+>/g, "")).trim());
   return {
     title: decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? ""),
@@ -75,6 +77,7 @@ export function parseProductPage(html) {
     name: product?.name,
     sku: product?.sku ?? product?.hasVariant?.[0]?.sku,
     images,
+    pageImages,
     price: offer?.price,
     availability: offer?.availability,
     rating: product?.aggregateRating,
@@ -121,6 +124,13 @@ export function compareProduct({ slug, base, page, feedItem, sitemapImages, plat
   for (const [label, value] of Object.entries({ "JSON-LD image": primary, ...signals, ...Object.fromEntries((feedItem?.additionalImages ?? []).map((src, i) => [`feed additional image ${i + 1}`, src])) })) {
     const other = value && foreignPlatform(value, slug, platforms);
     if (other) problems.push(`${label} ${pathOf(value)} shows the ${other} stand`);
+  }
+  if (primary && page.pageImages) {
+    const unsized = (url) => pathOf(url).replace(/-w\d+(\.\w+)$/, "$1");
+    const ownAt = page.pageImages.findIndex((src) => unsized(src) === unsized(primary));
+    const foreign = page.pageImages.slice(0, ownAt === -1 ? undefined : ownAt).find((src) => foreignPlatform(src, slug, platforms));
+    if (ownAt === -1) problems.push(`page HTML never shows its main photo ${pathOf(primary)}`);
+    if (foreign) problems.push(`page HTML shows ${pathOf(foreign)} (the ${foreignPlatform(foreign, slug, platforms)} stand) before its own photo; Google may use it as the search thumbnail`);
   }
   if (feedItem) {
     if (slugOf(feedItem.link) !== slug) problems.push(`feed link ${feedItem.link} is for another product`);
