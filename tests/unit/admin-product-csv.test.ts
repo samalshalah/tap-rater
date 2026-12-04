@@ -59,7 +59,7 @@ describe("admin product CSV", () => {
 
   it("creates new products and updates existing products by slug without deleting omitted products", () => {
     const existing = [googleProduct(), googleProduct({ slug: "omitted-product", sku: "OMITTED", title: "Omitted Product" })];
-    const csv = buildProductsCsv([googleProduct({ slug: "new-product", sku: "NEW-1", title: "New Product" })]);
+    const csv = buildProductsCsv([googleProduct({ slug: "new-product", sku: "NEW-1", title: "New Product", images: [{ src: "/uploads/products/new-product.png", alt: "New Product" }], assetSet: {} })]);
     const plan = buildImportPlan(csv, existing, taxonomy);
 
     expect(plan).toMatchObject({ ok: true, createCount: 1, updateCount: 0, totalRows: 1 });
@@ -75,6 +75,14 @@ describe("admin product CSV", () => {
     expect(plan.ok).toBe(false);
     expect(plan.errors.map((error) => error.message).join(" ")).toMatch(/already belongs|duplicate slug/);
     expect(plan.products).toEqual([]);
+  });
+
+  it("rejects a row that gives one product another product's photo", () => {
+    const yelp = googleProduct({ slug: "yelp-review-stand", sku: "TR-YELP-STAND", primaryPlatformSlug: "yelp", title: "Custom Yelp Review Stand", seoTitle: "Custom Yelp Review Stand", images: [{ src: "/product-galleries/google-custom/tap-rater-custom-google-review-stand-01.webp", alt: "Yelp stand" }], assetSet: {} });
+    const plan = buildImportPlan(buildProductsCsv([yelp]), [googleProduct()], { ...taxonomy, platforms: [...taxonomy.platforms, { ...taxonomy.platforms[0], slug: "yelp", title: "Yelp" }] });
+
+    expect(plan.ok).toBe(false);
+    expect(plan.errors.map((error) => error.message).join(" ")).toMatch(/belongs to "google-review-stand"/);
   });
 
   it("rejects unknown taxonomy references, invalid booleans, and malformed JSON", () => {

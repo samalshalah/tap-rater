@@ -5,7 +5,8 @@ import ContactPage from "@/app/(content)/contact-us/page";
 
 vi.mock("@/components/storefront/section", () => ({
   PageHero: ({ title }: { title: string }) => createElement("h1", null, title),
-  SectionShell: ({ children }: { children: React.ReactNode }) => createElement("section", null, children)
+  SectionShell: ({ children }: { children: React.ReactNode }) => createElement("section", null, children),
+  SectionHeader: ({ title }: { title: string }) => createElement("h2", null, title)
 }));
 vi.mock("@/components/forms/form-security", () => ({
   FormSecurity: () => null,

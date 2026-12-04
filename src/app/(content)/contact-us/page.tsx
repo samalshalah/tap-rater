@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/forms/contact-form";
-import { PageHero, SectionShell } from "@/components/storefront/section";
+import Link from "next/link";
+import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
+
+const help = [
+  { href: "/setup-new-taprater", title: "Set up a new stand", body: "Your stand has arrived and you need to connect it to your review page or other link." },
+  { href: "/change-taprater-link", title: "Change the link on your stand", body: "Your review page, survey or feedback URL changed. Send a request and our team will follow up." },
+  { href: "/bulk-orders", title: "Order for a team or several locations", body: "Plan stands for multiple counters or locations, each with the right link for that location." },
+  { href: "/faqs", title: "Shipping, returns and common questions", body: "Delivery times, what custom stands include, NFC and QR questions, and our return policy." }
+];
 
 export const metadata: Metadata = {
   title: "Contact Tap Rater",
@@ -30,6 +38,17 @@ export default async function ContactPage({ searchParams }: {
           </div>
         </div>
       </SectionShell>
+      {productFeedback ? null : <SectionShell spacing="compact">
+        <div className="tr-container-narrow">
+          <SectionHeader align="left" title="Find the right help faster" body="Many questions have a dedicated page. If yours does not, use the form above or email support@taprater.com and include your order number if you have one." />
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {help.map(({ href, title, body }) => <li key={href} className="tr-card p-5">
+              <Link href={href} className="font-semibold text-brand underline underline-offset-4">{title}</Link>
+              <p className="tr-body-sm mt-2">{body}</p>
+            </li>)}
+          </ul>
+        </div>
+      </SectionShell>}
     </main>
   );
 }

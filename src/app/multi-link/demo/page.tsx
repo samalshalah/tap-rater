@@ -75,5 +75,13 @@ export default async function MultiLinkDemoPage({ searchParams }: { searchParams
         </div>
       </div>
     </section>
+    <section className="border-t border-line bg-soft">
+      <div className="tr-container-narrow py-10 lg:py-14">
+        <h2 className="tr-section-title">How customers use a Multi-Link page</h2>
+        <p className="tr-body mt-4">The NFC tap area and the QR code on the stand both open the page. Customers do not need an app or an account. They pick the link they want, such as leaving a review, viewing the menu, booking a visit or following you on social media.</p>
+        <p className="tr-body mt-4">You choose up to {hostedMultiLinkServiceAddon.maxLinks} links and their order. When something changes, such as a new booking system or a seasonal menu, you update the page and the same stand keeps working.</p>
+        <p className="tr-body-sm mt-4">Have several locations? <Link href="/multi-link/many-locations" className="font-semibold text-brand underline underline-offset-4">Set up a page for each location</Link>.</p>
+      </div>
+    </section>
   </main>;
 }

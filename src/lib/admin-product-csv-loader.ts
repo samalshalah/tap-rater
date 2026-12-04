@@ -26,6 +26,15 @@ export async function getAdminProductsForCsvFromClient(client: ProductCsvClient)
     .sort((first, second) => first.slug.localeCompare(second.slug));
 }
 
+/** Every product row, without options or business uses: enough for the save-time integrity checks. */
+export async function getProductsForIntegrityCheck(client: ProductCsvClient): Promise<MigratedProduct[]> {
+  const { data, error } = await client.from("products").select("*");
+  if (error) throw new Error(error.message);
+  return (data ?? [])
+    .map((row) => normalizeStorefrontProductRow(row, { sanitizePublicCopy: false }))
+    .filter((product): product is MigratedProduct => Boolean(product));
+}
+
 export async function getBusinessUseSlugsByProductSlug(client: ProductCsvClient, slugs: string[]) {
   const output = new Map<string, string[]>();
   if (slugs.length === 0) return output;

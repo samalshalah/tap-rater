@@ -6,6 +6,7 @@ import { saveProductContent, type CmsDbClient } from "@/lib/cms-repository";
 import type { BusinessUse, PlatformDestination, StandType } from "@/lib/catalog-architecture";
 import { getBusinessUses, getPlatforms, getStandTypes } from "@/lib/catalog-architecture-repository";
 import { getAdminProductsForCsvFromClient } from "./admin-product-csv-loader";
+import { productIntegrityProblems } from "@/lib/product-integrity";
 export { getAdminProductsForCsvFromClient } from "./admin-product-csv-loader";
 import { productContentSchema, type ProductContentInput } from "@/lib/validators";
 
@@ -164,7 +165,6 @@ export function buildImportPlan(
   }
 
   const existingBySlug = new Map(existingProducts.map((product) => [product.slug, product]));
-  const skuOwnerBySku = new Map(existingProducts.map((product) => [product.sku.toLowerCase(), product.slug]));
   const seenSlugs = new Set<string>();
   const products: ProductContentInput[] = [];
   const errors: ProductCsvValidationError[] = [];
@@ -197,9 +197,8 @@ export function buildImportPlan(
     const product = csvRowToProduct(row, rowNumber, errors);
     if (!product) return;
 
-    const skuOwner = skuOwnerBySku.get(product.sku.toLowerCase());
-    if (skuOwner && skuOwner !== product.slug) {
-      errors.push({ row: rowNumber, message: `SKU "${product.sku}" already belongs to "${skuOwner}".` });
+    for (const message of productIntegrityProblems(product, [...existingProducts, ...products])) {
+      errors.push({ row: rowNumber, message });
     }
     if (!categorySlugs.has(product.categorySlug as ReturnType<typeof getCatalogCategories>[number]["slug"])) {
       errors.push({ row: rowNumber, message: `unknown category "${product.categorySlug}".` });
