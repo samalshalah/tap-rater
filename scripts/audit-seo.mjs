@@ -78,6 +78,7 @@ export function parseProductPage(html) {
     sku: product?.sku ?? product?.hasVariant?.[0]?.sku,
     images,
     pageImages,
+    types: nodes.flatMap((node) => [node["@type"], node.mainEntity?.["@type"]]).flat().filter(Boolean),
     price: offer?.price,
     availability: offer?.availability,
     rating: product?.aggregateRating,
@@ -139,6 +140,40 @@ export function compareProduct({ slug, base, page, feedItem, sitemapImages, plat
     if (page.price !== undefined && Math.abs(feedPrice - amount(page.price)) > 0.005) problems.push(`feed price ${feedPrice} differs from page price ${page.price}`);
     const inStock = /InStock$/.test(page.availability || "");
     if (page.availability && inStock !== (feedItem.availability === "in_stock")) problems.push(`feed availability ${feedItem.availability} differs from page ${page.availability}`);
+  }
+  return problems;
+}
+
+/** Listing pages that must carry breadcrumbs and an ItemList of what they list. */
+const LISTING_PAGE = /^\/(shop|category\/[^/]+|business)$/;
+const BREADCRUMB_PAGE = /^\/(shop|product\/[^/]+|category\/[^/]+|business(\/[^/]+)?|google-review-stand-for\/[^/]+)$/;
+
+/** Page-level checks for any indexable page in the sitemap. Returns problems as plain sentences. */
+export function checkPage({ url, page }) {
+  const problems = [];
+  const path = new URL(url).pathname;
+  const same = (a, b) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
+  if (!same(page.canonical || "", url)) problems.push(`canonical is ${page.canonical || "missing"}`);
+  if (/noindex/i.test(page.robots)) problems.push("page is noindex but listed in the sitemap");
+  if (!page.title) problems.push("missing <title>");
+  else if (page.title.length > 70) problems.push(`title is ${page.title.length} characters (over 70, Google cuts it off)`);
+  if (!page.description) problems.push("missing meta description");
+  else if (page.description.length > 160) problems.push(`meta description is ${page.description.length} characters (over 160)`);
+  else if (page.description.length < 50) problems.push(`meta description is only ${page.description.length} characters`);
+  if (page.h1.length !== 1) problems.push(`expected one H1, found ${page.h1.length}`);
+  if (page.invalidJsonLd) problems.push("invalid JSON-LD");
+  if (BREADCRUMB_PAGE.test(path) && !page.types.includes("BreadcrumbList")) problems.push("no BreadcrumbList structured data");
+  if (LISTING_PAGE.test(path) && !page.types.includes("ItemList")) problems.push("listing page has no ItemList structured data");
+  return problems;
+}
+
+/** Titles or descriptions shared by more than one page. */
+export function duplicateMetadata(pages) {
+  const problems = [];
+  for (const key of ["title", "description"]) {
+    const byValue = new Map();
+    for (const { url, page } of pages) if (page[key]) byValue.set(page[key], [...(byValue.get(page[key]) ?? []), new URL(url).pathname]);
+    for (const [value, paths] of byValue) if (paths.length > 1) problems.push(`${paths.join(", ")} share the same ${key}: "${value.slice(0, 70)}"`);
   }
   return problems;
 }
@@ -208,9 +243,22 @@ export async function auditSeo(base) {
       const problem = await checkImage(local(src), images);
       if (problem) problems.push(problem);
     }
+    // compareProduct already covers canonical, robots, title, description, H1 and JSON-LD validity.
+    const covered = /^(canonical|page is noindex|missing |expected one H1|invalid JSON-LD)/;
+    problems.push(...checkPage({ url, page }).filter((problem) => !covered.test(problem)));
     return { slug, url, status: 200, page, feedItem, sitemapImage: sitemapImages[0], problems };
   });
-  return { base, checkedAt: new Date().toISOString(), feedItems: feed.length, siteProblems, products };
+
+  // Every other page in the sitemap: categories, shop, business pages, guides and the rest.
+  const pages = await pool(sitemap.map(({ loc }) => loc).filter((loc) => !slugOf(loc)), 6, async (url) => {
+    const response = await get(local(url));
+    if (response.status >= 500) throw new Unavailable(`${url} returned ${response.status}`);
+    if (response.status !== 200) return { url, status: response.status, problems: [`sitemap page returned ${response.status}`] };
+    const page = parseProductPage(await response.text());
+    return { url, status: 200, page, problems: checkPage({ url, page }) };
+  });
+  siteProblems.push(...duplicateMetadata([...products, ...pages].filter((entry) => entry.page)));
+  return { base, checkedAt: new Date().toISOString(), feedItems: feed.length, siteProblems, products, pages };
 }
 
 async function main() {
@@ -222,11 +270,13 @@ async function main() {
     const report = await auditSeo(base);
     if (jsonPath) writeFileSync(jsonPath, JSON.stringify(report, null, 2));
     const failing = report.products.filter((product) => product.problems.length);
-    console.log(`SEO audit of ${report.base}: ${report.products.length} products, ${report.feedItems} feed items`);
+    const failingPages = report.pages.filter((page) => page.problems.length);
+    console.log(`SEO audit of ${report.base}: ${report.products.length} products, ${report.pages.length} other pages, ${report.feedItems} feed items`);
     for (const problem of report.siteProblems) console.log(`  FAIL site: ${problem}`);
     for (const product of failing) for (const problem of product.problems) console.log(`  FAIL ${product.slug}: ${problem}`);
-    if (report.siteProblems.length || failing.length) process.exit(1);
-    console.log("  All product images, IDs, prices, canonicals and metadata agree.");
+    for (const page of failingPages) for (const problem of page.problems) console.log(`  FAIL ${new URL(page.url).pathname}: ${problem}`);
+    if (report.siteProblems.length || failing.length || failingPages.length) process.exit(1);
+    console.log("  All product images, IDs, prices, canonicals and metadata agree, and every sitemap page passes the page checks.");
   } catch (error) {
     if (error instanceof Unavailable) {
       console.error(`SEO audit could not reach the site, so nothing was concluded: ${error.message}`);

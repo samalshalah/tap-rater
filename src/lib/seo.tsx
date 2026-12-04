@@ -110,6 +110,21 @@ export function breadcrumbJsonLd(items: Array<{ name: string; href: string }>) {
   };
 }
 
+/** A listing page (shop, category, business index) and the pages it lists, in display order. */
+export function itemListJsonLd(name: string, href: string, items: Array<{ name: string; href: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    url: absoluteUrl(href),
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, url: absoluteUrl(item.href) }))
+    }
+  };
+}
+
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",

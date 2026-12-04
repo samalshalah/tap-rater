@@ -44,7 +44,7 @@ const industries = {
     label: "Salons",
     singular: "salon or beauty studio",
     title: "Google Review Stand for Salons",
-    description: "Custom Google review stands for salons and beauty studios. Add your logo, NFC and QR code, then let clients open the correct Google review page after an appointment.",
+    description: "Custom Google review stands for salons and beauty studios. Add your logo, NFC and QR code so clients open the right Google review page after a visit.",
     image: "/uploads-optimized/use-cases/beauty-wellness-w1200.webp",
     imageAlt: "Custom Google review stand at a beauty and wellness reception",
     intro: "Use a custom Google review stand at salon reception to help clients open the right location’s review page after an appointment. The stand combines your logo with NFC tap and a matching QR code.",

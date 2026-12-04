@@ -3,10 +3,10 @@ import type { BusinessUseGuide } from "@/lib/business-use-guide";
 // Each industry owns its copy. The storefront supplies only the shared design comparison.
 export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
   automotive: {
-    headline: "Every Review Site or Social Page, One Tap Away",
+    headline: "NFC Review & Social Stands for Car Dealerships",
     heroBody: "The Rate Your Experience stand opens your Google, DealerRater, Cars.com and CarGurus reviews. The Follow Us stand opens Facebook, Instagram, YouTube and TikTok. Choose one or both, and change the links anytime from your account.",
-    seoTitle: "Multi-Link NFC Review & Social Stands for Car Dealerships",
-    seoDescription: "A reviews stand that opens every dealer review site, or a social stand for every social page. Your logo, NFC and QR, and links you can edit for $9.99/month. For dealerships and auto shops.",
+    seoTitle: "NFC Review & Social Stands for Car Dealerships",
+    seoDescription: "Custom NFC and QR stands for car dealerships: one tap opens every dealer review site or social page. Your logo, with links you can edit for $9.99/month.",
     introduction: "Dealership and auto shop stands that open every review site and social page your customers use, from one tap.",
     bundle: {
       eyebrow: "Choose your stand",
@@ -94,7 +94,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
   "healthcare-dental": {
     headline: "NFC & QR Stands for Dental & Healthcare Practices",
     seoTitle: "NFC & QR Stands for Dental & Healthcare Practices",
-    seoDescription: "Connect visitors to patient resources, practice information, and service pages. Explore healthcare NFC stands, Branded + QR designs, and reception placement tips.",
+    seoDescription: "Connect patients to practice information, resources and service pages. Explore healthcare NFC stands, Branded + QR designs and reception tips.",
     introduction: "Help visitors find your practice’s public information without searching through similar clinic names. Tap Rater stands open an existing patient resource page, service overview, or practice website from a reception counter. Choose a destination that answers routine questions and is appropriate for anyone in the waiting room to access. Custom stands include NFC, the practice name, logo, and a printed QR code. Your existing systems continue to handle appointments, records, and private communication.",
     recommendationsTitle: "Recommended Stands for Practices and Clinics",
     placementTitle: "Where to Place Stands in Your Practice",
@@ -158,7 +158,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
   legal: {
     headline: "NFC & QR Stands for Law Firms & Legal Offices",
     seoTitle: "NFC & QR Stands for Law Firms & Legal Offices",
-    seoDescription: "Share public firm information, practice areas, and professional profiles from reception. Explore law office NFC stands, Branded + QR designs, and setup guidance.",
+    seoDescription: "Share firm information, practice areas and professional profiles from reception. Explore law office NFC stands, Branded + QR designs and setup tips.",
     introduction: "Give visitors a straightforward way to find your firm’s public information while they are at reception or meeting your team at an event. Tap Rater stands open an existing website, practice-area overview, or professional profile from a phone. Choose a destination that is appropriate for general visitors and clearly identifies the office they are visiting. Custom stands include NFC, your firm name, logo, and a printed QR code. Private client communication stays with your existing systems.",
     recommendationsTitle: "Recommended Stands for Law Firms",
     placementTitle: "Where to Place Stands in a Legal Office",
@@ -286,7 +286,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
   "retail-local-business": {
     headline: "NFC & QR Stands for Retail Stores & Local Shops",
     seoTitle: "NFC & QR Stands for Retail Stores & Local Shops",
-    seoDescription: "Help shoppers find Google reviews, store information, and Instagram updates. Explore retail NFC stands, Branded + QR designs, and practical checkout placement tips.",
+    seoDescription: "Help shoppers find Google reviews, store information and Instagram updates. Explore retail NFC stands, Branded + QR designs and checkout placement tips.",
     introduction: "Make your shop’s online information easy to reach while customers are already at the counter. Tap Rater stands open your store’s review page, public information, or social profile with a phone. Choose one clear action for each setting, from service questions at a help desk to updates at checkout. Custom stands include NFC, your store name, logo, and a printed QR code. Your existing website and systems remain responsible for sales and customer services.",
     recommendationsTitle: "Recommended Stands for Retail and Local Businesses",
     placementTitle: "Where to Place Stands in Your Shop",

@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import styles from "@/components/storefront/business-pages.module.css";
 import { getPublicBusinessUses } from "@/lib/admin-business-uses";
 import Link from "next/link";
+import { breadcrumbJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Shop NFC Stands by Business",
@@ -20,9 +21,11 @@ export default async function SolutionsPage() {
 
   return (
     <main className="tr-public-shell text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Shop by business", href: "/business" }])} />
+      <JsonLd data={itemListJsonLd("Shop NFC Stands by Business", "/business", visibleBusinessUses.map((useCase) => ({ name: useCase.title, href: `/business/${useCase.slug}` })))} />
       <PageHero
         eyebrow="Shop by business"
-        title="Your business. Their next step."
+        title="Shop NFC stands by business."
         body="From restaurant tables to reception desks, find a stand that helps customers reach your reviews, menus, booking pages, and more. Choose your business to get started."
         cta={{ href: "#businesses", label: "Find your business" }}
         image={{

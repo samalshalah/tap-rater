@@ -2,7 +2,7 @@
 
 Audit date: 4 December 2026. Branch `nextjs-commerce`. Production at the start: commit `76fcc497`, Worker version `653ac9cd`.
 Evidence was gathered from the live site (feed, sitemap, product HTML fetched as Googlebot, every primary image fetched as Googlebot-Image), the repository history, and a live Google search on 4 December 2026.
-No Google Merchant Center or Search Console access was available. Every point that needs those accounts is marked **unverified**.
+Sections 1–7 were written before Google account access was available. Section 8 records what was deployed and checked in Merchant Center and Search Console later the same day.
 
 ## 1. Executive summary
 
@@ -75,7 +75,7 @@ No Google Merchant Center or Search Console access was available. Every point th
 - **H3: Merchant Center holds an older image or a second data source.** Not checkable without Merchant Center access. The `srsltid` parameter on the live Tap Rater result shows it is linked to Merchant Center.
 
 ### Resolved in this change
-Confirmed issues 1, 2, 3 and 5 are resolved in code, and issue 4 is ready as SQL. All are pending deploy (section 6).
+All five confirmed issues are fixed and live: commit `a6b5c495`, Worker version `a5a60a7a`, with the Yelp SQL applied (section 8).
 
 ### Remaining external issues
 - **Merchant Center return policy.** Google shows "30-day returns" for the Yelp stand. The refund policy and the JSON-LD (`MerchantReturnNotPermitted`, `return_policy_label=custom-branded`) say custom stands can't be returned for a change of mind.
@@ -282,7 +282,7 @@ Do not record any of these as done, or Google's index as updated, until it has b
 | Item | Status |
 |---|---|
 | Every active product audited | Done |
-| Yelp keyword in title and H1 | Done once the SQL is applied |
+| Yelp keyword in title and H1 | Done (SQL applied 4 Dec) |
 | Images checked by eye | Done |
 | Image signals consistent | Done |
 | Feed IDs unique | Done |
@@ -291,8 +291,8 @@ Do not record any of these as done, or Google's index as updated, until it has b
 | Database remains the source of truth | Done |
 | Live audit command | Done |
 | Tests and build pass | Done |
-| Deployment | Waiting for "Deploy" |
-| Google account actions | Need account access |
+| Deployment | Done: `a5a60a7a` (commit `a6b5c495`) |
+| Google account actions | Done except archiving 2 retired Merchant Center items (section 8) |
 
 ## 7. Commands
 
@@ -301,3 +301,33 @@ npm run audit:seo                      # local SEO regression tests
 npm run audit:seo:production           # read-only live audit; exit 1 = site problem, exit 2 = site unreachable
 node scripts/audit-seo.mjs <base> --json report.json
 ```
+
+## 8. Follow-up, 4 December 2026 (after deploy)
+
+### Deployed
+- Worker version `a5a60a7a` (commit `a6b5c495`): every fix above plus the shop-menu thumbnail fix. The post-deploy audit passed on all 52 products.
+- Yelp SQL applied on `tap-rater-production-20261104`. The original row is kept in `products_backup_20261204`. Live: title "Custom Yelp Review Stand – NFC & QR Code | Tap Rater", H1 "Custom Yelp Review Stand with NFC & QR".
+
+### Merchant Center (account 5872950011)
+- **Return policy:** the `custom-branded` exception (54 feed products) already accepted defective items only. The default "Standard for United States" policy allowed any return within 30 days; it is now "defective products only" with exchanges, matching the refund policy. That default covered 4 crawled products and can surface as the store's returns annotation, the likely source of "30-day returns".
+- **Duplicate products:** Google's website crawl had added 4 products from retired URLs (`lawyers-review-stand`, `trulia-review-stand`, `homeadvisor-review-stand`, `caredash-review-stand`). All four redirect, none is linked from any page or the sitemap. "Hide all automatically found products" was applied; the feed remains the only source shown.
+- **Feed fetched manually:** the Yelp item now shows the new title and the Yelp photo.
+- **Not done:** `BAS_bas-brd` (Book Appointment Stand) and `VMS_vms-brd` (View Menu Stand) are no longer in the feed but Merchant Center still lists them (last updated 13 hours before the fetch). Archive both under Products, or wait for them to expire.
+
+### Search Console (sc-domain:taprater.com)
+- Indexing requested for `/product/yelp-review-stand`; sitemap resubmitted (95 URLs).
+- Rich Results Test on the Yelp page: Product snippets, Merchant listings and Breadcrumbs all valid. The only notes are the optional `aggregateRating` and `review`, which stay empty until real reviews exist.
+- **Ranking data (90 days):** "yelp review stand" had 32 impressions and 3 clicks. Average position was about 5 from late September through October and about 8 in November: a small slide on roughly one search a day, too little data to attribute to a cause. The Yelp page had 161 impressions in total. The larger opportunity is the Google stand page: "google review stand" sits at about position 35 (195 impressions, 3 clicks).
+
+### Sitewide audit
+A crawl of all 95 sitemap URLs (52 products, 6 categories, shop, 10 business pages, guides and policies) found no broken internal links, no duplicate titles or descriptions, one H1 per page, and self-referencing canonicals. Fixed in code:
+- Shop, category and business index pages now carry `CollectionPage`/`ItemList` structured data listing what they show; shop and business index gained breadcrumbs.
+- Business index H1 "Your business. Their next step." → "Shop NFC stands by business."; automotive H1 now matches its search title "NFC Review & Social Stands for Car Dealerships", which was also shortened from 69 to 58 characters with " | Tap Rater".
+- Five meta descriptions over 160 characters shortened (automotive, healthcare-dental, legal, retail, Google review stand for salons).
+- Product gallery thumbnails now carry each photo's alt text, so gallery photos 2–7 are described to Google Images.
+- `npm run audit:seo:production` now also checks every non-product sitemap page (canonical, robots, title and description length, single H1, valid JSON-LD, breadcrumbs, ItemList on listing pages) and duplicate titles and descriptions across the site.
+
+### Recommendations not done
+- **Product page uniqueness:** about 60% of each product page's 5-word phrases are shared template text. Platform-specific copy (who uses the platform, where the stand goes) would separate the pages more.
+- **Thin pages:** `/contact-us` (49 words), `/multi-link/many-locations` (80), `/bulk-orders` (102), `/multi-link/demo` (123), `/how-it-works` (136).
+- **Admin save-time validation** (brief phase 8) and the Etsy/eBay titles remain open.

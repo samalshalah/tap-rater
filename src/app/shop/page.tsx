@@ -15,6 +15,9 @@ import { getStorefrontProducts } from "@/lib/product-repository";
 import { getShopResultWindow, searchAndSortShopProducts } from "@/lib/shop-catalog";
 import { buildShopHref, normalizeShopQuery, type ShopQuery, type ShopSearchParams } from "@/lib/shop-query";
 import { productMatchesCategory } from "@/lib/category-products";
+import { breadcrumbJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
+import { productPageHeading } from "@/lib/branded-product-title";
+import { isListedProductSlug } from "@/lib/storefront-redirects";
 
 export const metadata: Metadata = {
   title: "Shop NFC and QR Tabletop Stands",
@@ -60,6 +63,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
   return (
     <main className="tr-public-shell text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Shop all stands", href: "/shop" }])} />
+      {hasFilters ? null : <JsonLd data={itemListJsonLd("Shop NFC and QR Tabletop Stands", "/shop", filteredProducts.filter((product) => isListedProductSlug(product.slug)).map((product) => ({ name: productPageHeading(product.title), href: `/product/${product.slug}` })))} />}
       <SectionShell tone="soft" spacing="compact" id="stand-types" className={`scroll-mt-24 ${heroStyles.hero}`}>
         <div
           className={`tr-container tr-prismatic-shop-intro mb-6 sm:mb-8 ${heroStyles.banner} ${heroStyles.shopBanner}`}

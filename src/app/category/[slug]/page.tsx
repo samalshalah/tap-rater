@@ -14,7 +14,9 @@ import { getStorefrontProductsByCategory } from "@/lib/product-repository";
 import { formatPrice, getCategoryBySlug } from "@/lib/products";
 import { withoutSiteTitleSuffix } from "@/lib/metadata-title";
 import { categoryToStandTypeSlug, getCategoryHref } from "@/lib/category-routes";
-import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
+import { productPageHeading } from "@/lib/branded-product-title";
+import { isListedProductSlug } from "@/lib/storefront-redirects";
 import { hostedMultiLinkServiceAddon, productSupportsMultiLink } from "@/lib/service-addons";
 import { multiLinkDemoImage } from "@/lib/marketing-images";
 import { getBusinessUsePageCopy } from "@/lib/business-use-content";
@@ -126,6 +128,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   return (
     <main className="tr-public-shell text-ink">
       <JsonLd data={breadcrumbJsonLd([{ name: "Shop all stands", href: "/shop" }, { name: title, href: getCategoryHref(category.slug) }])} />
+      {products.length > 0 ? <JsonLd data={itemListJsonLd(title, getCategoryHref(category.slug), products.filter((product) => isListedProductSlug(product.slug)).map((product) => ({ name: productPageHeading(product.title), href: `/product/${product.slug}` })))} /> : null}
       <PageHero
         spacing="compact"
         backLink={{ href: "/shop", label: "Shop all stands" }}
