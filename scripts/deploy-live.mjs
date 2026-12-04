@@ -118,6 +118,10 @@ for (let i = 0; i < 10; i++) {
   if (live === built) {
     console.log(`\n✔ Live: version ${newVersion}, build ${built}, commit ${short}.`);
     console.log(`  To undo: npx wrangler rollback ${liveVersion} -c ${CONFIG} -y`);
+    // Read-only check that feed, pages, JSON-LD and sitemap agree. It reports; it does not undo the deploy.
+    step("Checking product SEO on the live site");
+    try { execSync(`node scripts/audit-seo.mjs ${SITE}`, { stdio: "inherit" }); }
+    catch (error) { console.log(error.status === 2 ? "  The SEO check could not reach the site; run npm run audit:seo:production later." : "  ⚠ The SEO check found problems above. Fix them, or undo with the command above."); }
     process.exit(0);
   }
 }

@@ -3,6 +3,8 @@ import { migratedProducts } from "@/data/migrated-products";
 import { defaultOffers } from "@/lib/offers";
 import { buildMerchantFeed } from "@/lib/merchant-feed";
 import { getGalleryImages } from "@/lib/product-gallery";
+import { isListedProductSlug } from "@/lib/storefront-redirects";
+import { isPublicLaunchStorefrontProduct } from "@/lib/product-repository";
 
 const product = migratedProducts.find((p) => p.slug === "google-review-stand")!;
 
@@ -10,7 +12,9 @@ describe("Google Merchant feed", () => {
   it("exports each stand's own complete gallery with no duplicated main image", () => {
     const feed = buildMerchantFeed(migratedProducts, defaultOffers);
     const items = feed.match(/<item>[\s\S]*?<\/item>/g)!;
-    expect(items).toHaveLength(58);
+    // Every listed stand once; retired and renamed slugs redirect, so they are not listed.
+    expect(items).toHaveLength(migratedProducts.filter((p) => isPublicLaunchStorefrontProduct(p) && isListedProductSlug(p.slug)).length);
+    expect(items.length).toBeGreaterThan(40);
     for (const item of items) {
       const slug = item.match(/\/product\/([^?]+)\?design=branded/)![1];
       const source = migratedProducts.find((p) => p.slug === slug)!;

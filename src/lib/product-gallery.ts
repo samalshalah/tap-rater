@@ -1,6 +1,6 @@
 import type { MigratedProduct } from "@/data/migrated-products";
 import type { PurchaseOptionId } from "@/lib/purchase-options";
-import { getProductVisual } from "@/lib/storefront-visuals";
+import { getOwnProductVisual, getProductVisual } from "@/lib/storefront-visuals";
 import customProductGalleries from "@/data/custom-product-galleries.json";
 
 export type GalleryImage = {
@@ -82,6 +82,28 @@ export const productGalleries: Record<string, Partial<Record<PurchaseOptionId, G
     ].map(([name, alt, caption]) => ({ src: `/product-galleries/google-custom/tap-rater-custom-google-review-stand-${name}.webp`, alt, caption }))
   }
 };
+
+const isPhoto = (image: Pick<GalleryImage, "src" | "panel">) => Boolean(image.src) && !image.panel
+  && !image.src.startsWith("data:") && !image.src.includes("no-photo-available");
+
+/**
+ * The product's main photo for every public channel: page hero, Merchant feed,
+ * Product JSON-LD, Open Graph, Twitter, WebPage and sitemap. It is the first photo
+ * of the product's own gallery. Undefined when the product has no photo of its own,
+ * so a missing image is flagged rather than replaced with another stand's artwork.
+ */
+export function getPrimaryProductImage(product: MigratedProduct): GalleryImage | undefined {
+  const photo = getGalleryImages(product).find(isPhoto);
+  if (photo) return { ...photo, alt: photo.alt.trim() || `${product.title} custom design with logo and QR` };
+  return getOwnProductVisual(product);
+}
+
+/** The primary photo first, then the rest of the product gallery, without duplicates or information panels. */
+export function getProductPhotoUrls(product: MigratedProduct, limit = 10): string[] {
+  const primary = getPrimaryProductImage(product);
+  if (!primary) return [];
+  return [...new Set([primary.src, ...getGalleryImages(product).filter(isPhoto).map((image) => image.src)])].slice(0, limit);
+}
 
 export function getGalleryImages(product: MigratedProduct, optionId: PurchaseOptionId = "branded_qr_direct"): GalleryImage[] {
   if (optionId === "branded_qr_direct") {

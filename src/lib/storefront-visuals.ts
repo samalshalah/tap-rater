@@ -169,6 +169,13 @@ export function getCategoryVisual(category: Pick<CatalogCategory, "slug" | "titl
   };
 }
 
+/** This product's own photo, or undefined. Never another stand's artwork. */
+export function getOwnProductVisual(product: Pick<MigratedProduct, "slug" | "title" | "images" | "assetSet" | "catalogManaged">): StorefrontVisual | undefined {
+  const visual = getProductVisual(product);
+  return visual.src === productImageFallback.src && visual.alt === "Custom artwork preview pending" ? undefined : visual;
+}
+
+/** Shop cards and carts show a neutral placeholder when a product has no photo yet. */
 export function getProductVisual(product: Pick<MigratedProduct, "slug" | "title" | "images" | "assetSet" | "catalogManaged">): StorefrontVisual {
   if (product.slug === "custom-direct-stand") {
     return {

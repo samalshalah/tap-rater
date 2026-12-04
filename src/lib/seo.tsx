@@ -5,8 +5,7 @@ import type { MigratedProduct } from "@/data/migrated-products";
 import { generateProductVariantSku, getConfiguredUnitPriceCents, getDefaultProductColor, getDefaultPurchasableProductSize, getProductBaseSku } from "@/lib/product-model";
 import { resolveProductSeo } from "@/lib/product-seo";
 import { getProductPurchaseOptions } from "@/lib/purchase-options";
-import { getProductVisual } from "@/lib/storefront-visuals";
-import { getGalleryImages } from "@/lib/product-gallery";
+import { getProductPhotoUrls } from "@/lib/product-gallery";
 import { getPublicSiteUrl } from "@/lib/public-site-url";
 import { productPageHeading } from "@/lib/branded-product-title";
 import { usDeliveryEstimate } from "@/lib/delivery-estimates";
@@ -20,8 +19,7 @@ export function absoluteUrl(path: string) {
 
 /** Main photo first, then the rest of the product page gallery (no placeholders or data URLs). */
 function productImageUrls(product: MigratedProduct) {
-  const sources = [getProductVisual(product).src, ...getGalleryImages(product).map((image) => image.src)];
-  return [...new Set(sources.filter((src): src is string => Boolean(src) && !src.startsWith("data:") && !src.includes("no-photo-available")))].slice(0, 10).map((src) => absoluteUrl(src));
+  return getProductPhotoUrls(product).map((src) => absoluteUrl(src));
 }
 
 export function productJsonLd(product: MigratedProduct, context?: { offers?: OffersSettings | null; shipping?: ShippingSettingsInput; reviews?: PublicProductReviews }) {
@@ -38,7 +36,7 @@ export function productJsonLd(product: MigratedProduct, context?: { offers?: Off
       "@type": "Brand",
       name: "Tap Rater"
     },
-    image: productImageUrls(product)
+    ...(productImageUrls(product).length ? { image: productImageUrls(product) } : {})
   };
 
   if (product.checkoutMode !== "buy_now") return data;
@@ -59,7 +57,6 @@ export function productJsonLd(product: MigratedProduct, context?: { offers?: Off
         })) : undefined;
     const branded = option.id === "branded_qr_direct";
     const variantUrl = `${url}?design=branded`;
-    const image = getProductVisual(product).src;
     return [{
       "@type": "Product",
       "@id": `${url}#${option.id}`,
@@ -67,7 +64,7 @@ export function productJsonLd(product: MigratedProduct, context?: { offers?: Off
       description: option.summary,
       sku: generateProductVariantSku(product, { ...selection, purchaseOptionId: option.id }),
       url: variantUrl,
-      image: image ? productImageUrls(product) : product.images.map((item) => absoluteUrl(item.src)),
+      ...(productImageUrls(product).length ? { image: productImageUrls(product) } : {}),
       brand: data.brand,
       additionalProperty: [{ "@type": "PropertyValue", name: "Design", value: "Custom Logo + QR" }],
       offers: {

@@ -9,6 +9,7 @@ import { getDefaultPurchasableProductSize } from "@/lib/product-model";
 import { breadcrumbJsonLd, JsonLd, productJsonLd } from "@/lib/seo";
 import { metadata as setupMetadata } from "@/app/(content)/setup-new-taprater/page";
 import { metadata as changeMetadata } from "@/app/(content)/change-taprater-link/page";
+import { getPrimaryProductImage } from "@/lib/product-gallery";
 
 const google = migratedProducts.find((product) => product.slug === "google-review-stand")!;
 const connect = migratedProducts.find((product) => product.slug === "connect-with-us-stand")!;
@@ -46,7 +47,8 @@ describe("product variant structured data", () => {
     expect(data["@type"]).toBe("Product"); expect(data.hasVariant).toBeUndefined();
     expect(data.offers).toMatchObject({ price: "49.00", priceCurrency: "USD", availability: "https://schema.org/InStock" });
     expect(data.sku).toContain("BRD"); expect(data.url).toBe("https://taprater.com/product/google-review-stand");
-    expect(data.image[0]).toContain(google.assetSet!.brandedAngledImageUrl);
+    // The same main photo as the page hero, feed and social tags.
+    expect(data.image[0]).toBe(`https://taprater.com${getPrimaryProductImage(google)!.src}`);
     expect(data.aggregateRating).toBeUndefined();
   });
 

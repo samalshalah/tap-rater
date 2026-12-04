@@ -141,6 +141,18 @@ export async function getStorefrontProducts(): Promise<MigratedProduct[]> {
   }
 }
 
+/**
+ * For crawler documents (sitemap): a database outage must fail the request so search engines
+ * retry and keep their last copy, instead of receiving a valid-looking catalog with no products.
+ */
+export async function getStorefrontProductsForCrawlers(): Promise<MigratedProduct[]> {
+  noStore();
+  if (!hasSupabaseAdminConfig()) return staticStorefrontProducts();
+  const products = (await readPublicCatalog()).filter((product) => !Object.hasOwn(retiredProductRedirects, product.slug));
+  if (!products.length) throw new Error("Storefront catalog is empty; refusing to publish an empty product list");
+  return products;
+}
+
 export async function getCheckoutProducts(): Promise<MigratedProduct[]> {
   if (!hasSupabaseAdminConfig()) throw new Error("Checkout catalog storage is not configured.");
   return getStorefrontProductsFromClient(getSupabaseAdmin() as ProductRepositoryClient);
@@ -164,7 +176,8 @@ export const getStorefrontProductBySlug = cache(async (slug: string): Promise<Mi
       slug,
       reason: error instanceof Error ? error.message : "unknown database query failure"
     });
-    return undefined;
+    // A server error (not "not found"), so a database outage never makes search engines drop a live product page.
+    throw new Error("Storefront product is temporarily unavailable", { cause: error });
   }
 });
 

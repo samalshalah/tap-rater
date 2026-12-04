@@ -31,6 +31,8 @@
     "images:generate": "node scripts/generate-image-variants.mjs",
     "images:check": "node scripts/generate-image-variants.mjs --check",
     "test": "vitest run",
+    "audit:seo": "vitest run tests/unit/seo-image-integrity.test.ts tests/unit/merchant-feed.test.ts tests/unit/public-seo-metadata.test.ts tests/unit/seo-integrity.test.ts tests/unit/product-gallery.test.ts tests/unit/product-seo.test.ts",
+    "audit:seo:production": "node scripts/audit-seo.mjs https://taprater.com",
     "deploy:live": "node scripts/deploy-live.mjs",
     "check:unused": "next typegen --webpack && tsc --project tsconfig.app.json --noEmit",
     "predev": "node scripts/prepare-logo-converters.mjs",

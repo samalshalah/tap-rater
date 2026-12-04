@@ -2,13 +2,12 @@ import type { MetadataRoute } from "next";
 import { catalogCategories } from "@/data/migrated-products";
 import { getPublicBusinessUses } from "@/lib/admin-business-uses";
 import { getPublicSiteUrl } from "@/lib/public-site-url";
-import { getStorefrontProducts } from "@/lib/product-repository";
+import { getStorefrontProductsForCrawlers } from "@/lib/product-repository";
 import { categoryToStandTypeSlug, getCategoryHref } from "@/lib/category-routes";
 import { getPublicStandTypes } from "@/lib/admin-stand-types";
-import { getProductVisual } from "@/lib/storefront-visuals";
+import { getPrimaryProductImage } from "@/lib/product-gallery";
 import { productMatchesCategory } from "@/lib/category-products";
-import { getCanonicalProductSlug } from "@/lib/product-slug-aliases";
-import { retiredProductRedirects } from "@/lib/storefront-redirects";
+import { isListedProductSlug } from "@/lib/storefront-redirects";
 import { googleReviewStandGuides } from "@/lib/google-review-stand-guides";
 import { businessGuides, businessGuideHref } from "@/data/business-guides";
 
@@ -46,10 +45,8 @@ function route(path: string): MetadataRoute.Sitemap[number] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, businessUses, standTypes] = await Promise.all([getStorefrontProducts(), getPublicBusinessUses(), getPublicStandTypes()]);
-  const canonicalProducts = products.filter(({ slug }) => slug !== "multi-link-stand"
-    && !Object.hasOwn(retiredProductRedirects, slug)
-    && getCanonicalProductSlug(slug) === slug);
+  const [products, businessUses, standTypes] = await Promise.all([getStorefrontProductsForCrawlers(), getPublicBusinessUses(), getPublicStandTypes()]);
+  const canonicalProducts = products.filter(({ slug }) => isListedProductSlug(slug));
   const productRoutes = canonicalProducts.map((product) => `/product/${product.slug}`);
   const categoryRoutes = catalogCategories
     .filter((category) => category.slug !== "custom-stands"
@@ -59,10 +56,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const businessUseRoutes = businessUses.map((businessUse) => `/business/${businessUse.slug}`);
   const paths = Array.from(new Set([...staticRoutes, ...categoryRoutes, ...businessUseRoutes, ...productRoutes]));
 
-  const productImages = new Map(canonicalProducts.map((product) => [
-    `/product/${product.slug}`,
-    new URL(getProductVisual(product).src, siteUrl).toString()
-  ]));
+  const productImages = new Map<string, string>(canonicalProducts.flatMap((product) => {
+    const image = getPrimaryProductImage(product);
+    return image ? [[`/product/${product.slug}`, new URL(image.src, siteUrl).toString()] as const] : [];
+  }));
   return paths.map((path) => ({
     ...route(path),
     ...(businessGuides.some((guide) => businessGuideHref(guide) === path) ? { lastModified: "2026-11-27" } : {}),

@@ -16,7 +16,7 @@ import { BusinessShowcase, type BusinessScene } from "@/components/storefront/bu
 import { PhoneCollapse } from "@/components/product/phone-collapse";
 import { SectionHeader, SectionShell } from "@/components/storefront/section";
 import { getStorefrontProducts, getStorefrontRelatedProducts, getStorefrontProductBySlug } from "@/lib/product-repository";
-import { getGalleryImages } from "@/lib/product-gallery";
+import { getGalleryImages, getPrimaryProductImage } from "@/lib/product-gallery";
 import { formatPrice, getCategoryBySlug } from "@/lib/products";
 import {
   getProductHowItWorks,
@@ -30,7 +30,6 @@ import { getLowestPurchasePriceCents } from "@/lib/purchase-options";
 import { getCanonicalProductSlug } from "@/lib/product-slug-aliases";
 import { GoogleReviewStandGuideLinks } from "@/components/storefront/google-review-stand-guide-links";
 import { defaultSocialImage } from "@/lib/social-metadata";
-import { getProductVisual } from "@/lib/storefront-visuals";
 import { nfcProductFaqs } from "@/lib/branded-product-description";
 import { getPublicProductReviews } from "@/lib/product-reviews";
 
@@ -58,7 +57,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   }
 
   const seo = resolveProductPageSeo(product);
-  const selectedImage = getProductVisual(product);
+  const selectedImage = getPrimaryProductImage(product);
   const images = selectedImage
     ? [{ url: absoluteUrl(selectedImage.src), alt: selectedImage.alt || product.title }]
     : [defaultSocialImage];
@@ -142,11 +141,12 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   ), ...nfcProductFaqs];
   const buyingGuide = getProductBuyingGuide(product);
   const standName = shortProductTitle(product.title).replace(/^Custom /, "");
+  const primaryImage = getPrimaryProductImage(product);
 
   return (
     <main className="tr-public-shell text-ink">
       <JsonLd data={productJsonLd(product, { offers, shipping, reviews: customerReviews })} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebPage", url: absoluteUrl(`/product/${product.slug}`), primaryImageOfPage: absoluteUrl(getProductVisual(product).src) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebPage", url: absoluteUrl(`/product/${product.slug}`), ...(primaryImage ? { primaryImageOfPage: absoluteUrl(primaryImage.src) } : {}) }} />
       <JsonLd data={breadcrumbJsonLd([
         { name: "Shop", href: "/shop" },
         ...(category ? [{ name: category.title, href: getCategoryHref(category.slug) }] : []),

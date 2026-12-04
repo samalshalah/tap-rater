@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogCategories, migratedProducts } from "@/data/migrated-products";
 import { categoryToStandTypeSlug, getCategoryHref } from "@/lib/category-routes";
-import { getProductVisual } from "@/lib/storefront-visuals";
+import { getPrimaryProductImage } from "@/lib/product-gallery";
 import { defaultSocialImage } from "@/lib/social-metadata";
 import sitemap from "@/app/sitemap";
 import { metadata as rootMetadata } from "@/app/layout";
@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/components/layout/site-shell", () => ({ SiteShell: () => null }));
 vi.mock("@/lib/product-repository", () => ({
   getStorefrontProducts: mocks.products,
+  getStorefrontProductsForCrawlers: mocks.products,
   getStorefrontProductBySlug: mocks.product,
   getStorefrontProductsByCategory: mocks.products,
   getRelatedStorefrontProductsForProduct: mocks.products
@@ -78,7 +79,7 @@ describe("canonical public category URLs", () => {
     // Undated catalog pages must not acquire a fabricated build-time modified date.
     expect(entries.filter((entry) => !articlePaths.includes(new URL(entry.url).pathname))
       .every((entry) => entry.lastModified === undefined)).toBe(true);
-    expect(entries.find((entry) => entry.url.endsWith("/product/google-review-stand"))?.images).toEqual([new URL(getProductVisual(googleStand).src, "https://taprater.com").toString()]);
+    expect(entries.find((entry) => entry.url.endsWith("/product/google-review-stand"))?.images).toEqual([new URL(getPrimaryProductImage(googleStand)!.src, "https://taprater.com").toString()]);
   });
 
   it("excludes empty and disabled categories and the retired custom stands page", async () => {
@@ -184,25 +185,28 @@ describe("social preview image coverage", () => {
     expect((await solutionMetadata(params("restaurants"))).openGraph).toMatchObject({ images: [{ url: expected, alt: "Restaurants" }] });
   });
 
+  // The page hero's first photo is the image every channel shares.
+  const heroPhoto = () => getPrimaryProductImage(googleStand)!.src;
+
   it("preserves product-specific images instead of replacing them with the shared image", async () => {
     const metadata = await productMetadata(params("google-review-stand"));
     const images = metadata.openGraph?.images as Array<{ url: string }>;
     expect(images).toHaveLength(1);
-    expect(new URL(images[0].url).pathname).toBe(googleStand.assetSet!.brandedAngledImageUrl);
+    expect(new URL(images[0].url).pathname).toBe(heroPhoto());
   });
 
   it("shares the branded stand when the link selects the branded design", async () => {
     const metadata = await productMetadata({ ...params("google-review-stand"), searchParams: Promise.resolve({ design: "branded" }) });
     expect(metadata.openGraph).toMatchObject({
       url: "/product/google-review-stand",
-      images: [{ url: expect.stringContaining(googleStand.assetSet!.brandedAngledImageUrl!) }]
+      images: [{ url: expect.stringContaining(heroPhoto()) }]
     });
     expect(metadata.twitter).toMatchObject({ images: metadata.openGraph?.images });
   });
 
   it("provides a fallback for a product without gallery media", async () => {
     mocks.product.mockResolvedValue({ ...googleStand, images: [] });
-    expect((await productMetadata(params("google-review-stand"))).openGraph).toMatchObject({ images: [{ url: expect.stringContaining(googleStand.assetSet!.brandedAngledImageUrl!) }] });
+    expect((await productMetadata(params("google-review-stand"))).openGraph).toMatchObject({ images: [{ url: expect.stringContaining(heroPhoto()) }] });
   });
 
   it("preserves not-found metadata for absent records", async () => {

@@ -46,7 +46,8 @@ describe("authoritative store catalog", () => {
     db.failures.push({ table, action: "select", message: "offline" });
     expect(await getStorefrontProducts()).toEqual([]);
     db.failures.push({ table, action: "select", message: "offline" });
-    expect(await getStorefrontProductBySlug("google-review-stand")).toBeUndefined();
+    // Fails the request (a server error) rather than reporting a live product as missing.
+    await expect(getStorefrontProductBySlug("google-review-stand")).rejects.toThrow("temporarily unavailable");
     db.failures.push({ table, action: "select", message: "offline" });
     await expect(getCheckoutProducts()).rejects.toThrow("offline");
   });
