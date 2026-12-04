@@ -1,3 +1,4 @@
+import { getProductPlatformCopy } from "@/data/product-platform-copy";
 import { isMultiLinkIndustry } from "@/lib/multilink-industries";
 import { getPublicShippingSettings } from "@/lib/shipping-settings";
 import { getPublicOffersSettings } from "@/lib/offer-settings";
@@ -141,6 +142,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   ), ...nfcProductFaqs];
   const buyingGuide = getProductBuyingGuide(product);
   const standName = shortProductTitle(product.title).replace(/^Custom /, "");
+  const platformCopy = getProductPlatformCopy(product.slug);
   const primaryImage = getPrimaryProductImage(product);
 
   return (
@@ -170,6 +172,12 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
         <h2 className="tr-section-title">How the {standName} works</h2>
         <PhoneCollapse label="Read more about this stand">
           <p className="tr-body mt-4 whitespace-pre-line">{product.description}</p>
+          {platformCopy ? <>
+            <h3 className="text-lg font-semibold text-ink mt-6">Who uses a {standName}</h3>
+            <p className="tr-body-sm mt-2">{platformCopy.audience}</p>
+            <h3 className="text-lg font-semibold text-ink mt-5">Where to place your {standName}</h3>
+            <p className="tr-body-sm mt-2">{platformCopy.placement}</p>
+          </> : null}
         </PhoneCollapse>
         {product.slug === "google-review-stand" ? <>
           <h3 className="text-lg font-semibold text-ink mt-6">NFC tap and QR code on one Google review stand</h3>
