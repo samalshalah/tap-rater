@@ -56,6 +56,57 @@ const industries = {
       { question: "Should the stand go near the salon checkout?", answer: "Checkout can work after the appointment is complete, provided the stand is on the client side and separate from payment and tipping instructions." },
       { question: "Can the stand match my salon branding?", answer: "Yes. Add your logo and optional business name during setup, then approve the custom design before payment." }
     ]
+  },
+  "auto-repair-shops": {
+    label: "Auto Repair Shops",
+    singular: "auto repair shop",
+    title: "Google Review Stand for Auto Repair Shops",
+    description: "Custom Google review stands for auto repair shops. Add your logo, NFC and QR code so customers reach your Google review page at vehicle pickup.",
+    image: "/uploads-optimized/use-cases/auto-repair-w1200.webp",
+    imageAlt: "Custom Google review stand on an auto repair service counter",
+    intro: "Vehicle pickup is when customers hear what was done, pay, and get their keys back. A custom Google review stand on the service counter lets them open your shop’s review page with an NFC tap or a QR scan, using the link you approve during setup.",
+    placement: "Place the stand on the customer side of the service counter where keys and paperwork are handed back, clear of the payment terminal and invoices.",
+    check: "Use the Google review link for the exact shop location, not a parent brand or a dealership listing. Test it on a phone and confirm the shop name and address before approving the design.",
+    staff: "When you hand back the keys, mention that the stand is there if the customer would like to share honest feedback. Do not offer service discounts for reviews or ask for a particular rating.",
+    faqs: [
+      { question: "Where should an auto repair shop put a Google review stand?", answer: "On the service counter where customers collect their keys and invoice. Keep it on the customer side, away from the card reader, so it is easy to reach after the visit." },
+      { question: "Can several service bays or locations share one stand design?", answer: "Yes. You can use the same branding at each location, but each shop should use its own Google review link so customers review the location that worked on their vehicle." },
+      { question: "Can customers use the stand if their phone has no NFC?", answer: "Yes. Every stand includes a printed QR code that opens the same Google review link, so customers can scan it with their phone camera instead of tapping." }
+    ]
+  },
+  hotels: {
+    label: "Hotels",
+    singular: "hotel or guest house",
+    title: "Google Review Stand for Hotels",
+    description: "Custom Google review stands for hotels and guest houses. Add your logo, NFC and QR code so guests reach the right Google review page at checkout.",
+    image: "/uploads-optimized/use-cases/hotels-hospitality-w1200.webp",
+    imageAlt: "Custom Google review stand at a hotel front desk",
+    intro: "Guests often have a moment at the front desk at checkout, while settling a bill or returning key cards. A custom Google review stand there lets them open your property’s Google review page with an NFC tap or QR scan.",
+    placement: "Place the stand on the guest side of the front desk near where key cards are returned, away from the payment terminal and any registration forms that show personal details.",
+    check: "Use the Google review link for this property, not a sister hotel or the parent brand. Confirm the hotel name and address on a phone before approving the artwork.",
+    staff: "Invite every departing guest the same way, for example by mentioning the stand when they return their key. Do not offer upgrades, points, or discounts for reviews, or ask for a particular rating.",
+    faqs: [
+      { question: "Where should a hotel put a Google review stand?", answer: "At the front desk where guests check out or return key cards. A second stand can go at a concierge or breakfast host desk if it is in a guest-facing spot." },
+      { question: "Can a hotel group use the same design at each property?", answer: "Yes. Keep your branding consistent, but link each property’s stands to that property’s own Google review page so guests review the hotel they stayed at." },
+      { question: "Does the stand replace post-stay review emails?", answer: "No. It is another way for guests to reach your Google review page while they are still at the desk. Guests still choose whether to sign in and leave feedback." }
+    ]
+  },
+  "retail-stores": {
+    label: "Retail Stores",
+    singular: "retail store",
+    title: "Google Review Stand for Retail Stores",
+    description: "Custom Google review stands for retail stores and local shops. Add your logo, NFC and QR code so shoppers reach your Google review page at checkout.",
+    image: "/uploads-optimized/use-cases/retail-grocery-w1200.webp",
+    imageAlt: "Custom Google review stand beside a retail store checkout",
+    intro: "In a shop, checkout is where customers pause while items are bagged or a receipt prints. A custom Google review stand beside the register lets them open your store’s Google review page with an NFC tap or a QR scan.",
+    placement: "Place the stand beside the register where it is visible while items are bagged, without crowding the card reader, impulse displays, or the bagging area.",
+    check: "Use the Google review link for the exact store location. If you have several shops, test each link on a phone and confirm the address before approving the design.",
+    staff: "A short, consistent mention works: let every customer know the stand is there if they would like to leave honest feedback. Do not tie reviews to coupons or loyalty points, or ask for a particular rating.",
+    faqs: [
+      { question: "Where should a retail store put a Google review stand?", answer: "Beside the register, on the customer side, where it can be seen while purchases are bagged. Keep it clear of the card reader so it does not slow down checkout." },
+      { question: "Can a shop with several locations use one design?", answer: "Yes. Use the same branding at each shop and link every stand to its own location’s Google review page." },
+      { question: "Do shoppers need an app to leave a review?", answer: "No Tap Rater app is needed. Shoppers tap with an NFC-enabled phone or scan the QR code, and Google may ask them to sign in before they leave feedback." }
+    ]
   }
 } as const;
 
@@ -96,7 +147,7 @@ export default async function IndustryGoogleReviewStandPage({ params }: PageProp
         eyebrow={`Custom Google review stand for ${content.label.toLowerCase()}`}
         title={`${content.title} with your logo, NFC + QR`}
         body={content.description}
-        cta={{ href: "/product/google-review-stand", label: "Personalize your stand" }}
+        cta={{ href: "/product/google-review-stand", label: "Personalize your Google review stand" }}
         image={{ src: content.image, alt: content.imageAlt, fit: "cover", priority: true }}
       />
 
@@ -114,7 +165,7 @@ export default async function IndustryGoogleReviewStandPage({ params }: PageProp
       <SectionShell tone="soft" spacing="compact">
         <div className="tr-container-narrow">
           <SectionHeader align="left" title="Custom design, clear destination" body="Add your business logo and optional name during setup. NFC tap and the printed QR code are prepared for the same Google review destination, and you approve the design before payment." />
-          <div className="mt-7 flex flex-wrap gap-3"><Link href="/product/google-review-stand" className="tr-button-primary">Build my custom stand</Link><Link href="/category/reviews" className="tr-button-outline">Browse all NFC review stands</Link></div>
+          <div className="mt-7 flex flex-wrap gap-3"><Link href="/product/google-review-stand" className="tr-button-primary">Build my Google review stand</Link><Link href="/category/reviews" className="tr-button-outline">Browse all NFC review stands</Link></div>
         </div>
       </SectionShell>
 

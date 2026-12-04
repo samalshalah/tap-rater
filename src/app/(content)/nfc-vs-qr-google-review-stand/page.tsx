@@ -74,7 +74,7 @@ export default function NfcVsQrGoogleReviewStandPage() {
             <p>Before payment, review the design and destination. When the stand arrives, test both the NFC tap and QR code as a customer would. The stand only makes the correct review form easier to reach; each customer chooses whether to leave honest feedback.</p>
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/product/google-review-stand" className="tr-button-primary">Build my custom stand</Link>
+            <Link href="/product/google-review-stand" className="tr-button-primary">Build my NFC Google review stand</Link>
             <Link href="/category/reviews" className="tr-button-outline">Browse all NFC review stands</Link>
           </div>
         </div>
