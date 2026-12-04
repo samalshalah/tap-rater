@@ -1,11 +1,11 @@
 "use client";
 import {WorkspaceLink as Link} from './workspace-link';
-import {LayoutDashboard,MessageSquare,Building2,Map,Tablet,Link2,ShoppingBag,UserRound,BarChart3,Bell,Globe,LogOut,Menu,X,ChevronDown} from 'lucide-react';
+import {LayoutDashboard,MessageSquare,Building2,Map,Tablet,Link2,ShoppingBag,UserRound,BarChart3,Bell,Globe,LogOut,Menu,X,ChevronDown,Store} from 'lucide-react';
 import {usePathname,useRouter,useSearchParams} from 'next/navigation';
 import {useEffect,useRef,useState,useTransition} from 'react';
 import {customerNavigation,groupCustomerNavigation,isNavigationActive,isLocationTool,locationToolHref,activeLocationId,reviewPerformancePath} from '@/lib/customer-navigation';
 import type {NavigationLocation} from '@/lib/customer-navigation-locations';
-const icons:Record<string,typeof Building2>={'/account':LayoutDashboard,[reviewPerformancePath]:BarChart3,'/account/locations':Building2,'/account/stands':Tablet,'/account/multilink':Link2,'/account/orders':ShoppingBag,'/account/settings':UserRound,'/account/profile':Building2,'/account/reviews':MessageSquare,'/account/heatmap':Map,'/account/business':Building2,'/account/local':Globe,'/account/reports':BarChart3,'/account/notifications':Bell};
+const icons:Record<string,typeof Building2>={'/account':LayoutDashboard,[reviewPerformancePath]:BarChart3,'/account/locations':Building2,'/account/stands':Tablet,'/account/multilink':Link2,'/account/orders':ShoppingBag,'/account/settings':UserRound,'/account/profile':Building2,'/account/reviews':MessageSquare,'/account/heatmap':Map,'/account/business':Store,'/account/local':Globe,'/account/reports':BarChart3,'/account/notifications':Bell};
 export function AccountNavigation({links,locations=[],managed}:{managed?:{base:string;section:string;location:string};links:typeof customerNavigation;locations?:NavigationLocation[];locationsError?:boolean}){
  const pathname=usePathname(),router=useRouter(),params=useSearchParams();
  const selected=activeLocationId(params.get('location'),locations);

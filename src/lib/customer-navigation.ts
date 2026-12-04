@@ -23,14 +23,15 @@ export function isNavigationActive(pathname: string, href: string) {
 /** The Google Profile group in sidebar order. Heat Map and Listings are paused: listed only for accounts with feature_preview. */
 export const previewNavigation=[
   {href:'/account/profile',label:'Google Profile'},
+  {href:'/account/business',label:'Business Info'},
   {href:reviewWidgetPath,label:'Website Widget'},
   {href:'/account/heatmap',label:'Heat Map'},
   {href:'/account/local',label:'Listings'},
   {href:'/account/reports',label:'Reports'},
   {href:'/account/notifications',label:'Issues & Approvals'},
 ];
-/** Every Google Reviews customer sees these: the Website Widget always, the Google Profile tools while googleProfileEnabled. */
-export const releasedLocalTools=[reviewWidgetPath,...(googleProfileEnabled?['/account/profile','/account/reports','/account/notifications']:[])];
+/** Every Google Reviews customer sees these: the Website Widget always, the Google Profile tools and Business Info while googleProfileEnabled. */
+export const releasedLocalTools=[reviewWidgetPath,...(googleProfileEnabled?['/account/profile','/account/business','/account/reports','/account/notifications']:[])];
 
 export function navigationForPurchases({service=false,stands=false,multilink=false,preview=false}:{service?:boolean;stands?:boolean;multilink?:boolean;preview?:boolean}){
  const local=service?previewNavigation.filter(link=>preview||releasedLocalTools.includes(link.href)):[];

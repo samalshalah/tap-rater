@@ -12,6 +12,8 @@ export const businessDetails=z.object({
  media:z.array(z.object({name:z.string().max(1000),url,thumbnail:url.optional(),format:z.string().max(30),category:z.string().max(100),description:text.optional()})).max(1000).optional(),
  mediaStatus:z.enum(['complete','unavailable','partial']).optional(),attributesStatus:z.enum(['complete','unavailable']).optional(),
  categoryIds:z.array(z.string().max(200)).max(30).optional(),
+ // Google's own service items, kept whole so publishing services never loses a price or service type.
+ serviceItems:z.array(z.record(z.string(),z.unknown())).max(300).optional(),
 }).strict();
 export type BusinessDetails=z.infer<typeof businessDetails>;
 
