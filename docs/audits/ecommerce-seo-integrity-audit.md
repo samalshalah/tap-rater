@@ -273,7 +273,7 @@ Not deployed. It follows the usual workflow: wait for the user to say "Deploy", 
 | Search Console | Performance: compare "yelp review stand", "yelp nfc stand", "yelp qr code stand", "custom yelp stand", "google review stand", "nfc review stand", "custom nfc review stand" and "qr code review stand" over 7, 28 and 90 days, by device and country | Needs account access |
 | Search Console | Resubmit `https://taprater.com/sitemap.xml` after deploy | Needs account access |
 | Rich Results Test | Test `/product/yelp-review-stand` after deploy | Pending deploy |
-| PageSpeed Insights | Test the Yelp and Google product pages on mobile | Not run in this audit |
+| PageSpeed Insights | Test the Yelp and Google product pages on mobile | Done 4 Dec: 97–100 on mobile, see section 9 |
 
 Do not record any of these as done, or Google's index as updated, until it has been checked in the account itself.
 
@@ -329,5 +329,35 @@ A crawl of all 95 sitemap URLs (52 products, 6 categories, shop, 10 business pag
 
 ### Recommendations not done
 - **Product page uniqueness:** about 60% of each product page's 5-word phrases are shared template text. Platform-specific copy (who uses the platform, where the stand goes) would separate the pages more.
-- **Thin pages:** `/contact-us` (49 words), `/multi-link/many-locations` (80), `/bulk-orders` (102), `/multi-link/demo` (123), `/how-it-works` (136).
-- **Admin save-time validation** (brief phase 8) and the Etsy/eBay titles remain open.
+- **Thin pages:** done in section 9.
+- **Admin save-time validation** (brief phase 8): done in section 9. The Etsy/eBay titles remain open.
+
+## 9. Follow-up, 4 December 2026 (afternoon)
+
+### Google Review Stand ranking (`c809124e`, Worker `cae02c37`)
+- Search Console, 90 days: `/product/google-review-stand` averaged position 32.4 (628 impressions, 5 clicks); "google review stand" 34.7, "custom google review stand" 7.8. The top results are Amazon, Etsy and Shopify stores, most with star ratings; this page has no reviews yet.
+- SEO title now leads with the searched phrase: "Google Review Stand with NFC & QR | Custom Logo" (was "Custom Google Review Stand | Printed in USA"), with a matching description. Applied by `scripts/content/2026-12-04-google-stand-title.sql`; the original row is in `products_backup_20261204_google`.
+- Product page: a short "NFC tap and QR code" section for the NFC and QR code searches. Calls to action on the guides now say "Google review stand".
+- New guides: `/google-review-stand-for/auto-repair-shops`, `/hotels`, `/retail-stores`, linked from the product page, guides index, matching business pages and sitemap. Indexing requested for these and the product page.
+- Not in our control: real customer reviews (the stars appear automatically once approved reviews exist) and links from other sites.
+
+### Admin save checks (brief phase 8, `f59e706e`, Worker `f36912a7`)
+`src/lib/product-integrity.ts` runs before every admin product save and CSV import. It refuses another product's photo (by product slug or platform stand folder), a main photo already used by another product, invalid image URLs, duplicate SKUs (and so duplicate Merchant IDs), and a platform that does not match the slug. Public products also need alt text on every photo, an SEO title, and the platform name in the title and SEO title. Shared lifestyle photos pass. If the catalog cannot be read, the save is refused.
+
+A read-only check of production before choosing the rules found every live product passes. One retired, hidden product fails: `book-appointment-stand` has the View Menu Stand's front template (`/api/media/product/products/view-menu-stand/branded_front_template/…`) in its gallery. Saving it will now show that error until the image is replaced.
+
+### Thin pages
+Contact, Bulk orders, How it works, Multi-Link many locations and Multi-Link demo each gained a short factual section with links to the next step. Copy uses only facts already stated elsewhere on the site.
+
+### PageSpeed Insights (mobile, lab data)
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| `/` | 98 | 100 | 100 | 100 | 2.4 s | 10 ms | 0 |
+| `/shop` | 97 | 100 | 100 | 100 | 2.6 s | 40 ms | 0 |
+| `/category/reviews` | 98 | 100 | 100 | 100 | 2.0 s | 30 ms | 0 |
+| `/product/google-review-stand` | 99 | 100 | 100 | 100 | 1.8 s | 50 ms | 0 |
+| `/product/yelp-review-stand` | 100 | 100 | 100 | 100 | 1.7 s | 20 ms | 0 |
+| `/business/restaurant-food` | 97 | 100 | 100 | 100 | 2.2 s | 0 ms | 0 |
+
+Google has no real-user (field) data for the site yet, because traffic is below its threshold. The remaining suggestions are small: Next.js CSS files block rendering for about 0.4 s on a simulated slow phone, and image savings are 6–49 KiB per page. No code change was made for them; inlining CSS would change the build setup for little gain.
