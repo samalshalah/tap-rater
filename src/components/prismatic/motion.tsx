@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { hasHardwareWebGL } from "./hardware-webgl";
 
 
 // The imported shader/component is a byte-identical copy of the approved wave.
@@ -43,6 +44,8 @@ export function PrismaticWave({ variant = "hero", priority = variant === "hero" 
     let paint: number | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let scheduled = false;
+    // Without a graphics card WebGL runs on the CPU; keep the static wave there.
+    const enable = () => { if (hasHardwareWebGL()) setEnhance(true); };
     const schedule = () => {
       if (scheduled) return;
       scheduled = true;
@@ -50,9 +53,9 @@ export function PrismaticWave({ variant = "hero", priority = variant === "hero" 
       paint = requestAnimationFrame(() => {
         paint = requestAnimationFrame(() => {
           if ("requestIdleCallback" in window) {
-            idle = window.requestIdleCallback(() => setEnhance(true), { timeout: 1500 });
+            idle = window.requestIdleCallback(enable, { timeout: 1500 });
           } else {
-            timer = setTimeout(() => setEnhance(true), 250);
+            timer = setTimeout(enable, 250);
           }
         });
       });
