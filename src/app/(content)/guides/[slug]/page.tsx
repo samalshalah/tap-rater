@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { businessGuides, businessGuideHref, getBusinessGuide } from "@/data/business-guides";
+import { businessGuides, businessGuideHref, formatGuideDate, getBusinessGuide, guideStand, relatedBusinessGuides } from "@/data/business-guides";
 import { businessGuideContent } from "@/content/business-guides";
 import { PageHero, SectionShell } from "@/components/storefront/section";
 import { FaqList } from "@/components/storefront/faq-list";
@@ -41,6 +41,7 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
   if (!guide) notFound();
   const content = businessGuideContent[guide.slug];
   if (!content) notFound();
+  const relatedStands = guide.relatedStands.filter((slug) => `/product/${slug}` !== guide.productHref).map(guideStand);
 
   return <main className="tr-public-shell text-ink">
     <JsonLd data={breadcrumbJsonLd([
@@ -78,7 +79,7 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
           </nav>
         </aside>
         <article className={styles.article} aria-label={guide.title}>
-          <p className={styles.byline}>By <Link href="/">Tap Rater</Link> · Published <time dateTime={guide.published}>November 27, 2026</time></p>
+          <p className={styles.byline}>By <Link href="/">Tap Rater</Link> · Published <time dateTime={guide.published}>{formatGuideDate(guide.published)}</time></p>
           <p className={styles.answer}>{content.answer}</p>
           {content.sections.map((section) => <section key={section.id} id={section.id} className={styles.section}>
             <h2>{section.title}</h2>
@@ -88,10 +89,10 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
             <h2>Common questions</h2>
             <FaqList faqs={content.faqs} className="mt-6 grid gap-3" />
           </section>
-          <section className={styles.sources} aria-label="Official resources">
+          {content.sources.length ? <section className={styles.sources} aria-label="Official resources">
             <h2>Official resources</h2>
             <ul>{content.sources.map((source) => <li key={source.href}><a href={source.href}>{source.label}</a></li>)}</ul>
-          </section>
+          </section> : null}
         </article>
       </div>
     </SectionShell>
@@ -105,15 +106,28 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
           <h2 className="tr-section-title mt-3">Make room for your brand at the counter</h2>
           <p className="tr-body mt-4">A 6.5 × 4.25-inch custom acrylic stand with NFC and QR. Printed in the USA, with free U.S. shipping. $49 once for Direct, with no required subscription.</p>
           <p className="tr-body-sm mt-3">Check your design and destination before approving the artwork and paying.</p>
-          <Link href={guide.productHref} className="tr-button-primary mt-6">Personalize my {guide.category === "Instagram" ? "Instagram" : "Google review"} stand</Link>
+          <Link href={guide.productHref} className="tr-button-primary mt-6">Personalize my {guide.standLabel}</Link>
         </div>
       </div>
     </SectionShell>
+    {relatedStands.length ? <SectionShell spacing="compact">
+      <div className="tr-container">
+        <h2 className="tr-section-title">Related stands</h2>
+        <ul className={styles.standGrid}>
+          {relatedStands.map((stand) => <li key={stand.slug}>
+            <Link href={stand.href} className={styles.standCard}>
+              <span className={styles.standImage}><ResponsiveUpload src={stand.image} alt="" fallbackWidth={320} sizes="(min-width: 768px) 200px, 40vw" className="object-contain" /></span>
+              <span>{stand.name}</span>
+            </Link>
+          </li>)}
+        </ul>
+      </div>
+    </SectionShell> : null}
     <SectionShell spacing="compact">
       <div className="tr-container">
         <h2 className="tr-section-title">Keep learning</h2>
         <div className={styles.related}>
-          {businessGuides.filter((item) => item.slug !== guide.slug).map((item) => <Link key={item.slug} href={businessGuideHref(item)} className={styles.relatedLink}>
+          {relatedBusinessGuides(guide).map((item) => <Link key={item.slug} href={businessGuideHref(item)} className={styles.relatedLink}>
             <span className="tr-eyebrow">{item.category}</span>
             <h3>{item.title}</h3>
             <p>{item.description}</p>

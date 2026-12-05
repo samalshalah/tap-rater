@@ -1,3 +1,4 @@
+import { businessGuides, businessGuideHref } from "@/data/business-guides";
 import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogCategories, migratedProducts } from "@/data/migrated-products";
@@ -67,14 +68,14 @@ describe("canonical public category URLs", () => {
     expect(paths).toContain("/product/google-review-stand");
     expect(paths).toContain("/business/restaurants");
     expect(paths).toContain("/multi-link");
-    const articlePaths = [
-      "/guides/google-review-link-qr-code", "/guides/how-to-ask-for-google-reviews",
-      "/guides/get-more-google-reviews", "/guides/instagram-qr-code-for-business"
-    ];
+    const articlePaths = businessGuides.map(businessGuideHref);
+    expect(articlePaths).toContain("/guides/google-review-link-qr-code");
+    expect(articlePaths).toContain("/guides/yelp-reviews-without-asking");
     expect(paths).toContain("/guides");
-    for (const path of articlePaths) {
+    for (const guide of businessGuides) {
+      const path = businessGuideHref(guide);
       expect(paths.filter((candidate) => candidate === path)).toHaveLength(1);
-      expect(entries.find((entry) => new URL(entry.url).pathname === path)?.lastModified).toBe("2026-11-27");
+      expect(entries.find((entry) => new URL(entry.url).pathname === path)?.lastModified).toBe(guide.published);
     }
     // Undated catalog pages must not acquire a fabricated build-time modified date.
     expect(entries.filter((entry) => !articlePaths.includes(new URL(entry.url).pathname))

@@ -29,7 +29,7 @@ import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, JsonLd, productJsonLd } from 
 import { getCategoryHref } from "@/lib/category-routes";
 import { getLowestPurchasePriceCents } from "@/lib/purchase-options";
 import { getCanonicalProductSlug } from "@/lib/product-slug-aliases";
-import { GoogleReviewStandGuideLinks } from "@/components/storefront/google-review-stand-guide-links";
+import { GoogleReviewStandGuideLinks, StandGuideLinks } from "@/components/storefront/google-review-stand-guide-links";
 import { defaultSocialImage } from "@/lib/social-metadata";
 import { nfcProductFaqs } from "@/lib/branded-product-description";
 import { getPublicProductReviews } from "@/lib/product-reviews";
@@ -183,7 +183,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
           <h3 className="text-lg font-semibold text-ink mt-6">NFC tap and QR code on one Google review stand</h3>
           <p className="tr-body-sm mt-2">Each stand works as an NFC Google review stand and a Google review QR code stand. Customers hold an unlocked, NFC-enabled phone near the stand, or scan the printed QR code with their camera. Both open the same Google review link, with no app to install. Not sure which matters more at your counter? <Link href="/nfc-vs-qr-google-review-stand" className="font-semibold text-brand underline underline-offset-4">Compare NFC and QR code review stands</Link>.</p>
           <GoogleReviewStandGuideLinks />
-        </> : null}
+        </> : <StandGuideLinks slug={product.slug} standName={standName} />}
       </div></SectionShell>
 
       {businessScenes.length ? <SectionShell tone="soft" spacing="compact">

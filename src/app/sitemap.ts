@@ -60,9 +60,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const image = getPrimaryProductImage(product);
     return image ? [[`/product/${product.slug}`, new URL(image.src, siteUrl).toString()] as const] : [];
   }));
+  const guideDates = new Map(businessGuides.map((guide) => [businessGuideHref(guide), guide.published] as const));
   return paths.map((path) => ({
     ...route(path),
-    ...(businessGuides.some((guide) => businessGuideHref(guide) === path) ? { lastModified: "2026-11-27" } : {}),
+    ...(guideDates.has(path) ? { lastModified: guideDates.get(path) } : {}),
     ...(productImages.has(path) ? { images: [productImages.get(path)!] } : {})
   }));
 }

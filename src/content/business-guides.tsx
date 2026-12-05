@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { googleGuideContent } from "./business-guides-google";
+import { platformGuideContent } from "./business-guides-platforms";
 
 export type GuideSection = { id: string; title: string; content: ReactNode };
 export type GuideContent = {
@@ -242,5 +244,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       { href: "https://help.instagram.com/925529167647849/", label: "Instagram: find and customize your profile QR code" },
       { href: "https://www.facebook.com/business/learn/lessons/setting-up-instagram-business-account", label: "Meta: setting up an Instagram business account" }
     ]
-  }
+  },
+  ...googleGuideContent,
+  ...platformGuideContent
 };
