@@ -9,7 +9,7 @@ import { usDeliveryEstimate } from "@/lib/delivery-estimates";
 
 export const metadata: Metadata = {
   title: "Shipping",
-  description: "Tap Rater shipping information for NFC and QR stands.",
+  description: "Shipping costs, US delivery estimates, preparation time and tracking for Tap Rater custom NFC and QR stands, and who to contact about a delivery.",
   alternates: { canonical: "/shipping" }
 };
 

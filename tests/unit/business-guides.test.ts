@@ -28,7 +28,8 @@ describe("business guides", () => {
 
   it("keeps search titles and descriptions within snippet length", () => {
     for (const guide of businessGuides) {
-      expect(guide.seoTitle.length, guide.slug).toBeLessThanOrEqual(60);
+      // The site adds " | Tap Rater" (12 characters); keep the full title within 65.
+      expect(guide.seoTitle.length, guide.slug).toBeLessThanOrEqual(53);
       expect(guide.description.length, guide.slug).toBeGreaterThanOrEqual(110);
       expect(guide.description.length, guide.slug).toBeLessThanOrEqual(160);
       expect(guide.published).toMatch(/^\d{4}-\d{2}-\d{2}$/);

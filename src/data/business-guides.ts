@@ -111,7 +111,7 @@ export const businessGuides: BusinessGuide[] = [
   {
     slug: "report-fake-google-reviews",
     title: "How to report a fake or inappropriate Google review",
-    seoTitle: "How to Report a Fake Google Review (and What Happens Next)",
+    seoTitle: "How to Report a Fake Google Review",
     description: "Flag a Google review that breaks policy, track it in the Reviews Management Tool, and appeal if needed. Learn which reviews Google will remove.",
     category: "Google reviews",
     published: "2026-12-04",
@@ -150,7 +150,7 @@ export const businessGuides: BusinessGuide[] = [
   {
     slug: "turn-on-facebook-reviews",
     title: "How to turn on Facebook reviews (Recommendations) for your Page",
-    seoTitle: "How to Turn On Facebook Reviews for Your Business Page",
+    seoTitle: "How to Turn On Facebook Reviews for Your Page",
     description: "Turn on Recommendations so customers can review your Facebook Page, see how the rating is calculated, and share a link that opens your Page.",
     category: "Facebook",
     published: "2026-12-04",
@@ -178,7 +178,7 @@ export const businessGuides: BusinessGuide[] = [
   {
     slug: "get-more-tripadvisor-reviews",
     title: "How to get more Tripadvisor reviews for your hotel or restaurant",
-    seoTitle: "How to Get More Tripadvisor Reviews (Within the Rules)",
+    seoTitle: "How to Get More Tripadvisor Reviews",
     description: "Tripadvisor lets you ask guests for reviews but bans incentives and asking only happy guests. Use its free tools and a stand at the right moment.",
     category: "Tripadvisor",
     published: "2026-12-04",
