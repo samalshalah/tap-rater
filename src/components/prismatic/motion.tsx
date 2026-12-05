@@ -2,7 +2,10 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { preload } from "react-dom";
 import { hasHardwareWebGL } from "./hardware-webgl";
+
+const wavePoster = "/assets/wave-fallback.webp";
 
 
 // The imported shader/component is a byte-identical copy of the approved wave.
@@ -26,6 +29,9 @@ export function PrismaticWave({ variant = "hero", priority = variant === "hero" 
   const [canAnimate, setCanAnimate] = useState(false);
   const [enhance, setEnhance] = useState(false);
   const poster = useRef<HTMLDivElement>(null);
+  // The hero wave image is the largest thing on screen on phones. Announce it in <head>
+  // so the download starts with the HTML instead of after the page layout is known.
+  if (priority) preload(wavePoster, { as: "image", fetchPriority: "high" });
   useEffect(() => {
     // Owner-approved mobile treatment: use the same static wave on phones.
     // Do not fetch Three.js there; desktop retains the approved renderer.
@@ -82,7 +88,7 @@ export function PrismaticWave({ variant = "hero", priority = variant === "hero" 
   }, [canAnimate, paused]);
   return <>
     <div ref={poster} className={`wave wave-${variant} is-paused`} aria-hidden="true">
-      <div className="wave-drift"><img src="/assets/wave-fallback.webp" alt="" fetchPriority={priority ? "high" : "auto"} /></div>
+      <div className="wave-drift"><img src={wavePoster} alt="" fetchPriority={priority ? "high" : "auto"} /></div>
     </div>
     {enhance ? <div className="wave-enhancement" style={{ display: "contents" }}><Wave paused={paused} variant={variant} /></div> : null}
   </>;

@@ -47,6 +47,11 @@ const privateRoutePatterns = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Put the CSS in the first HTML response instead of separate files. On mobile the
+    // stylesheets were blocking the first paint for about half a second.
+    inlineCss: true
+  },
   images: {
     remotePatterns: [
       {
