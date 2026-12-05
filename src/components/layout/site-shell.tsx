@@ -18,6 +18,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }
 
   if(pathname==='/google-reviews/setup')return children;
+  // Shared heat map reports are for the owner's clients: the report alone, without the shop's header and footer.
+  if(pathname.startsWith('/heatmap-report/'))return <div className="min-h-screen bg-soft">{children}</div>;
 
   const mobileTabs = !pathname.startsWith("/checkout") && !pathname.startsWith("/p/");
   return (

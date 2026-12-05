@@ -9,6 +9,7 @@ import {HeatmapResultsView} from './heatmap-results-view';
 import {HeatmapScanToolbar} from './heatmap-scan-toolbar';
 import {HeatmapSetupHeader} from './heatmap-setup-header';
 const HeatmapReviewGap=dynamic(()=>import('./heatmap-review-gap').then(module=>module.HeatmapReviewGap),{loading:()=>null});
+const HeatmapRankAlerts=dynamic(()=>import('./heatmap-rank-alerts').then(module=>module.HeatmapRankAlerts),{loading:()=>null});
 const HeatmapCompetitorAlerts=dynamic(()=>import('./heatmap-competitor-alerts').then(module=>module.HeatmapCompetitorAlerts),{loading:()=>null});
 const HeatmapAiVisibility=dynamic(()=>import('./heatmap-ai-visibility').then(module=>module.HeatmapAiVisibility),{loading:()=> <p role="status">Loading AI visibility…</p>});
 const HeatmapCompetitors=dynamic(()=>import('./heatmap-competitors').then(module=>module.HeatmapCompetitors),{loading:()=> <p role="status">Loading competitor comparison…</p>});
@@ -26,6 +27,7 @@ function LocationHeatmapWorkspace(props:{businessId:string;admin?:boolean}){
     {editing?<HeatmapKeywordEditor track={track} busy={busy} error={error} form={form} closeEditor={closeEditor} submit={submit} change={change} distance={distance} distanceUnit={distanceUnit} span={span} estimate={estimate}/>:null}
     {scanTrack&&historical&&<p role="status" className="rounded-lg border border-line bg-slate-50 p-3 text-sm">{historical?'Historical result — different from current tracking settings.':'Showing saved scan.'} {settings.keyword} · {settings.size} × {settings.size} · {distance(settings.spacingKm)} {distanceUnit} spacing · {distance(span)} × {distance(span)} {distanceUnit} area · {settings.language} · {formatHeatmapScanDate(scan||{},true)}. New scan quotes use the current saved settings above.</p>}
 <HeatmapResultsView model={model}/></div>
+   {view==='heatmap'&&!editing&&<HeatmapRankAlerts data={data}/>}
    {view==='ai'&&<HeatmapAiVisibility businessId={businessId}/>}
    {view==='keywords'&&<HeatmapKeywordOverview data={data} busy={busy} dirty={dirty} distance={distance} distanceUnit={distanceUnit} choose={choose} setView={setView} onAdd={()=>{setView('heatmap');setQuote(null);setScanId('');setSelected('');setForm(initial);setEditing(true);setPoint(null);}}/>}
 

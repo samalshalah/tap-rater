@@ -43,7 +43,8 @@ const privateRoutePatterns = [
   "/activate",
   "/p/:path*",
   "/l/:path*",
-  "/r/:path*"
+  "/r/:path*",
+  "/heatmap-report/:path*"
 ];
 
 const nextConfig: NextConfig = {
@@ -105,6 +106,11 @@ const nextConfig: NextConfig = {
       {
         source: "/account/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }]
+      },
+      {
+        // The share link is the key to the report: never send it on to other sites, never cache it.
+        source: "/heatmap-report/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "Cache-Control", value: "private, no-store" }]
       },
       {
         source: "/review/:path*",
