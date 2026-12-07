@@ -23,6 +23,10 @@ export function ReviewNotificationForm({initial,name,email,endpoint='/api/accoun
  <fieldset disabled={busy} className="space-y-2"><legend className="font-semibold">Email reports</legend>
  <label className="block"><input type="checkbox" checked={v.weekly} onChange={e=>field('weekly',e.target.checked)}/> Weekly report · Mondays</label>
  <label className="block"><input type="checkbox" checked={v.monthly} onChange={e=>field('monthly',e.target.checked)}/> Monthly report · First of each month</label></fieldset>
+ <fieldset disabled={busy} className="space-y-2"><legend className="font-semibold">Google profile and heat map</legend>
+ <label className="block"><input type="checkbox" checked={v.rankDrop} onChange={e=>field('rankDrop',e.target.checked)}/> Ranking drops · After a heat map scan</label>
+ <label className="block"><input type="checkbox" checked={v.holidayHours} onChange={e=>field('holidayHours',e.target.checked)}/> Holiday hours reminders · Two weeks ahead</label>
+ <label className="block"><input type="checkbox" checked={v.googleResults} onChange={e=>field('googleResults',e.target.checked)}/> Google results report · First of each month</label></fieldset>
  {timed&&<fieldset disabled={busy} className="space-y-2"><legend className="font-semibold">Digest and report delivery</legend>
  <label className="block">Time zone <select className="tr-input" value={v.zone} onChange={e=>field('zone',e.target.value)}>{zones.map(z=><option key={z}>{z}</option>)}</select></label>
  <label className="block">Send around <select className="tr-input" value={v.hour} onChange={e=>field('hour',Number(e.target.value))}>{Array.from({length:24},(_,h)=><option key={h} value={h}>{h%12||12}:00 {h<12?'AM':'PM'}</option>)}</select></label></fieldset>}

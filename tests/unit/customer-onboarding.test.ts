@@ -49,12 +49,13 @@ describe('existing stand owner onboarding',()=>{
  });
 });
 
-it('switches on default review alerts for the finishing account without overwriting saved settings',async()=>{
+it('saves the time zone with every email off for the finishing account, without overwriting saved settings',async()=>{
  const r=new Request('https://taprater.com/api/account/onboarding',{method:'POST',headers:{origin:'https://taprater.com'},body:JSON.stringify({action:'finish',zone:'America/Chicago'})});
  expect((await POST(r)).status).toBe(200);
  const insert=m.sql.mock.calls.find(c=>c[0].join('').includes('INSERT INTO review_email_preferences'));
  expect(insert).toBeDefined();expect(insert![0].join('')).toContain('ON CONFLICT(business_id) DO NOTHING');
- expect(insert).toEqual(expect.arrayContaining(['immediate','off',true,false,'America/Chicago',9,'buyer@example.test']));
+ expect(insert).toEqual(expect.arrayContaining(['off','off',false,false,'America/Chicago',9,'buyer@example.test']));
+ expect(insert).not.toContain('immediate');expect(insert).not.toContain(true);
 });
 it('still finishes setup if default alerts cannot be saved',async()=>{
  m.sql.mockImplementation(async(strings:TemplateStringsArray)=>{if(strings.join('').includes('INSERT INTO review_email_preferences'))throw Error('db down');return [ready];});

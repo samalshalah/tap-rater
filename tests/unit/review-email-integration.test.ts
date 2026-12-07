@@ -14,7 +14,7 @@ describe.skipIf(!url)('location review email workflow',()=>{
    await sql`INSERT INTO customer_marketing_access(customer_id,status,source,location_limit) VALUES(${customer},'testing','testing',1)`;
    await sql`INSERT INTO businesses(id,customer_id,business_name) VALUES(${business},${customer},'Test Cafe')`;
    await sql`INSERT INTO google_review_links(business_id,customer_id,owner,google_subject,parent,title) VALUES(${business},${customer},'fixture','fixture',${'accounts/test/locations/'+business},'Test Cafe')`;
-   const v:ReviewEmailSettings={businessId:business,version:0,lowMode:'immediate',highMode:'daily',weekly:true,monthly:true,hour:9,zone:'America/New_York'};
+   const v:ReviewEmailSettings={businessId:business,version:0,lowMode:'immediate',highMode:'daily',weekly:true,monthly:true,rankDrop:false,holidayHours:false,googleResults:false,hour:9,zone:'America/New_York'};
    const add=async(rating:string,days=0)=>sql`INSERT INTO google_live_reviews(business_id,resource,data)
      VALUES(${business},${randomUUID()},jsonb_build_object('starRating',${rating}::text,'createTime',now()-${days}::int*interval '1 day'))`;
    await add('ONE');expect((await emailLocations(email,sql))[0].version).toBeNull();

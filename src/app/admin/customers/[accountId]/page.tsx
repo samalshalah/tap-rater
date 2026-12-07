@@ -26,7 +26,7 @@ export default async function ClientAccount({params,searchParams}:Props){
   const [account]=await sql`SELECT id,name,email,phone,account_status FROM customers WHERE id=${accountId} AND account_status IS DISTINCT FROM 'guest'`;
   if(!account)notFound();
   const locations=await sql`SELECT b.id,b.business_name,b.address,b.phone,l.enabled,l.ai_consent,l.auto_enabled,l.auto_four,l.auto_five,l.draft_due_at,
-    marketing_location_allowed(b.id) AS allowed,p.version AS notification_version,p.low_mode,p.high_mode,p.weekly,p.monthly,p.delivery_hour,p.zone
+    marketing_location_allowed(b.id) AS allowed,p.version AS notification_version,p.low_mode,p.high_mode,p.weekly,p.monthly,p.rank_drop,p.holiday_hours,p.google_results,p.delivery_hour,p.zone
     FROM businesses b LEFT JOIN google_review_links l ON l.business_id=b.id AND l.customer_id=b.customer_id
     LEFT JOIN review_email_preferences p ON p.business_id=b.id AND p.customer_id=b.customer_id
     WHERE b.customer_id=${accountId} AND b.status IS DISTINCT FROM 'marketing_removed' ORDER BY b.business_name,b.id`;
@@ -38,7 +38,7 @@ export default async function ClientAccount({params,searchParams}:Props){
     const allowed=account.account_status==='active'&&Boolean(selected.allowed);
     const snapshot=allowed&&section==='Overview'?await localSnapshot({kind:'customer',email:account.email}):null;
     const overview=snapshot?.locations.find(b=>b.id===location) as OverviewLocation|undefined;
-    const notifications=selected.enabled?{businessId:selected.id,version:selected.notification_version??0,lowMode:selected.low_mode||'off',highMode:selected.high_mode||'off',weekly:!!selected.weekly,monthly:!!selected.monthly,hour:selected.delivery_hour??9,zone:selected.zone||'America/New_York'}:null;
+    const notifications=selected.enabled?{businessId:selected.id,version:selected.notification_version??0,lowMode:selected.low_mode||'off',highMode:selected.high_mode||'off',weekly:!!selected.weekly,monthly:!!selected.monthly,rankDrop:!!selected.rank_drop,holidayHours:!!selected.holiday_hours,googleResults:!!selected.google_results,hour:selected.delivery_hour??9,zone:selected.zone||'America/New_York'}:null;
     return <ManagedLocationWorkspace accountId={accountId} locationId={selected.id} email={account.email} name={selected.business_name}
       section={section} allowed={allowed} overview={overview?JSON.parse(JSON.stringify(overview)):null} notifications={notifications}/>;
   }

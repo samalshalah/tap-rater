@@ -9,6 +9,7 @@ import { buildRankAlerts, type AlertScan, type RankAlert } from './heatmap-rank-
  * same rules as the "Ranking alerts" card on the Heat Map. When its newest finished scan shows a drop, the owner gets
  * one email listing the drops for all their locations. Saved scans only: nothing is paid for or sent to Google.
  * Each location is emailed at most once per scan (a row in local_pro_notices, kind 'rank_drop', claimed before sending).
+ * Opt-in: only locations with "Ranking drops" switched on in the owner's email settings.
  */
 type Sql = ReturnType<typeof liveDb>;
 type Snapshot = { tracks: { id: string; keyword: string; active: boolean }[]; scans: AlertScan[] };
@@ -37,14 +38,16 @@ export function rankDropEmail(locations: RankDropLocation[]) {
       intro: `Your latest heat map scan found ${count === 1 ? 'a drop' : `${count} drops`} compared with the scan before.`,
       body,
       cta: { label: 'See your heat map', url },
-      footer: 'You get this email because heat map tracking is on for your locations in Tap Rater.',
+      footer: 'You get this email because you switched on ranking-drop emails. Turn them off any time under Locations → Email alerts.',
     }),
   };
 }
 
 async function trackedLocations(sql: Sql, released: boolean) {
+  // Only locations whose owner switched on "Ranking drops" in their email settings (off unless they choose it).
   return sql`SELECT b.id AS business_id, b.customer_id, b.business_name, c.email
     FROM businesses b JOIN customers c ON c.id=b.customer_id
+    JOIN review_email_preferences ep ON ep.business_id=b.id AND ep.customer_id=c.id AND ep.rank_drop
     WHERE c.account_status='active' AND b.status IS DISTINCT FROM 'marketing_removed' AND marketing_location_allowed(b.id)
       AND (${released} OR c.feature_preview)
       AND EXISTS (SELECT 1 FROM customer_marketing_access ma WHERE ma.customer_id=c.id AND ma.status IN ('active','testing') AND (ma.expires_at IS NULL OR ma.expires_at>now()))

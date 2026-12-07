@@ -4,8 +4,8 @@ import {ModalDialog} from '@/components/ui/modal-dialog';
 import type {ReviewEmailSettings} from '@/lib/review-email-preferences';
 import {ReviewNotificationForm} from './review-notification-form';
 
-/** True when any review alert or report email is switched on for a location. */
-export function notificationsOn(v:ReviewEmailSettings){return v.lowMode!=='off'||v.highMode!=='off'||v.weekly||v.monthly;}
+/** True when any email is switched on for a location. */
+export function notificationsOn(v:ReviewEmailSettings){return v.lowMode!=='off'||v.highMode!=='off'||v.weekly||v.monthly||v.rankDrop||v.holidayHours||v.googleResults;}
 
 /** Bell shown on a Locations card; a crossed-out bell means every email is off. */
 export function NotificationBellButton({name,settings,onOpen}:{name:string;settings:ReviewEmailSettings;onOpen:()=>void}){

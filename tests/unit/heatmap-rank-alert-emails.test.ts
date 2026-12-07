@@ -80,3 +80,11 @@ describe('sending ranking drop emails', () => {
     expect(query.slice(1)).toContain(false);
   });
 });
+
+describe('opt-in', () => {
+  it('only looks at locations whose owner switched on ranking-drop emails', async () => {
+    const sql = vi.fn().mockResolvedValue([]);
+    await sendRankDropAlerts(sql as never, now, { send: vi.fn(), released: true, snapshot: async () => dropped });
+    expect(sql.mock.calls[0][0].join('?')).toContain('JOIN review_email_preferences ep ON ep.business_id=b.id AND ep.customer_id=c.id AND ep.rank_drop');
+  });
+});

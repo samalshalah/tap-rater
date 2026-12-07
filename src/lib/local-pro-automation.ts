@@ -11,6 +11,7 @@ import { writeProfilePost } from "./google-business/profile-posts";
  *    Google Maps top-3 coverage from the heat map, AI recommendations and the website check score),
  *  - ranking-drop emails when a location's newest heat map scan shows a drop (see heatmap-rank-alert-emails.ts).
  * Runs for every customer once Google Profile tools are released, and for preview accounts before that.
+ * Every email here is opt-in per location (Locations → Email alerts); nothing is emailed unless the owner switched it on.
  */
 type Sql = ReturnType<typeof liveDb>;
 type Deps = { send?: typeof sendEmail; write?: typeof writeProfilePost; released?: boolean };
@@ -69,9 +70,12 @@ export function weeklyTopic(now: Date) {
 }
 
 async function eligibleLocations(sql: Sql, released: boolean) {
-  return sql`SELECT l.business_id, l.customer_id, l.profile_ai_enabled, b.business_name, c.email, p.observed
+  // holiday_hours and google_results are the owner's email choices (off unless they switch them on).
+  return sql`SELECT l.business_id, l.customer_id, l.profile_ai_enabled, b.business_name, c.email, p.observed,
+      coalesce(ep.holiday_hours,false) AS holiday_hours, coalesce(ep.google_results,false) AS google_results
     FROM google_review_links l JOIN businesses b ON b.id=l.business_id AND b.customer_id=l.customer_id
     JOIN customers c ON c.id=b.customer_id
+    LEFT JOIN review_email_preferences ep ON ep.business_id=l.business_id AND ep.customer_id=l.customer_id
     LEFT JOIN LATERAL (SELECT observed FROM google_profile_drafts d WHERE d.business_id=l.business_id ORDER BY d.synced_at DESC NULLS LAST LIMIT 1) p ON true
     WHERE l.enabled AND c.account_status='active' AND marketing_location_allowed(l.business_id) AND (${released} OR c.feature_preview)
     ORDER BY c.email, b.business_name`;
@@ -111,6 +115,7 @@ export async function sendHolidayReminders(sql: Sql, now: Date, deps: Deps = {})
   if (!holidays.length) return 0;
   const byCustomer = new Map<string, { email: string; lines: string[]; keys: string[] }>();
   for (const l of await eligibleLocations(sql, deps.released ?? businessOptimizationEnabled)) {
+    if (!l.holiday_hours) continue;
     const special = String((l.observed as { specialHours?: string } | null)?.specialHours || "");
     for (const h of holidays) {
       if (hasSpecialHours(special, h.date)) continue;
@@ -156,6 +161,7 @@ export async function sendMonthlyReports(sql: Sql, now: Date, deps: Deps = {}) {
   const locations = await eligibleLocations(sql, deps.released ?? businessOptimizationEnabled);
   const byCustomer = new Map<string, { email: string; ids: string[]; names: Map<string, string> }>();
   for (const l of locations) {
+    if (!l.google_results) continue;
     const entry = byCustomer.get(String(l.customer_id)) ?? { email: String(l.email), ids: [] as string[], names: new Map<string, string>() };
     entry.ids.push(String(l.business_id)); entry.names.set(String(l.business_id), String(l.business_name)); byCustomer.set(String(l.customer_id), entry);
   }

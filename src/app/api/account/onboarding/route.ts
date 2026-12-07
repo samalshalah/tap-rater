@@ -41,7 +41,7 @@ async function handle(request:Request){
    }else{
     if(!row.synced_at||row.next_page||row.last_error)throw Error('Wait for all review pages to finish importing.');
     await sql`UPDATE customers SET marketing_onboarding_completed_at=now() WHERE lower(email)=${email}`;
-    // New subscribers get 1–3-star alerts and a weekly report by default; setup never fails over emails.
+    // Saves the time zone with every email off: customers choose their emails. Setup never fails over emails.
     try{await applyDefaultReviewAlerts(email,v.action==='finish'?v.zone:undefined,sql);}catch{console.warn('Default review alerts unavailable');}
    }
   }

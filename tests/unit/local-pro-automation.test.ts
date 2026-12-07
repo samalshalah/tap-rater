@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { hasSpecialHours, localSearchLine, prepareWeeklyPostDrafts, sendHolidayReminders, sendMonthlyReports, upcomingHolidays, usHolidays, weeklyTopic } from "@/lib/local-pro-automation";
 
-const location = (over: object = {}) => ({ business_id: "b1", customer_id: "c1", profile_ai_enabled: true, business_name: "Bingo Tires", email: "owner@example.com", observed: { name: "Bingo Tires", categories: "Tire shop", description: "Tires and repairs", specialHours: "" }, ...over });
+const location = (over: object = {}) => ({ business_id: "b1", customer_id: "c1", profile_ai_enabled: true, business_name: "Bingo Tires", email: "owner@example.com", observed: { name: "Bingo Tires", categories: "Tire shop", description: "Tires and repairs", specialHours: "" }, holiday_hours: true, google_results: true, ...over });
 
 describe("holiday dates", () => {
   it("knows the US holidays when hours change", () => {
@@ -78,5 +78,15 @@ describe("monthly report", () => {
       .toBe("Google Maps: in the top 3 across 65% of your area (up from 58%). AI assistants recommended you in 6 of 20 answers. Website score 89/100.");
     expect(localSearchLine({ top3_now: 40, top3_before: 52, ai_checked: 0 })).toBe("Google Maps: in the top 3 across 40% of your area (down from 52%).");
     expect(localSearchLine({ top3_now: null, ai_checked: 0, site_score: null })).toBe("");
+  });
+});
+
+describe("opt-in emails", () => {
+  it("sends no holiday reminder or monthly report unless the owner switched it on", async () => {
+    const send = vi.fn().mockResolvedValue({ sent: true });
+    const off = location({ holiday_hours: false, google_results: false });
+    expect(await sendHolidayReminders(vi.fn().mockResolvedValue([off]) as never, new Date("2026-12-15T14:00:00Z"), { send, released: true })).toBe(0);
+    expect(await sendMonthlyReports(vi.fn().mockResolvedValue([off]) as never, new Date("2026-12-01T14:00:00Z"), { send, released: true })).toBe(0);
+    expect(send).not.toHaveBeenCalled();
   });
 });
