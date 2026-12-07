@@ -48,11 +48,9 @@ const privateRoutePatterns = [
 ];
 
 const nextConfig: NextConfig = {
-  experimental: {
-    // Put the CSS in the first HTML response instead of separate files. On mobile the
-    // stylesheets were blocking the first paint for about half a second.
-    inlineCss: true
-  },
+  // Don't turn on experimental.inlineCss: on account pages (about 620 KB of CSS) Next.js
+  // streamed React's data scripts into the middle of the inline <style>, so the page
+  // never loaded ("Connection closed", React error 412) and sat on "Loading your workspace".
   images: {
     remotePatterns: [
       {
