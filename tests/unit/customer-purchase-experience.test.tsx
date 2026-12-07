@@ -33,7 +33,8 @@ it.each([{service:false,stands:true},{service:true,stands:false},{service:true,s
  expect(links.includes('/account/stands')).toBe(access.stands);
  expect(links.includes('/account/reviews')).toBe(access.service);
  expect(links.includes('/account/locations')).toBe(access.service);
- expect(links).not.toContain('/account/heatmap');
+ expect(links.includes('/account/heatmap')).toBe(access.service);
+ expect(links).not.toContain('/account/local');
  expect(links.includes('/account/orders')).toBe(access.stands);
 });
 it('does not mount Google setup when service access is unavailable',async()=>{
@@ -87,8 +88,8 @@ it('groups both products with one shared account section and one active stand li
  expect(groups.map(g=>g.label)).toEqual(['Overview','Google Reviews','Google Profile','Stands','Multi-Link','Account']);
  expect(groups[0].links.map(l=>l.href)).toEqual(['/account']);
  expect(groups[1].links.map(l=>l.href)).toContain(reviewPerformancePath);
- // Released to every Google Reviews customer; Heat Map and Listings stay preview-only.
- expect(groups[2].links.map(l=>l.href)).toEqual(['/account/profile','/account/business','/account/reviews/widget','/account/reports','/account/notifications']);
+ // Released to every Google Reviews customer (Heat Map since 2026-12-07); Listings stays preview-only.
+ expect(groups[2].links.map(l=>l.href)).toEqual(['/account/profile','/account/business','/account/reviews/widget','/account/heatmap','/account/reports','/account/notifications']);
  expect(groups[3].links.map(l=>l.href)).toEqual(['/account/stands','/account/orders']);
  expect(groups[4].links.map(l=>l.href)).toEqual(['/account/multilink']);
  const preview=groupCustomerNavigation(navigationForPurchases({service:true,preview:true})).find(g=>g.label==='Google Profile');

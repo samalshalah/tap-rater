@@ -8,6 +8,7 @@ import {useRouter,useSearchParams} from 'next/navigation';
 import {useEffect,useState,type FormEvent} from 'react';
 import {Plus} from 'lucide-react';
 import {previewNotice} from '@/lib/feature-preview-copy';
+import {heatmapFeatureEnabled} from '@/lib/heatmap-feature';
 import type {Snapshot} from './local-dashboard-types';
 import {useLocalDashboardData} from './local-dashboard-data';
 import {LocalDashboardViews} from './local-dashboard-views';
@@ -70,7 +71,7 @@ export function LocalDashboard({admin=false,preview=false,reviewInsights=false,i
   <WorkspacePageHeader title={admin?'Locations & client work':({overview:'Google Reviews Performance',reviews:'Reviews',widget:'Website Widget',profile:'Google Profile',performance:'Reports',heatmap:'Heat Map',listings:'Directory Listings',notifications:'Issues & Approvals',business:'Business Information'}[tab])} description={({overview:'Your review activity and next actions.',reviews:'Read reviews, prepare replies, and manage approvals.',widget:'Show your Google reviews on your own website.',profile:'Improve your Google presence and review suggested changes.',performance:'Understand how customers find and engage with your business.',heatmap:'Track your visibility across local search results.',listings:'Monitor directory accuracy and resolve listing issues.',notifications:'Review the items that need your attention.',business:'Edit your hours, website, description and services once, then publish them.'}[tab])} actions={admin?<button className="tr-button-primary" onClick={()=>setAdding(!adding)}><Plus size={16}/>Add location</button>:tab==='reviews'?<div id="tr-review-page-actions" className="tr-review-page-actions" aria-label="Review actions"/>:undefined}/>
   <LocalLocationControls admin={admin} data={data} customer={customer} setCustomer={setCustomer} choose={choose} location={location} accountLocations={accountLocations}/>
   {error&&<div role="alert" className="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-800">{error} <button className="underline" onClick={()=>{setError('');refresh().catch(e=>setError(e.message));}}>Try again</button></div>}
-  {preview&&['heatmap','listings'].includes(tab)&&<p role="note" className="mb-4 rounded-lg border border-line bg-[#f6f8ff] px-3 py-2 text-xs text-muted">{previewNotice}</p>}
+  {preview&&(tab==='listings'||(tab==='heatmap'&&!heatmapFeatureEnabled))&&<p role="note" className="mb-4 rounded-lg border border-line bg-[#f6f8ff] px-3 py-2 text-xs text-muted">{previewNotice}</p>}
   {notice&&<p role="status" className="mb-4 text-sm text-emerald-800">{notice}</p>}
   {!data&&!error&&<WorkspaceLoading label="Loading your workspace"/>}
   <LocalLocationForm admin={admin} data={data} customer={customer} adding={adding} canAdd={canAdd} busy={busy} setAdding={setAdding} addLocation={addLocation}/>

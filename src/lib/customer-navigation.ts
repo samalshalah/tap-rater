@@ -1,4 +1,5 @@
 import {googleProfileEnabled} from './business-optimization-feature';
+import {heatmapFeatureEnabled} from './heatmap-feature';
 
 export const reviewPerformancePath = '/account/reviews/overview';
 export const reviewWidgetPath = '/account/reviews/widget';
@@ -20,7 +21,7 @@ export function isNavigationActive(pathname: string, href: string) {
   return pathname === href || (href.startsWith("/account/") && pathname.startsWith(`${href}/`));
 }
 
-/** The Google Profile group in sidebar order. Heat Map and Listings are paused: listed only for accounts with feature_preview. */
+/** The Google Profile group in sidebar order. Listings is paused (and Heat Map while heatmapFeatureEnabled is off): listed only for accounts with feature_preview. */
 export const previewNavigation=[
   {href:'/account/profile',label:'Google Profile'},
   {href:'/account/business',label:'Business Info'},
@@ -30,8 +31,8 @@ export const previewNavigation=[
   {href:'/account/reports',label:'Reports'},
   {href:'/account/notifications',label:'Issues & Approvals'},
 ];
-/** Every Google Reviews customer sees these: the Website Widget always, the Google Profile tools and Business Info while googleProfileEnabled. */
-export const releasedLocalTools=[reviewWidgetPath,...(googleProfileEnabled?['/account/profile','/account/business','/account/reports','/account/notifications']:[])];
+/** Every Google Reviews customer sees these: the Website Widget always, the Google Profile tools and Business Info while googleProfileEnabled, and the Heat Map while heatmapFeatureEnabled. */
+export const releasedLocalTools=[reviewWidgetPath,...(googleProfileEnabled?['/account/profile','/account/business','/account/reports','/account/notifications']:[]),...(heatmapFeatureEnabled?['/account/heatmap']:[])];
 
 export function navigationForPurchases({service=false,stands=false,multilink=false,preview=false}:{service?:boolean;stands?:boolean;multilink?:boolean;preview?:boolean}){
  const local=service?previewNavigation.filter(link=>preview||releasedLocalTools.includes(link.href)):[];
