@@ -8,7 +8,8 @@ import { writeProfilePost } from "./google-business/profile-posts";
  *  - weekly Google Post drafts for locations with the Google Profile AI agent on (drafts only; the owner approves),
  *  - holiday-hours reminders two weeks ahead when Google has no special hours for that day,
  *  - a monthly report email on the 1st (reviews, replies, calls, directions, website clicks, and when there is data:
- *    Google Maps top-3 coverage from the heat map, AI recommendations and the website check score).
+ *    Google Maps top-3 coverage from the heat map, AI recommendations and the website check score),
+ *  - ranking-drop emails when a location's newest heat map scan shows a drop (see heatmap-rank-alert-emails.ts).
  * Runs for every customer once Google Profile tools are released, and for preview accounts before that.
  */
 type Sql = ReturnType<typeof liveDb>;
@@ -190,9 +191,11 @@ export async function sendMonthlyReports(sql: Sql, now: Date, deps: Deps = {}) {
 
 /** Daily entry point (called by the review worker on its 14:00 UTC run). */
 export async function runLocalProAutomation(sql: Sql = liveDb(), now = new Date(), deps: Deps = {}) {
-  const result = { drafts: 0, holidayEmails: 0, reports: 0 };
+  const result = { drafts: 0, holidayEmails: 0, reports: 0, rankDropEmails: 0 };
   try { result.drafts = await prepareWeeklyPostDrafts(sql, now, deps); } catch { console.warn("Weekly post drafts unavailable"); }
   try { result.holidayEmails = await sendHolidayReminders(sql, now, deps); } catch { console.warn("Holiday reminders unavailable"); }
   try { result.reports = await sendMonthlyReports(sql, now, deps); } catch { console.warn("Monthly reports unavailable"); }
+  // Released with the Heat Map (heatmapFeatureEnabled), not with the Google Profile tools.
+  try { const { sendRankDropAlerts } = await import("./heatmap-rank-alert-emails"); result.rankDropEmails = await sendRankDropAlerts(sql, now, { send: deps.send }); } catch { console.warn("Ranking drop emails unavailable"); }
   return result;
 }
