@@ -11,7 +11,9 @@ export default defineConfig({
       "**/tmp*/**",
       "**/artifacts/**",
       "**/archives/**",
-      "**/.agents/**"
+      "**/.agents/**",
+      // Claude Code's own folder, including other sessions' git worktrees (copies of the repo).
+      "**/.claude/**"
     ]
   },
   resolve: {
