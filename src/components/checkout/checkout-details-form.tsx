@@ -18,11 +18,13 @@ type Props={
  error:string;
  reminderConsent:boolean;
  setReminderConsent:Dispatch<SetStateAction<boolean>>;
+ reviewConsent:boolean;
+ setReviewConsent:Dispatch<SetStateAction<boolean>>;
  isStartingPayment:boolean;
  isFillingAddress:boolean;
  rows:ReturnType<typeof getCartRows>;
 };
-export function CheckoutDetailsForm({startPayment, hasHostedMultiLink, customer, setCustomer, shipping, setShipping, differentRecipient, setDifferentRecipient, setIsFillingAddress, error, isStartingPayment, isFillingAddress, rows}:Props){
+export function CheckoutDetailsForm({startPayment, hasHostedMultiLink, customer, setCustomer, shipping, setShipping, differentRecipient, setDifferentRecipient, setIsFillingAddress, error, reviewConsent, setReviewConsent, isStartingPayment, isFillingAddress, rows}:Props){
  // The two boxes are joined into the full name the order uses; the shipping name follows it
  // unless the customer is shipping to someone else.
  function updateName(patch:{firstName?:string;lastName?:string}){
@@ -173,6 +175,19 @@ export function CheckoutDetailsForm({startPayment, hasHostedMultiLink, customer,
                       ? "After payment, sign in to manage your Multi-Link page. New customers receive an activation email; existing customers keep their password."
                       : "Optional. The customer can track orders and access billing after payment."}
                   </span>
+                </span>
+              </label>
+
+              <label className="flex items-start gap-3 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={reviewConsent}
+                  onChange={(event) => setReviewConsent(event.target.checked)}
+                  className="mt-1 h-4 w-4 accent-brand"
+                />
+                <span>
+                  <span className="block font-medium">Ask me how my stand is working</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted">Optional. One email after it arrives with a link to share feedback.</span>
                 </span>
               </label>
 

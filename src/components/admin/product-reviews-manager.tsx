@@ -8,7 +8,7 @@ import { invitationCopy, invitationSubject } from "@/lib/product-review-shared";
 import type { ReviewInvitation } from "@/lib/product-reviews";
 
 export function ProductReviewsManager() {
-  const [name, setName] = useState(""); const [email, setEmail] = useState("");
+  const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [agreed, setAgreed] = useState(false);
   const [rows, setRows] = useState<ReviewInvitation[]>([]); const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1); const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState(false); const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ export function ProductReviewsManager() {
     }).catch(e => { if (active) setError(e.message); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [page, refresh]);
-  async function action(payload: Record<string, string>, success: string) {
+  async function action(payload: Record<string, string | boolean>, success: string) {
     setBusy(true); setError(""); setMessage("");
     try {
       const response = await fetch("/api/admin/product-reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -32,14 +32,15 @@ export function ProductReviewsManager() {
   }
   async function invite(event: FormEvent) {
     event.preventDefault();
-    if (await action({ action: "invite", name, email }, `Invitation accepted for sending to ${email}. Delivery updates appear in Emails & Notifications.`)) { setName(""); setEmail(""); setPage(1); }
+    if (await action({ action: "invite", name, email, agreed }, `Invitation accepted for sending to ${email}. Delivery updates appear in Emails & Notifications.`)) { setName(""); setEmail(""); setAgreed(false); setPage(1); }
   }
   return <div className="mt-6 space-y-6">
     <div className="grid gap-6 xl:grid-cols-2">
       <form onSubmit={invite} className="rounded-xl border border-line bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">Invite a customer</h2><p className="mt-2 text-sm text-muted">Custom Google Review Stand. Invite real customers, including purchases made before this website launched.</p>
+        <h2 className="text-lg font-semibold">Invite a customer</h2><p className="mt-2 text-sm text-muted">Custom Google Review Stand. Sends only to buyers who ticked “Ask me how my stand is working” at checkout, unless you confirm they agreed another way.</p>
         <label className="mt-5 block text-sm font-semibold">Customer name<AdminInput className="mt-2" value={name} onChange={e => setName(e.target.value)} required maxLength={100} autoComplete="off" /></label>
         <label className="mt-4 block text-sm font-semibold">Customer email<AdminInput className="mt-2" type="email" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254} autoComplete="off" /></label>
+        <label className="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={agreed} onChange={e => setAgreed(e.target.checked)} /><span>This customer agreed to this email another way (in person, by phone or email)</span></label>
         <p className="mt-4 text-sm leading-6 text-muted">The personal link opens a rating and feedback form with an optional shop photo. Reviews remain private until you publish them with the customer's permission.</p>
         <AdminButton type="submit" variant="primary" disabled={busy} className="mt-5">{busy ? "Working…" : "Send review invitation"}</AdminButton>
       </form>

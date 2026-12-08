@@ -1,4 +1,5 @@
 import { enrollCheckoutReminder } from "@/lib/checkout-reminders";
+import { enrollReviewOptIn } from "@/lib/product-reviews";
 import {requireCustomerApi} from '@/lib/customer-auth';
 import {createMarketingCheckout,prepareMarketingBuyer} from '@/lib/marketing-subscriptions';
 import {marketingAmount,type MarketingPurchase} from '@/lib/marketing-plan';
@@ -385,6 +386,8 @@ export async function handleCheckoutPost(
       );
     if (dependencies === checkoutRouteDependencies)
       await enrollCheckoutReminder(session.id, parsed.data.reminderConsent, requestIsInternal(request)).catch(() => console.warn("Checkout reminder enrollment unavailable"));
+    if (dependencies === checkoutRouteDependencies)
+      await enrollReviewOptIn(session.id, parsed.data.reviewConsent, requestIsInternal(request)).catch(() => console.warn("Review opt-in unavailable"));
     return NextResponse.json({
       checkoutMode: "embedded",
       clientSecret: session.client_secret,

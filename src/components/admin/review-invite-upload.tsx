@@ -16,6 +16,7 @@ export function ReviewInviteUpload({ onSent }: { onSent: () => void }) {
   const [fileName, setFileName] = useState("");
   const [result, setResult] = useState<ReviewImportResult | null>(null);
   const [sending, setSending] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [results, setResults] = useState<Record<string, SendResult>>({});
   const stopRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -26,7 +27,7 @@ export function ReviewInviteUpload({ onSent }: { onSent: () => void }) {
 
   async function choose(file: File | undefined) {
     if (!file) return;
-    setFileName(file.name); setResults({}); setResult(null);
+    setFileName(file.name); setResults({}); setResult(null); setAgreed(false);
     setResult(await readReviewImportFile(file));
   }
 
@@ -38,9 +39,9 @@ export function ReviewInviteUpload({ onSent }: { onSent: () => void }) {
       if (results[row.email]?.state === "sent") continue;
       let next: SendResult;
       try {
-        const response = await fetch("/api/admin/product-reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "invite", name: row.name, email: row.email }) });
+        const response = await fetch("/api/admin/product-reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "invite", name: row.name, email: row.email, agreed }) });
         const data = await response.json().catch(() => ({}));
-        next = response.ok ? { email: row.email, state: "sent" } : { email: row.email, state: response.status === 409 ? "skipped" : "failed", message: data.error || "Could not send." };
+        next = response.ok ? { email: row.email, state: "sent" } : { email: row.email, state: response.status === 409 || response.status === 403 ? "skipped" : "failed", message: response.status === 403 ? "didn't opt in at checkout" : data.error || "Could not send." };
       } catch {
         next = { email: row.email, state: "failed", message: "Network error." };
       }
@@ -57,7 +58,7 @@ export function ReviewInviteUpload({ onSent }: { onSent: () => void }) {
 
   return <section className="rounded-xl border border-line bg-white p-5 sm:p-6" aria-labelledby="bulk-invite-title">
     <h2 id="bulk-invite-title" className="text-lg font-semibold">Invite from a spreadsheet</h2>
-    <p className="mt-2 text-sm text-muted">Upload an Excel (.xlsx) or CSV file of past buyers with a <strong>Name</strong> column (or First name / Last name) and an <strong>Email</strong> column. Up to {reviewImportRowLimit} rows per file. Only include real customers who bought from you.</p>
+    <p className="mt-2 text-sm text-muted">Upload an Excel (.xlsx) or CSV file of past buyers with a <strong>Name</strong> column (or First name / Last name) and an <strong>Email</strong> column. Up to {reviewImportRowLimit} rows per file. Only include real customers who bought from you. Buyers who didn't tick the review box at checkout are skipped unless you confirm below.</p>
     <div className="mt-4 flex flex-wrap items-center gap-3">
       <input ref={inputRef} type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={sending}
         onChange={(event) => choose(event.target.files?.[0])} className="text-sm file:mr-3 file:rounded-md file:border file:border-line file:bg-soft file:px-3 file:py-2 file:text-sm file:font-semibold" aria-label="Customer list file" />
@@ -77,7 +78,7 @@ export function ReviewInviteUpload({ onSent }: { onSent: () => void }) {
           <tbody>
             {result.rows.map((row) => {
               const sent = row.status === "ready" ? results[row.email] : undefined;
-              const label = sent ? (sent.state === "sent" ? "Sent" : sent.state === "skipped" ? "Skipped: already invited or reviewed" : `Failed: ${sent.message}`) : row.status === "ready" ? "Ready" : row.reason;
+              const label = sent ? (sent.state === "sent" ? "Sent" : sent.state === "skipped" ? `Skipped: ${sent.message === "didn't opt in at checkout" ? sent.message : "already invited or reviewed"}` : `Failed: ${sent.message}`) : row.status === "ready" ? "Ready" : row.reason;
               const tone = sent?.state === "sent" ? "text-green-700" : sent?.state === "failed" ? "text-red-700" : row.status === "ready" ? "text-ink" : "text-muted";
               return <tr key={`${row.line}:${row.email}`} className="border-t border-line"><td className="px-3 py-1.5 text-muted">{row.line}</td><td className="px-3 py-1.5">{row.name || "—"}</td><td className="break-all px-3 py-1.5">{row.email || "—"}</td><td className={`px-3 py-1.5 ${tone}`}>{label}</td></tr>;
             })}
@@ -85,12 +86,13 @@ export function ReviewInviteUpload({ onSent }: { onSent: () => void }) {
         </table>
       </div>
       {done.length ? <p className="mt-3 text-sm" role="status">{sending ? `Sending ${done.length} of ${ready.length}…` : "Finished."} {counts.sent} sent · {counts.skipped} skipped · {counts.failed} failed</p> : null}
+      <label className="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={agreed} disabled={sending} onChange={(event) => setAgreed(event.target.checked)} /><span>Everyone on this list agreed to this email another way (in person, by phone or email)</span></label>
       <div className="mt-4 flex flex-wrap gap-3">
         {sending
           ? <AdminButton onClick={() => { stopRef.current = true; }}>Stop after this one</AdminButton>
           : <AdminButton variant="primary" disabled={!ready.length || counts.sent === ready.length} onClick={sendAll}>{done.length ? "Send the rest" : `Send ${ready.length} invitation${ready.length === 1 ? "" : "s"}`}</AdminButton>}
       </div>
-      <p className="mt-3 text-xs text-muted">Emails go out about one per second. Keep this tab open until it finishes. Customers already invited in the last 24 hours, or who already left a review, are skipped automatically.</p>
+      <p className="mt-3 text-xs text-muted">Emails go out about one per second. Keep this tab open until it finishes. Customers already invited in the last 24 hours, who already left a review, or who didn't opt in, are skipped automatically.</p>
     </div> : null}
   </section>;
 }

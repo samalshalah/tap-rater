@@ -83,6 +83,7 @@ export function EmbeddedCheckoutClient({
   const sessionId = searchParams.get("session_id") ?? "";
   const { items } = useCart();
   const [reminderConsent, setReminderConsent] = useState(false);
+  const [reviewConsent, setReviewConsent] = useState(false);
   const [marketing]=useState<MarketingPurchase|undefined>();
   const [customer, setCustomer] = useState<CustomerForm>(emptyCustomer);
   const [shipping, setShipping] = useState<ShippingForm>(emptyShipping);
@@ -320,6 +321,7 @@ export function EmbeddedCheckoutClient({
         body: JSON.stringify({
           marketing,
           reminderConsent,
+          reviewConsent,
           checkoutAttemptId: checkoutAttemptId.current,
           quotedTotalCents: dueTodayCents,
           items,
@@ -438,7 +440,7 @@ export function EmbeddedCheckoutClient({
           }
         >
           {step === "details" ? (
-            <CheckoutDetailsForm startPayment={startPayment} hasHostedMultiLink={hasHostedMultiLink} customer={customer} setCustomer={setCustomer} shipping={shipping} setShipping={setShipping} differentRecipient={differentRecipient} setDifferentRecipient={setDifferentRecipient} setIsFillingAddress={setIsFillingAddress} error={error} reminderConsent={reminderConsent} setReminderConsent={setReminderConsent} isStartingPayment={isStartingPayment} isFillingAddress={isFillingAddress} rows={rows}/>
+            <CheckoutDetailsForm startPayment={startPayment} hasHostedMultiLink={hasHostedMultiLink} customer={customer} setCustomer={setCustomer} shipping={shipping} setShipping={setShipping} differentRecipient={differentRecipient} setDifferentRecipient={setDifferentRecipient} setIsFillingAddress={setIsFillingAddress} error={error} reminderConsent={reminderConsent} setReminderConsent={setReminderConsent} reviewConsent={reviewConsent} setReviewConsent={setReviewConsent} isStartingPayment={isStartingPayment} isFillingAddress={isFillingAddress} rows={rows}/>
           ) : !stripePublicConfig.ok ? (
             <CheckoutError message={stripePublicConfig.error} />
           ) : !stripePromise ? (

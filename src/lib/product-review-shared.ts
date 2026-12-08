@@ -5,6 +5,8 @@ export const reviewProductName = "Custom Google Review Stand";
 export const invitationSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().toLowerCase().email().max(254),
+  /** Admin confirms the customer agreed to this email outside checkout (in person, by phone or email). */
+  agreed: z.boolean().optional().default(false),
 });
 export const reviewSubmissionSchema = z.object({
   rating: z.coerce.number().int().min(1).max(5),

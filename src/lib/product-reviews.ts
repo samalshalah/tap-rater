@@ -46,11 +46,27 @@ export async function getReviewInvitation(token: string): Promise<ReviewInvitati
   return row && new Date(row.expires_at).getTime() === parsed.expires ? row : null;
 }
 
+export const noReviewConsentMessage = "This buyer didn't tick the review email box at checkout. Only send if they agreed another way (in person, by phone or email).";
+
+/** Records the checkout opt-in ("Ask me how my stand is working"). Unticked by default; nothing is stored without it. */
+export async function enrollReviewOptIn(sessionId: string, consent: boolean, internal: boolean) {
+  if (!consent || internal || !sessionId.startsWith("cs_live_")) return;
+  await reviewDb()`INSERT INTO product_review_optins (email, stripe_checkout_session_id)
+    SELECT lower(trim(email)), stripe_checkout_session_id FROM orders WHERE stripe_checkout_session_id = ${sessionId} AND coalesce(trim(email), '') <> ''
+    ON CONFLICT (email) DO NOTHING`;
+}
+
 export async function sendReviewInvitation(input: unknown) {
   const data = invitationSchema.safeParse(input);
   if (!data.success) throw new ProductReviewError("Enter a customer name and a valid email address.");
   signingSecret();
   const sql = reviewDb();
+  // Opt-in only: the buyer ticked the review box at checkout and paid, or the admin confirms they agreed another way.
+  if (!data.data.agreed) {
+    const optedIn = await sql`SELECT 1 FROM product_review_optins o WHERE o.email = ${data.data.email}
+      AND EXISTS (SELECT 1 FROM orders WHERE lower(trim(orders.email)) = o.email AND orders.status = 'paid') LIMIT 1`;
+    if (!optedIn.length) throw new ProductReviewError(noReviewConsentMessage, 403);
+  }
   // Reserve before sending. A single customer cannot receive concurrent duplicate invitations.
   // Failed/uncertain deliveries retain the same payload and provider idempotency key.
   const rows = await sql`INSERT INTO product_review_invitations (id, customer_name, email)

@@ -24,7 +24,7 @@ describe("product review invitations", () => {
     expect(parseReviewToken(token)).toBeNull();
   });
   it("normalizes customer emails and rejects invalid recipients and oversized names", () => {
-    expect(invitationSchema.parse({ name: " Sam ", email: " CUSTOMER@EXAMPLE.COM " })).toEqual({ name: "Sam", email: "customer@example.com" });
+    expect(invitationSchema.parse({ name: " Sam ", email: " CUSTOMER@EXAMPLE.COM " })).toEqual({ name: "Sam", email: "customer@example.com", agreed: false });
     expect(invitationSchema.safeParse({ name: "a".repeat(101), email: "invalid" }).success).toBe(false);
   });
   it("requires a genuine rating and accepts private, critical feedback", () => {
