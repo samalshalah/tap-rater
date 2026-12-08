@@ -1,5 +1,6 @@
 import {describe,it,expect,vi,afterEach} from 'vitest';
 import {prepareAutomaticDraft,runLiveReviewMaintenance} from '@/lib/google-business/live-reviews';
+import {MAX_POSITIVE_DRAFT_RETRIES} from '@/lib/google-business/live-review-automation';
 const id='9fb3ee3b-0920-4db5-a03d-7245987a8751';
 const link={business_id:id,customer_id:id,owner:'customer:client@example.com',google_subject:'s',business_name:'Example',parent:'accounts/a/locations/l',enabled:true,ai_consent:true,auto_style:'friendly',settings_version:1};
 const review={id,version:1,data:{reviewId:'r',starRating:'ONE',comment:'Disappointing visit'}};
@@ -78,5 +79,30 @@ describe('expected AI allowance pauses',()=>{
   expect(wait[0].join('?')).toContain("interval '1 month'");
   expect(wait[0].join('?')).toContain("interval '1 hour'");
   expect(wait).toContain(reason==='monthly'?'Monthly AI allowance exhausted. Drafts wait until the monthly allowance resets or access is updated.':'Draft generation is queued until the hourly AI limit or cooldown resets.');
+ });
+});
+
+describe('4–5★ reviews with no usable AI reply',()=>{
+ const auto={...link,auto_enabled:true,auto_four:true,auto_five:true};
+ const empty={text:'',reason:'invalid_output' as const};
+ it.each(['FOUR','FIVE'])('retries a %s review tomorrow instead of leaving an empty draft',async starRating=>{
+  const sql=rows([auto],[{...review,auto_draft_retries:0,data:{...review.data,starRating}}],[{id}],[{allowed:true}],[]);
+  expect(await prepareAutomaticDraft(id,sql,async()=>empty)).toEqual({drafted:false});
+  const queries=sql.mock.calls.map((call:any)=>call[0].join('?'));
+  expect(queries.some((q:string)=>q.includes('SET draft='))).toBe(false);
+  const retry=queries.find((q:string)=>q.includes('auto_draft_retries=auto_draft_retries+1'));
+  expect(retry).toContain("auto_attempt_at=now()+interval '1 day'");
+ });
+ it('leaves the draft empty for the owner after the last retry',async()=>{
+  const sql=rows([auto],[{...review,auto_draft_retries:MAX_POSITIVE_DRAFT_RETRIES,data:{...review.data,starRating:'FIVE'}}],[{id}],[{allowed:true}],[{id}],[]);
+  expect(await prepareAutomaticDraft(id,sql,async()=>empty)).toEqual({drafted:true});
+  const queries=sql.mock.calls.map((call:any)=>call[0].join('?'));
+  expect(queries.some((q:string)=>q.includes('SET draft='))).toBe(true);
+  expect(queries.some((q:string)=>q.includes('auto_draft_retries=auto_draft_retries+1'))).toBe(false);
+ });
+ it('does not retry 1–3★ reviews',async()=>{
+  const sql=rows([{...auto,draft_low_stars:true}],[{...review,auto_draft_retries:0}],[{id}],[{allowed:true}],[{id}],[]);
+  expect(await prepareAutomaticDraft(id,sql,async()=>empty)).toEqual({drafted:true});
+  expect(sql.mock.calls.some((call:any)=>call[0].join('?').includes('auto_draft_retries'))).toBe(false);
  });
 });

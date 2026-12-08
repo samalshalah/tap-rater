@@ -48,9 +48,16 @@ describe('automatic reply fallback',()=>{
   await generateAutomaticReviewReply('Shop',5,'Great place, amazing haircuts and very timely service','friendly',run);
   expect(run).toHaveBeenCalledTimes(3);
  });
- it('keeps a reply that only fails style checks for the owner instead of the generic star-rating line',async()=>{
+ it('posts a 4–5★ reply that only fails wording-style checks',async()=>{
   const styleOnly='We appreciate your kind words about the timely service and the cut. It was great having you in the chair today.';
-  const result=await generateAutomaticReviewReply('Shop',5,'Great place, amazing haircuts and very timely service','friendly',vi.fn().mockResolvedValue(reply(styleOnly)));
+  const run=vi.fn().mockResolvedValue(reply(styleOnly));
+  expect(await generateAutomaticReviewReply('Shop',5,'Great place, amazing haircuts and very timely service','friendly',run)).toBe(styleOnly);
+  expect(run).toHaveBeenCalledTimes(3);
+  expect(await generateAutomaticReviewReply('Shop',4,'Great place, amazing haircuts and very timely service','friendly',vi.fn().mockResolvedValue(reply(styleOnly)))).toBe(styleOnly);
+ });
+ it('keeps a style-only reply for the owner on 1–3★ reviews',async()=>{
+  const styleOnly='We appreciate your kind words about the timely service and the cut. It was great having you in the chair today.';
+  const result=await generateAutomaticReviewReply('Shop',3,'Great place, amazing haircuts and very timely service','friendly',vi.fn().mockResolvedValue(reply(styleOnly)));
   expect(result).toEqual({text:styleOnly,reason:'quality_check'});
  });
  it('leaves the draft empty when no attempt is usable',async()=>{

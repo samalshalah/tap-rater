@@ -1,12 +1,12 @@
 import {beforeEach,expect,it,vi} from 'vitest';
 import {reviewKnowledgeSchema} from '@/lib/review-knowledge-data';
-const m=vi.hoisted(()=>({preferences:{} as Record<string,unknown>}));
-vi.mock('@/lib/review-knowledge',()=>({replyKnowledgeContext:async()=>({recentReplies:[],googleFacts:null,preferences:m.preferences})}));
+const m=vi.hoisted(()=>({preferences:{} as Record<string,unknown>,recent:[] as string[]}));
+vi.mock('@/lib/review-knowledge',()=>({replyKnowledgeContext:async()=>({recentReplies:m.recent,googleFacts:null,preferences:m.preferences})}));
 import {generateAutomaticReviewReply,withSignOff} from '@/lib/review-ai-provider';
 const meter={businessId:'b',customerId:'c',service:'review_automatic'} as never;
 const good='Great to have you in for that fade with Haidar. We hope to see you back in the chair before long.';
 const run=()=>vi.fn().mockResolvedValue({response:JSON.stringify({reply:good})});
-beforeEach(()=>{m.preferences={...reviewKnowledgeSchema.parse({}),style:'friendly'};});
+beforeEach(()=>{m.preferences={...reviewKnowledgeSchema.parse({}),style:'friendly'};m.recent=[];});
 
 it('defaults keep existing saved preferences valid',()=>{
  expect(reviewKnowledgeSchema.parse({})).toMatchObject({team:'',signOff:'',greetByName:true});
@@ -37,4 +37,10 @@ it('hides the team list when business knowledge is turned off',async()=>{
  const r=run();
  await generateAutomaticReviewReply('Shop',5,'Haidar gave me a great fade','friendly',r,meter);
  expect(JSON.parse(r.mock.calls[0][1].messages[1].content).knowledge.preferences.team).toBeUndefined();
+});
+it('never posts a 4–5★ reply that repeats a recent reply; it is held for the owner',async()=>{
+ const recent='Thanks for stopping by the shop. We loved having you in for a fresh cut and hope the rest of your week goes well too.';
+ m.recent=[recent];
+ const result=await generateAutomaticReviewReply('Shop',5,'Great place','friendly',vi.fn().mockResolvedValue({response:JSON.stringify({reply:recent})}),meter);
+ expect(result).toMatchObject({reason:'quality_check'});
 });

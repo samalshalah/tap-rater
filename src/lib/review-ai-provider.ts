@@ -130,9 +130,9 @@ export async function generateAutomaticReviewReply(businessName:string,rating:nu
  })};
  let repair = '';
  let reason: AutomaticReplyForReview['reason'] = 'invalid_output';
- // A reply that only fails style checks (wording, openings, repetition) still answers this review, so it is kept
- // for the owner to review if every attempt fails. It is never posted automatically.
- let usable = '';
+ // A reply that only fails style checks (wording, openings, repetition) still answers this review. For 4–5★ it is
+ // returned as the reply (posted like any other) unless it repeats a recent reply; otherwise it is held for the owner.
+ let usable = '', postable = '';
  for (let attempt = 0; attempt < 3; attempt++) {
    const messages = [{role:'system', content:system + repair}, source];
    const result = await invoke(reviewAiModel, {
@@ -145,6 +145,7 @@ export async function generateAutomaticReviewReply(businessName:string,rating:nu
      const issues = singleReplyQualityIssues(cleaned, style, knowledge?.recentReplies || [], true, rating>=4?comment:undefined);
      if (!issues.length) return withSignOff(cleaned, signOff);
      if (!usable && issues.every(issue => styleOnlyIssues.has(issue))) usable = cleaned;
+     if (!postable && issues.every(issue => postableStyleIssues.has(issue))) postable = cleaned;
      reason = 'quality_check';
      repair = `\nWrite a fresh reply that fixes these checks: ${issues.join(', ')}. ${length}`;
    } else {
@@ -154,9 +155,12 @@ export async function generateAutomaticReviewReply(businessName:string,rating:nu
  }
  // Held for the owner (never auto-posted): the best reply that answers this review, or an empty draft so the
  // review is clearly left for a person. A generic "thanks for the stars" line would ignore what they wrote.
+ if (rating >= 4 && postable) return withSignOff(postable, signOff);
  return {text:withSignOff(usable, signOff), reason};
 }
 const styleOnlyIssues=new Set(['reply echoes descriptive wording from the review','uses a stock opening or phrase','starts the same way as a recent reply','reply repeats a recent response']);
+/** Wording-only issues a 4–5★ reply may still be posted with. A near-copy of a recent reply is never posted. */
+const postableStyleIssues=new Set(['reply echoes descriptive wording from the review','uses a stock opening or phrase','starts the same way as a recent reply']);
 
 const unsupportedClaim=/\b(?:(?:will|shall|going to|plan to|promise to|commit to|pledge to|aim to|strive to|intend to|hope to|look forward to|want to|like to|need to|must|should)\s+(?:review|investigate|improve|ensure|make sure|take|address|fix|correct|refund|replace|notify|look into|do better)|(?:we|i|our team)(?:['’](?:ll|re|ve)|\s+(?:will|are|am|have|has))\s+(?:review|investigate|improve|ensure|make sure|take|address|fix|correct|refund|replace|notify|look into|do better|strive|reviewing|investigating|taking|addressing|fixing|correcting|refunding|replacing|notifying|addressed|fixed|corrected|notified|resolved)|our team works hard)\b/i;
 /** "Haidar and Ibrahim": staff names may be repeated from the review when the reply writes them as names. */

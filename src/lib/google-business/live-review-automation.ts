@@ -17,6 +17,8 @@ import { publishQueuedPhotos } from './profile-photos';
 import { captureRecentMetrics } from './profile-management';
 import { reviewPollMinutes } from './review-poll';
 
+/** Days a 4–5★ review with no usable AI reply is retried before it is left empty for the owner. */
+export const MAX_POSITIVE_DRAFT_RETRIES=3;
 type AutomaticReplyGenerator=(businessName:string,rating:number,comment:string,style:ReplyStyle,run?:((model:string,input:unknown)=>Promise<unknown>),meter?:AiUsageContext,reviewerName?:string)=>Promise<string|ReplySuggestions|AutomaticReplyForReview>;
 export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),generate:AutomaticReplyGenerator=generateAutomaticReviewReply,_publish?:(id:string,version:number)=>Promise<{published:boolean}>){
  const link=await authorizedLink({kind:'admin'},businessId,sql);
@@ -61,6 +63,14 @@ export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),gener
   const fallback = typeof generated === 'object' && 'reason' in generated ? generated : null;
   const reply = typeof generated === 'string' ? generated
    : 'reason' in generated ? generated.text : generated[link.auto_style as ReplyStyle];
+  // 4–5★ with no usable reply: try again tomorrow (up to 3 more days) instead of leaving it empty for the owner.
+  // The claim time is moved a day ahead, which keeps the review out of the 15-minute retry window until then.
+  if (fallback && !reply.trim() && reviewStars(review.data) >= 4 && Number(review.auto_draft_retries ?? 0) < MAX_POSITIVE_DRAFT_RETRIES) {
+   await sql`UPDATE google_live_reviews SET auto_attempt_at=now()+interval '1 day'-interval '15 minutes',auto_draft_retries=auto_draft_retries+1
+    WHERE id=${review.id} AND auto_attempt_at=${claimTime}::timestamptz AND version=${review.version}`;
+   console.info('Automatic review reply retry tomorrow', {businessId, reason:fallback.reason});
+   return {drafted:false};
+  }
   stage = 'save';
   const saved=await sql`UPDATE google_live_reviews r SET draft=${reply},version=r.version+1,
    approved_version=NULL,draft_generated_at=now(),auto_schedule_cancelled=${Boolean(fallback)}
