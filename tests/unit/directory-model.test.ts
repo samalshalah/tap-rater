@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {buildDirectoryRows,filterDirectoryRows,summarizeDirectoryRows,empty,type DirectoryLocation,type DirectoryRecord} from '@/components/account/directory-model';
+import {buildDirectoryRows,filterDirectoryRows,summarizeDirectoryRows,profileFacts,empty,type DirectoryLocation,type DirectoryRecord} from '@/components/account/directory-model';
 import {missingDirectories} from '@/lib/directory-catalog';
 const location=(id:string):DirectoryLocation=>({id,business_name:'Shop '+id,address:'Main Street',phone:null,website_url:null,local_profile_version:1,local_category:'',local_description:'',local_hours:''});
 const record=(id:string,business_id:string,directory:string,extra:Partial<DirectoryRecord>={}):DirectoryRecord=>({...empty,id,business_id,directory,...extra});
@@ -37,4 +37,17 @@ it('reflects replacement data after saving a correction or changing profile',()=
  const after=buildDirectoryRows([{...location('a'),local_profile_version:2}],[record('1','a','Yelp',{notes:'Updated',version:2})]);
  expect(filterDirectoryRows(before,'corrections','','')).toHaveLength(0);
  expect(filterDirectoryRows(after,'corrections','','')[0]).toMatchObject({notes:'Updated',version:2,location:{local_profile_version:2}});
+});
+it('marks Google as listed for connected locations and fills blank profile fields from Google',()=>{
+ const google={name:'Shop G',category:'Barber shop\nHair salon',description:'Cuts',hours:'Mon 9–5',phone:'555-0100',website:'https://shop.example',address:'1 Main St'};
+ const connected={...location('a'),phone:'',connected:true,google_profile:google};
+ const row=buildDirectoryRows([connected],[]).find(r=>r.directory==='Google Business Profile');
+ expect(row).toMatchObject({status:'listed',from_google:true,listed_phone:'555-0100',checked_at:null});
+ expect(profileFacts(connected)).toMatchObject({address:'Main Street',phone:'555-0100',category:'Barber shop',description:'Cuts',hours:'Mon 9–5'});
+ // A saved check wins over the Google connection.
+ expect(buildDirectoryRows([connected],[record('1','a','Google Business Profile',{status:'needs_update'})]).filter(r=>r.directory==='Google Business Profile')).toEqual([expect.objectContaining({id:'1',status:'needs_update'})]);
+ // Not connected: no Google fallback and Google stays unchecked.
+ const plain={...location('b'),google_profile:google};
+ expect(buildDirectoryRows([plain],[]).find(r=>r.directory==='Google Business Profile')?.status).toBe('not_checked');
+ expect(profileFacts(plain).category).toBe('');
 });

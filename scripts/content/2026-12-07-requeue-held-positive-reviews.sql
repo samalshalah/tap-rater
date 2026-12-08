@@ -1,5 +1,6 @@
 -- Re-queue the 4–5★ Google reviews held for manual approval on one account, customer 8ed8e0ad-1fdb-46b0-ad73-1900515a423c (63 on 2026-12-07).
--- Their AI replies failed the automatic quality check, so they were never posted and nothing alerted the owner.
+-- Their AI replies failed the automatic quality check (2 others stopped after a Google posting error), so they were never
+-- posted and nothing alerted the owner.
 -- Run AFTER supabase/2026-12-07-review-draft-retries.sql and after the app version that posts style-only 4–5★
 -- replies is live. Only locations with automatic 4★/5★ replies switched on are touched.
 BEGIN;
@@ -16,7 +17,7 @@ WHERE c.id = '8ed8e0ad-1fdb-46b0-ad73-1900515a423c'
   AND l.enabled AND l.ai_consent AND l.auto_enabled AND l.consent_at IS NOT NULL
   AND ((r.data->>'starRating' = 'FOUR' AND l.auto_four) OR (r.data->>'starRating' = 'FIVE' AND l.auto_five))
   AND coalesce(r.data->'reviewReply'->>'comment', '') = ''
-  AND r.auto_schedule_cancelled AND r.publish_state = 'idle' AND NOT r.suspected_spam AND r.approved_version IS NULL;
+  AND (r.auto_schedule_cancelled OR (r.scheduled_at IS NULL AND r.last_publish_error IS NOT NULL)) AND r.publish_state = 'idle' AND NOT r.suspected_spam AND r.approved_version IS NULL;
 ALTER TABLE google_live_reviews_requeue_backup_20261207 ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON google_live_reviews_requeue_backup_20261207 FROM PUBLIC;
 
