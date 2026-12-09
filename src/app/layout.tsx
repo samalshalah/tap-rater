@@ -5,13 +5,14 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import { CartAnalyticsEvents } from "@/components/analytics/ecommerce-events";
 import { getPublicSiteUrl } from "@/lib/public-site-url";
-import { defaultSocialImage } from "@/lib/social-metadata";
+import { defaultSocialImage, indexableRobots } from "@/lib/social-metadata";
 import "./globals.css";
 import "./prismatic.css";
 
 export const metadata: Metadata = {
   ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   metadataBase: new URL(getPublicSiteUrl()),
+  robots: indexableRobots,
   title: {
     default: "Tap Rater | NFC and QR Stands for Local Businesses",
     template: "%s | Tap Rater"

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogCategories, migratedProducts } from "@/data/migrated-products";
 import { categoryToStandTypeSlug, getCategoryHref } from "@/lib/category-routes";
 import { getPrimaryProductImage } from "@/lib/product-gallery";
-import { defaultSocialImage } from "@/lib/social-metadata";
+import { defaultSocialImage, indexableRobots } from "@/lib/social-metadata";
 import sitemap from "@/app/sitemap";
 import { metadata as rootMetadata } from "@/app/layout";
 import { metadata as homeMetadata } from "@/app/page";
@@ -125,7 +125,7 @@ describe("canonical public category URLs", () => {
     mocks.products.mockResolvedValue([]);
     expect((await categoryMetadata(params("reviews"))).robots).toEqual({ index: false, follow: true });
     mocks.products.mockResolvedValue([googleStand]);
-    expect((await categoryMetadata(params("reviews"))).robots).toBeUndefined();
+    expect((await categoryMetadata(params("reviews"))).robots).toEqual(indexableRobots);
     mocks.standType.mockResolvedValue(undefined);
     expect((await categoryMetadata(params("reviews"))).robots).toEqual({ index: false, follow: true });
   });
@@ -154,6 +154,10 @@ describe("social preview image coverage", () => {
     expect(existsSync(`public${defaultSocialImage.url}`)).toBe(true);
     // Let Next derive the image from each page's Open Graph data, not a root Twitter image.
     expect(rootMetadata.twitter).toEqual({ card: "summary_large_image" });
+  });
+
+  it("lets Google show large image previews site-wide", () => {
+    expect(rootMetadata.robots).toEqual({ "max-image-preview": "large" });
   });
 
   it.each(catalogCategories)("provides an existing fallback image for $slug", async (category) => {

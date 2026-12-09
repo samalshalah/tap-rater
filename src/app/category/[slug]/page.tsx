@@ -1,3 +1,4 @@
+import { indexableRobots } from "@/lib/social-metadata";
 import { MultiLinkDemoVisual } from "@/components/storefront/multi-link-demo-visual";
 import { getStandTypeHeroImage } from "@/lib/stand-type-image";
 import { getCategoryVisual } from "@/lib/storefront-visuals";
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   return {
     title: withoutSiteTitleSuffix(seoTitle),
-    robots: !standType || products.length === 0 ? { index: false, follow: true } : undefined,
+    robots: !standType || products.length === 0 ? { index: false, follow: true } : indexableRobots,
     description: seoDescription,
     alternates: {
       canonical: getCategoryHref(category.slug)
