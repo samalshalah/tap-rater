@@ -27,7 +27,7 @@ const scanNotice=(r:unknown)=>{const s=r as ScanResult;return `Scan done: ${s.fo
 export function DirectoryManager({locations,records,scans=[],save,busy}:{locations:DirectoryLocation[];records:DirectoryRecord[];scans?:ScanSummary[];save:(body:unknown,notice?:string|((result:unknown)=>string))=>Promise<unknown>;busy:boolean}){
  const [tab,setTab]=useState<'listings'|'corrections'>('listings'),[detail,setDetail]=useState<DirectoryRecord&{location:DirectoryLocation}|null>(null);
  const [filter,setFilter]=useState(''),[query,setQuery]=useState(''),[edit,setEdit]=useState<Edit|null>(null),[profile,setProfile]=useState<DirectoryLocation|null>(null);
- // One location at a time: 73 directories for every location at once is too long to read.
+ // One location at a time: every directory for every location at once is too long to read.
  const [focusId,setFocusId]=useState(locations[0]?.id||'');
  const focused=useMemo(()=>{const one=locations.find(l=>l.id===focusId)||locations[0];return one?[one]:[];},[locations,focusId]);
  const rows=useMemo(()=>buildDirectoryRows(focused,records),[focused,records]);

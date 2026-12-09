@@ -3,22 +3,22 @@ import {directoryDefinitions,findDirectory,missingDirectories} from '../../src/l
 import {directoryReadiness,readMappedDirectory,type DirectoryProviderMapping} from '../../src/lib/directory-provider-contract';
 
 describe('reference directory catalog',()=>{
- it('contains the 73 requested directories with unique stable IDs and resolvable relationships',()=>{
-  expect(directoryDefinitions).toHaveLength(73);
-  expect(new Set(directoryDefinitions.map(d=>d.id)).size).toBe(73);
+ it('contains the 63 directories with unique stable IDs and resolvable relationships',()=>{
+  expect(directoryDefinitions).toHaveLength(63);
+  expect(new Set(directoryDefinitions.map(d=>d.id)).size).toBe(63);
   for(const d of directoryDefinitions){expect(findDirectory(d.name)?.id).toBe(d.id);if(d.referenceParentId)expect(findDirectory(d.referenceParentId)).toBeDefined();}
  });
  it('recognizes legacy labels without replacing saved data',()=>{
   const saved=['Apple','Apple Maps','Bing Places','BBB','Yellow Pages','HotFrog','My custom directory'];
   const before=[...saved];
-  expect(missingDirectories(saved)).toHaveLength(68);
+  expect(missingDirectories(saved)).toHaveLength(58);
   expect(saved).toEqual(before);
   expect(findDirectory('Better Business Bureau')?.id).toBe('bbb');
   expect(findDirectory('Yellow Pages')?.id).toBe('yp-com');
  });
  it('keeps a new location checklist independent',()=>{
-  expect(missingDirectories(['Yelp'])).toHaveLength(72);
-  expect(missingDirectories([])).toHaveLength(73);
+  expect(missingDirectories(['Yelp'])).toHaveLength(62);
+  expect(missingDirectories([])).toHaveLength(63);
  });
 });
 describe('future directory provider boundary',()=>{

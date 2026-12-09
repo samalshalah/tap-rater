@@ -11,7 +11,7 @@ export const scanDomains: Record<string, readonly string[]> = {
   'ziplocalonline': ['ziplocal.com'], 'hours-com': ['hours.com'], 'doordash': ['doordash.com'], 'uber-eats': ['ubereats.com'],
   'postmates': ['postmates.com'], 'instacart': ['instacart.com'], 'instagram': ['instagram.com'], 'tiktok': ['tiktok.com'],
   'apple-maps': ['maps.apple.com'], 'waze': ['waze.com'], 'yahoo': ['local.yahoo.com'], 'my-local-services': ['mylocalservices.com'],
-  'dun-bradstreet': ['dnb.com'], '8coupons': ['8coupons.com'], 'tellows': ['tellows.com'],
+  'dun-bradstreet': ['dnb.com'], '8coupons': ['8coupons.com'],
 };
 
 /** Catalog id of the directory a web address belongs to, if any. */
