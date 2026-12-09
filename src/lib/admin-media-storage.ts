@@ -160,12 +160,15 @@ export async function uploadProductMedia({
   file,
   productSlug,
   role,
-  rejectStandShapedArtwork = true
+  rejectStandShapedArtwork = true,
+  rejectNonLogoShape = false
 }: {
   file: File;
   productSlug: string;
   role: ProductMediaRole;
   rejectStandShapedArtwork?: boolean;
+  /** Customer logos only: refuse page screenshots and other strips that can't be a logo. */
+  rejectNonLogoShape?: boolean;
 }): Promise<UploadedProductMedia> {
   if (!file || file.size <= 0) {
     throw new ProductMediaStorageError("Choose an image file to upload.", 400);
@@ -193,6 +196,10 @@ export async function uploadProductMedia({
 
   if (rejectStandShapedArtwork && role === "center_asset" && isLikelyFullStandArtworkUpload(dimensions)) {
     throw new ProductMediaStorageError("Upload the customer logo only, not a full stand proof or template image.", 400);
+  }
+
+  if (rejectNonLogoShape && isUnlikelyLogoShape(dimensions)) {
+    throw new ProductMediaStorageError("This looks like a screenshot or a full page, not a logo. Upload just your logo as a PNG, JPG, or WEBP.", 400);
   }
 
   const bucket = await getProductMediaBucket();
@@ -244,6 +251,15 @@ export function isLikelyFullStandArtworkUpload({ width, height }: { width: numbe
   const aspectRatio = width / height;
   const pixelCount = width * height;
   return height > width && pixelCount >= 1_000_000 && aspectRatio >= 0.58 && aspectRatio <= 0.78;
+}
+
+/**
+ * Logos are roughly square or wide. A strip far taller than it is wide, or
+ * extremely wide, is a page screenshot or banner. Wide wordmarks up to 10:1 pass.
+ */
+export function isUnlikelyLogoShape({ width, height }: { width: number; height: number }) {
+  if (width <= 0 || height <= 0) return false;
+  return height / width > 2.5 || width / height > 10;
 }
 
 function slugSegment(value: string) {

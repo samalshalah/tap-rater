@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
-import { inspectUploadedImage, isLikelyFullStandArtworkUpload } from "@/lib/admin-media-storage";
+import { inspectUploadedImage, isLikelyFullStandArtworkUpload, isUnlikelyLogoShape } from "@/lib/admin-media-storage";
 
 describe("admin media storage", () => {
   it("detects full stand artwork uploaded as a logo", () => {
@@ -12,6 +12,23 @@ describe("admin media storage", () => {
     expect(isLikelyFullStandArtworkUpload({ width: 1200, height: 400 })).toBe(false);
     expect(isLikelyFullStandArtworkUpload({ width: 800, height: 800 })).toBe(false);
     expect(isLikelyFullStandArtworkUpload({ width: 420, height: 640 })).toBe(false);
+  });
+});
+
+describe("logo shape check", () => {
+  it("rejects page screenshots and extreme strips", () => {
+    // The full-page Google search screenshot uploaded as a logo on 2026-12-08.
+    expect(isUnlikelyLogoShape({ width: 1674, height: 5974 })).toBe(true);
+    expect(isUnlikelyLogoShape({ width: 400, height: 1100 })).toBe(true);
+    expect(isUnlikelyLogoShape({ width: 4400, height: 400 })).toBe(true);
+  });
+
+  it("allows square, wide, and moderately tall logos", () => {
+    expect(isUnlikelyLogoShape({ width: 800, height: 800 })).toBe(false);
+    expect(isUnlikelyLogoShape({ width: 2172, height: 724 })).toBe(false);
+    expect(isUnlikelyLogoShape({ width: 3000, height: 320 })).toBe(false);
+    expect(isUnlikelyLogoShape({ width: 420, height: 640 })).toBe(false);
+    expect(isUnlikelyLogoShape({ width: 500, height: 1200 })).toBe(false);
   });
 });
 

@@ -34,7 +34,8 @@ export async function POST(request: Request) {
       productSlug: `customer-setup-${productSlug || "logo"}`,
       role: "center_asset",
       // A portrait logo can have the same proportions as a stand.
-      rejectStandShapedArtwork: false
+      rejectStandShapedArtwork: false,
+      rejectNonLogoShape: true
     });
 
     return NextResponse.json({
