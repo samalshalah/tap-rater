@@ -197,6 +197,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
         <GoogleReviewStandValue price={fromPrice} />
           <GoogleReviewStandCustomerReviews data={customerReviews} />
       </> : null}
+      {product.slug === "yelp-review-stand" ? <GoogleReviewStandValue price={fromPrice} platform="yelp" /> : null}
 
       <SectionShell spacing="default">
         <div className="tr-container">

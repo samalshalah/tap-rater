@@ -5,7 +5,32 @@ import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import styles from "./google-review-stand-value.module.css";
 import { PhoneCollapse } from "./phone-collapse";
 
-const comparison = [
+type StandValueCopy = {
+  /** "Google review link" or "Yelp business page": what the stand opens. */
+  destination: string;
+  /** Short form for the "direct ... link" phrases. */
+  directLink: string;
+  caption: string;
+  policyNote?: string;
+};
+
+const standValueCopy = {
+  google: {
+    destination: "Google review link",
+    directLink: "Google review link",
+    caption: "Tap Rater custom Google review stand compared with a DIY paper QR sign"
+  },
+  yelp: {
+    destination: "Yelp business page",
+    directLink: "Yelp page link",
+    caption: "Tap Rater custom Yelp review stand compared with a DIY paper QR sign",
+    policyNote: "Yelp asks businesses not to request reviews, so present the stand as a way to find your Yelp page."
+  }
+} satisfies Record<string, StandValueCopy>;
+
+export type StandValuePlatform = keyof typeof standValueCopy;
+
+const comparison = (copy: StandValueCopy) => [
   {
     feature: "Your branding",
     included: "Your logo and optional business name, with an artwork preview to approve before payment.",
@@ -18,12 +43,12 @@ const comparison = [
   },
   {
     feature: "Tap or scan",
-    included: "NFC tap and a printed QR code. Both open the Google review link you approve.",
+    included: `NFC tap and a printed QR code. Both open the ${copy.destination} you approve.`,
     diy: "QR scanning. NFC tapping needs a separate NFC tag and setup."
   },
   {
     feature: "Printing & setup",
-    included: "Printed in the USA and set up with your approved Google review link, ready to use.",
+    included: `Printed in the USA and set up with your approved ${copy.directLink}, ready to use.`,
     diy: "Generate your QR code, print the sign, and assemble the display yourself."
   },
   {
@@ -33,24 +58,25 @@ const comparison = [
   },
   {
     feature: "Ongoing cost",
-    included: "No subscription or Tap Rater account required for the direct Google review link.",
-    diy: "A QR code that points directly to your Google review link needs no subscription."
+    included: `No subscription or Tap Rater account required for the direct ${copy.directLink}.`,
+    diy: `A QR code that points directly to your ${copy.destination} needs no subscription.`
   }
 ];
 
-export function GoogleReviewStandValue({ price }: { price: string }) {
+export function GoogleReviewStandValue({ price, platform = "google" }: { price: string; platform?: StandValuePlatform }) {
+  const copy: StandValueCopy = standValueCopy[platform];
   return <SectionShell id="whats-included" spacing="default" className="scroll-mt-24">
     <div className="tr-container">
       <SectionHeader
         align="left"
         eyebrow="One stand. Your brand."
         title={`What your ${price} custom stand includes`}
-        body="Compare a ready-to-use custom stand with making your own paper QR sign. Both can open your Google review link; the difference is the display, NFC tapping, and the setup included."
+        body={`Compare a ready-to-use custom stand with making your own paper QR sign. Both can open your ${copy.destination}; the difference is the display, NFC tapping, and the setup included.`}
       />
       <div className="mt-8"><PhoneCollapse label="Show the full comparison" height={420}>
       <div className="overflow-hidden rounded-xl border border-line">
         <table role="table" className={`${styles.comparison} w-full table-fixed border-collapse text-left text-sm leading-6 sm:text-base`}>
-          <caption className="sr-only">Tap Rater custom Google review stand compared with a DIY paper QR sign</caption>
+          <caption className="sr-only">{copy.caption}</caption>
           <thead role="rowgroup">
             <tr role="row" className="border-b border-line">
               <th scope="col" className="w-[23%] p-3 font-semibold sm:w-1/5 sm:p-5">Feature</th>
@@ -62,7 +88,7 @@ export function GoogleReviewStandValue({ price }: { price: string }) {
             </tr>
           </thead>
           <tbody role="rowgroup">
-            {comparison.map((row) => <tr role="row" key={row.feature} className="border-b border-line last:border-b-0">
+            {comparison(copy).map((row) => <tr role="row" key={row.feature} className="border-b border-line last:border-b-0">
               <th role="rowheader" scope="row" className="p-3 align-top font-semibold sm:p-5">{row.feature}</th>
               <td role="cell" className="bg-[#f6f8ff] p-3 align-top sm:p-5"><span aria-hidden="true" className="mb-2 block text-xs font-semibold text-brand sm:hidden">Tap Rater · {price}</span>{row.included}</td>
               <td role="cell" className="p-3 align-top text-muted sm:p-5"><span aria-hidden="true" className="mb-2 block text-xs font-semibold text-ink sm:hidden">DIY paper QR sign</span>{row.diy}</td>
@@ -72,7 +98,7 @@ export function GoogleReviewStandValue({ price }: { price: string }) {
       </div>
       </PhoneCollapse></div>
       <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-        <p className="tr-body-sm max-w-3xl">Price is for one custom stand with a direct Google review link; applicable tax is calculated at checkout. An optional <Link href="/multi-link" className="font-semibold text-brand underline underline-offset-4">editable Multi-Link page</Link> is separate at {formatPrice(hostedMultiLinkServiceAddon.monthlyPriceCents)}/month per page. Neither a stand nor a QR code guarantees reviews or a particular rating.</p>
+        <p className="tr-body-sm max-w-3xl">Price is for one custom stand with a direct {copy.directLink}; applicable tax is calculated at checkout. An optional <Link href="/multi-link" className="font-semibold text-brand underline underline-offset-4">editable Multi-Link page</Link> is separate at {formatPrice(hostedMultiLinkServiceAddon.monthlyPriceCents)}/month per page. Neither a stand nor a QR code guarantees reviews or a particular rating.{copy.policyNote ? ` ${copy.policyNote}` : ""}</p>
         <a href="#stand-setup" className="tr-button-primary shrink-0">Customize your stand</a>
       </div>
     </div>
