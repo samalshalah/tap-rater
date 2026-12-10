@@ -8,6 +8,7 @@ export const workerCatalog=[
  {name:'sample-drafts',label:'Sample review drafts',minutes:15},
  {name:'heatmap',label:'Heat-map scheduler',minutes:15},
  {name:'backup',label:'Media backup',minutes:15},
+ {name:'apple-business',label:'Apple Business listings',minutes:15},
 ] as const;
 export function workerMetrics(value:unknown){
  const out:Record<string,number|boolean|string>={};

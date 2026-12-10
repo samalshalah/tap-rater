@@ -42,6 +42,8 @@ export default {
     await invoke('reminders','checkout-reminders');
     await invoke('sample-drafts','review-auto-drafts');
     await invoke('heatmap','heatmap-scans');
+    // Apple Business: returns at once until the Apple keys are set (docs/apple-business.md).
+    await invoke('apple-business','apple-business');
     try {
       await observeWorker('backup',async()=>{
         const state=await runMediaBackupBatch(env.PRODUCT_MEDIA_BUCKET,env.RECOVERY_BACKUPS);
