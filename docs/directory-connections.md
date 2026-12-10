@@ -7,9 +7,9 @@ Checked 2026-12-08 against each directory's own help pages where they exist, oth
 | Group | Count | What Tap Rater can do |
 |---|---|---|
 | A. Already connected through Google | 3 | Nothing more needed |
-| B. Direct connection we can build (after approval) | 6 | Build the connection once Meta / Apple / Microsoft approve access |
+| B. Direct connection we can build (after approval) | 5 | Build the connection once Meta / Apple approve access |
 | C. Contracted partners only | 5 | Not reachable for us without a business deal |
-| D. Free listing the owner claims by hand | 28 | Link straight to each claim page, give the steps, track the result |
+| D. Free listing the owner claims by hand | 29 | Link straight to each claim page, give the steps, track the result |
 | E. Only through a listings provider | 21 | Needs a provider (Yext, Uberall); no owner sign-up exists |
 | F. Not a real listing for US local businesses | 10 | Remove from the checklist |
 
@@ -20,10 +20,10 @@ Checked 2026-12-08 against each directory's own help pages where they exist, oth
 | 1 | 8coupons | E | Deals aggregator fed by Yext | No public API |
 | 2 | Amazon Alexa | E | No direct sign-up; Alexa uses Yext and Yelp data | No public API |
 | 3 | American Express | D | Shop Small Map: opt in from the Amex merchant account (Amex-accepting merchants only) | No API |
-| 4 | Apple Maps | B | Free: Apple Business Connect | Partner API, Apple approves access |
+| 4 | Apple Maps | B | Free: Apple Business (formerly Apple Business Connect) | Partner API, Apple approves access |
 | 5 | AroundMe | E | Fed by Yext | No public API |
 | 6 | BBB | D | Free profile form at bbb.org (BBB may call to verify) | Developer API is approval-only and not for creating listings |
-| 7 | Bing Places | B | Free: Bing Places (can import a Google profile) | Partner API for verified accounts |
+| 7 | Bing Places | D | Free: Bing Places (can import a Google profile) | Partner API only for agencies managing 10,000+ listings (per Whitespark, checked 2026-12-10) |
 | 8 | Brave | F | No business submission; Brave builds its own index | Read-only search API |
 | 9 | Brownbook.net | D | Free add / claim on the site | No API |
 | 10 | ChamberofCommerce.com | D | Free basic listing (paid upgrades) | No API |
@@ -93,10 +93,10 @@ Checked 2026-12-08 against each directory's own help pages where they exist, oth
 
 ## Order of work
 
-1. Group D (28): put each directory's claim page and short steps in its Details, so the customer claims it and records the result. Free, no approvals.
+1. Group D (29): put each directory's claim page and short steps in its Details, so the customer claims it and records the result. Free, no approvals.
 2. Group F (10): remove from the checklist.
 3. Group E (21): mark "Needs a listings provider" until a provider is chosen.
-4. Group B: Apple Business Connect and Bing Places partner access (applications by the owner), then Facebook + Instagram through Meta app review.
+4. Group B: Apple Business partner access (application by the owner), then Facebook + Instagram through Meta app review. Bing moved to group D on 2026-12-10.
 5. Group C: only through a provider or a business deal.
 
 ## Sources
@@ -104,6 +104,7 @@ Checked 2026-12-08 against each directory's own help pages where they exist, oth
 - Meta Pages API: https://developers.facebook.com/docs/pages-api/manage-pages
 - Apple Business partner API: https://support.apple.com/guide/business/abcb4226f877/web
 - Bing Places overview: https://learn.microsoft.com/en-us/answers/questions/5672165/bing-places-for-business-overview
+- Bing trusted partner threshold: https://whitespark.ca/guides/the-ultimate-guide-to-your-bing-places-listing/
 - Yelp Data Ingestion API: https://yelp-developers.readme.io/docs/data-ingestion-api
 - Foursquare terms (Merchant API): https://developer.foursquare.com/reference/additional-terms
 - DoorDash store management: https://developer.doordash.com/docs/marketplace/retail/store_management/overview

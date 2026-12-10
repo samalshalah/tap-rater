@@ -19,9 +19,10 @@ export const directoryAccess: Record<string, DirectoryAccess> = {
  'facebook': {kind:'approval',url:'https://www.facebook.com/pages/create',steps:'Create or claim your business Page. Use the same name, address, phone, hours and website as Google.'},
  'instagram': {kind:'approval',url:'https://www.instagram.com/',steps:'Switch to a professional account and link it to your Facebook Page.'},
  'meta-places-graph': {kind:'approval',url:'https://www.facebook.com/pages/create',steps:'Comes from your Facebook Page. Keep the Page’s address and hours correct.'},
- 'apple-maps': {kind:'approval',url:'https://business.apple.com/',steps:'Sign in to Apple Business Connect, search for your location, claim it and verify it.'},
- 'siri': {kind:'approval',url:'https://business.apple.com/',steps:'Siri uses Apple Maps. Claim your location in Apple Business Connect.'},
- 'bing-places': {kind:'approval',url:'https://www.bing.com/forbusiness',steps:'Sign in and import your Google Business Profile. It copies your details to Bing.'},
+ 'apple-maps': {kind:'approval',url:'https://business.apple.com/',steps:'Sign in to Apple Business, search for your location, claim it and verify it.'},
+ 'siri': {kind:'approval',url:'https://business.apple.com/',steps:'Siri uses Apple Maps. Claim your location in Apple Business.'},
+ // Bing's listings API is only for agencies managing 10,000+ listings, so owners claim it (free, imports from Google)
+ 'bing-places': {kind:'claim',url:'https://www.bing.com/forbusiness',steps:'Sign in to Bing Places and import your Google Business Profile. It copies your details to Bing.'},
  // Partners only
  'foursquare': {kind:'partner',url:'https://foursquare.com/',steps:'Search for your business and ask to claim it. Foursquare approves owners. Snapchat, TikTok and Mapbox use Foursquare’s data.'},
  'doordash': {kind:'partner',url:'https://merchants.doordash.com/en-us',steps:'Only for businesses that take DoorDash orders. Hours are set in the DoorDash merchant account.'},
