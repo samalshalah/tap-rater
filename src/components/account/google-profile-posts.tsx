@@ -3,25 +3,25 @@ import { useEffect, useState, type FormEvent } from "react";
 import { CalendarClock, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { WorkspaceLoading } from "./workspace-ui";
-import type { ProfilePost } from "@/lib/google-business/profile-posts";
+import type { PostLocation, ProfilePost } from "@/lib/google-business/profile-posts";
 
 const field = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm";
 const ctaLabels: Record<string, string> = { LEARN_MORE: "Learn more", BOOK: "Book", ORDER: "Order online", SHOP: "Shop", SIGN_UP: "Sign up", CALL: "Call now" };
 const statusLabels: Record<ProfilePost["status"], string> = { draft: "Draft", scheduled: "Scheduled", publishing: "Posting…", published: "Posted", failed: "Needs attention" };
-type Form = { id?: string; version?: number; summary: string; ctaType: string; ctaUrl: string; photoUrl: string; when: "draft" | "schedule"; scheduledAt: string };
-const empty: Form = { summary: "", ctaType: "", ctaUrl: "", photoUrl: "", when: "draft", scheduledAt: "" };
+type Form = { id?: string; version?: number; summary: string; ctaType: string; ctaUrl: string; photoUrl: string; when: "draft" | "schedule"; scheduledAt: string; alsoTo: string[] };
+const empty: Form = { summary: "", ctaType: "", ctaUrl: "", photoUrl: "", when: "draft", scheduledAt: "", alsoTo: [] };
 const localInput = (iso: string) => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 const when = (post: ProfilePost) => new Date(post.published_at || post.scheduled_at || post.created_at).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** Google Posts ("What's new"): write, schedule and track posts for one location. */
 export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { businessId: string; endpoint: string; photos?: { url: string; label: string }[] }) {
-  const [posts, setPosts] = useState<ProfilePost[] | null>(null), [publishing, setPublishing] = useState(false);
+  const [posts, setPosts] = useState<ProfilePost[] | null>(null), [publishing, setPublishing] = useState(false), [otherLocations, setOtherLocations] = useState<PostLocation[]>([]);
   const [form, setForm] = useState<Form | null>(null), [topic, setTopic] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   async function call(body?: unknown) {
     const response = await fetch(body ? endpoint : `${endpoint}?businessId=${businessId}&view=posts`, { cache: "no-store", ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error); return data;
   }
-  async function load() { const data = await call(); setPosts(data.posts); setPublishing(Boolean(data.publishingEnabled)); }
+  async function load() { const data = await call(); setPosts(data.posts); setPublishing(Boolean(data.publishingEnabled)); setOtherLocations(data.otherLocations ?? []); }
   const [ownPhotos, setOwnPhotos] = useState<{ url: string; label: string }[]>([]);
   useEffect(() => { setPosts(null); setError(""); load().catch((e) => setError(e.message)); }, [businessId]);
   // Photos uploaded in the Photos tab can be attached to a post.
@@ -30,7 +30,7 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { busi
   const change = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => current ? { ...current, [key]: value } : current);
   function edit(post: ProfilePost) {
     setError(""); setNotice(""); setTopic("");
-    setForm({ id: post.id, version: post.version, summary: post.summary, ctaType: post.cta_type || "", ctaUrl: post.cta_url || "", photoUrl: post.photo_url || "", when: post.scheduled_at && post.status === "scheduled" ? "schedule" : "draft", scheduledAt: post.scheduled_at ? localInput(post.scheduled_at) : "" });
+    setForm({ id: post.id, version: post.version, summary: post.summary, ctaType: post.cta_type || "", ctaUrl: post.cta_url || "", photoUrl: post.photo_url || "", when: post.scheduled_at && post.status === "scheduled" ? "schedule" : "draft", scheduledAt: post.scheduled_at ? localInput(post.scheduled_at) : "", alsoTo: [] });
   }
   async function write() {
     if (!form) return; setBusy(true); setError("");
@@ -40,8 +40,9 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { busi
   async function save(event: FormEvent) {
     event.preventDefault(); if (!form) return; setBusy(true); setError("");
     try {
-      await call({ action: "savePost", businessId, ...(form.id ? { id: form.id, version: form.version } : {}), summary: form.summary, ctaType: form.ctaType || null, ctaUrl: form.ctaType && form.ctaType !== "CALL" ? form.ctaUrl || null : null, photoUrl: form.photoUrl || null, scheduledAt: form.when === "schedule" && form.scheduledAt ? new Date(form.scheduledAt).toISOString() : null });
-      setForm(null); setNotice(form.when === "schedule" ? (publishing ? "Post scheduled. It will be posted on Google at that time." : "Post scheduled. Posting to Google is off while this tool is paused.") : "Draft saved. Nothing was posted."); await load();
+      await call({ action: "savePost", businessId, ...(form.id ? { id: form.id, version: form.version } : {}), summary: form.summary, ctaType: form.ctaType || null, ctaUrl: form.ctaType && form.ctaType !== "CALL" ? form.ctaUrl || null : null, photoUrl: form.photoUrl || null, scheduledAt: form.when === "schedule" && form.scheduledAt ? new Date(form.scheduledAt).toISOString() : null, ...(!form.id && form.alsoTo.length ? { alsoTo: form.alsoTo } : {}) });
+      const count = !form.id && form.alsoTo.length ? ` for ${form.alsoTo.length + 1} locations` : "";
+      setForm(null); setNotice(form.when === "schedule" ? (publishing ? `Post scheduled${count}. It will be posted on Google at that time.` : `Post scheduled${count}. Posting to Google is off while this tool is paused.`) : `Draft saved${count}. Nothing was posted.`); await load();
     } catch (e) { setError(e instanceof Error ? e.message : "The post could not be saved."); } finally { setBusy(false); }
   }
   async function remove(post: ProfilePost) {
@@ -71,6 +72,7 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { busi
         <label className="block text-sm">Button<select className={field} value={form.ctaType} onChange={(e) => change("ctaType", e.target.value)}><option value="">No button</option>{Object.entries(ctaLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         {form.ctaType && form.ctaType !== "CALL" && <label className="block text-sm">Button link<input required type="url" pattern="https://.*" className={field} value={form.ctaUrl} placeholder="https://" onChange={(e) => change("ctaUrl", e.target.value)} /></label>}
         <label className="block text-sm">Photo (optional)<select className={field} value={form.photoUrl} onChange={(e) => change("photoUrl", e.target.value)}><option value="">No photo</option>{photoChoices.map((photo) => <option key={photo.url} value={photo.url}>{photo.label}</option>)}{form.photoUrl && !photoChoices.some((p) => p.url === form.photoUrl) && <option value={form.photoUrl}>Current photo</option>}</select><span className="text-xs text-muted">Upload photos in the Photos tab first.</span></label>
+        {!form.id && otherLocations.length > 0 && <fieldset className="text-sm"><legend className="font-medium">Also post to</legend><div className="mt-1 grid gap-1">{otherLocations.map((location) => <label key={location.id} className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={form.alsoTo.includes(location.id)} onChange={(e) => change("alsoTo", e.target.checked ? [...form.alsoTo, location.id] : form.alsoTo.filter((id) => id !== location.id))} /><span>{location.name}{location.address && <span className="block text-xs text-muted">{location.address}</span>}</span></label>)}</div><span className="text-xs text-muted">Each location gets its own copy on its Google profile, which you can edit there afterwards.</span></fieldset>}
         <div className="tr-post-when text-sm"><span className="font-medium">When</span><label className="flex items-center gap-2"><input type="radio" name="post-when" checked={form.when === "draft"} onChange={() => change("when", "draft")} />Save as draft</label><label className="flex items-center gap-2"><input type="radio" name="post-when" checked={form.when === "schedule"} onChange={() => change("when", "schedule")} />Schedule</label>{form.when === "schedule" && <input required type="datetime-local" className={field} value={form.scheduledAt} onChange={(e) => change("scheduledAt", e.target.value)} />}</div>
         <div className="tr-post-actions"><button type="button" className="tr-button-ghost" onClick={() => setForm(null)}>Cancel</button><button className="tr-button-primary" disabled={!form.summary.trim()}>{busy ? "Saving…" : form.when === "schedule" ? "Schedule post" : "Save draft"}</button></div>
       </fieldset></form></ModalDialog>}

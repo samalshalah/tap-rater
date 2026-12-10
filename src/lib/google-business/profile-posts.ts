@@ -17,6 +17,8 @@ export const postMutation = z.discriminatedUnion("action", [
     summary: z.string().trim().min(1).max(1500),
     ctaType: z.enum(postCtaTypes).nullable(), ctaUrl: httpsUrl.nullable(), photoUrl: httpsUrl.nullable(),
     scheduledAt: z.string().datetime({ offset: true }).nullable(),
+    // A new post can also be saved for the account's other Google locations (for example a group with two offices).
+    alsoTo: z.array(uuid).max(25).optional(),
   }).strict(),
   z.object({ action: z.literal("deletePost"), businessId: uuid, id: uuid }).strict(),
   z.object({ action: z.literal("writePost"), businessId: uuid, topic: z.string().trim().min(3).max(300) }).strict(),
@@ -41,13 +43,21 @@ export function validatePost(input: Extract<PostMutation, { action: "savePost" }
   }
 }
 
+export type PostLocation = { id: string; name: string; address: string };
+
 export async function listPosts(actor: ReviewActor, businessId: string, sql = liveDb()) {
   const link = await authorizedLink(actor, businessId, sql);
   const posts = await sql`SELECT id,summary,cta_type,cta_url,photo_url,status,scheduled_at,published_at,error,version,created_at
     FROM google_profile_posts WHERE business_id=${businessId} AND customer_id=${link.customer_id}
     ORDER BY coalesce(published_at,scheduled_at,created_at) DESC LIMIT 50`;
+  // The account's other locations that are connected to Google, so one post can go to all of them.
+  const otherLocations = await sql`SELECT b.id,b.business_name AS name,coalesce(b.address,'') AS address
+    FROM google_review_links l JOIN businesses b ON b.id=l.business_id AND b.customer_id=l.customer_id
+    WHERE l.customer_id=${link.customer_id} AND l.enabled AND b.id<>${businessId}
+      AND b.status IS DISTINCT FROM 'marketing_removed' AND marketing_location_allowed(b.id)
+    ORDER BY b.business_name LIMIT 25`;
   const publishingEnabled = googleProfileEnabled || (actor.kind === "customer" && await customerFeaturePreview(actor.email, sql));
-  return { posts: posts as ProfilePost[], publishingEnabled };
+  return { posts: posts as ProfilePost[], publishingEnabled, otherLocations: otherLocations as PostLocation[] };
 }
 
 type PostWriter = (input: { businessName: string; categories: string; description: string; topic: string }, meter?: AiUsageContext) => Promise<string>;
@@ -75,6 +85,7 @@ export async function mutatePost(actor: ReviewActor, input: PostMutation, sql = 
   }
   validatePost(input);
   const status = input.scheduledAt ? "scheduled" : "draft";
+  if (input.id && input.alsoTo?.length) throw new LiveReviewError("Each location keeps its own copy once saved. Edit the post in each location.", 400);
   if (input.id) {
     const rows = await sql`UPDATE google_profile_posts SET summary=${input.summary},cta_type=${input.ctaType},cta_url=${input.ctaUrl},photo_url=${input.photoUrl},
       status=${status},scheduled_at=${input.scheduledAt},error=NULL,version=version+1,updated_at=now()
@@ -83,9 +94,19 @@ export async function mutatePost(actor: ReviewActor, input: PostMutation, sql = 
     if (!rows.length) throw new LiveReviewError("This post changed or was already published. Reload and try again.", 409);
     return { saved: true, ...rows[0], status };
   }
+  const others = [...new Set(input.alsoTo ?? [])].filter((id) => id !== input.businessId);
+  // Every extra location must belong to the same account and be connected to Google, or nothing is saved.
+  for (const other of others) {
+    const otherLink = await authorizedLink(actor, other, sql);
+    if (!otherLink.enabled || String(otherLink.customer_id) !== String(link.customer_id))
+      throw new LiveReviewError(`${otherLink.business_name || "One of the chosen locations"} isn't connected to Google. Nothing was saved.`, 409);
+  }
+  // One copy per location: each is posted to its own Google profile and can be edited or deleted on its own.
   const rows = await sql`INSERT INTO google_profile_posts (business_id,customer_id,summary,cta_type,cta_url,photo_url,status,scheduled_at)
-    VALUES (${input.businessId},${link.customer_id},${input.summary},${input.ctaType},${input.ctaUrl},${input.photoUrl},${status},${input.scheduledAt}) RETURNING id,version`;
-  return { saved: true, ...rows[0], status };
+    SELECT location,${link.customer_id},${input.summary},${input.ctaType},${input.ctaUrl},${input.photoUrl},${status},${input.scheduledAt}::timestamptz
+    FROM unnest(${[input.businessId, ...others]}::uuid[]) WITH ORDINALITY AS chosen(location,position)
+    ORDER BY position RETURNING id,version`;
+  return { saved: true, ...rows[0], status, locations: rows.length };
 }
 
 /** AI-written Google Post using only the location's imported Google facts. */
