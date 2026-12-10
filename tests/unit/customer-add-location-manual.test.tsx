@@ -13,18 +13,24 @@ const form=(values:Record<string,string>)=>{const data=new FormData();for(const 
 beforeEach(()=>{m.index=0;m.setters=[];vi.clearAllMocks();});afterEach(()=>{vi.unstubAllGlobals();});
 
 it('reads a typed-in business, adding https:// to a bare domain',()=>{
- expect(manualFields(form({name:' Tap Rater ',address:'Stafford, VA',phone:'540-555-0100',website:'taprater.com'}))).toEqual({name:'Tap Rater',address:'Stafford, VA',phone:'540-555-0100',website:'https://taprater.com'});
+ expect(manualFields(form({name:' Tap Rater ',street:'23 Main St',suite:'Ste 4',city:'Stafford',state:'VA',zip:'22554',phone:'540-555-0100',website:'taprater.com'}))).toEqual({name:'Tap Rater',address:'23 Main St Ste 4, Stafford, VA 22554, USA',phone:'540-555-0100',website:'https://taprater.com'});
+});
+
+it('saves the address parts in Google’s one-line format, skipping empty parts',()=>{
+ expect(manualFields(form({name:'X',street:'  1  Elm  Rd ',city:'Austin',state:'TX',zip:'78701-1234'}))?.address).toBe('1 Elm Rd, Austin, TX 78701-1234, USA');
+ expect(manualFields(form({name:'X',city:'Richmond',state:'VA'}))?.address).toBe('Richmond, VA, USA');
+ expect(manualFields(form({name:'X',state:''}))?.address).toBe('');
  expect(manualFields(form({name:'X',website:'http://x.example'}))?.website).toBe('http://x.example');
  expect(manualFields(form({name:'X'}))?.website).toBe('');
  expect(manualFields(form({name:'  '}))).toBeNull();
 });
 
 it('adds a typed-in location without opening the Google connection',async()=>{
- const typed=form({name:'Tap Rater',address:'',phone:'540-555-0100',website:'taprater.com'});
+ const typed=form({name:'Tap Rater',city:'Stafford',state:'VA',phone:'540-555-0100',website:'taprater.com'});
  vi.stubGlobal('FormData',class{constructor(){return typed;}});
  const fetcher=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({id:'manual-location'}))).mockResolvedValueOnce(new Response(JSON.stringify({locations:[],listings:[]})));vi.stubGlobal('fetch',fetcher);
  await findForm(CustomerLocations({businesses:[]})).props.onSubmit({preventDefault:vi.fn(),currentTarget:{}});
- expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({action:'createLocation',name:'Tap Rater',address:'',phone:'540-555-0100',website:'https://taprater.com'});
+ expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({action:'createLocation',name:'Tap Rater',address:'Stafford, VA, USA',phone:'540-555-0100',website:'https://taprater.com'});
  expect(m.setters[7]).not.toHaveBeenCalled();
  expect(m.setters[11]).toHaveBeenCalledWith(false);
  expect(m.setters[5]).toHaveBeenCalledWith(expect.stringMatching(/isn’t connected to Google/));
