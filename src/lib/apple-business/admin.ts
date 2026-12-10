@@ -3,11 +3,6 @@ import {appleBusinessConfig,appleEnvironments} from './client';
 
 type Sql = ReturnType<typeof liveDb>;
 
-export const appleSyncLabels:Record<string,string>={
- not_linked:'Not linked',linked:'Linked, sync off',in_sync:'Matches Google',ready_to_send:'Ready to send (updates off)',
- send:'Sending',sent:'Sent, Apple reviewing',waiting_on_apple:'Waiting on Apple',changed_on_apple:'Changed on Apple',
- rejected:'Rejected by Apple',error:'Error',
-};
 
 /** Workers & Health: Apple Business configuration, API errors and every shared location. Never throws. */
 export async function appleBusinessHealth(sql:Sql=liveDb(),env:Record<string,string|undefined>=process.env){

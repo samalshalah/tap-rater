@@ -3,7 +3,8 @@
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {AdminAlert,AdminBadge,AdminButton,AdminDataTable,AdminSelect,AdminSummaryCard} from './admin-ui';
-import {appleSyncLabels,type AppleBusinessHealth} from '@/lib/apple-business/admin';
+import {appleSyncLabels} from '@/lib/apple-business/labels';
+import type {AppleBusinessHealth} from '@/lib/apple-business/admin';
 
 const date=(v:unknown)=>v?new Date(String(v)).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Never';
 const tone=(status:string)=>/rejected|error|changed_on_apple/.test(status)?'warning':/in_sync|sent/.test(status)?'success':'neutral';
