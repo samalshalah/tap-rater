@@ -5,6 +5,7 @@ import { invokeMeteredAi, type AiUsageContext } from "../ai-usage-meter";
 import { reviewAiModel } from "../review-ai-provider";
 import type { ReviewActor } from "../review-workspaces";
 import { GoogleBusinessError } from "./client";
+import { groupTablesMissing } from "../location-groups";
 import { authorizedLink, clientFor, liveDb, LiveReviewError, reserveAi } from "./live-review-core";
 
 export const postCtaTypes = ["LEARN_MORE", "BOOK", "ORDER", "SHOP", "SIGN_UP", "CALL"] as const;
@@ -17,7 +18,7 @@ export const postMutation = z.discriminatedUnion("action", [
     summary: z.string().trim().min(1).max(1500),
     ctaType: z.enum(postCtaTypes).nullable(), ctaUrl: httpsUrl.nullable(), photoUrl: httpsUrl.nullable(),
     scheduledAt: z.string().datetime({ offset: true }).nullable(),
-    // A new post can also be saved for the account's other Google locations (for example a group with two offices).
+    // A new post for a grouped location can also be saved for the group's other locations (one practice with two offices).
     alsoTo: z.array(uuid).max(25).optional(),
   }).strict(),
   z.object({ action: z.literal("deletePost"), businessId: uuid, id: uuid }).strict(),
@@ -43,21 +44,35 @@ export function validatePost(input: Extract<PostMutation, { action: "savePost" }
   }
 }
 
-export type PostLocation = { id: string; name: string; address: string };
+export type PostLocation = { id: string; name: string; address: string; connected: boolean };
+export type PostGroup = { name: string; locations: PostLocation[] };
 
 export async function listPosts(actor: ReviewActor, businessId: string, sql = liveDb()) {
   const link = await authorizedLink(actor, businessId, sql);
   const posts = await sql`SELECT id,summary,cta_type,cta_url,photo_url,status,scheduled_at,published_at,error,version,created_at
     FROM google_profile_posts WHERE business_id=${businessId} AND customer_id=${link.customer_id}
     ORDER BY coalesce(published_at,scheduled_at,created_at) DESC LIMIT 50`;
-  // The account's other locations that are connected to Google, so one post can go to all of them.
-  const otherLocations = await sql`SELECT b.id,b.business_name AS name,coalesce(b.address,'') AS address
-    FROM google_review_links l JOIN businesses b ON b.id=l.business_id AND b.customer_id=l.customer_id
-    WHERE l.customer_id=${link.customer_id} AND l.enabled AND b.id<>${businessId}
-      AND b.status IS DISTINCT FROM 'marketing_removed' AND marketing_location_allowed(b.id)
-    ORDER BY b.business_name LIMIT 25`;
+  const group = await postGroup(businessId, String(link.customer_id), sql);
   const publishingEnabled = googleProfileEnabled || (actor.kind === "customer" && await customerFeaturePreview(actor.email, sql));
-  return { posts: posts as ProfilePost[], publishingEnabled, otherLocations: otherLocations as PostLocation[] };
+  return { posts: posts as ProfilePost[], publishingEnabled, group };
+}
+
+/** The other locations in this location's group (Locations > Group), so one post can go to the whole group. */
+export async function postGroup(businessId: string, customerId: string, sql = liveDb()): Promise<PostGroup | null> {
+  try {
+    const rows = await sql`SELECT g.name AS group_name,b.id,b.business_name AS name,coalesce(b.address,'') AS address,
+        (coalesce(l.enabled,false) AND marketing_location_allowed(b.id)) AS connected
+      FROM location_group_members me JOIN location_groups g ON g.id=me.group_id AND g.customer_id=${customerId}
+      JOIN location_group_members m ON m.group_id=g.id AND m.business_id<>me.business_id
+      JOIN businesses b ON b.id=m.business_id AND b.customer_id=g.customer_id AND b.status IS DISTINCT FROM 'marketing_removed'
+      LEFT JOIN google_review_links l ON l.business_id=b.id AND l.customer_id=b.customer_id
+      WHERE me.business_id=${businessId} ORDER BY b.business_name LIMIT 25`;
+    if (!rows.length) return null;
+    return { name: String(rows[0].group_name), locations: rows.map((row) => ({ id: String(row.id), name: String(row.name), address: String(row.address), connected: Boolean(row.connected) })) };
+  } catch (error) {
+    if (groupTablesMissing(error)) return null;
+    throw error;
+  }
 }
 
 type PostWriter = (input: { businessName: string; categories: string; description: string; topic: string }, meter?: AiUsageContext) => Promise<string>;
@@ -95,7 +110,10 @@ export async function mutatePost(actor: ReviewActor, input: PostMutation, sql = 
     return { saved: true, ...rows[0], status };
   }
   const others = [...new Set(input.alsoTo ?? [])].filter((id) => id !== input.businessId);
-  // Every extra location must belong to the same account and be connected to Google, or nothing is saved.
+  // Every extra location must be in this location's group, same account and connected to Google, or nothing is saved.
+  const group = others.length ? await postGroup(input.businessId, String(link.customer_id), sql) : null;
+  const members = new Set(group?.locations.map((location) => location.id) ?? []);
+  if (others.some((id) => !members.has(id))) throw new LiveReviewError("A chosen location isn't in this location's group any more. Reload and try again. Nothing was saved.", 409);
   for (const other of others) {
     const otherLink = await authorizedLink(actor, other, sql);
     if (!otherLink.enabled || String(otherLink.customer_id) !== String(link.customer_id))
