@@ -44,6 +44,8 @@ export default {
     await invoke('heatmap','heatmap-scans');
     // Apple Business: returns at once until the Apple keys are set (docs/apple-business.md).
     await invoke('apple-business','apple-business');
+    // Facebook Pages: returns at once until the Facebook app settings are set (docs/facebook-pages.md).
+    await invoke('facebook-pages','facebook-pages');
     try {
       await observeWorker('backup',async()=>{
         const state=await runMediaBackupBatch(env.PRODUCT_MEDIA_BUCKET,env.RECOVERY_BACKUPS);

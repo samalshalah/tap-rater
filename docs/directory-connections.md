@@ -35,7 +35,7 @@ Checked 2026-12-08 against each directory's own help pages where they exist, oth
 | 16 | Dun & Bradstreet | D | Free: D-U-N-S Manager, owner or officer verification | No API for owners |
 | 17 | eLocal | E | Fed by Yext (CityGrid) | No public API |
 | 18 | EZlocal | D | Free claim on the site | No API |
-| 19 | Facebook | B | Facebook Page | Pages API (`pages_manage_metadata`), Meta app review |
+| 19 | Facebook | B | Facebook Page | Pages API (`pages_manage_metadata`), Meta app review. Connection built (docs/facebook-pages.md); waits on Meta review |
 | 20 | Find Open | E | Cylex-related site; no owner page found | No API |
 | 21 | Firmania | E | Cylex-related site; no owner page found | No API |
 | 22 | Foursquare | C | Owner claim needs Foursquare approval | Merchant API for approved managers; syndicator program for listing companies |
@@ -47,7 +47,7 @@ Checked 2026-12-08 against each directory's own help pages where they exist, oth
 | 28 | Hours.com | E | Fed by Yext | No public API |
 | 29 | iBegin | D | Free add with phone verification (old source) | No API |
 | 30 | iGlobal | E | Fed by Yext, Uberall, Synup | No public API |
-| 31 | Instagram | B | Linked to the Facebook Page | Through Meta's API with Facebook |
+| 31 | Instagram | B | Linked to the Facebook Page | Meta's docs show no API to change profile website, phone or hours (checked 2026-12-10); owner edits them in the Instagram app |
 | 32 | Instacart | C | Retailer partners only | Store hours sync through Yext; partner API by review |
 | 33 | Mapbox | D | Free: suggest a missing place in Mapbox's Contribute app; data mostly from Foursquare | No owner API |
 | 34 | MapQuest | D | Free: "Own this business?" claim on the listing | No API |

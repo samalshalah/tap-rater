@@ -17,7 +17,7 @@ export const directoryAccess: Record<string, DirectoryAccess> = {
  'waze': {kind:'google',steps:'Waze uses Google business data. Keep Google up to date.'},
  // Direct connection possible after approval; claim by hand until then
  'facebook': {kind:'approval',url:'https://www.facebook.com/pages/create',steps:'Create or claim your business Page. Use the same name, address, phone, hours and website as Google.'},
- 'instagram': {kind:'approval',url:'https://www.instagram.com/',steps:'Switch to a professional account and link it to your Facebook Page.'},
+ 'instagram': {kind:'approval',url:'https://www.instagram.com/',steps:'Switch to a professional account and link it to your Facebook Page. Keep its website, phone and hours current in the Instagram app: Instagram doesn’t let other apps change them.'},
  'meta-places-graph': {kind:'approval',url:'https://www.facebook.com/pages/create',steps:'Comes from your Facebook Page. Keep the Page’s address and hours correct.'},
  'apple-maps': {kind:'approval',url:'https://business.apple.com/',steps:'Sign in to Apple Business, search for your location, claim it and verify it.'},
  'siri': {kind:'approval',url:'https://business.apple.com/',steps:'Siri uses Apple Maps. Claim your location in Apple Business.'},

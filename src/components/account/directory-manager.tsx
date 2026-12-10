@@ -1,6 +1,7 @@
 "use client";
 import {WorkspaceDetails} from './workspace-details';
-import {useState,useId,useMemo,type FormEvent} from 'react';
+import {useState,useId,useMemo,useEffect,type FormEvent} from 'react';
+import {findDirectory} from '@/lib/directory-catalog';
 import {Globe,MapPin,Pencil,Plus,Info,Search} from 'lucide-react';
 
 import {buildDirectoryRows,filterDirectoryRows,summarizeDirectoryRows,profileFacts,labels,empty,type Edit,type DirectoryLocation,type DirectoryRecord} from './directory-model';
@@ -31,6 +32,9 @@ export function DirectoryManager({locations,records,scans=[],save,busy}:{locatio
  const [focusId,setFocusId]=useState(locations[0]?.id||'');
  const focused=useMemo(()=>{const one=locations.find(l=>l.id===focusId)||locations[0];return one?[one]:[];},[locations,focusId]);
  const rows=useMemo(()=>buildDirectoryRows(focused,records),[focused,records]);
+ // Back from Facebook Login (?facebook=...): reopen the Facebook window to choose the Page.
+ const facebookRow=rows.find(r=>findDirectory(r.directory)?.id==='facebook');
+ useEffect(()=>{if(facebookRow&&new URL(window.location.href).searchParams.has('facebook'))setDetail(current=>current||facebookRow);},[facebookRow]);
  const shown=useMemo(()=>filterDirectoryRows(rows,tab,filter,query),[rows,tab,filter,query]);
  const {checked,counts}=useMemo(()=>summarizeDirectoryRows(rows),[rows]);
  const [scanning,setScanning]=useState('');
