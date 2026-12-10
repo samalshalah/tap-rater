@@ -1,5 +1,5 @@
 import {liveDb} from '../google-business/live-review-core';
-import {AppleBusinessError,appleBusinessConfig,createAppleBusinessClient,type AppleBusinessClient,type AppleLocation} from './client';
+import {AppleBusinessError,appleBusinessConfig,createAppleBusinessClient,type AppleBusinessClient} from './client';
 import {appleAddress,appleName,changedFields,managedFromProfile,managedHash,managedOnApple,mergeManaged} from './mapping';
 
 type Sql = ReturnType<typeof liveDb>;
