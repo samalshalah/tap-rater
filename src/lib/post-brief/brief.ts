@@ -37,6 +37,15 @@ export const briefChoicesSchema = z.object({
     title: z.string().trim().min(1).max(120), details: z.string().trim().max(400).default(''),
     startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')).default(''), endsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')).default(''),
     url: z.string().trim().max(2048).refine((v) => !v || /^https:\/\//.test(v), 'Use an https:// link.').default(''),
+    // Optional coupon code: the post then goes to Google as an Offer post that shows the code.
+    code: z.string().trim().max(40).default(''),
+  })).max(10).default([]),
+  // Client events (open house, workshop, adoption day). Posted from 3 weeks before as Google Event posts.
+  events: z.array(z.object({
+    title: z.string().trim().min(1).max(58), details: z.string().trim().max(400).default(''),
+    startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), endsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')).default(''),
+    startTime: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal('')).default(''), endTime: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal('')).default(''),
+    url: z.string().trim().max(2048).refine((v) => !v || /^https:\/\//.test(v), 'Use an https:// link.').default(''),
   })).max(10).default([]),
   neverMention: z.array(line).max(30).default([]),
   notes: z.string().trim().max(500).default(''),

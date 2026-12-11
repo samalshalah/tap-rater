@@ -84,6 +84,9 @@ export function structuredFacts(html: string, pageUrl: string): Structured {
 const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}=["']([^"']*)["']`, 'i'))?.[1]?.trim() ?? '';
 const notPhoto = /logo|icon|favicon|sprite|placeholder|spinner|loader|pixel|blank|avatar|badge|banner-text|payment|visa|mastercard|paypal|arrow|button|emoji|gravatar/i;
 
+/** The same photo in another size: drops the query and a WordPress-style "-300x200" size suffix. */
+export const photoKey = (url: string) => url.replace(/[?#].*$/, '').replace(/-\d{2,4}x\d{2,4}(?=\.[a-z0-9]+$)/i, '').replace(/@\dx(?=\.[a-z0-9]+$)/i, '').toLowerCase();
+
 /** Photo candidates: page images and the share image. Logos, icons and tiny images are skipped. */
 export function pageImages(html: string, pageUrl: string, limit = 20): SiteImage[] {
   const out: SiteImage[] = [], seen = new Set<string>(), base = new URL(pageUrl);
@@ -184,6 +187,8 @@ export async function scanSite(website: string, fetcher: typeof fetch = fetch, o
     }
   };
   await Promise.all(Array.from({ length: 4 }, worker));
-  const unique = new Map(images.map((image) => [image.url, image]));
+  // One entry per photo: resized copies (photo-300x200.jpg, ?w=600) count as the same photo; the first one found wins.
+  const unique = new Map<string, SiteImage>();
+  for (const image of images) { const key = photoKey(image.url); if (!unique.has(key)) unique.set(key, image); }
   return { finalUrl: root.toString(), pages, images: [...unique.values()].slice(0, 80), skipped: skipped + queue.length };
 }

@@ -170,13 +170,14 @@ export function createGoogleBusinessClient(accessToken: string, fetcher: typeof 
       return request(new URL(`https://mybusiness.googleapis.com/v4/${name}`), reviewSchema);
     },
     /** Google Post ("What's new"). One attempt only: a timed-out create may still have been published. */
-    createLocalPost(parent: string, post: {summary: string; callToAction?: {actionType: string; url?: string}; photoUrl?: string}) {
+    createLocalPost(parent: string, post: {summary: string; callToAction?: {actionType: string; url?: string}; photoUrl?: string; topicType?: "STANDARD" | "EVENT" | "OFFER"; event?: GooglePostEvent | null}) {
       const name = resource(parent, /^accounts\/[A-Za-z0-9_-]+\/locations\/[A-Za-z0-9_-]+$/);
       const summary = post.summary.trim();
       if (!summary || summary.length > 1500) throw new Error("Post text must contain 1–1,500 characters.");
       return request(new URL(`https://mybusiness.googleapis.com/v4/${name}/localPosts`), z.object({ name: z.string(), state: z.string().optional(), searchUrl: z.string().optional() }), {
-        languageCode: "en", topicType: "STANDARD", summary,
-        ...(post.callToAction ? { callToAction: post.callToAction } : {}),
+        languageCode: "en", topicType: post.event ? post.topicType ?? "STANDARD" : "STANDARD", summary,
+        ...(post.event && post.topicType && post.topicType !== "STANDARD" ? localPostEvent(post.topicType, post.event) : {}),
+        ...(post.callToAction && !(post.event && post.topicType === "OFFER") ? { callToAction: post.callToAction } : {}),
         ...(post.photoUrl ? { media: [{ mediaFormat: "PHOTO", sourceUrl: post.photoUrl }] } : {}),
       }, 'POST');
     },
@@ -201,5 +202,18 @@ export function createGoogleBusinessClient(accessToken: string, fetcher: typeof 
       const name = resource(reviewName, /^accounts\/[A-Za-z0-9_-]+\/locations\/[A-Za-z0-9_-]+\/reviews\/[A-Za-z0-9_-]+$/);
       return request(new URL(`https://mybusiness.googleapis.com/v4/${name}/reply`), replySchema, { comment: trimmed });
     },
+  };
+}
+
+/** Event and Offer posts: a title and a date range (times optional), plus an offer's coupon code, terms and link. */
+export type GooglePostEvent = { title: string; startsOn: string; endsOn: string; startTime?: string; endTime?: string; code?: string; terms?: string; url?: string };
+export function localPostEvent(topicType: "EVENT" | "OFFER", event: GooglePostEvent) {
+  const date = (day: string) => { const [year, month, d] = day.split("-").map(Number); return { year, month, day: d }; };
+  const time = (value: string) => ({ hours: Number(value.slice(0, 2)), minutes: Number(value.slice(3, 5)), seconds: 0, nanos: 0 });
+  const schedule = { startDate: date(event.startsOn), endDate: date(event.endsOn || event.startsOn),
+    ...(event.startTime ? { startTime: time(event.startTime) } : {}), ...(event.endTime ? { endTime: time(event.endTime) } : {}) };
+  return {
+    event: { title: event.title.slice(0, 58), schedule },
+    ...(topicType === "OFFER" ? { offer: { ...(event.code ? { couponCode: event.code } : {}), ...(event.url ? { redeemOnlineUrl: event.url } : {}), ...(event.terms ? { termsConditions: event.terms.slice(0, 5000) } : {}) } } : {}),
   };
 }

@@ -5,7 +5,7 @@ import { WorkspaceLoading } from "./workspace-ui";
 import { photoCategories, type PhotoCategory, type ProfilePhoto } from "@/lib/google-business/profile-photo-labels";
 import { preparePhoto } from "@/lib/photo-prepare";
 
-const statusLabels: Record<ProfilePhoto["status"], string> = { saved: "Saved", queued: "Queued for Google", publishing: "Adding…", published: "On Google", failed: "Needs attention" };
+const statusLabels: Record<ProfilePhoto["status"], string> = { saved: "Saved", queued: "Queued for Google (up to 3 a week)", publishing: "Adding…", published: "On Google", failed: "Needs attention" };
 
 export function GoogleProfilePhotos({ businessId, onPhotos }: { businessId: string; onPhotos?: (photos: ProfilePhoto[]) => void }) {
   const endpoint = "/api/account/local/google/photos";

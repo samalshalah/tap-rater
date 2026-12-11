@@ -5,6 +5,7 @@ import { googleProfileEnabled } from '@/lib/business-optimization-feature';
 import { customerFeaturePreview } from '@/lib/feature-preview';
 import { LiveReviewError } from '@/lib/google-business/live-review-core';
 import { agentMutation, getPostAgent, requestPlanNow, savePostAgent } from '@/lib/post-agent/agent';
+import { postResults } from '@/lib/post-agent/results';
 
 const noStore = { 'Cache-Control': 'no-store' };
 
@@ -22,9 +23,12 @@ const failure = (error: unknown) => {
 export async function GET(request: Request) {
   const who = await customer(); if ('response' in who) return who.response;
   if (!who.enabled) return NextResponse.json({ available: false }, { headers: noStore });
-  const id = new URL(request.url).searchParams.get('businessId') || '';
+  const params = new URL(request.url).searchParams, id = params.get('businessId') || '';
   if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Choose a location.' }, { status: 400 });
-  try { return NextResponse.json(await getPostAgent(who.actor, id), { headers: noStore }); } catch (error) { return failure(error); }
+  try {
+    if (params.get('view') === 'results') return NextResponse.json(await postResults(who.actor, id), { headers: noStore });
+    return NextResponse.json(await getPostAgent(who.actor, id), { headers: noStore });
+  } catch (error) { return failure(error); }
 }
 
 export async function POST(request: Request) {

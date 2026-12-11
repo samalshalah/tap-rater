@@ -76,3 +76,41 @@ Every agent draft gets a photo from the location's library (uploads and imports;
 a photo from the topic's own page first, then one whose description or page path shares a word with the topic,
 avoiding photos used in the last 3 posts while others exist. Remembrance-day posts get no photo. The client can swap
 or remove the photo when editing a draft.
+
+# Post types, special days, photo pacing and results (finishing the plan)
+
+## Post types (`src/lib/post-agent/topics.ts`)
+The agent rotates: services, products, FAQs, highlights, **tips** (a practical tip around each described service),
+**real 5-star Google reviews** (quoted word for word, never the reviewer's name; machine translations and spam are
+skipped), client **offers** and client **events** (Post brief > Events). An upcoming event is promoted at most every
+7 days from 3 weeks before; a running offer at most every 14 days.
+
+## Google Event and Offer posts
+Event and offer drafts go to Google as Event / Offer posts (`post_type`, `post_event` on `google_profile_posts`,
+supabase/2026-12-11-post-types.sql). Offers carry the coupon code, terms and redeem link and use Google's own
+"View offer" button. Hand-written posts can pick Update / Event / Offer in the editor.
+
+## Special days (`src/lib/post-agent/calendar.ts`)
+- Federal holidays (on by default): posted 3 days ahead; remembrance days on the day, with no sales language.
+- Awareness days for the location's industry (on by default): dental, medical, pet, auto, fitness, detected from the
+  Google categories, name and website summary.
+- Shopping days (off by default): Valentine's, Mother's and Father's Day, back to school, Small Business Saturday,
+  New Year's Eve, posted 5 days ahead (2 for the last two). Black Friday and Cyber Monday are left out.
+- No two special-day posts land within a day of each other (federal first, then industry, then shopping).
+- Holiday drafts remind the client to set special hours in Business info.
+
+## Extra checks before a draft is kept (`draftProblem`)
+Competitor names (from the competitor ratings snapshot), "guarantee" unless the brief says it, health-care claims
+(painless, cure, risk-free, 100%, best dentist/doctor) for dental and medical locations, and review quotes that are
+not the customer's own words.
+
+## Photos
+Website photos under 720 px on the short side, or banner-shaped (wider than 2.5:1), can't be imported; resized copies of
+the same photo are merged in the scan. The import can also queue photos for the Google profile. Google gets at most 3
+new photos per location per 7 days (`photosPerWeek` in profile-photos.ts). No AI image check: the client approves
+each photo.
+
+## Results (Posts tab > "Results, last 30 days", `src/lib/post-agent/results.ts`)
+Posts published (and by AI), calls, website clicks and direction requests versus the 30 days before (whole profile;
+Google no longer reports views per post), and for each Post brief and heat map keyword: how many posts used it and the
+heat map average rank change. Post button visits show in the client's own analytics under utm_campaign=gbp_post.

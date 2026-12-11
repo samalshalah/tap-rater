@@ -28,10 +28,10 @@ describe("post calendar", () => {
     expect(postsOn("every_other_day", "2026-12-14") !== postsOn("every_other_day", "2026-12-15")).toBe(true);
   });
 
-  it("a holiday post replaces any regular post within a day of it", () => {
+  it("a holiday post goes up 3 days ahead and replaces any regular post within a day of it", () => {
     const slots = planSlots("three_a_week", "2026-12-18", "2027-01-01", true);
     expect(slots.map((s) => `${s.day}${s.holiday ? ` ${s.holiday.key}` : ""}`)).toEqual([
-      "2026-12-18", "2026-12-21", "2026-12-23 christmas", "2026-12-25", "2026-12-28", "2026-12-30 new-year", "2027-01-01",
+      "2026-12-18", "2026-12-22 christmas", "2026-12-25", "2026-12-29 new-year", "2027-01-01",
     ]);
     expect(planSlots("three_a_week", "2026-12-18", "2027-01-01", false).some((s) => s.holiday)).toBe(false);
     // Remembrance days post on the day itself.
@@ -155,8 +155,8 @@ describe("planning a location", () => {
     expect(await planLocation(id, db.sql as never, { now, write })).toEqual({ written: 4, reason: "ok" });
     const inserts = db.calls.filter((c) => c.text.includes("INSERT INTO google_profile_posts"));
     expect(inserts.map((c) => [c.values[6], c.values[7]])).toEqual([
-      ["2026-12-18T15:00:00.000Z", "service:full groom"], ["2026-12-21T15:00:00.000Z", "faq:can i book online?"],
-      ["2026-12-23T15:00:00.000Z", "holiday:christmas:2026"], ["2026-12-25T15:00:00.000Z", "service:nail trimming"],
+      ["2026-12-18T15:00:00.000Z", "service:full groom"], ["2026-12-22T15:00:00.000Z", "holiday:christmas:2026"],
+      ["2026-12-25T15:00:00.000Z", "service:nail trimming"], ["2026-12-29T15:00:00.000Z", "holiday:new-year:2027"],
     ]);
     expect(inserts.every((c) => c.values[5] === "review" && c.values[9] === null)).toBe(true);
     expect(inserts[0].values[4]).toBe("https://jb.example/full/?utm_source=google&utm_medium=organic&utm_campaign=gbp_post&utm_content=service-full-groom");
@@ -183,7 +183,7 @@ describe("planning a location", () => {
     const taken = [{ status: "scheduled", planned: "2026-12-18T15:00:00Z", at: "2026-12-18T15:00:00Z" }, ...Array.from({ length: 6 }, () => ({ status: "review", planned: "2026-12-30T15:00:00Z", at: "2026-12-30T15:00:00Z", agent_topic: "service:full groom" }))];
     const db = fakeDb([{ match: "FROM location_post_agents a JOIN businesses", rows: [agentRow()] }, { match: "SELECT status,agent_topic", rows: taken }, { match: "reserve_marketing_units", rows: [{ allowed: true }] }]);
     expect(await planLocation(id, db.sql as never, { now, write })).toMatchObject({ written: 1 });
-    expect(db.calls.filter((c) => c.text.includes("INSERT INTO")).map((c) => c.values[6])).toEqual(["2026-12-21T15:00:00.000Z"]);
+    expect(db.calls.filter((c) => c.text.includes("INSERT INTO")).map((c) => c.values[6])).toEqual(["2026-12-22T15:00:00.000Z"]);
     expect(db.calls.at(-1)?.values).toContain(null);
     const broke = fakeDb([{ match: "FROM location_post_agents a JOIN businesses", rows: [agentRow()] }, { match: "reserve_marketing_units", rows: [{ allowed: false }] }]);
     expect(await planLocation(id, broke.sql as never, { now, write })).toMatchObject({ written: 0, reason: expect.stringMatching(/allowance is used up/) });
@@ -197,7 +197,7 @@ describe("planning a location", () => {
     const later = fakeDb([{ match: "FROM location_post_agents a JOIN businesses", rows: [agentRow({ approval: "auto_48h" })] }, { match: "reserve_marketing_units", rows: [{ allowed: true }] }]);
     await planLocation(id, later.sql as never, { now, write });
     const inserts = later.calls.filter((c) => c.text.includes("INSERT INTO"));
-    expect(inserts[0].values[6]).toBe("2026-12-21T15:00:00.000Z");
+    expect(inserts[0].values[6]).toBe("2026-12-22T15:00:00.000Z");
     expect(inserts.every((c) => c.values[5] === "review" && c.values[9] === "2026-12-20T12:00:00.000Z")).toBe(true);
   });
 

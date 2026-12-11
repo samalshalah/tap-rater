@@ -84,13 +84,32 @@ export function PostBriefPanel({ businessId }: { businessId: string }) {
           <button type="button" className="tr-button-ghost self-end" aria-label="Remove offer" onClick={() => edit({ offers: choices.offers.filter((_, i) => i !== index) })}><Trash2 size={14} aria-hidden="true" /></button>
           <label className="text-xs">Starts<input type="date" className={field} value={offer.startsOn} onChange={(e) => edit({ offers: choices.offers.map((o, i) => i === index ? { ...o, startsOn: e.target.value } : o) })} /></label>
           <label className="text-xs">Ends<input type="date" className={field} value={offer.endsOn} onChange={(e) => edit({ offers: choices.offers.map((o, i) => i === index ? { ...o, endsOn: e.target.value } : o) })} /></label>
-          <label className="text-xs sm:col-span-3">Link (optional)<input type="url" pattern="https://.*" className={field} value={offer.url} placeholder="https://" onChange={(e) => edit({ offers: choices.offers.map((o, i) => i === index ? { ...o, url: e.target.value } : o) })} /></label>
+          <label className="text-xs sm:col-span-2">Link (optional)<input type="url" pattern="https://.*" className={field} value={offer.url} placeholder="https://" onChange={(e) => edit({ offers: choices.offers.map((o, i) => i === index ? { ...o, url: e.target.value } : o) })} /></label>
+          <label className="text-xs">Coupon code (optional)<input maxLength={40} className={field} value={offer.code ?? ""} placeholder="e.g. SPRING25" onChange={(e) => edit({ offers: choices.offers.map((o, i) => i === index ? { ...o, code: e.target.value } : o) })} /></label>
         </div>)}
-        {choices.offers.length < 10 && <button type="button" className="tr-button-ghost mt-2" onClick={() => edit({ offers: [...choices.offers, { title: "", details: "", startsOn: "", endsOn: "", url: "" }] })}><Plus size={14} aria-hidden="true" />Add offer</button>}
+        {choices.offers.length < 10 && <button type="button" className="tr-button-ghost mt-2" onClick={() => edit({ offers: [...choices.offers, { title: "", details: "", startsOn: "", endsOn: "", url: "", code: "" }] })}><Plus size={14} aria-hidden="true" />Add offer</button>}
+      </div>
+      <div><p className="font-medium">Events</p><p className="text-xs text-muted">Open houses, workshops, adoption days. Posted on Google as events from 3 weeks before.</p>
+        {(choices.events ?? []).map((event, index) => {
+          const set = (patch: Partial<typeof event>) => edit({ events: (choices.events ?? []).map((e, i) => i === index ? { ...e, ...patch } : e) });
+          return <div key={index} className="mt-2 grid gap-2 rounded-lg border border-line p-2 sm:grid-cols-[1fr_1fr_auto]">
+            <label className="text-xs">Event<input required maxLength={58} className={field} value={event.title} placeholder="e.g. Puppy open house" onChange={(e) => set({ title: e.target.value })} /></label>
+            <label className="text-xs">Details<input maxLength={400} className={field} value={event.details} placeholder="Free nail trims, treats for every dog" onChange={(e) => set({ details: e.target.value })} /></label>
+            <button type="button" className="tr-button-ghost self-end" aria-label="Remove event" onClick={() => edit({ events: (choices.events ?? []).filter((_, i) => i !== index) })}><Trash2 size={14} aria-hidden="true" /></button>
+            <label className="text-xs">Date<input required type="date" className={field} value={event.startsOn} onChange={(e) => set({ startsOn: e.target.value })} /></label>
+            <label className="text-xs">Ends (optional)<input type="date" className={field} value={event.endsOn} onChange={(e) => set({ endsOn: e.target.value })} /></label>
+            <span />
+            <label className="text-xs">Starts at (optional)<input type="time" className={field} value={event.startTime} onChange={(e) => set({ startTime: e.target.value })} /></label>
+            <label className="text-xs">Ends at (optional)<input type="time" className={field} value={event.endTime} onChange={(e) => set({ endTime: e.target.value })} /></label>
+            <span />
+            <label className="text-xs sm:col-span-3">Link (optional)<input type="url" pattern="https://.*" className={field} value={event.url} placeholder="https://" onChange={(e) => set({ url: e.target.value })} /></label>
+          </div>;
+        })}
+        {(choices.events ?? []).length < 10 && <button type="button" className="tr-button-ghost mt-2" onClick={() => edit({ events: [...(choices.events ?? []), { title: "", details: "", startsOn: "", endsOn: "", startTime: "", endTime: "", url: "" }] })}><Plus size={14} aria-hidden="true" />Add event</button>}
       </div>
       <label>Never mention <span className="text-xs text-muted">(one per line: services you stopped, competitors, words to avoid)</span><textarea rows={3} className={field} value={neverMention} onChange={(e) => { setNeverMention(e.target.value); setDirty(true); }} /></label>
       <label>Notes for the AI <span className="text-xs text-muted">(optional)</span><textarea rows={2} maxLength={500} className={field} value={choices.notes} placeholder="e.g. Family-owned since 1998. Mention free parking." onChange={(e) => edit({ notes: e.target.value })} /></label>
-      <div className="flex items-center justify-end gap-2">{dirty && <span className="text-xs text-muted">Unsaved changes</span>}<button type="button" className="tr-button-primary" disabled={Boolean(busy) || !dirty || choices.offers.some((o) => !o.title.trim())} onClick={save}>{busy === "save" ? "Saving…" : "Save brief"}</button></div>
+      <div className="flex items-center justify-end gap-2">{dirty && <span className="text-xs text-muted">Unsaved changes</span>}<button type="button" className="tr-button-primary" disabled={Boolean(busy) || !dirty || choices.offers.some((o) => !o.title.trim()) || (choices.events ?? []).some((e) => !e.title.trim() || !e.startsOn)} onClick={save}>{busy === "save" ? "Saving…" : "Save brief"}</button></div>
     </fieldset>
   </div>;
 }

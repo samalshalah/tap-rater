@@ -73,12 +73,21 @@ export async function mutatePhoto(actor: ReviewActor, input: z.infer<typeof phot
   return { queued: true };
 }
 
-/** Adds queued photos to Google (only while Google Profile tools are on). One attempt each. */
+/** Photos Google gets per location per 7 days. A steady trickle looks natural; a library dumped at once does not. */
+export const photosPerWeek = 3;
+
+/** Adds queued photos to Google (only while Google Profile tools are on), at most 3 per location a week. One attempt each. */
 export async function publishQueuedPhotos(sql = liveDb(), makeClient = clientFor, released = googleProfileEnabled) {
   if (!released) return { published: 0, paused: true };
+  // Oldest queued first per location, counting what that location already sent to Google this week. Rows another run
+  // already took are skipped by the status check (Postgres re-checks it after waiting for the row lock).
   const due = await sql`UPDATE google_profile_photos p SET status='publishing',updated_at=now() FROM google_review_links l
-    WHERE p.id IN (SELECT q.id FROM google_profile_photos q WHERE q.status='queued' ORDER BY q.updated_at LIMIT 10 FOR UPDATE SKIP LOCKED)
-      AND l.business_id=p.business_id AND l.customer_id=p.customer_id AND l.enabled
+    WHERE p.id IN (SELECT id FROM (
+        SELECT q.id,q.updated_at,row_number() OVER (PARTITION BY q.business_id ORDER BY q.updated_at) AS turn,
+          (SELECT count(*) FROM google_profile_photos r WHERE r.business_id=q.business_id AND r.status IN ('published','publishing') AND r.updated_at>now()-interval '7 days') AS sent
+        FROM google_profile_photos q WHERE q.status='queued') waiting
+      WHERE turn+sent<=${photosPerWeek} ORDER BY updated_at LIMIT 10)
+      AND p.status='queued' AND l.business_id=p.business_id AND l.customer_id=p.customer_id AND l.enabled
     RETURNING p.id,p.public_url,p.category,l.owner,l.parent`;
   let published = 0;
   for (const photo of due) {

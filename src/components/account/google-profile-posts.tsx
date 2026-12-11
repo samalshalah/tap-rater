@@ -4,13 +4,19 @@ import { CalendarClock, Check, Pencil, Plus, Sparkles, Trash2, X } from "lucide-
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { WorkspaceLoading } from "./workspace-ui";
 import { PostAgentPanel } from "./post-agent-panel";
+import { PostResultsPanel } from "./post-results";
 import type { PostGroup, ProfilePost } from "@/lib/google-business/profile-posts";
 
 const field = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm";
 const ctaLabels: Record<string, string> = { LEARN_MORE: "Learn more", BOOK: "Book", ORDER: "Order online", SHOP: "Shop", SIGN_UP: "Sign up", CALL: "Call now" };
 const statusLabels: Record<ProfilePost["status"], string> = { draft: "Draft", review: "Waiting for approval", scheduled: "Scheduled", publishing: "Posting…", published: "Posted", failed: "Needs attention" };
-type Form = { id?: string; version?: number; summary: string; ctaType: string; ctaUrl: string; photoUrl: string; when: "draft" | "schedule"; scheduledAt: string; forGroup: boolean };
-const empty: Form = { summary: "", ctaType: "", ctaUrl: "", photoUrl: "", when: "draft", scheduledAt: "", forGroup: true };
+type PostKind = "STANDARD" | "EVENT" | "OFFER";
+type EventFields = { title: string; startsOn: string; endsOn: string; startTime: string; endTime: string; code: string; terms: string; url: string };
+const noEvent: EventFields = { title: "", startsOn: "", endsOn: "", startTime: "", endTime: "", code: "", terms: "", url: "" };
+type Form = { id?: string; version?: number; summary: string; ctaType: string; ctaUrl: string; photoUrl: string; when: "draft" | "schedule"; scheduledAt: string; forGroup: boolean; postType: PostKind; event: EventFields };
+const empty: Form = { summary: "", ctaType: "", ctaUrl: "", photoUrl: "", when: "draft", scheduledAt: "", forGroup: true, postType: "STANDARD", event: noEvent };
+const postKindLabels: Record<PostKind, string> = { STANDARD: "Update", EVENT: "Event", OFFER: "Offer" };
+const shortDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const localInput = (iso: string) => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 const when = (post: ProfilePost) => new Date(post.published_at || post.scheduled_at || post.created_at).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -47,7 +53,8 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEnd
   const change = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => current ? { ...current, [key]: value } : current);
   function edit(post: ProfilePost) {
     setError(""); setNotice(""); setTopic("");
-    setForm({ id: post.id, version: post.version, summary: post.summary, ctaType: post.cta_type || "", ctaUrl: post.cta_url || "", photoUrl: post.photo_url || "", when: post.scheduled_at && (post.status === "scheduled" || post.status === "review") ? "schedule" : "draft", scheduledAt: post.scheduled_at ? localInput(post.scheduled_at) : "", forGroup: false });
+    setForm({ id: post.id, version: post.version, summary: post.summary, ctaType: post.cta_type || "", ctaUrl: post.cta_url || "", photoUrl: post.photo_url || "", when: post.scheduled_at && (post.status === "scheduled" || post.status === "review") ? "schedule" : "draft", scheduledAt: post.scheduled_at ? localInput(post.scheduled_at) : "", forGroup: false,
+      postType: post.post_type && post.post_event ? post.post_type : "STANDARD", event: { ...noEvent, ...(post.post_event ?? {}) } });
   }
   async function write() {
     if (!form) return; setBusy(true); setError("");
@@ -59,7 +66,8 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEnd
     // A grouped location posts for the whole group unless "This location only" is chosen. Each location gets its own copy.
     const alsoTo = !form.id && form.forGroup && group ? group.locations.filter((location) => location.connected).map((location) => location.id) : [];
     try {
-      await call({ action: "savePost", businessId, ...(form.id ? { id: form.id, version: form.version } : {}), summary: form.summary, ctaType: form.ctaType || null, ctaUrl: form.ctaType && form.ctaType !== "CALL" ? form.ctaUrl || null : null, photoUrl: form.photoUrl || null, scheduledAt: form.when === "schedule" && form.scheduledAt ? new Date(form.scheduledAt).toISOString() : null, ...(alsoTo.length ? { alsoTo } : {}) });
+      await call({ action: "savePost", businessId, ...(form.id ? { id: form.id, version: form.version } : {}), summary: form.summary, ctaType: form.postType === "OFFER" ? null : form.ctaType || null, ctaUrl: form.postType !== "OFFER" && form.ctaType && form.ctaType !== "CALL" ? form.ctaUrl || null : null,
+        postType: form.postType, event: form.postType === "STANDARD" ? null : { ...form.event, ...(form.postType === "EVENT" ? { code: "", terms: "", url: "" } : { startTime: "", endTime: "" }) }, photoUrl: form.photoUrl || null, scheduledAt: form.when === "schedule" && form.scheduledAt ? new Date(form.scheduledAt).toISOString() : null, ...(alsoTo.length ? { alsoTo } : {}) });
       const count = alsoTo.length ? ` for ${alsoTo.length + 1} locations in ${group?.name}` : "";
       setForm(null); setNotice(form.when === "schedule" ? (publishing ? `Post scheduled${count}. It will be posted on Google at that time.` : `Post scheduled${count}. Posting to Google is off while this tool is paused.`) : `Draft saved${count}. Nothing was posted.`); await load();
     } catch (e) { setError(e instanceof Error ? e.message : "The post could not be saved."); } finally { setBusy(false); }
@@ -80,6 +88,7 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEnd
   }
   return <div className="space-y-3">
     {agentEndpoint && <PostAgentPanel businessId={businessId} endpoint={agentEndpoint} onChange={() => { load().catch((e) => setError(e.message)); }} />}
+    {agentEndpoint && <PostResultsPanel businessId={businessId} endpoint={agentEndpoint} />}
     <div className="tr-keyword-toolbar"><span>{posts ? `${posts.length} post${posts.length === 1 ? "" : "s"}` : "Posts"}</span><button className="tr-button-ghost" disabled={busy || !posts} onClick={() => { setError(""); setNotice(""); setTopic(""); setForm({ ...empty }); }}><Plus size={16} />New post</button></div>
     {!publishing && posts && <p className="text-xs text-muted">Posting to Google is off for now. You can write and schedule posts; nothing goes live until posting is switched on.</p>}
     {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
@@ -88,7 +97,7 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEnd
     {posts && !posts.length && <div className="rounded-xl border border-dashed border-line p-8 text-center"><h3 className="font-semibold">No posts yet</h3><p className="mt-2 text-sm text-muted">Share news, offers or events on your Google profile. Write one yourself or let AI draft it from your profile.</p></div>}
     {posts?.map((post) => <article key={post.id} className="rounded-xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><p className="line-clamp-3 whitespace-pre-line text-sm text-ink">{post.summary}</p>
-        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted"><span className={"tr-card-status" + (post.status === "failed" ? " is-warning" : "")}>{statusLabels[post.status]}</span>{post.source === "agent" && <span className="inline-flex items-center gap-1"><Sparkles size={12} aria-hidden="true" />AI draft</span>}<CalendarClock size={13} aria-hidden="true" />{when(post)}{post.cta_type && <span>· Button: {ctaLabels[post.cta_type]}</span>}{post.photo_url && <span>· With photo</span>}</p>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted"><span className={"tr-card-status" + (post.status === "failed" ? " is-warning" : "")}>{statusLabels[post.status]}</span>{post.source === "agent" && <span className="inline-flex items-center gap-1"><Sparkles size={12} aria-hidden="true" />AI draft</span>}{post.post_event && post.post_type && post.post_type !== "STANDARD" && <span>{postKindLabels[post.post_type]} · {shortDay(post.post_event.startsOn)}{post.post_event.endsOn && post.post_event.endsOn !== post.post_event.startsOn ? `–${shortDay(post.post_event.endsOn)}` : ""}{post.post_event.code ? ` · Code ${post.post_event.code}` : ""}</span>}<CalendarClock size={13} aria-hidden="true" />{when(post)}{post.cta_type && <span>· Button: {ctaLabels[post.cta_type]}</span>}{post.photo_url && <span>· With photo</span>}{post.agent_kind === "holiday" && (post.status === "review" || post.status === "scheduled") && <span>· Different hours that day? Set special hours in Business info so Google shows them.</span>}</p>
         {post.status === "review" && post.auto_approve_at && <p className="mt-1 text-xs text-muted">Approved automatically {new Date(post.auto_approve_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} unless you edit or skip it.</p>}
         {post.error && <p className="mt-1 text-xs text-amber-900">{post.error}</p>}</div>
         {post.status === "review" && <div className="flex shrink-0 gap-2"><button className="tr-button-primary min-h-9 px-3 text-xs" disabled={busy} onClick={() => decide(post, "approvePost")}><Check size={14} aria-hidden="true" />Approve</button><button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={() => edit(post)}><Pencil size={14} aria-hidden="true" />Edit</button><button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={() => decide(post, "skipPost")}>Skip</button></div>}
@@ -99,8 +108,22 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEnd
       <fieldset disabled={busy} className="tr-post-fields">
         <details className="rounded-lg border border-line bg-[#f6f8ff] p-3 text-sm"><summary className="flex cursor-pointer items-center gap-2 font-semibold"><Sparkles size={15} aria-hidden="true" />Write with AI</summary><label className="mt-2 block text-sm">What is the post about?<input className={field} maxLength={300} value={topic} placeholder="e.g. New fall menu, holiday hours, free inspection week" onChange={(e) => setTopic(e.target.value)} /></label><button type="button" className="tr-button-ghost mt-2" disabled={topic.trim().length < 3} onClick={write}>{busy ? "Writing…" : "Write the post"}</button><p className="mt-1 text-xs text-muted">Uses only your Google profile details. Review it before saving.</p></details>
         <label className="block text-sm">Post text<textarea required maxLength={1500} rows={7} className={field} value={form.summary} onChange={(e) => change("summary", e.target.value)} /><span className="text-xs text-muted">{form.summary.length.toLocaleString()}/1,500</span></label>
-        <label className="block text-sm">Button<select className={field} value={form.ctaType} onChange={(e) => change("ctaType", e.target.value)}><option value="">No button</option>{Object.entries(ctaLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        {form.ctaType && form.ctaType !== "CALL" && <label className="block text-sm">Button link<input required type="url" pattern="https://.*" className={field} value={form.ctaUrl} placeholder="https://" onChange={(e) => change("ctaUrl", e.target.value)} /></label>}
+        <fieldset className="tr-post-when text-sm"><legend className="font-medium">Type</legend>{(Object.keys(postKindLabels) as PostKind[]).map((kind) => <label key={kind} className="flex items-center gap-2"><input type="radio" name="post-kind" checked={form.postType === kind} onChange={() => change("postType", kind)} />{postKindLabels[kind]}</label>)}</fieldset>
+        {form.postType !== "STANDARD" && <div className="grid gap-2 rounded-lg border border-line p-2 sm:grid-cols-2">
+          <label className="block text-sm sm:col-span-2">{form.postType === "EVENT" ? "Event title" : "Offer title"}<input required maxLength={58} className={field} value={form.event.title} placeholder={form.postType === "EVENT" ? "e.g. Puppy open house" : "e.g. 20% off first groom"} onChange={(e) => change("event", { ...form.event, title: e.target.value })} /></label>
+          <label className="block text-sm">Starts<input required type="date" className={field} value={form.event.startsOn} onChange={(e) => change("event", { ...form.event, startsOn: e.target.value })} /></label>
+          <label className="block text-sm">Ends<input type="date" className={field} value={form.event.endsOn} onChange={(e) => change("event", { ...form.event, endsOn: e.target.value })} /></label>
+          {form.postType === "EVENT" ? <>
+            <label className="block text-sm">Start time (optional)<input type="time" className={field} value={form.event.startTime} onChange={(e) => change("event", { ...form.event, startTime: e.target.value })} /></label>
+            <label className="block text-sm">End time (optional)<input type="time" className={field} value={form.event.endTime} onChange={(e) => change("event", { ...form.event, endTime: e.target.value })} /></label>
+          </> : <>
+            <label className="block text-sm">Coupon code (optional)<input maxLength={40} className={field} value={form.event.code} onChange={(e) => change("event", { ...form.event, code: e.target.value })} /></label>
+            <label className="block text-sm">Link to redeem (optional)<input type="url" pattern="https://.*" className={field} value={form.event.url} placeholder="https://" onChange={(e) => change("event", { ...form.event, url: e.target.value })} /></label>
+            <label className="block text-sm sm:col-span-2">Terms (optional)<input maxLength={1000} className={field} value={form.event.terms} placeholder="e.g. New customers only. One per visit." onChange={(e) => change("event", { ...form.event, terms: e.target.value })} /></label>
+          </>}
+        </div>}
+        {form.postType !== "OFFER" && <label className="block text-sm">Button<select className={field} value={form.ctaType} onChange={(e) => change("ctaType", e.target.value)}><option value="">No button</option>{Object.entries(ctaLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
+        {form.postType !== "OFFER" && form.ctaType && form.ctaType !== "CALL" && <label className="block text-sm">Button link<input required type="url" pattern="https://.*" className={field} value={form.ctaUrl} placeholder="https://" onChange={(e) => change("ctaUrl", e.target.value)} /></label>}
         <PhotoPicker value={form.photoUrl} choices={photoChoices} onChange={(url) => change("photoUrl", url)} />
         {!form.id && group && <fieldset className="tr-post-when text-sm"><legend className="font-medium">Post to</legend>
           <label className="flex items-center gap-2"><input type="radio" name="post-for" checked={form.forGroup} onChange={() => change("forGroup", true)} />All locations in {group.name} ({group.locations.filter((location) => location.connected).length + 1})</label>
