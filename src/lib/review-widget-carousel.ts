@@ -12,7 +12,7 @@ export function wireReviewCarousel(root: ParentNode) {
     var track = box.querySelector('.list') as HTMLElement | null, nav = box.querySelector('.nav') as HTMLElement | null, dots = box.querySelector('.dots') as HTMLElement | null;
     var prev = box.querySelector('.prev') as HTMLButtonElement | null, next = box.querySelector('.next') as HTMLButtonElement | null;
     if (!track || !nav || !dots || !prev || !next) return;
-    var list = track, bar = nav, dotBox = dots, back = prev, forward = next, drawn = 0, timer: ReturnType<typeof setTimeout> | undefined;
+    var list = track, bar = nav, dotBox = dots, back = prev, forward = next, drawn = 0, timer: number | undefined;
     var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     function perView() { return parseInt(getComputedStyle(list).getPropertyValue('--n'), 10) || 1; }
     function pages() { return Math.max(1, Math.ceil(list.children.length / perView())); }
@@ -36,7 +36,8 @@ export function wireReviewCarousel(root: ParentNode) {
     }
     back.onclick = function () { go(current() - 1); };
     forward.onclick = function () { go(current() + 1); };
-    list.addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(draw, 80); }, { passive: true });
+    // Explicit browser properties survive server bundling when this function is serialized into the embed.
+    list.addEventListener('scroll', function () { window.clearTimeout(timer); timer = window.setTimeout(draw, 80); }, { passive: true });
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(draw).observe(list); else window.addEventListener('resize', draw);
     draw();
   })(carousels[i]);
