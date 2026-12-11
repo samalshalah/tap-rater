@@ -12,7 +12,7 @@ function fakeDb() {
     const text = strings.join("?"); calls.push({ text, values });
     if (text.includes("FROM local_issues")) return Promise.resolve([{ id: "i1", title: "Add holiday hours" }]);
     if (text.includes("AS waiting")) return Promise.resolve([{ waiting: 7, failed: 1, review_drafts: 2 }]);
-    return Promise.resolve([{ id: "p1", summary: "Full groom", scheduled_at: "2026-12-18T15:00:00Z", version: 2, source: "ai", post_type: "STANDARD", auto_approve_at: null }]);
+    return Promise.resolve([{ id: "p1", summary: "Full groom", scheduled_at: "2026-12-18T15:00:00Z", version: 2, source: "agent", post_type: "STANDARD", auto_approve_at: null }]);
   };
   return { sql, calls };
 }

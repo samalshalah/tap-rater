@@ -6,7 +6,7 @@ import type { NeedsYou as Needs, WaitingPost } from "@/lib/needs-you";
 type Pane = "posts" | "preview" | "improvements";
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const day = (post: WaitingPost) => post.scheduled_at ? new Date(post.scheduled_at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "when you approve it";
-const kind = (post: WaitingPost) => post.post_type === "EVENT" ? "Event post" : post.post_type === "OFFER" ? "Offer post" : post.source === "ai" ? "AI post" : "Post";
+const kind = (post: WaitingPost) => post.post_type === "EVENT" ? "Event post" : post.post_type === "OFFER" ? "Offer post" : post.source === "agent" ? "AI post" : "Post";
 
 /** Google Profile: one list of what's waiting on the client, above the tabs. Each row says what it is and has one next step. */
 export function NeedsYou({ businessId, profileChanges, refreshKey, postsEndpoint, onOpen, onPostsChanged }: {
