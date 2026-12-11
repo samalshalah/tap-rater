@@ -1,0 +1,60 @@
+"use client";
+import { useState } from "react";
+import { Check, ImagePlus } from "lucide-react";
+import { preparePhoto } from "@/lib/photo-prepare";
+import type { SiteImage } from "@/lib/post-brief/site-scan";
+
+const photoLink = (businessId: string, url: string) => `/api/account/post-brief/image?businessId=${businessId}&url=${encodeURIComponent(url)}`;
+
+/**
+ * Post brief > Photos from your website: the client picks photos the scan found and confirms they may use them;
+ * each is turned into a clean JPEG and saved in the location's photo library, where the AI post agent can use it.
+ * Nothing is added to Google from here.
+ */
+export function WebsitePhotoImport({ businessId, images, imported, onImported }: { businessId: string; images: SiteImage[]; imported: string[]; onImported: () => void }) {
+  const [chosen, setChosen] = useState<string[]>([]), [rights, setRights] = useState(false), [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(""), [error, setError] = useState(""), [notice, setNotice] = useState("");
+  const inLibrary = new Set(imported);
+  const available = images.filter((image) => !inLibrary.has(image.url));
+  const toggle = (url: string) => setChosen((current) => current.includes(url) ? current.filter((value) => value !== url) : [...current, url]);
+  async function importChosen() {
+    setBusy(true); setError(""); setNotice("");
+    let saved = 0; const problems: string[] = [];
+    for (const [index, url] of chosen.entries()) {
+      setProgress(`Adding photo ${index + 1} of ${chosen.length}…`);
+      try {
+        const response = await fetch(photoLink(businessId, url), { cache: "no-store" });
+        if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || "The website didn’t send this photo.");
+        const form = new FormData(); form.set("businessId", businessId); form.set("category", "ADDITIONAL"); form.set("sourceUrl", url); form.set("confirmRights", "yes");
+        form.set("photo", await preparePhoto(await response.blob(), 250), "photo.jpg");
+        const upload = await fetch("/api/account/local/google/photos", { method: "POST", body: form });
+        if (!upload.ok) throw new Error((await upload.json().catch(() => ({}))).error || "The photo couldn’t be saved.");
+        saved++;
+      } catch (e) { problems.push(e instanceof Error ? e.message : "The photo couldn’t be added."); }
+    }
+    setProgress(""); setChosen([]); setBusy(false);
+    if (saved) setNotice(`${saved} photo${saved === 1 ? "" : "s"} added to the Photos tab. The AI post agent can now use ${saved === 1 ? "it" : "them"}. Nothing was added to Google.`);
+    if (problems.length) setError(`${problems.length} photo${problems.length === 1 ? "" : "s"} couldn’t be added: ${[...new Set(problems)].join(" ")}`);
+    onImported();
+  }
+  if (!images.length) return null;
+  return <details className="text-sm">
+    <summary className="cursor-pointer font-semibold">Photos from your website ({images.length}{imported.length ? `, ${imported.length} in your library` : ""})</summary>
+    <p className="mt-1 text-xs text-muted">Pick photos to add to this location’s photo library. AI posts use library photos that match each post’s topic. Use only photos you own or have permission to use.</p>
+    <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">{images.map((image) => {
+      const done = inLibrary.has(image.url), on = chosen.includes(image.url);
+      return <li key={image.url}><label className={"block overflow-hidden rounded-lg border bg-white" + (on ? " border-ink" : " border-line") + (done ? " opacity-70" : " cursor-pointer")}>
+        <img src={photoLink(businessId, image.url)} alt={image.alt || "Photo from the website"} loading="lazy" className="aspect-[4/3] w-full bg-[#f6f8ff] object-cover" />
+        <span className="flex items-center gap-1 px-2 py-1 text-xs">{done ? <><Check size={12} aria-hidden="true" />In library</> : <><input type="checkbox" checked={on} disabled={busy} onChange={() => toggle(image.url)} />Add</>}</span>
+      </label></li>;
+    })}</ul>
+    {available.length > 0 && <div className="mt-3 grid gap-2">
+      <label className="flex items-start gap-2 text-xs"><input type="checkbox" className="mt-0.5" checked={rights} disabled={busy} onChange={(e) => setRights(e.target.checked)} />These are the business’s own photos (or it has permission to use them), and anyone shown has agreed to appear in Google posts.</label>
+      <div className="flex flex-wrap items-center gap-2"><button type="button" className="tr-button-ghost" disabled={busy || !rights || !chosen.length} onClick={importChosen}><ImagePlus size={15} aria-hidden="true" />{chosen.length ? `Add ${chosen.length} photo${chosen.length === 1 ? "" : "s"} to the library` : "Add photos to the library"}</button>
+        {available.length > 1 && <button type="button" className="text-xs underline" disabled={busy} onClick={() => setChosen(chosen.length === available.length ? [] : available.map((image) => image.url))}>{chosen.length === available.length ? "Clear" : "Select all"}</button>}
+        {progress && <span role="status" className="text-xs text-muted">{progress}</span>}</div>
+    </div>}
+    {notice && <p role="status" className="mt-2 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-900">{notice}</p>}
+    {error && <p role="alert" className="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">{error}</p>}
+  </details>;
+}

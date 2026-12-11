@@ -165,6 +165,20 @@ describe("planning a location", () => {
     expect(db.calls.at(-1)?.text).toContain("next_plan_at=now()+interval '1 day'");
   });
 
+  it("attaches a library photo that matches the topic, and none to a remembrance-day post", async () => {
+    const photos = [{ public_url: "https://taprater.com/api/media/profile-photo/a", label: "Studio", page: "https://jb.example/" }, { public_url: "https://taprater.com/api/media/profile-photo/b", label: "", page: "https://jb.example/full/" }];
+    const db = fakeDb([{ match: "FROM location_post_agents a JOIN businesses", rows: [agentRow()] }, { match: "FROM google_profile_photos p", rows: photos }, { match: "reserve_marketing_units", rows: [{ allowed: true }] }]);
+    await planLocation(id, db.sql as never, { now, write });
+    const inserts = db.calls.filter((c) => c.text.includes("INSERT INTO google_profile_posts"));
+    expect(inserts[0].text).toContain("photo_url");
+    expect(inserts.map((c) => c.values[10])).toEqual(["https://taprater.com/api/media/profile-photo/b", "https://taprater.com/api/media/profile-photo/a", "https://taprater.com/api/media/profile-photo/b", "https://taprater.com/api/media/profile-photo/a"]);
+    const honor = fakeDb([{ match: "FROM location_post_agents a JOIN businesses", rows: [agentRow()] }, { match: "FROM google_profile_photos p", rows: photos }, { match: "reserve_marketing_units", rows: [{ allowed: true }] }]);
+    await planLocation(id, honor.sql as never, { now: () => new Date("2026-11-09T12:00:00Z"), write });
+    const veterans = honor.calls.find((c) => c.text.includes("INSERT INTO") && c.values[7] === "holiday:veterans:2026");
+    expect(veterans?.values.slice(3, 5)).toEqual([null, null]);
+    expect(veterans?.values[10]).toBeNull();
+  });
+
   it("skips days already taken, stops at 7 waiting drafts and when the AI allowance runs out", async () => {
     const taken = [{ status: "scheduled", planned: "2026-12-18T15:00:00Z", at: "2026-12-18T15:00:00Z" }, ...Array.from({ length: 6 }, () => ({ status: "review", planned: "2026-12-30T15:00:00Z", at: "2026-12-30T15:00:00Z", agent_topic: "service:full groom" }))];
     const db = fakeDb([{ match: "FROM location_post_agents a JOIN businesses", rows: [agentRow()] }, { match: "SELECT status,agent_topic", rows: taken }, { match: "reserve_marketing_units", rows: [{ allowed: true }] }]);

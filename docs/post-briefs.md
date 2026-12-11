@@ -57,3 +57,22 @@ it on for a location; it needs a ready Post brief. Each draft uses 1 AI unit of 
    job, so agent posts follow the same rules as hand-written ones.
 
 Post statuses added: `review` (waiting for approval) and `skipped` (hidden from the list; keeps the day and topic used).
+
+# Website photos and photos in AI posts (phase 3)
+
+## Import (Post brief > "Photos from your website")
+- Shows the photos the last scan found (up to 80; logos, icons, SVGs and images under 250 px are skipped by the scan).
+- The client ticks photos and confirms the business owns them or has permission, and anyone shown agreed.
+- For each photo the browser loads it through `/api/account/post-brief/image` (`src/lib/post-brief/image-proxy.ts`):
+  only URLs in that location's scan, only `https` on public host names, only JPEG/PNG/WebP/GIF up to 8 MB.
+  The browser turns it into a JPEG (max 2400 px, at least 250 px on the short side; this also drops camera and
+  location data) and saves it through the normal photo upload with `sourceUrl` and `confirmRights=yes`.
+- The photo library row keeps `source_url`, `source_page` and `label` (the alt text)
+  (supabase/2026-12-11-photo-sources.sql). A website photo can only be imported once per location.
+- Nothing is added to Google here; the Photos tab still decides that.
+
+## Photos in AI posts (`pickPhoto` in `src/lib/post-agent/topics.ts`)
+Every agent draft gets a photo from the location's library (uploads and imports; saved, queued or on Google):
+a photo from the topic's own page first, then one whose description or page path shares a word with the topic,
+avoiding photos used in the last 3 posts while others exist. Remembrance-day posts get no photo. The client can swap
+or remove the photo when editing a draft.

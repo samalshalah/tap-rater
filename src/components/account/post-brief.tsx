@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Globe, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { WorkspaceLoading } from "./workspace-ui";
+import { WebsitePhotoImport } from "./website-photo-import";
 import { briefKey } from "@/lib/post-brief/keys";
 import type { BriefChoices, PostBrief } from "@/lib/post-brief/brief";
 
@@ -22,6 +23,11 @@ export function PostBriefPanel({ businessId }: { businessId: string }) {
     setExtraServices(data.choices.extraServices.join("\n")); setExtraProducts(data.choices.extraProducts.join("\n")); setNeverMention(data.choices.neverMention.join("\n"));
   }
   useEffect(() => { setBrief(null); setError(""); setNotice(""); load().catch((e) => setError(e.message)); }, [businessId]);
+  // After a photo import, refresh only which photos are in the library, so unsaved brief edits are kept.
+  async function refreshImported() {
+    const response = await fetch(`${endpoint}?businessId=${businessId}`, { cache: "no-store" }); const data = await response.json().catch(() => null);
+    if (response.ok && data) setBrief((current) => current ? { ...current, imported: data.imported ?? [] } : current);
+  }
   async function post(body: object) {
     const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ businessId, ...body }) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error); return data;
@@ -63,6 +69,7 @@ export function PostBriefPanel({ businessId }: { businessId: string }) {
       {site.faqs.length > 0 && <details className="text-sm"><summary className="cursor-pointer font-semibold">Questions customers ask ({site.faqs.length})</summary><ul className="mt-2 grid gap-2">{site.faqs.map((faq) => { const key = briefKey("faq", faq.question); return <li key={key}><label className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={!choices.hidden.includes(key)} onChange={() => toggle(key)} /><span><span className="font-medium">{faq.question}</span>{faq.answer && <span className="block text-xs text-muted">{faq.answer}</span>}</span></label></li>; })}</ul></details>}
       {(site.keywords.length > 0 || brief.keywords.length > 0) && <div className="text-sm"><p className="font-semibold">Keywords for posts</p><p className="mt-1 flex flex-wrap gap-1">{[...new Set([...brief.keywords, ...site.keywords])].map((keyword) => <span key={keyword} className="tr-card-status">{keyword}</span>)}</p><p className="mt-1 text-xs text-muted">Heat-map keywords come first. Each post uses one of these naturally.</p></div>}
       {(site.tone || site.highlights.length > 0) && <p className="text-xs text-muted">{site.tone && <>Tone: {site.tone}. </>}{site.highlights.length > 0 && <>Highlights: {site.highlights.join(" · ")}</>}</p>}
+      <WebsitePhotoImport businessId={businessId} images={brief.images ?? []} imported={brief.imported ?? []} onImported={() => { refreshImported().catch(() => undefined); }} />
     </>}
     <fieldset disabled={Boolean(busy)} className="grid gap-3 rounded-xl border border-line bg-white p-4 text-sm">
       <legend className="px-1 font-semibold">Your additions</legend>

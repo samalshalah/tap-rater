@@ -23,11 +23,26 @@ export async function listPhotos(actor: ReviewActor, businessId: string, sql = l
   return { photos: photos as ProfilePhoto[], publishingEnabled: googleProfileEnabled };
 }
 
+/** A website photo the location's own Post brief scan found, so the import can't be pointed at any other image. */
+export async function briefImage(businessId: string, url: string, sql = liveDb()) {
+  const [image] = await sql`SELECT img->>'url' AS url,coalesce(img->>'page','') AS page,coalesce(img->>'alt','') AS alt
+    FROM location_post_briefs p CROSS JOIN LATERAL jsonb_array_elements(coalesce(p.images,'[]'::jsonb)) img
+    WHERE p.business_id=${businessId} AND img->>'url'=${url} LIMIT 1`;
+  if (!image) throw new LiveReviewError("This photo isn't in the location's website scan any more. Scan the website again.", 404);
+  return { url: String(image.url), page: String(image.page), alt: String(image.alt) };
+}
+
 /** Stores a cleaned JPEG (no GPS or camera data) that Google can later fetch from a public link. */
-export async function uploadPhoto(actor: ReviewActor, businessId: string, file: File, category: string, sql = liveDb()) {
+export async function uploadPhoto(actor: ReviewActor, businessId: string, file: File, category: string, sql = liveDb(), sourceUrl = "") {
   const link = await authorizedLink(actor, businessId, sql);
   if (!link.enabled) throw new LiveReviewError("Google access is stopped for this location.");
   if (!Object.hasOwn(photoCategories, category)) throw new LiveReviewError("Choose a photo category.", 400);
+  // Website imports keep where they came from (page and alt text), so the AI post agent can match photos to topics.
+  const source = sourceUrl ? await briefImage(businessId, sourceUrl, sql) : null;
+  if (source) {
+    const [already] = await sql`SELECT id FROM google_profile_photos WHERE business_id=${businessId} AND source_url=${source.url}`;
+    if (already) throw new LiveReviewError("This website photo is already in the library.", 409);
+  }
   let bytes: ArrayBuffer;
   try { bytes = sanitizeReviewPhoto(await file.arrayBuffer()); }
   catch { throw new LiveReviewError("Choose a clear JPEG or phone photo up to 4 MB, at least 250 × 250 pixels.", 400); }
@@ -36,7 +51,9 @@ export async function uploadPhoto(actor: ReviewActor, businessId: string, file: 
   const id = randomUUID(), key = `profile-photos/${businessId}/${id}.jpg`;
   await bucket.put(key, bytes, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
   const url = new URL(`/api/media/profile-photo/${id}`, getPublicSiteUrl()).toString();
-  await sql`INSERT INTO google_profile_photos (id,business_id,customer_id,storage_key,public_url,category) VALUES (${id},${businessId},${link.customer_id},${key},${url},${category})`;
+  if (source) await sql`INSERT INTO google_profile_photos (id,business_id,customer_id,storage_key,public_url,category,source_url,source_page,label)
+    VALUES (${id},${businessId},${link.customer_id},${key},${url},${category},${source.url},${source.page.startsWith("https://") ? source.page : null},${source.alt.slice(0, 160) || null})`;
+  else await sql`INSERT INTO google_profile_photos (id,business_id,customer_id,storage_key,public_url,category) VALUES (${id},${businessId},${link.customer_id},${key},${url},${category})`;
   return { id, public_url: url };
 }
 

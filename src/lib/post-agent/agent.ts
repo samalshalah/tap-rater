@@ -7,7 +7,7 @@ import { briefChoicesSchema, siteBriefSchema, type BriefChoices, type SiteBrief 
 import { reviewAiModel } from '../review-ai-provider';
 import type { ReviewActor } from '../review-workspaces';
 import { addDays, approvalModes, cadences, localDay, planSlots, postTimeZones, taggedLink, zonedTime, type ApprovalMode, type Cadence } from './calendar';
-import { briefTopics, holidayTopic, keywordFor, nextTopic, type Topic } from './topics';
+import { briefTopics, holidayTopic, keywordFor, nextTopic, pickPhoto, type LibraryPhoto, type Topic } from './topics';
 
 /**
  * AI post agent (phase 2 of docs/post-briefs.md). Every day it fills the next two weeks of a location's posting days
@@ -183,7 +183,7 @@ export async function planLocation(businessId: string, sql: Sql = liveDb(), deps
   // Auto-approval needs its 48-hour window before the post time; otherwise give the client at least 2 hours.
   const lead = (settings.approval === 'auto_48h' ? 49 : 2) * 3_600_000;
   const from = localDay(new Date(now.getTime() + lead), settings.timeZone), to = addDays(localDay(now, settings.timeZone), horizonDays);
-  const existing = await sql`SELECT status,agent_topic,coalesce(published_at,scheduled_at) AS planned,coalesce(published_at,scheduled_at,created_at) AS at FROM google_profile_posts
+  const existing = await sql`SELECT status,agent_topic,photo_url,coalesce(published_at,scheduled_at) AS planned,coalesce(published_at,scheduled_at,created_at) AS at FROM google_profile_posts
     WHERE business_id=${businessId} AND coalesce(published_at,scheduled_at,created_at)>now()-interval '60 days'`;
   // A day is taken by any post planned or published on it (unscheduled hand-written drafts don't count).
   const taken = new Set(existing.filter((post) => post.planned).map((post) => localDay(new Date(String(post.planned)), settings.timeZone)));
@@ -192,6 +192,11 @@ export async function planLocation(businessId: string, sql: Sql = liveDb(), deps
     .sort((a, b) => b.day.localeCompare(a.day));
   const slots = planSlots(settings.cadence, from, to, settings.holidays)
     .filter((slot) => !taken.has(slot.day) && zonedTime(slot.day, settings.postHour, settings.timeZone).getTime() > now.getTime() + lead);
+  // Photos from the location's library (uploads and website imports). to_jsonb keeps this working before the photo source columns exist.
+  const photos: LibraryPhoto[] = (await sql`SELECT public_url,coalesce(to_jsonb(p)->>'label','') AS label,coalesce(to_jsonb(p)->>'source_page','') AS page
+    FROM google_profile_photos p WHERE p.business_id=${businessId} AND p.status IN ('saved','queued','published') ORDER BY p.created_at LIMIT 200`)
+    .map((row) => ({ url: String(row.public_url), label: String(row.label), page: String(row.page) }));
+  const recentPhotos = existing.filter((post) => post.photo_url).sort((a, b) => String(b.at).localeCompare(String(a.at))).map((post) => String(post.photo_url));
   const city = (site.cities[0] ?? String(observed.address || agent.address || '').split(',').slice(-3, -2)[0] ?? '').replace(/,\s*[A-Z]{2}$/, '').trim();
   let written = 0, lastProblem: string | null = null;
   for (const slot of slots) {
@@ -215,8 +220,10 @@ export async function planLocation(businessId: string, sql: Sql = liveDb(), deps
     const at = zonedTime(slot.day, settings.postHour, settings.timeZone).toISOString();
     const status = settings.approval === 'auto' ? 'scheduled' : 'review';
     const autoApprove = settings.approval === 'auto_48h' ? new Date(now.getTime() + 48 * 3_600_000).toISOString() : null;
-    await sql`INSERT INTO google_profile_posts (business_id,customer_id,summary,cta_type,cta_url,status,scheduled_at,source,agent_topic,agent_kind,auto_approve_at)
-      VALUES (${businessId},${agent.customer_id},${text},${ctaType && (ctaType === 'CALL' || ctaUrl) ? ctaType : null},${ctaUrl},${status},${at}::timestamptz,'agent',${topic.key},${topic.kind},${autoApprove}::timestamptz)`;
+    const photo = pickPhoto(topic, photos, recentPhotos);
+    await sql`INSERT INTO google_profile_posts (business_id,customer_id,summary,cta_type,cta_url,status,scheduled_at,source,agent_topic,agent_kind,auto_approve_at,photo_url)
+      VALUES (${businessId},${agent.customer_id},${text},${ctaType && (ctaType === 'CALL' || ctaUrl) ? ctaType : null},${ctaUrl},${status},${at}::timestamptz,'agent',${topic.key},${topic.kind},${autoApprove}::timestamptz,${photo?.url ?? null})`;
+    if (photo) recentPhotos.unshift(photo.url);
     recent.unshift({ key: topic.key, day: slot.day });
     written++; if (status === 'review') waiting++;
   }

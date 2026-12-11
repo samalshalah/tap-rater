@@ -62,3 +62,25 @@ export function keywordFor(topic: Topic, keywords: string[], turn: number): stri
   const words = topic.name.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 3);
   return keywords.find((keyword) => words.some((word) => keyword.toLowerCase().includes(word))) ?? keywords[turn % keywords.length];
 }
+
+export type LibraryPhoto = { url: string; label: string; page: string };
+const words = (text: string) => new Set(text.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 3));
+// Only the path of a link says what it is about; the protocol and domain are the same for every page.
+const pathOf = (url: string) => { try { return new URL(url).pathname; } catch { return ''; } };
+const samePage = (a: string, b: string) => Boolean(a && b) && a.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase() === b.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
+
+/**
+ * Picks a photo from the location's library for a post. Best: a photo imported from the topic's own page, then one
+ * whose description shares a word with the topic. Photos used in the last 3 posts are avoided while others exist;
+ * among equals the one used longest ago (or never) wins. Remembrance-day posts get no photo.
+ * `recent` = photo links of earlier posts, newest first.
+ */
+export function pickPhoto(topic: Topic, photos: LibraryPhoto[], recent: string[]): LibraryPhoto | null {
+  if (!photos.length || topic.mood === 'honor') return null;
+  const topicWords = words(`${topic.name} ${pathOf(topic.url)}`);
+  const score = (photo: LibraryPhoto) => samePage(photo.page, topic.url) ? 3 : [...words(`${photo.label} ${pathOf(photo.page)}`)].some((word) => topicWords.has(word)) ? 2 : 0;
+  const lastUse = (photo: LibraryPhoto) => { const at = recent.indexOf(photo.url); return at < 0 ? Infinity : at; };
+  const fresh = photos.filter((photo) => lastUse(photo) >= 3);
+  const pool = fresh.length ? fresh : photos;
+  return [...pool].sort((a, b) => score(b) - score(a) || lastUse(b) - lastUse(a))[0] ?? null;
+}

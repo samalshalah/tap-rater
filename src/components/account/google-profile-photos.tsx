@@ -3,21 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Trash2, UploadCloud } from "lucide-react";
 import { WorkspaceLoading } from "./workspace-ui";
 import { photoCategories, type PhotoCategory, type ProfilePhoto } from "@/lib/google-business/profile-photo-labels";
+import { preparePhoto } from "@/lib/photo-prepare";
 
 const statusLabels: Record<ProfilePhoto["status"], string> = { saved: "Saved", queued: "Queued for Google", publishing: "Adding…", published: "On Google", failed: "Needs attention" };
-
-/** Turns any phone or camera photo into a JPEG (max 2400 px) in the browser before upload. */
-async function prepare(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
-  try {
-    const image = await new Promise<HTMLImageElement>((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error("This file isn't a photo we can read.")); img.src = url; });
-    const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement("canvas"); canvas.width = Math.round(image.naturalWidth * scale); canvas.height = Math.round(image.naturalHeight * scale);
-    const context = canvas.getContext("2d"); if (!context) throw new Error("Could not prepare this photo.");
-    context.fillStyle = "#ffffff"; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return await new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Could not prepare this photo.")), "image/jpeg", 0.88));
-  } finally { URL.revokeObjectURL(url); }
-}
 
 export function GoogleProfilePhotos({ businessId, onPhotos }: { businessId: string; onPhotos?: (photos: ProfilePhoto[]) => void }) {
   const endpoint = "/api/account/local/google/photos";
@@ -36,7 +24,7 @@ export function GoogleProfilePhotos({ businessId, onPhotos }: { businessId: stri
   async function upload(file?: File) {
     if (!file) return; setBusy(true); setError(""); setNotice("");
     try {
-      const form = new FormData(); form.set("businessId", businessId); form.set("category", category); form.set("photo", await prepare(file), "photo.jpg");
+      const form = new FormData(); form.set("businessId", businessId); form.set("category", category); form.set("photo", await preparePhoto(file), "photo.jpg");
       await post(form, false); setNotice("Photo saved in Tap Rater. Nothing was added to Google."); await load();
     } catch (e) { setError(e instanceof Error ? e.message : "The photo could not be uploaded."); }
     finally { setBusy(false); if (input.current) input.current.value = ""; }

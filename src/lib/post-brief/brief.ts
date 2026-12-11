@@ -54,6 +54,8 @@ export type PostBrief = {
   available: boolean; businessId: string; website: string; status: 'never' | 'scanning' | 'ready' | 'failed';
   error: string | null; scannedAt: string | null; nextScanAt: string | null; pagesRead: number; imageCount: number;
   site: SiteBrief; choices: BriefChoices; version: number; keywords: string[]; googleServices: string[];
+  /** Photo candidates from the scan, and which of them are already in the location's photo library. */
+  images: SiteImage[]; imported: string[];
 };
 
 export const briefTablesMissing = (error: unknown) => (error as { code?: string })?.code === '42P01';
@@ -81,14 +83,17 @@ export async function getPostBrief(actor: ReviewActor, businessId: string, sql: 
   catch (error) { if (briefTablesMissing(error)) return { ...base, ...emptyBrief(), available: false }; throw error; }
   if (!row) return { ...base, ...emptyBrief() };
   const site = siteBriefSchema.safeParse(row.site), choices = briefChoicesSchema.safeParse(row.choices ?? {});
+  // to_jsonb keeps this working before the photo source columns exist (supabase/2026-12-11-photo-sources.sql).
+  const imported = await sql`SELECT to_jsonb(p)->>'source_url' AS url FROM google_profile_photos p WHERE p.business_id=${businessId} AND to_jsonb(p)->>'source_url' IS NOT NULL`.catch(() => []);
+  const images = Array.isArray(row.images) ? (row.images as SiteImage[]).filter((image) => typeof image?.url === 'string').slice(0, 80) : [];
   return {
     ...base, available: true, status: row.scan_status as PostBrief['status'], error: (row.scan_error as string) || null,
     scannedAt: row.scanned_at ? new Date(row.scanned_at as string).toISOString() : null, nextScanAt: row.next_scan_at ? new Date(row.next_scan_at as string).toISOString() : null,
-    pagesRead: Number(row.pages_read) || 0, imageCount: Array.isArray(row.images) ? row.images.length : 0,
+    pagesRead: Number(row.pages_read) || 0, imageCount: images.length, images, imported: imported.map((image) => String(image.url)),
     site: site.success ? site.data : siteBriefSchema.parse({}), choices: choices.success ? choices.data : briefChoicesSchema.parse({}), version: Number(row.version) || 1,
   };
 }
-const emptyBrief = () => ({ available: true, status: 'never' as const, error: null, scannedAt: null, nextScanAt: null, pagesRead: 0, imageCount: 0, site: siteBriefSchema.parse({}), choices: briefChoicesSchema.parse({}), version: 0 });
+const emptyBrief = () => ({ available: true, status: 'never' as const, error: null, scannedAt: null, nextScanAt: null, pagesRead: 0, imageCount: 0, images: [] as SiteImage[], imported: [] as string[], site: siteBriefSchema.parse({}), choices: briefChoicesSchema.parse({}), version: 0 });
 
 /** Saves the client's choices. Version 0 means no brief was saved yet. */
 export async function savePostBriefChoices(actor: ReviewActor, businessId: string, version: number, choices: BriefChoices, sql: Sql = liveDb()) {

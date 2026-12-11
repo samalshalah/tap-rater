@@ -24,7 +24,11 @@ export async function handleProfilePhotos(request: Request) {
       if (Number(request.headers.get("content-length") || 0) > 6 * 1024 * 1024) return NextResponse.json({ error: "Photos can be up to 4 MB." }, { status: 413 });
       const form = await request.formData(), file = form.get("photo"), businessId = z.string().uuid().safeParse(form.get("businessId"));
       if (!(file instanceof File) || !businessId.success) return NextResponse.json({ error: "Choose a photo and a location." }, { status: 400 });
-      return NextResponse.json(await uploadPhoto(actor, businessId.data, file, String(form.get("category") || "ADDITIONAL")), { headers: noStore });
+      // A website import must confirm the client may use the photo (owns it or has permission, and people shown agreed).
+      const sourceUrl = String(form.get("sourceUrl") || "");
+      if (sourceUrl && form.get("confirmRights") !== "yes") return NextResponse.json({ error: "Confirm you have the right to use these photos." }, { status: 400 });
+      if (sourceUrl && !/^https:\/\/[^\s]{1,2040}$/.test(sourceUrl)) return NextResponse.json({ error: "Invalid photo link." }, { status: 400 });
+      return NextResponse.json(await uploadPhoto(actor, businessId.data, file, String(form.get("category") || "ADDITIONAL"), undefined, sourceUrl), { headers: noStore });
     }
     const input = photoAction.safeParse(await request.json().catch(() => null));
     if (!input.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
