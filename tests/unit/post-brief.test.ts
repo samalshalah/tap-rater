@@ -181,6 +181,20 @@ describe('saving and scanning', () => {
     expect(JSON.parse(save.find((v: unknown) => typeof v === 'string' && v.includes('Family dentist')))).toMatchObject({ cities: ['Fairfax'] });
   });
 
+  it('asks once more without JSON mode when the first answer is thin, and keeps the fuller one', async () => {
+    const tagged = vi.fn(async (url: string) => url.endsWith('/') ? new Response(html(`<p>Dog grooming in Arlington.</p><script type="application/ld+json">${JSON.stringify({ '@type': 'Service', name: 'Dog Grooming', url: 'https://reform.example/grooming' })}</script>`)) : new Response('', { status: 404 }));
+    const full = { summary: 'A groomer.', tone: 'friendly', keywords: ['dog grooming in Arlington'], services: [], products: [], cities: [], faqs: [], highlights: [] };
+    const summarize = vi.fn().mockResolvedValueOnce({ services: [] }).mockResolvedValueOnce(full);
+    const sql = vi.fn().mockResolvedValueOnce([location]).mockResolvedValueOnce([{ business_id: id }]).mockResolvedValueOnce([{ allowed: true }]).mockResolvedValue([]);
+    await runPostBriefScan(id, sql as never, { fetcher: tagged as never, summarize });
+    expect(summarize.mock.calls.map((call) => call[3])).toEqual([{ jsonMode: true }, { jsonMode: false }]);
+    expect(JSON.parse(sql.mock.calls[3][2] as string)).toMatchObject({ summary: 'A groomer.', tone: 'friendly' });
+    const once = vi.fn().mockResolvedValue(full);
+    const sql2 = vi.fn().mockResolvedValueOnce([location]).mockResolvedValueOnce([{ business_id: id }]).mockResolvedValueOnce([{ allowed: true }]).mockResolvedValue([]);
+    await runPostBriefScan(id, sql2 as never, { fetcher: tagged as never, summarize: once });
+    expect(once).toHaveBeenCalledTimes(1);
+  });
+
   it('saves the site tags when the AI answer is unusable, and fails only when nothing was found', async () => {
     const tagged = vi.fn(async (url: string) => url.endsWith('/') ? new Response(html(`<script type="application/ld+json">${JSON.stringify({ '@type': 'Service', name: 'Dog Grooming', url: 'https://reform.example/grooming' })}</script>`)) : new Response('', { status: 404 }));
     const sql = vi.fn().mockResolvedValueOnce([location]).mockResolvedValueOnce([{ business_id: id }]).mockResolvedValueOnce([{ allowed: true }]).mockResolvedValue([]);
