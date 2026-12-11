@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { extractPage, pageImages, pickPages, robotsAllow, robotsRules, scanSite, sitemapLocs, structuredFacts } from '@/lib/post-brief/site-scan';
-import { briefJson, getPostBrief, pagesForAi, requestPostBriefScan, runDuePostBriefScans, runPostBriefScan, savePostBriefChoices, verifyBrief, briefChoicesSchema, briefKey } from '@/lib/post-brief/brief';
+import { briefJson, closeCutOffJson, normalizeBrief, getPostBrief, pagesForAi, requestPostBriefScan, runDuePostBriefScans, runPostBriefScan, savePostBriefChoices, verifyBrief, briefChoicesSchema, briefKey } from '@/lib/post-brief/brief';
 
 const id = '0183c8fb-0000-4000-8000-000000000001';
 const actor = { kind: 'customer' as const, email: 'owner@example.com' };
@@ -80,12 +80,33 @@ describe('brief checks', () => {
       { name: 'Veneers', description: '', url: '', price: '' },
     ]);
     expect(brief.cities).toEqual(['Fairfax', 'Stafford']);
-    expect(() => verifyBrief({ services: 'nope' }, scan, '')).toThrow(/wasn’t usable/);
+    expect(() => verifyBrief('not an object', scan, '')).toThrow(/wasn’t usable/);
   });
 
   it('keeps a price written on the page', () => {
     const brief = verifyBrief({ services: [{ name: 'Implants', url: 'https://reform.example/implants', price: '$1,200' }] }, scan, '');
     expect(brief.services[0]).toMatchObject({ url: 'https://reform.example/implants', price: '$1,200' });
+  });
+
+  it('accepts the shapes the AI really returns instead of rejecting the whole summary', () => {
+    const messy = { summary: null, services: ['Grooming', { name: 'Nail trim', description: null, url: null, price: 25 }, { description: 'no name' }, null],
+      products: Array.from({ length: 60 }, (_, i) => ({ title: `Shampoo ${i}` })), cities: [{ name: 'Stafford' }, 'Fairfax', 7], faqs: [{ question: 'Walk-ins?', answer: null }, 'bad'],
+      tone: 'friendly', highlights: 'Family owned; Since 2010', keywords: null };
+    const brief = verifyBrief(messy, scan, 'Stafford, VA');
+    expect(brief.services).toEqual([{ name: 'Grooming', description: '', url: '', price: '' }, { name: 'Nail trim', description: '', url: '', price: '' }]);
+    expect(brief.products).toHaveLength(40);
+    expect(brief.cities).toEqual(['Stafford', 'Fairfax']);
+    expect(brief.faqs).toEqual([{ question: 'Walk-ins?', answer: '' }]);
+    expect(brief.highlights).toEqual(['Family owned', 'Since 2010']);
+    expect(normalizeBrief('text')).toBe('text');
+    expect(() => verifyBrief(null, scan, '')).toThrow(/wasn’t usable/);
+  });
+
+  it('keeps the complete part of a reply cut off at the length limit', () => {
+    const cut = '{"summary":"Groomer","services":[{"name":"Bath","url":""},{"name":"Haircut","url":""},{"name":"Nai';
+    expect(briefJson(cut)).toEqual({ summary: 'Groomer', services: [{ name: 'Bath', url: '' }, { name: 'Haircut', url: '' }] });
+    expect(closeCutOffJson('{"a":"}')).toBeNull();
+    expect(briefJson('{"summary":"has \\"quote\\" }"}')).toEqual({ summary: 'has "quote" }' });
   });
 
   it('reads the AI JSON even inside a code fence, and keeps the page list within budget', () => {
