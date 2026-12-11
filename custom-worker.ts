@@ -48,6 +48,8 @@ export default {
     await invoke('facebook-pages','facebook-pages');
     // Post briefs: monthly rescan of each location's website for the AI post writer (docs/post-briefs.md).
     await invoke('post-briefs','post-briefs');
+    // AI post agent: approves drafts whose 48 hours are up and writes the next two weeks of drafts (docs/post-briefs.md).
+    await invoke('post-agent','post-agent');
     try {
       await observeWorker('backup',async()=>{
         const state=await runMediaBackupBatch(env.PRODUCT_MEDIA_BUCKET,env.RECOVERY_BACKUPS);

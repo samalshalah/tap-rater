@@ -22,14 +22,18 @@ export const postMutation = z.discriminatedUnion("action", [
     alsoTo: z.array(uuid).max(25).optional(),
   }).strict(),
   z.object({ action: z.literal("deletePost"), businessId: uuid, id: uuid }).strict(),
+  // AI post agent drafts: approve keeps its planned time; skip keeps a record so the agent doesn't refill that day.
+  z.object({ action: z.literal("approvePost"), businessId: uuid, id: uuid, version: z.number().int().positive() }).strict(),
+  z.object({ action: z.literal("skipPost"), businessId: uuid, id: uuid }).strict(),
   z.object({ action: z.literal("writePost"), businessId: uuid, topic: z.string().trim().min(3).max(300) }).strict(),
 ]);
 export type PostMutation = z.infer<typeof postMutation>;
 
 export type ProfilePost = {
   id: string; summary: string; cta_type: string | null; cta_url: string | null; photo_url: string | null;
-  status: "draft" | "scheduled" | "publishing" | "published" | "failed";
+  status: "draft" | "review" | "scheduled" | "publishing" | "published" | "failed";
   scheduled_at: string | null; published_at: string | null; error: string | null; version: number; created_at: string;
+  source?: "manual" | "agent"; agent_kind?: string | null; auto_approve_at?: string | null;
 };
 
 /** Checks a post before it is saved: button links and schedule window. */
@@ -49,9 +53,18 @@ export type PostGroup = { name: string; locations: PostLocation[] };
 
 export async function listPosts(actor: ReviewActor, businessId: string, sql = liveDb()) {
   const link = await authorizedLink(actor, businessId, sql);
-  const posts = await sql`SELECT id,summary,cta_type,cta_url,photo_url,status,scheduled_at,published_at,error,version,created_at
-    FROM google_profile_posts WHERE business_id=${businessId} AND customer_id=${link.customer_id}
-    ORDER BY coalesce(published_at,scheduled_at,created_at) DESC LIMIT 50`;
+  let posts;
+  try {
+    // Waiting AI drafts first (soonest first), then everything else newest first. Skipped drafts aren't shown.
+    posts = await sql`SELECT id,summary,cta_type,cta_url,photo_url,status,scheduled_at,published_at,error,version,created_at,source,agent_kind,auto_approve_at
+      FROM google_profile_posts WHERE business_id=${businessId} AND customer_id=${link.customer_id} AND status<>'skipped'
+      ORDER BY (status='review') DESC, CASE WHEN status='review' THEN scheduled_at END ASC, coalesce(published_at,scheduled_at,created_at) DESC LIMIT 60`;
+  } catch (error) {
+    if ((error as { code?: string })?.code !== "42703") throw error;
+    posts = await sql`SELECT id,summary,cta_type,cta_url,photo_url,status,scheduled_at,published_at,error,version,created_at
+      FROM google_profile_posts WHERE business_id=${businessId} AND customer_id=${link.customer_id}
+      ORDER BY coalesce(published_at,scheduled_at,created_at) DESC LIMIT 50`;
+  }
   const group = await postGroup(businessId, String(link.customer_id), sql);
   const publishingEnabled = googleProfileEnabled || (actor.kind === "customer" && await customerFeaturePreview(actor.email, sql));
   return { posts: posts as ProfilePost[], publishingEnabled, group };
@@ -82,9 +95,22 @@ export async function mutatePost(actor: ReviewActor, input: PostMutation, sql = 
   if (!link.enabled) throw new LiveReviewError("Google access is stopped for this location.");
   if (input.action === "deletePost") {
     const rows = await sql`DELETE FROM google_profile_posts WHERE id=${input.id} AND business_id=${input.businessId} AND customer_id=${link.customer_id}
-      AND status IN ('draft','scheduled','failed') RETURNING id`;
+      AND status IN ('draft','review','scheduled','failed') RETURNING id`;
     if (!rows.length) throw new LiveReviewError("This post can't be deleted here. Published posts are managed on Google.", 409);
     return { deleted: true };
+  }
+  if (input.action === "approvePost") {
+    const rows = await sql`UPDATE google_profile_posts SET status='scheduled',auto_approve_at=NULL,version=version+1,updated_at=now()
+      WHERE id=${input.id} AND business_id=${input.businessId} AND customer_id=${link.customer_id} AND status='review' AND version=${input.version}
+      AND scheduled_at>now()+interval '5 minutes' RETURNING id,version,scheduled_at`;
+    if (!rows.length) throw new LiveReviewError("This draft changed, or its time has passed. Edit it to pick a new time.", 409);
+    return { approved: true, ...rows[0] };
+  }
+  if (input.action === "skipPost") {
+    const rows = await sql`UPDATE google_profile_posts SET status='skipped',auto_approve_at=NULL,updated_at=now()
+      WHERE id=${input.id} AND business_id=${input.businessId} AND customer_id=${link.customer_id} AND status='review' RETURNING id`;
+    if (!rows.length) throw new LiveReviewError("This draft was already approved, posted or skipped. Reload to see it.", 409);
+    return { skipped: true };
   }
   if (input.action === "writePost") {
     const [profile] = await sql`SELECT observed FROM google_profile_drafts WHERE business_id=${input.businessId} AND parent=${link.parent} AND google_subject=${link.google_subject}`;
@@ -102,10 +128,11 @@ export async function mutatePost(actor: ReviewActor, input: PostMutation, sql = 
   const status = input.scheduledAt ? "scheduled" : "draft";
   if (input.id && input.alsoTo?.length) throw new LiveReviewError("Each location keeps its own copy once saved. Edit the post in each location.", 400);
   if (input.id) {
+    // Saving an AI draft counts as the client's decision: it leaves the approval queue as a draft or a scheduled post.
     const rows = await sql`UPDATE google_profile_posts SET summary=${input.summary},cta_type=${input.ctaType},cta_url=${input.ctaUrl},photo_url=${input.photoUrl},
-      status=${status},scheduled_at=${input.scheduledAt},error=NULL,version=version+1,updated_at=now()
+      status=${status},scheduled_at=${input.scheduledAt},error=NULL,auto_approve_at=NULL,version=version+1,updated_at=now()
       WHERE id=${input.id} AND business_id=${input.businessId} AND customer_id=${link.customer_id} AND version=${input.version ?? 0}
-      AND status IN ('draft','scheduled','failed') RETURNING id,version`;
+      AND status IN ('draft','review','scheduled','failed') RETURNING id,version`;
     if (!rows.length) throw new LiveReviewError("This post changed or was already published. Reload and try again.", 409);
     return { saved: true, ...rows[0], status };
   }

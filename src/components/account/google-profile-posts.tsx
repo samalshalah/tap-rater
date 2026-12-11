@@ -1,20 +1,21 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { CalendarClock, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { CalendarClock, Check, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { WorkspaceLoading } from "./workspace-ui";
+import { PostAgentPanel } from "./post-agent-panel";
 import type { PostGroup, ProfilePost } from "@/lib/google-business/profile-posts";
 
 const field = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm";
 const ctaLabels: Record<string, string> = { LEARN_MORE: "Learn more", BOOK: "Book", ORDER: "Order online", SHOP: "Shop", SIGN_UP: "Sign up", CALL: "Call now" };
-const statusLabels: Record<ProfilePost["status"], string> = { draft: "Draft", scheduled: "Scheduled", publishing: "Posting…", published: "Posted", failed: "Needs attention" };
+const statusLabels: Record<ProfilePost["status"], string> = { draft: "Draft", review: "Waiting for approval", scheduled: "Scheduled", publishing: "Posting…", published: "Posted", failed: "Needs attention" };
 type Form = { id?: string; version?: number; summary: string; ctaType: string; ctaUrl: string; photoUrl: string; when: "draft" | "schedule"; scheduledAt: string; forGroup: boolean };
 const empty: Form = { summary: "", ctaType: "", ctaUrl: "", photoUrl: "", when: "draft", scheduledAt: "", forGroup: true };
 const localInput = (iso: string) => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 const when = (post: ProfilePost) => new Date(post.published_at || post.scheduled_at || post.created_at).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** Google Posts ("What's new"): write, schedule and track posts for one location. */
-export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { businessId: string; endpoint: string; photos?: { url: string; label: string }[] }) {
+export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEndpoint }: { businessId: string; endpoint: string; photos?: { url: string; label: string }[]; agentEndpoint?: string }) {
   const [posts, setPosts] = useState<ProfilePost[] | null>(null), [publishing, setPublishing] = useState(false), [group, setGroup] = useState<PostGroup | null>(null);
   const [form, setForm] = useState<Form | null>(null), [topic, setTopic] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   async function call(body?: unknown) {
@@ -30,7 +31,7 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { busi
   const change = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => current ? { ...current, [key]: value } : current);
   function edit(post: ProfilePost) {
     setError(""); setNotice(""); setTopic("");
-    setForm({ id: post.id, version: post.version, summary: post.summary, ctaType: post.cta_type || "", ctaUrl: post.cta_url || "", photoUrl: post.photo_url || "", when: post.scheduled_at && post.status === "scheduled" ? "schedule" : "draft", scheduledAt: post.scheduled_at ? localInput(post.scheduled_at) : "", forGroup: false });
+    setForm({ id: post.id, version: post.version, summary: post.summary, ctaType: post.cta_type || "", ctaUrl: post.cta_url || "", photoUrl: post.photo_url || "", when: post.scheduled_at && (post.status === "scheduled" || post.status === "review") ? "schedule" : "draft", scheduledAt: post.scheduled_at ? localInput(post.scheduled_at) : "", forGroup: false });
   }
   async function write() {
     if (!form) return; setBusy(true); setError("");
@@ -47,6 +48,14 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { busi
       setForm(null); setNotice(form.when === "schedule" ? (publishing ? `Post scheduled${count}. It will be posted on Google at that time.` : `Post scheduled${count}. Posting to Google is off while this tool is paused.`) : `Draft saved${count}. Nothing was posted.`); await load();
     } catch (e) { setError(e instanceof Error ? e.message : "The post could not be saved."); } finally { setBusy(false); }
   }
+  async function decide(post: ProfilePost, action: "approvePost" | "skipPost") {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await call({ action, businessId, id: post.id, ...(action === "approvePost" ? { version: post.version } : {}) });
+      setNotice(action === "approvePost" ? (publishing ? `Approved. It will be posted on Google ${when(post)}.` : "Approved. Posting to Google is off while this tool is paused.") : "Skipped. The agent won’t post on that day.");
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "The draft couldn’t be updated."); } finally { setBusy(false); }
+  }
   async function remove(post: ProfilePost) {
     if (!window.confirm("Delete this post from Tap Rater? It hasn't been posted on Google.")) return;
     setBusy(true); setError("");
@@ -54,6 +63,7 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { busi
     catch (e) { setError(e instanceof Error ? e.message : "The post could not be deleted."); } finally { setBusy(false); }
   }
   return <div className="space-y-3">
+    {agentEndpoint && <PostAgentPanel businessId={businessId} endpoint={agentEndpoint} onChange={() => { load().catch((e) => setError(e.message)); }} />}
     <div className="tr-keyword-toolbar"><span>{posts ? `${posts.length} post${posts.length === 1 ? "" : "s"}` : "Posts"}</span><button className="tr-button-ghost" disabled={busy || !posts} onClick={() => { setError(""); setNotice(""); setTopic(""); setForm({ ...empty }); }}><Plus size={16} />New post</button></div>
     {!publishing && posts && <p className="text-xs text-muted">Posting to Google is off for now. You can write and schedule posts; nothing goes live until posting is switched on.</p>}
     {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
@@ -62,8 +72,10 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [] }: { busi
     {posts && !posts.length && <div className="rounded-xl border border-dashed border-line p-8 text-center"><h3 className="font-semibold">No posts yet</h3><p className="mt-2 text-sm text-muted">Share news, offers or events on your Google profile. Write one yourself or let AI draft it from your profile.</p></div>}
     {posts?.map((post) => <article key={post.id} className="rounded-xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><p className="line-clamp-3 whitespace-pre-line text-sm text-ink">{post.summary}</p>
-        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted"><span className={"tr-card-status" + (post.status === "failed" ? " is-warning" : "")}>{statusLabels[post.status]}</span><CalendarClock size={13} aria-hidden="true" />{when(post)}{post.cta_type && <span>· Button: {ctaLabels[post.cta_type]}</span>}{post.photo_url && <span>· With photo</span>}</p>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted"><span className={"tr-card-status" + (post.status === "failed" ? " is-warning" : "")}>{statusLabels[post.status]}</span>{post.source === "agent" && <span className="inline-flex items-center gap-1"><Sparkles size={12} aria-hidden="true" />AI draft</span>}<CalendarClock size={13} aria-hidden="true" />{when(post)}{post.cta_type && <span>· Button: {ctaLabels[post.cta_type]}</span>}{post.photo_url && <span>· With photo</span>}</p>
+        {post.status === "review" && post.auto_approve_at && <p className="mt-1 text-xs text-muted">Approved automatically {new Date(post.auto_approve_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} unless you edit or skip it.</p>}
         {post.error && <p className="mt-1 text-xs text-amber-900">{post.error}</p>}</div>
+        {post.status === "review" && <div className="flex shrink-0 gap-2"><button className="tr-button-primary min-h-9 px-3 text-xs" disabled={busy} onClick={() => decide(post, "approvePost")}><Check size={14} aria-hidden="true" />Approve</button><button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={() => edit(post)}><Pencil size={14} aria-hidden="true" />Edit</button><button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={() => decide(post, "skipPost")}>Skip</button></div>}
         {["draft", "scheduled", "failed"].includes(post.status) && <div className="flex shrink-0 gap-2"><button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={() => edit(post)}><Pencil size={14} aria-hidden="true" />Edit</button><button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} aria-label="Delete post" onClick={() => remove(post)}><Trash2 size={14} aria-hidden="true" /></button></div>}
       </div></article>)}
     {form && <ModalDialog labelledBy="profile-post-title" onClose={() => !busy && setForm(null)}><form onSubmit={save} className="tr-listing-dialog tr-post-dialog"><header><div><h2 id="profile-post-title" data-dialog-heading tabIndex={-1}>{form.id ? "Edit post" : "New Google post"}</h2><p>Shows in the Updates section of your Google profile.</p></div><button type="button" disabled={busy} aria-label="Close post editor" onClick={() => setForm(null)}><X size={16} aria-hidden="true" /></button></header>
