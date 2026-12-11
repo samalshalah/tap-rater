@@ -46,6 +46,8 @@ export default {
     await invoke('apple-business','apple-business');
     // Facebook Pages: returns at once until the Facebook app settings are set (docs/facebook-pages.md).
     await invoke('facebook-pages','facebook-pages');
+    // Post briefs: monthly rescan of each location's website for the AI post writer (docs/post-briefs.md).
+    await invoke('post-briefs','post-briefs');
     try {
       await observeWorker('backup',async()=>{
         const state=await runMediaBackupBatch(env.PRODUCT_MEDIA_BUCKET,env.RECOVERY_BACKUPS);

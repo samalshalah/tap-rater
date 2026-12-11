@@ -101,7 +101,7 @@ export function safeSiteUrl(raw: string) {
   } catch { return null; }
 }
 
-async function readPage(url: URL, fetcher: typeof fetch) {
+export async function readPage(url: URL, fetcher: typeof fetch) {
   let current = url;
   for (let hop = 0; hop < 4; hop++) {
     const r = await fetcher(current.toString(), { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; TapRaterSiteCheck/1.0; +https://taprater.com)', Accept: 'text/html,*/*' } });

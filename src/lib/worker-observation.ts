@@ -10,6 +10,7 @@ export const workerCatalog=[
  {name:'backup',label:'Media backup',minutes:15},
  {name:'apple-business',label:'Apple Business listings',minutes:15},
  {name:'facebook-pages',label:'Facebook Pages',minutes:15},
+ {name:'post-briefs',label:'Post briefs (website rescans)',minutes:15},
 ] as const;
 export function workerMetrics(value:unknown){
  const out:Record<string,number|boolean|string>={};
