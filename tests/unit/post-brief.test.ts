@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { extractPage, pageImages, pickPages, robotsAllow, robotsRules, scanSite, sitemapLocs, structuredFacts } from '@/lib/post-brief/site-scan';
-import { briefJson, closeCutOffJson, normalizeBrief, getPostBrief, pagesForAi, requestPostBriefScan, runDuePostBriefScans, runPostBriefScan, savePostBriefChoices, verifyBrief, briefChoicesSchema, briefKey } from '@/lib/post-brief/brief';
+import { briefJson, closeCutOffJson, normalizeBrief, siteFacts, mergeBriefs, serviceName, getPostBrief, pagesForAi, requestPostBriefScan, runDuePostBriefScans, runPostBriefScan, savePostBriefChoices, verifyBrief, briefChoicesSchema, briefKey } from '@/lib/post-brief/brief';
 
 const id = '0183c8fb-0000-4000-8000-000000000001';
 const actor = { kind: 'customer' as const, email: 'owner@example.com' };
@@ -119,6 +119,49 @@ describe('brief checks', () => {
   });
 });
 
+describe('site markup first', () => {
+  const ld = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+  const page = (url: string, data: unknown) => extractPage(html(ld(data)), url);
+  const scan = { finalUrl: 'https://jb.example/', skipped: 0, images: [], pages: [
+    page('https://jb.example/', { '@graph': [
+      { '@type': 'PetGrooming', areaServed: ['Winchester, VA', 'Front Royal, VA', 'winchester, va'] },
+      { '@type': 'Service', name: 'Bath Service', url: 'https://jb.example/bath/' },
+      { '@type': 'Service', name: 'Dog Grooming in Winchester, VA', url: 'https://jb.example/grooming/', description: 'Full groom.' },
+    ] }),
+    page('https://jb.example/bath/', { '@graph': [
+      { '@type': 'Service', name: 'Pet Bath Services in Winchester, VA', url: 'https://jb.example/bath/', description: 'Quick clean-up.' },
+      { '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Can I book online?', acceptedAnswer: { text: 'Yes.' } }] },
+    ] }),
+  ] };
+
+  it('builds services, FAQs and areas from the site tags, one per page link', () => {
+    expect(serviceName('Dog Grooming in Winchester, VA')).toBe('Dog Grooming');
+    expect(serviceName('A La Carte')).toBe('A La Carte');
+    const facts = siteFacts(scan);
+    expect(facts.services).toEqual([
+      { name: 'Bath Service', description: 'Quick clean-up.', url: 'https://jb.example/bath/', price: '' },
+      { name: 'Dog Grooming', description: 'Full groom.', url: 'https://jb.example/grooming/', price: '' },
+    ]);
+    expect(facts.cities).toEqual(['Winchester, VA', 'Front Royal, VA']);
+    expect(facts.faqs).toEqual([{ question: 'Can I book online?', answer: 'Yes.' }]);
+  });
+
+  it('adds only new AI items, and makes keywords when the AI has none', () => {
+    const facts = siteFacts(scan);
+    const merged = mergeBriefs(facts, { ...facts, summary: 'Groomer', services: [{ name: 'Dog grooming', description: '', url: '', price: '' }, { name: 'Nail trims', description: '', url: '', price: '' }], keywords: [] , cities: [], faqs: [] });
+    expect(merged.services.map((s) => s.name)).toEqual(['Bath Service', 'Dog Grooming', 'Nail trims']);
+    expect(merged.summary).toBe('Groomer');
+    expect(merged.keywords).toEqual(['bath service in Winchester', 'dog grooming in Winchester', 'nail trims in Winchester']);
+    expect(mergeBriefs(facts, null)).toMatchObject({ summary: '', services: facts.services, faqs: facts.faqs });
+  });
+
+  it('drops junk names and reads lists sent as JSON text', () => {
+    expect(normalizeBrief({ services: [{ name: ':[{' }, { name: '"' }, 'Grooming'], cities: '["Winchester", "Front Royal"]', keywords: [']', 'dog grooming'] }))
+      .toMatchObject({ services: [{ name: 'Grooming' }], cities: ['Winchester', 'Front Royal'], keywords: ['dog grooming'] });
+    expect(normalizeBrief({ services: ':[{ broken' })).toMatchObject({ services: [] });
+  });
+});
+
 describe('saving and scanning', () => {
   const location = { id, customer_id: 'c1', business_name: 'Reform Dentistry', address: 'Fairfax, VA', website_url: 'https://reform.example', observed: { name: 'Reform Dentistry', services: 'Implants\nCrowns' }, keywords: ['dentist fairfax'] };
   const fetcher = vi.fn(async (url: string) => url.endsWith('/') ? new Response(html('<main><h1>Implants</h1><p>Serving Fairfax.</p></main>')) : new Response('', { status: 404 }));
@@ -132,6 +175,16 @@ describe('saving and scanning', () => {
     const save = sql.mock.calls[3];
     expect(save[0].join('?')).toContain("scan_status='ready'");
     expect(JSON.parse(save.find((v: unknown) => typeof v === 'string' && v.includes('Family dentist')))).toMatchObject({ cities: ['Fairfax'] });
+  });
+
+  it('saves the site tags when the AI answer is unusable, and fails only when nothing was found', async () => {
+    const tagged = vi.fn(async (url: string) => url.endsWith('/') ? new Response(html(`<script type="application/ld+json">${JSON.stringify({ '@type': 'Service', name: 'Dog Grooming', url: 'https://reform.example/grooming' })}</script>`)) : new Response('', { status: 404 }));
+    const sql = vi.fn().mockResolvedValueOnce([location]).mockResolvedValueOnce([{ business_id: id }]).mockResolvedValueOnce([{ allowed: true }]).mockResolvedValue([]);
+    expect(await runPostBriefScan(id, sql as never, { fetcher: tagged as never, summarize: vi.fn().mockResolvedValue('garbage') })).toMatchObject({ scanned: true, services: 1 });
+    expect(sql.mock.calls[3][0].join('?')).toContain("scan_status='ready'");
+    const empty = vi.fn().mockResolvedValueOnce([location]).mockResolvedValueOnce([{ business_id: id }]).mockResolvedValueOnce([{ allowed: true }]).mockResolvedValue([]);
+    await expect(runPostBriefScan(id, empty as never, { fetcher: fetcher as never, summarize: vi.fn().mockRejectedValue(new Error('AI down')) })).rejects.toThrow(/couldn’t be summarized/);
+    expect(empty.mock.calls[3][0].join('?')).toContain("scan_status='failed'");
   });
 
   it('a scan already running, or no AI allowance left, is refused and recorded', async () => {
