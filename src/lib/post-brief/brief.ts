@@ -213,7 +213,8 @@ export function siteFacts(scan: SiteScan): SiteBrief {
   for (const faq of scan.pages.flatMap((page) => page.structured.faqs)) { const key = faq.question.toLowerCase(); if (!faqs.has(key) || (!faqs.get(key)!.answer && faq.answer)) faqs.set(key, faq); }
   const cities = new Map<string, string>();
   for (const area of scan.pages.flatMap((page) => page.structured.areas)) if (!cities.has(area.toLowerCase())) cities.set(area.toLowerCase(), area);
-  return siteBriefSchema.parse({ services: items('services', 25), products: items('products', 40), faqs: [...faqs.values()].slice(0, 15), cities: [...cities.values()].slice(0, 15) });
+  const home = scan.pages.find((page) => page.url.replace(/\/$/, '') === scan.finalUrl.replace(/\/$/, '')) ?? scan.pages[0];
+  return siteBriefSchema.parse({ summary: home?.description ?? '', services: items('services', 25), products: items('products', 40), faqs: [...faqs.values()].slice(0, 15), cities: [...cities.values()].slice(0, 15) });
 }
 
 /** Site markup first, then what the AI adds (only new names). Keywords fall back to "service in city" phrases. */
@@ -225,14 +226,14 @@ export function mergeBriefs(facts: SiteBrief, ai: SiteBrief | null): SiteBrief {
   };
   const named = (entry: BriefItem) => serviceName(entry.name);
   const services = add(facts.services, ai?.services ?? [], named, 25), products = add(facts.products, ai?.products ?? [], named, 40);
-  const cities = add(facts.cities, ai?.cities ?? [], (c) => c, 15);
+  const cities = add(facts.cities, ai?.cities ?? [], (c) => c.replace(/,\s*[A-Z]{2}\.?$/i, '').trim(), 15);
   const city = cities[0]?.replace(/,\s*[A-Z]{2}$/, '') ?? '';
   const fallbackKeywords = city ? [...services, ...products].slice(0, 10).map((entry) => `${serviceName(entry.name).toLowerCase()} in ${city}`) : [];
   return {
-    summary: ai?.summary ?? '', tone: ai?.tone ?? '', highlights: ai?.highlights ?? [],
+    summary: ai?.summary || facts.summary, tone: ai?.tone ?? '', highlights: ai?.highlights ?? [],
     services, products, cities,
     faqs: add(facts.faqs, ai?.faqs ?? [], (f) => f.question, 15),
-    keywords: (ai?.keywords.length ? ai.keywords : fallbackKeywords).slice(0, 20),
+    keywords: add([], (ai?.keywords.length ? ai.keywords : fallbackKeywords).filter((k) => !/\bnear me\b/i.test(k)), (k) => k, 20),
   };
 }
 

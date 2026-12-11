@@ -152,7 +152,11 @@ describe('site markup first', () => {
     expect(merged.services.map((s) => s.name)).toEqual(['Bath Service', 'Dog Grooming', 'Nail trims']);
     expect(merged.summary).toBe('Groomer');
     expect(merged.keywords).toEqual(['bath service in Winchester', 'dog grooming in Winchester', 'nail trims in Winchester']);
-    expect(mergeBriefs(facts, null)).toMatchObject({ summary: '', services: facts.services, faqs: facts.faqs });
+    expect(mergeBriefs(facts, null)).toMatchObject({ services: facts.services, faqs: facts.faqs });
+    const more = mergeBriefs({ ...facts, summary: 'From the site.' }, { ...facts, summary: '', cities: ['Winchester', 'Stephens City'], keywords: ['dog grooming near me', 'dog grooming in Winchester', 'Dog grooming in Winchester'] });
+    expect(more.summary).toBe('From the site.');
+    expect(more.cities).toEqual(['Winchester, VA', 'Front Royal, VA', 'Stephens City']);
+    expect(more.keywords).toEqual(['dog grooming in Winchester']);
   });
 
   it('drops junk names and reads lists sent as JSON text', () => {
