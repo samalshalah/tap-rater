@@ -75,3 +75,16 @@ describe("photos for AI posts", () => {
     expect(pickPhoto(bath, [], [])).toBeNull();
   });
 });
+
+describe("the import screen", () => {
+  it("keeps the Add button clickable so it can say what is missing, instead of staying grey", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { WebsitePhotoImport } = await import("@/components/account/website-photo-import");
+    const html = renderToStaticMarkup(createElement(WebsitePhotoImport, { businessId: id, images: [{ ...scanned, width: 800, height: 600 }] as never, imported: [], onImported: () => {} }));
+    const button = html.match(/<button[^>]*>(?:(?!<\/button>).)*Add photos to the library/)?.[0] ?? "";
+    expect(button).not.toBe("");
+    expect(button).not.toContain("disabled");
+    expect(html).toContain("These are the business’s own photos");
+  });
+});

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, ImagePlus } from "lucide-react";
 import { preparePhoto } from "@/lib/photo-prepare";
 import type { SiteImage } from "@/lib/post-brief/site-scan";
@@ -14,10 +14,14 @@ const photoLink = (businessId: string, url: string) => `/api/account/post-brief/
 export function WebsitePhotoImport({ businessId, images, imported, onImported }: { businessId: string; images: SiteImage[]; imported: string[]; onImported: () => void }) {
   const [chosen, setChosen] = useState<string[]>([]), [rights, setRights] = useState(false), [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(""), [error, setError] = useState(""), [notice, setNotice] = useState("");
+  const rightsBox = useRef<HTMLInputElement>(null);
   const inLibrary = new Set(imported);
   const available = images.filter((image) => !inLibrary.has(image.url));
   const toggle = (url: string) => setChosen((current) => current.includes(url) ? current.filter((value) => value !== url) : [...current, url]);
   async function importChosen() {
+    // The button stays clickable so it can say what is missing instead of silently staying grey.
+    if (!chosen.length) { setNotice(""); setError("Tick the photos you want to add first."); return; }
+    if (!rights) { setNotice(""); setError("Tick the box confirming the business owns these photos (or has permission) before adding them."); rightsBox.current?.focus(); return; }
     setBusy(true); setError(""); setNotice("");
     let saved = 0; const problems: string[] = [];
     for (const [index, url] of chosen.entries()) {
@@ -45,12 +49,12 @@ export function WebsitePhotoImport({ businessId, images, imported, onImported }:
       const done = inLibrary.has(image.url), on = chosen.includes(image.url);
       return <li key={image.url}><label className={"block overflow-hidden rounded-lg border bg-white" + (on ? " border-ink" : " border-line") + (done ? " opacity-70" : " cursor-pointer")}>
         <img src={photoLink(businessId, image.url)} alt={image.alt || "Photo from the website"} loading="lazy" className="aspect-[4/3] w-full bg-[#f6f8ff] object-cover" />
-        <span className="flex items-center gap-1 px-2 py-1 text-xs">{done ? <><Check size={12} aria-hidden="true" />In library</> : <><input type="checkbox" checked={on} disabled={busy} onChange={() => toggle(image.url)} />Add</>}</span>
+        <span className="flex items-center gap-1 px-2 py-1 text-xs">{done ? <><Check size={12} aria-hidden="true" />In library</> : <><input type="checkbox" checked={on} disabled={busy} onChange={() => { toggle(image.url); setError(""); }} />Add</>}</span>
       </label></li>;
     })}</ul>
     {available.length > 0 && <div className="mt-3 grid gap-2">
-      <label className="flex items-start gap-2 text-xs"><input type="checkbox" className="mt-0.5" checked={rights} disabled={busy} onChange={(e) => setRights(e.target.checked)} />These are the business’s own photos (or it has permission to use them), and anyone shown has agreed to appear in Google posts.</label>
-      <div className="flex flex-wrap items-center gap-2"><button type="button" className="tr-button-ghost" disabled={busy || !rights || !chosen.length} onClick={importChosen}><ImagePlus size={15} aria-hidden="true" />{chosen.length ? `Add ${chosen.length} photo${chosen.length === 1 ? "" : "s"} to the library` : "Add photos to the library"}</button>
+      <label className={"flex items-start gap-2 rounded-lg border p-2 text-xs" + (chosen.length && !rights ? " border-amber-400 bg-amber-50" : " border-line")}><input ref={rightsBox} type="checkbox" className="mt-0.5" checked={rights} disabled={busy} onChange={(e) => { setRights(e.target.checked); setError(""); }} />These are the business’s own photos (or it has permission to use them), and anyone shown has agreed to appear in Google posts.</label>
+      <div className="flex flex-wrap items-center gap-2"><button type="button" className="tr-button-ghost" disabled={busy} onClick={importChosen}><ImagePlus size={15} aria-hidden="true" />{chosen.length ? `Add ${chosen.length} photo${chosen.length === 1 ? "" : "s"} to the library` : "Add photos to the library"}</button>
         {available.length > 1 && <button type="button" className="text-xs underline" disabled={busy} onClick={() => setChosen(chosen.length === available.length ? [] : available.map((image) => image.url))}>{chosen.length === available.length ? "Clear" : "Select all"}</button>}
         {progress && <span role="status" className="text-xs text-muted">{progress}</span>}</div>
     </div>}
