@@ -6,6 +6,7 @@ import { customerFeaturePreview } from '@/lib/feature-preview';
 import { LiveReviewError } from '@/lib/google-business/live-review-core';
 import { agentMutation, getPostAgent, requestPlanNow, savePostAgent } from '@/lib/post-agent/agent';
 import { postResults } from '@/lib/post-agent/results';
+import { needsYou } from '@/lib/needs-you';
 
 const noStore = { 'Cache-Control': 'no-store' };
 
@@ -26,6 +27,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams, id = params.get('businessId') || '';
   if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Choose a location.' }, { status: 400 });
   try {
+    if (params.get('view') === 'needs') return NextResponse.json(await needsYou(who.actor, id), { headers: noStore });
     if (params.get('view') === 'results') return NextResponse.json(await postResults(who.actor, id), { headers: noStore });
     return NextResponse.json(await getPostAgent(who.actor, id), { headers: noStore });
   } catch (error) { return failure(error); }
