@@ -18,7 +18,7 @@ export const photoAction = z.discriminatedUnion("action", [
 
 export async function listPhotos(actor: ReviewActor, businessId: string, sql = liveDb()) {
   const link = await authorizedLink(actor, businessId, sql);
-  const photos = await sql`SELECT id,public_url,category,status,error,created_at FROM google_profile_photos
+  const photos = await sql`SELECT id,public_url,category,status,error,created_at,coalesce(to_jsonb(p)->>'label','') AS label FROM google_profile_photos p
     WHERE business_id=${businessId} AND customer_id=${link.customer_id} ORDER BY created_at DESC LIMIT 60`;
   return { photos: photos as ProfilePhoto[], publishingEnabled: googleProfileEnabled };
 }

@@ -15,6 +15,22 @@ const localInput = (iso: string) => { const d = new Date(iso); d.setMinutes(d.ge
 const when = (post: ProfilePost) => new Date(post.published_at || post.scheduled_at || post.created_at).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** Google Posts ("What's new"): write, schedule and track posts for one location. */
+/** Pick the post photo by looking at it: "No photo" plus a thumbnail of each library photo. */
+export function PhotoPicker({ value, choices, onChange }: { value: string; choices: { url: string; label: string }[]; onChange: (url: string) => void }) {
+  const all = value && !choices.some((photo) => photo.url === value) ? [{ url: value, label: "Current photo" }, ...choices] : choices;
+  const tile = (on: boolean) => "relative overflow-hidden rounded-lg border-2 bg-white " + (on ? "border-ink" : "border-transparent hover:border-line");
+  return <fieldset className="text-sm"><legend>Photo (optional)</legend>
+    <div role="radiogroup" aria-label="Post photo" className="mt-1 grid max-h-56 grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-6">
+      <button type="button" role="radio" aria-checked={!value} onClick={() => onChange("")} className={tile(!value) + " flex aspect-square items-center justify-center bg-[#f6f8ff] text-xs text-muted"}>No photo</button>
+      {all.map((photo) => <button key={photo.url} type="button" role="radio" aria-checked={value === photo.url} title={photo.label} onClick={() => onChange(photo.url)} className={tile(value === photo.url) + " aspect-square"}>
+        <img src={photo.url} alt={photo.label} loading="lazy" className="h-full w-full object-cover" />
+        {value === photo.url && <span className="absolute right-1 top-1 rounded-full bg-ink p-0.5 text-white"><Check size={12} aria-hidden="true" /></span>}
+      </button>)}
+    </div>
+    <span className="text-xs text-muted">{choices.length ? "Tap a photo to use it. " : ""}Add more in the Photos tab or from Post brief.</span>
+  </fieldset>;
+}
+
 export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEndpoint }: { businessId: string; endpoint: string; photos?: { url: string; label: string }[]; agentEndpoint?: string }) {
   const [posts, setPosts] = useState<ProfilePost[] | null>(null), [publishing, setPublishing] = useState(false), [group, setGroup] = useState<PostGroup | null>(null);
   const [form, setForm] = useState<Form | null>(null), [topic, setTopic] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
@@ -26,7 +42,7 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEnd
   const [ownPhotos, setOwnPhotos] = useState<{ url: string; label: string }[]>([]);
   useEffect(() => { setPosts(null); setError(""); load().catch((e) => setError(e.message)); }, [businessId]);
   // Photos uploaded in the Photos tab can be attached to a post.
-  useEffect(() => { fetch(`/api/account/local/google/photos?businessId=${businessId}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : { photos: [] }).then((d: { photos: { public_url: string; created_at: string }[] }) => setOwnPhotos(d.photos.map((p, i) => ({ url: p.public_url, label: `Photo ${d.photos.length - i} · ${new Date(p.created_at).toLocaleDateString()}` })))).catch(() => setOwnPhotos([])); }, [businessId]);
+  useEffect(() => { fetch(`/api/account/local/google/photos?businessId=${businessId}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : { photos: [] }).then((d: { photos: { public_url: string; created_at: string; label?: string }[] }) => setOwnPhotos(d.photos.map((p, i) => ({ url: p.public_url, label: p.label || `Photo ${d.photos.length - i} · ${new Date(p.created_at).toLocaleDateString()}` })))).catch(() => setOwnPhotos([])); }, [businessId]);
   const photoChoices = photos.length ? photos : ownPhotos;
   const change = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => current ? { ...current, [key]: value } : current);
   function edit(post: ProfilePost) {
@@ -85,7 +101,7 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEnd
         <label className="block text-sm">Post text<textarea required maxLength={1500} rows={7} className={field} value={form.summary} onChange={(e) => change("summary", e.target.value)} /><span className="text-xs text-muted">{form.summary.length.toLocaleString()}/1,500</span></label>
         <label className="block text-sm">Button<select className={field} value={form.ctaType} onChange={(e) => change("ctaType", e.target.value)}><option value="">No button</option>{Object.entries(ctaLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         {form.ctaType && form.ctaType !== "CALL" && <label className="block text-sm">Button link<input required type="url" pattern="https://.*" className={field} value={form.ctaUrl} placeholder="https://" onChange={(e) => change("ctaUrl", e.target.value)} /></label>}
-        <label className="block text-sm">Photo (optional)<select className={field} value={form.photoUrl} onChange={(e) => change("photoUrl", e.target.value)}><option value="">No photo</option>{photoChoices.map((photo) => <option key={photo.url} value={photo.url}>{photo.label}</option>)}{form.photoUrl && !photoChoices.some((p) => p.url === form.photoUrl) && <option value={form.photoUrl}>Current photo</option>}</select><span className="text-xs text-muted">Upload photos in the Photos tab first.</span></label>
+        <PhotoPicker value={form.photoUrl} choices={photoChoices} onChange={(url) => change("photoUrl", url)} />
         {!form.id && group && <fieldset className="tr-post-when text-sm"><legend className="font-medium">Post to</legend>
           <label className="flex items-center gap-2"><input type="radio" name="post-for" checked={form.forGroup} onChange={() => change("forGroup", true)} />All locations in {group.name} ({group.locations.filter((location) => location.connected).length + 1})</label>
           <label className="flex items-center gap-2"><input type="radio" name="post-for" checked={!form.forGroup} onChange={() => change("forGroup", false)} />This location only</label>

@@ -88,3 +88,18 @@ describe("the import screen", () => {
     expect(html).toContain("These are the business’s own photos");
   });
 });
+
+describe("choosing a post photo", () => {
+  it("shows the library as thumbnails, not a list of names, and keeps a photo that's no longer in the library", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { PhotoPicker } = await import("@/components/account/google-profile-posts");
+    const choices = [{ url: "https://taprater.com/api/media/profile-photo/a", label: "Grooming kennels" }];
+    const html = renderToStaticMarkup(createElement(PhotoPicker, { value: "https://taprater.com/api/media/profile-photo/old", choices, onChange: () => {} }));
+    expect(html).not.toContain("<select");
+    expect(html.match(/<img /g)).toHaveLength(2);
+    expect(html).toContain('alt="Grooming kennels"');
+    expect(html).toContain('alt="Current photo"');
+    expect(html).toMatch(/aria-checked="true"[^>]*title="Current photo"/);
+  });
+});
