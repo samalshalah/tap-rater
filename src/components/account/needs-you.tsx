@@ -120,21 +120,33 @@ export function NeedsYou({ businessId, profileChanges, refreshKey, postsEndpoint
   </section></>;
 }
 
+/** Overview > Needs your attention: posts and profile suggestions only (review replies have their own line there). */
+export function overviewLine(locations: InboxLocation[]) {
+  const sum = (pick: (l: InboxLocation) => number) => locations.reduce((n, l) => n + pick(l), 0);
+  const waiting = sum((l) => l.waitingPosts), failed = sum((l) => l.failedPosts), fixes = sum((l) => l.profileFixes.length);
+  const where = locations.filter((l) => l.waitingPosts || l.failedPosts || l.profileFixes.length).length;
+  const parts = [waiting && `${plural(waiting, "post")} to approve`, failed && `${plural(failed, "post")} that couldn't go to Google`, fixes && plural(fixes, "profile suggestion")].filter(Boolean) as string[];
+  if (!parts.length) return "";
+  return `${parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : parts[0]}${where > 1 ? ` across ${where} locations` : ""}`;
+}
+
 const tabFor: Record<Pane, string> = { posts: "posts", ai: "ai", improvements: "suggestions", preview: "info" };
 /** Issues & Approvals: Needs you for every location in one list, so clients with several locations see everything in one place. */
-export function NeedsInbox({ summary = false }: { summary?: boolean }) {
+export function NeedsInbox({ summary = false, emptyText = "" }: { summary?: boolean; emptyText?: string }) {
   const [inbox, setInbox] = useState<{ locations: InboxLocation[]; locationCount: number } | null>(null), [error, setError] = useState("");
   async function load() {
     const response = await fetch("/api/account/post-agent?view=inbox", { cache: "no-store" }); const data = await response.json();
     if (!response.ok) throw new Error(data.error || "This list couldn't be loaded."); if (data.available === false) return; setInbox(data);
   }
   useEffect(() => { let active = true; load().catch((e) => { if (active) setError(e.message); }); return () => { active = false; }; }, []);
+  if (summary) {
+    if (!inbox && !error) return null;
+    const line = inbox ? overviewLine(inbox.locations) : "";
+    return line ? <ul><li><span>{line}</span><a className="tr-button-ghost" href="/account/notifications">Open</a></li></ul> : emptyText ? <p className="tr-overview-empty">{emptyText}</p> : null;
+  }
   if (!inbox && !error) return null;
   if (inbox && !inbox.locationCount) return null;
   const total = inbox?.locations.reduce((sum, l) => sum + needsCount(l), 0) ?? 0;
-  // Overview: one line with the count and a way in, only when something is waiting.
-  if (summary) return total > 0 && inbox ? <a href="/account/notifications" className="tr-card mb-4 flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-    <span><span className="mr-2 rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-900">{total}</span>{total === 1 ? "thing needs" : "things need"} you across {plural(inbox.locations.length, "location")}.</span><span className="text-xs font-medium text-[#5b3df5]">Open Issues &amp; Approvals →</span></a> : null;
   return <section aria-labelledby="inbox-title" className="tr-card mb-4 p-4 text-sm">
     <div className="flex flex-wrap items-center gap-2"><h2 id="inbox-title" className="font-semibold">Needs you</h2>{total > 0 && <span className="rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-900">{total}</span>}
       {inbox && <span className="text-xs text-muted">across {plural(inbox.locationCount, "location")}</span>}</div>

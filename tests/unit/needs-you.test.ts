@@ -32,6 +32,8 @@ describe("Needs you", () => {
     for (const call of db.calls) expect(call.values).toContain("b1");
     expect(db.calls.find((c) => c.text.includes("FROM local_issues"))?.values).toEqual(expect.arrayContaining(["c1", "accounts/1", "s1"]));
     expect(db.calls.find((c) => c.text.includes("AS waiting"))?.text).toContain("NOT r.suspected_spam");
+    // Same rule as Reviews > "Replies to review": not drafts left on old imported reviews.
+    expect(db.calls.find((c) => c.text.includes("AS waiting"))?.text).toContain("coalesce(l.initial_import_completed_at,l.consent_at");
   });
 
   it("offers automatic posting only after the last 3+ AI posts were approved unchanged, while the client still approves each one", async () => {
@@ -65,6 +67,7 @@ describe("Needs you", () => {
     expect(inbox.locations[0].posts[0]).not.toHaveProperty("business_id");
     expect(calls).toHaveLength(5);
     expect(calls[0].values).toContain("owner@example.com");
+    expect(calls.find((c) => c.text.includes("FROM google_live_reviews"))?.text).toContain("coalesce(l.initial_import_completed_at,l.consent_at");
     for (const call of calls.slice(1)) expect(call.values).toContainEqual(["b1", "b2", "b3"]);
     expect(await needsYouAll({ kind: "admin" }, sql as never)).toEqual({ locations: [], locationCount: 0 });
   });

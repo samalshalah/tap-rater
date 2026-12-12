@@ -96,13 +96,14 @@ export function CustomerOverview({ portal, reviewsEnabled, reviews, reviewSubscr
 
   return (
     <section aria-label="Customer overview" className="tr-overview">
-      <WorkspacePageHeader title="Overview" subtitle={alerts.length ? `${alerts.length} ${alerts.length === 1 ? 'thing needs' : 'things need'} your attention.` : 'Everything is up to date.'} />
+      <WorkspacePageHeader title="Overview" subtitle={reviewsEnabled ? 'Your account at a glance.' : alerts.length ? `${alerts.length} ${alerts.length === 1 ? 'thing needs' : 'things need'} your attention.` : 'Everything is up to date.'} />
       {metrics.length > 0 && <WorkspaceMetrics items={metrics} />}
-      {reviewsEnabled && <NeedsInbox summary />}
       <section className="tr-overview-block" aria-labelledby="overview-attention">
         <h2 id="overview-attention">Needs your attention</h2>
-        {alerts.length > 0 ? <ul>{alerts.map(alert => <li key={alert.title}><span>{alert.title}</span><Link className="tr-button-ghost" href={alert.href}>Open</Link></li>)}</ul>
-          : <p className="tr-overview-empty">{(reviewsEnabled && !reviews) || !portal.customer ? 'Some updates are unavailable right now.' : 'You’re all caught up.'}</p>}
+        {alerts.length > 0 && <ul>{alerts.map(alert => <li key={alert.title}><span>{alert.title}</span><Link className="tr-button-ghost" href={alert.href}>Open</Link></li>)}</ul>}
+        {/* Posts and profile suggestions waiting across locations join this list; review replies already have their own line above. */}
+        {reviewsEnabled ? <NeedsInbox summary emptyText={alerts.length ? '' : !reviews || !portal.customer ? 'Some updates are unavailable right now.' : 'You’re all caught up.'} />
+          : alerts.length === 0 && <p className="tr-overview-empty">{!portal.customer ? 'Some updates are unavailable right now.' : 'You’re all caught up.'}</p>}
       </section>
       {services.length > 0 && <section className="tr-overview-block" aria-labelledby="overview-services">
         <h2 id="overview-services">Your services</h2>

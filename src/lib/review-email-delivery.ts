@@ -52,8 +52,9 @@ async function compose(job:Job,sql:ReturnType<typeof liveDb>){
   if(job.kind==='week'){
    const [w]=await sql`SELECT (SELECT count(*)::int FROM google_profile_posts WHERE business_id=${job.business_id} AND status='published' AND published_at>=${job.period_start} AND published_at<${job.period_end}) AS posted,
      (SELECT count(*)::int FROM google_profile_posts WHERE business_id=${job.business_id} AND status='review') AS waiting,
-     (SELECT count(*)::int FROM google_live_reviews r WHERE r.business_id=${job.business_id} AND NOT r.suspected_spam AND r.publish_state='idle' AND r.scheduled_at IS NULL
-       AND r.draft<>'' AND r.approved_version IS DISTINCT FROM r.version AND r.google_edited_at IS NULL AND coalesce(r.data->'reviewReply'->>'comment','')='') AS replies`.catch(()=>[]);
+     (SELECT count(*)::int FROM google_live_reviews r JOIN google_review_links l ON l.business_id=r.business_id WHERE r.business_id=${job.business_id} AND NOT r.suspected_spam AND r.publish_state='idle' AND r.scheduled_at IS NULL
+       AND r.draft<>'' AND r.approved_version IS DISTINCT FROM r.version AND r.google_edited_at IS NULL AND coalesce(r.data->'reviewReply'->>'comment','')=''
+       AND (r.old_reply_requested_at>timestamptz '2026-11-07T16:45:00.000Z' OR nullif(r.data->>'createTime','')::timestamptz>greatest(timestamptz '2026-11-07T16:45:00.000Z',coalesce(l.initial_import_completed_at,l.consent_at,timestamptz '2026-11-07T16:45:00.000Z')))) AS replies`.catch(()=>[]);
    const needs=weeklyNeedsRows(w);Object.assign(rows,needs.rows);waiting=needs.waiting;
   }
  }else if(job.kind==='daily'){
