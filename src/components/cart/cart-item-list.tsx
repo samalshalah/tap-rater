@@ -58,7 +58,9 @@ export const CartItemList = memo(function CartItemList({ rows, decreaseItem, inc
                 <p className="mt-1 text-sm font-medium text-brand">
                   {row.option.label}
                 </p>
-                <div className="mt-3 grid gap-1 text-sm leading-6 text-muted">
+                <details className="mt-2 text-sm leading-6 text-muted">
+                  <summary className="min-h-11 cursor-pointer py-2 text-brand">View details</summary>
+                  <div className="grid gap-1">
                   {row.item.setup?.destinationUrl ? (
                     <details className="min-w-0">
                       <summary className="cursor-pointer py-2 font-medium text-brand">View destination link</summary>
@@ -102,7 +104,8 @@ export const CartItemList = memo(function CartItemList({ rows, decreaseItem, inc
                       <span className="text-ink">{row.item.setup?.multiLinkButtons?.length ? `${row.item.setup.multiLinkButtons.length} added` : "Skipped for later"}</span>
                     </p>
                   ) : null}
-                </div>
+                  </div>
+                </details>
               </div>
               <div className="col-span-2 grid grid-cols-[auto_1fr_auto] items-center gap-3 md:col-span-1 md:min-w-52 md:grid-cols-1 md:justify-items-end">
                 <div className="flex h-10 w-fit items-center overflow-hidden rounded-lg border border-line bg-white">

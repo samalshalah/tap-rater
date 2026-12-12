@@ -16,15 +16,11 @@ type Props={
  setDifferentRecipient:Dispatch<SetStateAction<boolean>>;
  setIsFillingAddress:Dispatch<SetStateAction<boolean>>;
  error:string;
- reminderConsent:boolean;
- setReminderConsent:Dispatch<SetStateAction<boolean>>;
- reviewConsent:boolean;
- setReviewConsent:Dispatch<SetStateAction<boolean>>;
  isStartingPayment:boolean;
  isFillingAddress:boolean;
  rows:ReturnType<typeof getCartRows>;
 };
-export function CheckoutDetailsForm({startPayment, hasHostedMultiLink, customer, setCustomer, shipping, setShipping, differentRecipient, setDifferentRecipient, setIsFillingAddress, error, reviewConsent, setReviewConsent, isStartingPayment, isFillingAddress, rows}:Props){
+export function CheckoutDetailsForm({startPayment, hasHostedMultiLink, customer, setCustomer, shipping, setShipping, differentRecipient, setDifferentRecipient, setIsFillingAddress, error, isStartingPayment, isFillingAddress, rows}:Props){
  // The two boxes are joined into the full name the order uses; the shipping name follows it
  // unless the customer is shipping to someone else.
  function updateName(patch:{firstName?:string;lastName?:string}){
@@ -35,12 +31,11 @@ export function CheckoutDetailsForm({startPayment, hasHostedMultiLink, customer,
  }
  return (<form className="grid gap-4" onSubmit={startPayment}>
               <div>
-                <p className="tr-eyebrow">Customer</p>
                 <h2 className="mt-1 text-xl font-medium text-ink">
                   Contact and shipping
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-muted">
-                  {hasHostedMultiLink ? "Payment comes next. Your Multi-Link account is included." : "Guest checkout. No account or subscription needed."}
+                  {hasHostedMultiLink ? "Payment comes next. Your Multi-Link account is included." : "Guest checkout"}
                 </p>
               </div>
 
@@ -79,7 +74,7 @@ export function CheckoutDetailsForm({startPayment, hasHostedMultiLink, customer,
                     setCustomer((current) => ({ ...current, phone: value }))
                   }
                 />
-                <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                <label className="checkout-recipient-toggle flex items-center gap-2 text-sm sm:col-span-2">
                   <input type="checkbox" checked={differentRecipient || Boolean(shipping.name && shipping.name !== customer.name)} onChange={(event) => {
                     setDifferentRecipient(event.target.checked);
                     if (!event.target.checked) setShipping(current => ({ ...current, name: customer.name }));
@@ -120,7 +115,7 @@ export function CheckoutDetailsForm({startPayment, hasHostedMultiLink, customer,
                     setShipping((current) => ({ ...current, line2: value }))
                   }
                 />
-                <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_180px_128px]">
+                <div className="checkout-locality grid gap-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_180px_128px]">
                   <CheckoutInput
                     label="City"
                     value={shipping.city}
@@ -151,45 +146,14 @@ export function CheckoutDetailsForm({startPayment, hasHostedMultiLink, customer,
                 </div>
               </div>
 
-              <label className="flex items-start gap-3 rounded-md border border-line bg-soft p-3 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  checked={hasHostedMultiLink || customer.createAccount}
-                  disabled={hasHostedMultiLink}
-                  onChange={(event) =>
-                    setCustomer((current) => ({
-                      ...current,
-                      createAccount: event.target.checked,
-                    }))
-                  }
-                  className="mt-1 h-4 w-4 accent-brand"
-                />
-                <span>
-                  <span className="block font-medium">
-                    {hasHostedMultiLink
-                      ? "Account included for Multi-Link"
-                      : "Create an account for order access"}
-                  </span>
-                  <span className="mt-1 block text-xs leading-5 text-muted">
-                    {hasHostedMultiLink
-                      ? "After payment, sign in to manage your Multi-Link page. New customers receive an activation email; existing customers keep their password."
-                      : "Optional. The customer can track orders and access billing after payment."}
-                  </span>
-                </span>
-              </label>
-
-              <label className="flex items-start gap-3 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  checked={reviewConsent}
-                  onChange={(event) => setReviewConsent(event.target.checked)}
-                  className="mt-1 h-4 w-4 accent-brand"
-                />
-                <span>
-                  <span className="block font-medium">Ask me how my stand is working</span>
-                  <span className="mt-1 block text-xs leading-5 text-muted">Optional. One email after it arrives with a link to share feedback.</span>
-                </span>
-              </label>
+              {hasHostedMultiLink ? <p className="text-sm text-muted">Multi-Link account included.</p> : (
+                <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                  <input type="checkbox" checked={customer.createAccount}
+                    onChange={(event) => setCustomer(current => ({ ...current, createAccount: event.target.checked }))}
+                    className="h-5 w-5 shrink-0 accent-brand" />
+                  Create an account (optional)
+                </label>
+              )}
 
               {error ? (
                 <p className="tr-status-warning" role="alert">

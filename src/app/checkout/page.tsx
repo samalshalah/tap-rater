@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { EmbeddedCheckoutClient } from "@/components/checkout/embedded-checkout";
 import { validateStripePublicConfig } from "@/lib/stripe-public-config";
 import { getTaxSettings } from "@/lib/tax-settings";
+import styles from "./checkout.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function CheckoutPage() {
   ]);
 
   return (
-    <main className="bg-soft text-ink">
+    <main className={`${styles.checkout} bg-soft text-ink`}>
       <section className="tr-container tr-section">
         <Suspense fallback={<div className="tr-card p-8 text-sm font-semibold text-muted">Loading checkout...</div>}>
           <EmbeddedCheckoutClient marketingAvailable={false} offers={offers} shippingSettings={shippingSettings} stripePublicConfig={stripePublicConfig} taxSettings={taxSettings} />

@@ -82,8 +82,8 @@ export function EmbeddedCheckoutClient({
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id") ?? "";
   const { items } = useCart();
-  const [reminderConsent, setReminderConsent] = useState(false);
-  const [reviewConsent, setReviewConsent] = useState(false);
+  const reminderConsent = false;
+  const reviewConsent = false;
   const [marketing]=useState<MarketingPurchase|undefined>();
   const [customer, setCustomer] = useState<CustomerForm>(emptyCustomer);
   const [shipping, setShipping] = useState<ShippingForm>(emptyShipping);
@@ -227,15 +227,6 @@ export function EmbeddedCheckoutClient({
     );
   }, [sessionId]);
 
-  useEffect(() => {
-    if (!session?.sessionId || !reminderConsent) return;
-    const touch = () => { if (document.visibilityState === "visible") fetch("/api/checkout/activity", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId: session.sessionId }),
-    }).catch(() => {}); };
-    const timer = window.setInterval(touch, 60000);
-    return () => window.clearInterval(timer);
-  }, [session?.sessionId, reminderConsent]);
-
   const options = useMemo(() => {
     if (!session?.clientSecret) return undefined;
 
@@ -375,7 +366,7 @@ export function EmbeddedCheckoutClient({
 
   return (
     <div className="mx-auto grid w-full max-w-[1120px] gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="checkout-heading flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-xs font-medium uppercase text-brand">
             <LockKeyhole size={16} />
@@ -440,7 +431,7 @@ export function EmbeddedCheckoutClient({
           }
         >
           {step === "details" ? (
-            <CheckoutDetailsForm startPayment={startPayment} hasHostedMultiLink={hasHostedMultiLink} customer={customer} setCustomer={setCustomer} shipping={shipping} setShipping={setShipping} differentRecipient={differentRecipient} setDifferentRecipient={setDifferentRecipient} setIsFillingAddress={setIsFillingAddress} error={error} reminderConsent={reminderConsent} setReminderConsent={setReminderConsent} reviewConsent={reviewConsent} setReviewConsent={setReviewConsent} isStartingPayment={isStartingPayment} isFillingAddress={isFillingAddress} rows={rows}/>
+            <CheckoutDetailsForm startPayment={startPayment} hasHostedMultiLink={hasHostedMultiLink} customer={customer} setCustomer={setCustomer} shipping={shipping} setShipping={setShipping} differentRecipient={differentRecipient} setDifferentRecipient={setDifferentRecipient} setIsFillingAddress={setIsFillingAddress} error={error} isStartingPayment={isStartingPayment} isFillingAddress={isFillingAddress} rows={rows}/>
           ) : !stripePublicConfig.ok ? (
             <CheckoutError message={stripePublicConfig.error} />
           ) : !stripePromise ? (

@@ -115,7 +115,7 @@ export function ProductSetupDialogContent({
                   <li key={label} className={index < activeStepIndex ? "rounded-lg bg-panel text-brand" : index === activeStepIndex ? "rounded-lg bg-ink text-white" : "rounded-lg border border-line"}>
                     <button
                       type="button"
-                      className="flex h-full min-h-12 w-full min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-center disabled:cursor-default sm:min-h-0 sm:flex-row sm:justify-start sm:gap-0 sm:px-3 sm:text-left"
+                      className="flex h-full min-h-12 w-full min-w-0 flex-row items-center justify-center gap-1 px-1 py-1 text-center disabled:cursor-default sm:min-h-0 sm:flex-row sm:justify-start sm:gap-0 sm:px-3 sm:text-left"
                       disabled={index >= activeStepIndex}
                       onClick={() => {
                         const targetStep = stepOrder[index];
@@ -247,7 +247,7 @@ export function ProductSetupDialogContent({
 
               {step === "confirmation" && selectedOption.id === "branded_qr_direct" ? (
                 <div className="grid gap-3">
-                  <StandDesignEditor productSlug={product.slug} setup={proofSetup} onReady={setReadyProof}
+                  <StandDesignEditor compactControls productSlug={product.slug} setup={proofSetup} onReady={setReadyProof}
                     controls={{
                       canAutoCrop: Boolean(logo?.trimApplied), logoBackgroundMode, logoFitMode,
                       logoOffsetXPercent, logoOffsetYPercent, proofFontSizePercent, proofLogoSizePercent,
@@ -271,7 +271,7 @@ export function ProductSetupDialogContent({
               ) : null}
             </div>
 
-            <div className="border-t border-line bg-white px-4 py-4 sm:px-6">
+            <div className="border-t border-line bg-white px-4 py-3 sm:px-6">
               {error ? <p className="tr-status-error mb-3" role="alert">{error}</p> : null}
               {/* Approval sits beside Add to cart so it is always visible, not below the preview. */}
               {step === "confirmation" && selectedOption.id === "branded_qr_direct" ? approvalCheckbox("mb-3 flex md:hidden") : null}

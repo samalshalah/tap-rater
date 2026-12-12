@@ -7,11 +7,8 @@ import type {OffersSettings,OfferQuote} from '@/lib/offers';
 import type {TaxSettingsInput} from '@/lib/validators';
 import type {getCartRows} from '@/lib/cart';
 import {formatPrice} from '@/lib/format-price';
-import {OfferSummary} from '@/components/cart/offer-summary';
 export const CheckoutSummary = memo(function CheckoutSummary({
   marketing,
-  promotion,
-  offers,
   compact = false,
   dueTodayCents,
   recurringTotalCents,
@@ -119,8 +116,7 @@ export const CheckoutSummary = memo(function CheckoutSummary({
         </div>
 
         <div className="mt-4 grid gap-2 border-t border-line pt-4 text-sm">
-          <OfferSummary quote={promotion} offers={offers} />
-          <SummaryRow label={promotion.discountCents > 0 ? "Stands after savings" : "Stands"} value={formatPrice(standTotalCents)} />
+          <SummaryRow label="Stands" value={formatPrice(standTotalCents)} />
           {marketing&&<SummaryRow label={`Google Reviews · ${marketing.locations} location(s)`} value={`${formatPrice(marketingAmount(marketing))}/month`}/>}
           {recurringTotalCents > 0 ? (
             <SummaryRow

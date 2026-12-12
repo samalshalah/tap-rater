@@ -12,11 +12,11 @@ export function StandLogoField({filename, isUploadingLogo, onUpload}: {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-ink">Business logo</p>
-          <p className="mt-1 text-xs leading-5 text-muted">Choose a photo, vector logo, or design file up to 50 MB. For documents and animations, we use the first page or frame.</p>
+          <p className="mt-1 text-xs leading-5 text-muted">Image or design file · Max 50 MB.</p>
         </div>
         {filename ? <span className="tr-pill-brand">Logo uploaded</span> : null}
       </div>
-      <label className="grid min-h-32 cursor-pointer place-items-center rounded-lg border border-dashed border-line bg-white p-4 text-center text-sm font-medium text-muted transition hover:border-brand">
+      <label className="grid min-h-20 cursor-pointer place-items-center rounded-lg border border-dashed border-line bg-white p-4 text-center text-sm font-medium text-muted transition hover:border-brand">
         <UploadCloud className="mb-2 h-6 w-6" />
         {isUploadingLogo ? "Uploading logo..." : filename ? filename : "Upload logo"}
         <span className="mt-1 block text-xs font-semibold text-brand">{filename ? "Click to replace" : "Choose file"}</span>

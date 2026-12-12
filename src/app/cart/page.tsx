@@ -1,7 +1,7 @@
 import { getOffersSettings } from "@/lib/offer-settings";
 import { getShippingSettings } from "@/lib/shipping-settings";
 import { CartTable } from "@/components/cart/cart-table";
-import { PageHero, SectionShell } from "@/components/storefront/section";
+import styles from "../checkout/checkout.module.css";
 import { getStripeModeSafe } from "@/lib/checkout";
 import { validateStripePublicConfig } from "@/lib/stripe-public-config";
 import { getTaxSettings } from "@/lib/tax-settings";
@@ -16,24 +16,16 @@ export default async function CartPage() {
   const [offers, shippingSettings] = await Promise.all([getOffersSettings(), getShippingSettings()]);
 
   return (
-    <main className="tr-public-shell text-ink">
-      <PageHero
-        variant="plain"
-        spacing="compact"
-        eyebrow="Cart"
-        title="Review your order"
-        body="Your stand is configured. Next: shipping and secure payment."
-      />
-      <SectionShell spacing="compact">
-        <div className="tr-container">
+    <main className={`${styles.checkout} text-ink`}>
+      <section className="tr-container py-6 sm:py-8">
+        <h1 className="mb-5 text-2xl font-medium">Your cart</h1>
           <CartTable offers={offers} shippingSettings={shippingSettings}
             manualCheckoutEnabled={manualCheckoutEnabled}
             stripeMode={stripeMode}
             stripeCheckoutEnabled={stripeCheckoutEnabled}
             taxSettings={taxSettings}
           />
-        </div>
-      </SectionShell>
+      </section>
     </main>
   );
 }

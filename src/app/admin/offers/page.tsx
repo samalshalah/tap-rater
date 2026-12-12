@@ -17,6 +17,7 @@ export default async function OffersPage() {
     <AdminShell>
       <section className="tr-admin-section space-y-4">
         <AdminPageHeader title="Offers" description="Automatic discounts, mixed-product bundles, eligibility, dates and free shipping." />
+        <p role="status" className="text-sm text-muted">Automatic offers are temporarily paused for this release. Saved settings cannot activate discounts while the pause is in place.</p>
         <OffersForm
           initial={settings}
           products={products.map((p) => ({ slug: p.slug, title: p.title }))}

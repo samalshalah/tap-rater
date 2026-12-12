@@ -1,11 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Info } from "lucide-react";
-import { quoteOffers, offerIsActive, offerShippingSettings, type OffersSettings } from "@/lib/offers";
+import { quoteOffers, offerShippingSettings, type OffersSettings } from "@/lib/offers";
 import type { ShippingSettingsInput } from "@/lib/validators";
-import { OfferSummary } from "@/components/cart/offer-summary";
-import { getCartOfferSuggestion } from "@/lib/cart-offer-suggestion";
 import { useRouter } from "next/navigation";
 import { CartItemList } from "@/components/cart/cart-item-list";
 import { useEffect, useMemo, useState } from "react";
@@ -45,8 +42,6 @@ export function CartTable({
   const rows = useMemo(() => getCartRows(items), [items]);
   const offerLines = useMemo(() => rows.map(r => ({ productId: r.item.productId, optionId: r.option.id, quantity: r.item.quantity, unitAmountCents: r.unitPriceCents, recurring: r.option.requiresSubscription || r.item.setup?.serviceMode === "HOSTED" })), [rows]);
   const promotion = useMemo(() => quoteOffers(offerLines, offers), [offerLines, offers]);
-  const suggestion = useMemo(() => getCartOfferSuggestion(offerLines, offers), [offerLines, offers]);
-  const suggestedRow = suggestion ? rows.find(row => row.item.productId === suggestion.productId && row.option.id === suggestion.optionId) : undefined;
   const standTotal = promotion.subtotalCents;
   const recurringTotal = useMemo(() => calculateRecurringTotalCents(rows), [rows]);
   const shippingRule = resolveCheckoutShippingRule(standTotal, offerShippingSettings(shippingSettings, offers));
@@ -148,31 +143,6 @@ export function CartTable({
       <div className="tr-card grid gap-0 p-4 sm:p-6">
         {storageUnavailable ? <p role="status" className="mb-4 rounded-md border border-line bg-soft p-3 text-sm text-ink">Your browser could not save this cart. Keep this tab open until you finish checkout.</p> : null}
         <CartItemList rows={rows} decreaseItem={decreaseItem} increaseItem={increaseItem} removeItem={removeItem} />
-        {offers.enabled ? (
-          <aside className="rounded-xl border border-brand/20 bg-brand/5 p-4 text-sm">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold text-ink">Stand offers</p>
-              <details className="group relative">
-                <summary aria-label="Offer details" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-md text-brand hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
-                  <Info size={18} aria-hidden="true" />
-                </summary>
-                <div className="absolute right-0 top-full z-10 w-60 max-w-[calc(100vw-4rem)] rounded-lg border border-line bg-white p-3 text-xs leading-5 text-muted shadow-lg">
-                  Offers apply to eligible one-time stands. The best available offer is applied automatically; offers do not stack. Bundle savings depend on design and size. Shipping and tax are calculated separately.
-                  {suggestion && suggestedRow ? <p className="mt-2">Add the same design and size for {formatPrice(suggestion.additionalCostCents)} more and increase your savings by {formatPrice(suggestion.extraSavingsCents)}.</p> : null}
-                </div>
-              </details>
-            </div>
-            <ul className="grid gap-2 text-sm text-ink sm:grid-cols-2">
-              {offerIsActive(offers.second, Date.now()) ? <li>Second stand: {offers.second.percent}% off</li> : null}
-              {offerIsActive(offers.bundle3, Date.now()) ? <li>3+ stands: bundle savings</li> : null}
-              {offerIsActive(offers.bundle5, Date.now()) ? <li>5+ stands: bundle savings</li> : null}
-              {offerIsActive(offers.upgrade, Date.now()) ? <li>Custom stands: save {formatPrice(offers.upgrade.savingCents)} each</li> : null}
-            </ul>
-            <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4" href={suggestion ? `/product/${suggestion.productId}?design=branded` : "/shop"}>
-              {suggestion ? `Add another · +${formatPrice(suggestion.additionalCostCents)}` : "Shop stands"}
-            </Link>
-          </aside>
-        ) : null}
       </div>
       {usesStripeCheckout ? <div className="col-span-full flex items-center justify-between gap-3 rounded-xl border border-line bg-white p-4 lg:hidden row-start-1">
         <div><p className="text-xs text-muted">Including shipping · before tax</p><p className="text-xl font-semibold">{formatPrice(standTotal + recurringTotal + shippingRule.amountCents)}</p>{recurringTotal > 0 ? <p className="text-xs text-muted">Includes {formatPrice(recurringTotal)}/mo hosting</p> : null}</div>
@@ -180,9 +150,8 @@ export function CartTable({
       </div> : null}
       <aside className="tr-card grid gap-4 p-5 sm:p-6 lg:sticky lg:top-24">
         <div>
-          <p className="tr-eyebrow">Order summary</p>
-          <OfferSummary quote={promotion} offers={offers} />
-          <h2 className="mt-2 text-xl font-medium leading-snug text-ink">{usesManualCheckout ? "Order review" : "Checkout"}</h2>
+
+          <h2 className="mt-2 text-xl font-medium leading-snug text-ink">{usesManualCheckout ? "Order review" : "Order summary"}</h2>
         </div>
         {usesManualCheckout && !signedInCustomer ? (
           <div className="grid gap-2">
@@ -213,7 +182,7 @@ export function CartTable({
         ) : null}
         <div className="grid gap-3 border-y border-line py-4 text-sm">
           <div className="flex items-center justify-between gap-4">
-            <span className="text-muted">{promotion.discountCents > 0 ? "Stands after savings" : "Stands"}</span>
+            <span className="text-muted">Stands</span>
             <span className="font-medium text-ink">{formatPrice(standTotal)}</span>
           </div>
           {recurringTotal > 0 ? (
@@ -273,13 +242,7 @@ export function CartTable({
                 ? "Submit order for review"
                 : "Checkout unavailable"}
         </button>
-        <p className="tr-body-sm">
-          {usesStripeCheckout
-            ? "Enter shipping first, then pay securely inside Tap Rater with Stripe."
-            : usesManualCheckout
-              ? "Tap Rater will review payment, shipping, and artwork details before production."
-              : "No order will be submitted until secure payment is available."}
-        </p>
+        {usesManualCheckout ? <p className="text-xs text-muted">Payment and artwork are reviewed before production.</p> : null}
         {checkoutError ? (
           <p className="tr-status-warning" role="alert">{checkoutError}</p>
         ) : null}

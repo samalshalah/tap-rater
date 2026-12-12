@@ -51,16 +51,14 @@ describe("product review invitations are opt-in", () => {
     const shape = checkoutRequestSchema.shape.reviewConsent;
     expect(shape.parse(undefined)).toBe(false);
   });
-  it("shows the checkout box unticked by default", () => {
+  it("omits review invitations from the simplified checkout", () => {
     const noop = () => {};
     const html = renderToStaticMarkup(<CheckoutDetailsForm startPayment={async () => {}} hasHostedMultiLink={false}
       customer={{ firstName: "", lastName: "", name: "", email: "", phone: "", createAccount: false } as never} setCustomer={noop}
       shipping={{ name: "", line1: "", line2: "", city: "", state: "", postalCode: "", country: "US", phone: "" } as never} setShipping={noop}
-      differentRecipient={false} setDifferentRecipient={noop} setIsFillingAddress={noop} error="" reminderConsent={false} setReminderConsent={noop}
-      reviewConsent={false} setReviewConsent={noop} isStartingPayment={false} isFillingAddress={false} rows={[]} />);
-    expect(html).toContain("Ask me how my stand is working");
-    const box = html.slice(0, html.indexOf("Ask me how my stand is working")).split("<input").pop() ?? "";
-    expect(box).toContain('type="checkbox"');
-    expect(box).not.toContain("checked");
+      differentRecipient={false} setDifferentRecipient={noop} setIsFillingAddress={noop} error=""
+      isStartingPayment={false} isFillingAddress={false} rows={[]} />);
+    expect(html).not.toContain("Ask me how my stand is working");
+    expect(html).toContain("Create an account (optional)");
   });
 });
