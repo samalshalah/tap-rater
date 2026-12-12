@@ -519,3 +519,11 @@ main.tr-app-shell.tr-client-shell .tr-review-status { border-radius:4px; padding
 
 /* Multi-Link editor: thumb-sized move/delete buttons. */
 .tr-multilink-editor .tr-icon-button, main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-multilink-editor .tr-icon-button { width:40px; height:40px; min-height:40px; }
+
+/* Reports > Print or save as PDF: print only the report (what was done + Google's numbers), not the app around it. */
+@media print {
+  body.tr-printing-report * { visibility: hidden; }
+  body.tr-printing-report .tr-report-print, body.tr-printing-report .tr-report-print * { visibility: visible; }
+  body.tr-printing-report .tr-report-print { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  body.tr-printing-report .tr-report-print details > :not(summary) { display: none; }
+}

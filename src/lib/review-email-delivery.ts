@@ -24,6 +24,17 @@ export function weeklyNeedsRows(w:{posted?:unknown;waiting?:unknown;replies?:unk
  return {rows,waiting:waiting+replies};
 }
 
+/** Monthly report: what went to Google this month, then Google's own numbers next to the month before. */
+export function monthlyResultRows(w:Record<string,unknown>|undefined){
+ const n=(key:string)=>Number(w?.[key]??0),rows:Record<string,string|number>={};
+ if(n('posted'))rows['Google posts that went out']=n('ai_posted')?`${n('posted')} (${n('ai_posted')} written by the AI)`:n('posted');
+ if(n('photos'))rows['Photos added to Google']=n('photos');
+ if(!w?.has_metrics)return rows;
+ for(const [key,label] of [['views','Profile views on Google'],['calls','Calls from your profile'],['directions','Direction requests'],['website','Website clicks']] as const)
+  rows[label]=`${n(key).toLocaleString('en-US')} (${n('prev_'+key).toLocaleString('en-US')} the month before)`;
+ return rows;
+}
+
 type Job={id:string;business_id:string;business_name:string;email:string;kind:string;event_key:string;rating:number;low_count:number;high_count:number;
  period_start:string;period_end:string;previous_start:string;zone:string;attempts:number;message:{subject:string;html:string}|null};
 async function compose(job:Job,sql:ReturnType<typeof liveDb>){
@@ -49,6 +60,25 @@ async function compose(job:Job,sql:ReturnType<typeof liveDb>){
   rows['New Google reviews']=s.new_count;rows['Previous period']=s.previous_count;rows['Average new rating']=s.average??'No new ratings';
   if(Number(s.new_count)>0)rows['New reviews with a Google reply']=Math.round(100*Number(s.answered)/Number(s.new_count))+'%';
   rows['Replies posted to new reviews']=s.posted_new;rows['Replies posted to older reviews']=s.posted_old;rows['Low-star drafts awaiting your review now']=s.private_drafts;
+  if(job.kind==='month'){
+   const [m]=await sql`WITH bounds AS (SELECT (${job.period_start}::timestamptz AT TIME ZONE ${job.zone})::date AS start,(${job.period_end}::timestamptz AT TIME ZONE ${job.zone})::date AS finish,
+       (${job.previous_start}::timestamptz AT TIME ZONE ${job.zone})::date AS prior)
+     SELECT (SELECT count(*)::int FROM google_profile_posts WHERE business_id=${job.business_id} AND status='published' AND published_at>=${job.period_start} AND published_at<${job.period_end}) AS posted,
+       (SELECT count(*)::int FROM google_profile_posts p WHERE business_id=${job.business_id} AND status='published' AND published_at>=${job.period_start} AND published_at<${job.period_end} AND coalesce(to_jsonb(p)->>'source','manual')='agent') AS ai_posted,
+       (SELECT count(*)::int FROM google_profile_photos WHERE business_id=${job.business_id} AND status='published' AND updated_at>=${job.period_start} AND updated_at<${job.period_end}) AS photos,
+       EXISTS(SELECT 1 FROM google_profile_metrics_daily d,bounds WHERE d.business_id=${job.business_id} AND d.day>=bounds.start AND d.day<bounds.finish) AS has_metrics,
+       g.* FROM bounds CROSS JOIN LATERAL (SELECT
+         coalesce(sum(value) FILTER(WHERE metric LIKE 'BUSINESS_IMPRESSIONS_%' AND day>=bounds.start AND day<bounds.finish),0)::int AS views,
+         coalesce(sum(value) FILTER(WHERE metric LIKE 'BUSINESS_IMPRESSIONS_%' AND day>=bounds.prior AND day<bounds.start),0)::int AS prev_views,
+         coalesce(sum(value) FILTER(WHERE metric='CALL_CLICKS' AND day>=bounds.start AND day<bounds.finish),0)::int AS calls,
+         coalesce(sum(value) FILTER(WHERE metric='CALL_CLICKS' AND day>=bounds.prior AND day<bounds.start),0)::int AS prev_calls,
+         coalesce(sum(value) FILTER(WHERE metric='BUSINESS_DIRECTION_REQUESTS' AND day>=bounds.start AND day<bounds.finish),0)::int AS directions,
+         coalesce(sum(value) FILTER(WHERE metric='BUSINESS_DIRECTION_REQUESTS' AND day>=bounds.prior AND day<bounds.start),0)::int AS prev_directions,
+         coalesce(sum(value) FILTER(WHERE metric='WEBSITE_CLICKS' AND day>=bounds.start AND day<bounds.finish),0)::int AS website,
+         coalesce(sum(value) FILTER(WHERE metric='WEBSITE_CLICKS' AND day>=bounds.prior AND day<bounds.start),0)::int AS prev_website
+       FROM google_profile_metrics_daily WHERE business_id=${job.business_id}) g`.catch(()=>[]);
+   Object.assign(rows,monthlyResultRows(m));
+  }
   if(job.kind==='week'){
    const [w]=await sql`SELECT (SELECT count(*)::int FROM google_profile_posts WHERE business_id=${job.business_id} AND status='published' AND published_at>=${job.period_start} AND published_at<${job.period_end}) AS posted,
      (SELECT count(*)::int FROM google_profile_posts WHERE business_id=${job.business_id} AND status='review') AS waiting,

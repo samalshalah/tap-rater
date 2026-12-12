@@ -17,6 +17,7 @@ import {profileDraftChanges} from '@/lib/google-business/profile-suggestions';
 import type {ProfileFields} from '@/lib/google-business/profile-data';
 type Profile={observed:ProfileFields;draft:ProfileFields|null;version:number;synced_at:string;publish_state?:string;submitted_at?:string};
 import {GoogleProfilePerformance,type Performance} from './google-profile-performance';
+import {WorkDone} from './work-done';
 const PostBriefPanel=dynamic(()=>import('./post-brief').then(m=>m.PostBriefPanel),{loading:()=> <WorkspaceLoading label="Loading what the AI knows"/>});
 const GoogleProfilePosts=dynamic(()=>import('./google-profile-posts').then(m=>m.GoogleProfilePosts),{loading:()=> <WorkspaceLoading label="Loading posts"/>});
 const PostAgentPanel=dynamic(()=>import('./post-agent-panel').then(m=>m.PostAgentPanel),{loading:()=> <WorkspaceLoading label="Loading AI settings"/>});
@@ -62,6 +63,6 @@ export function GoogleProfileManager({businessId,admin=false,view,businessInform
  <div hidden={pane!=='editor'}>
 <MountWhenActive key={businessId} active={pane==='editor'}><BusinessProfileEditor requestedSection={editorRequest} businessId={businessId} draft={draft} observed={profile.observed} busy={busy} dirty={dirty} syncedAt={profile.synced_at} onChange={value=>{setDraft(value);setDirty(true);setNotice('');}} onSave={()=>act('save')} onPublish={()=>act('publish')} onCheckPublish={()=>act('checkPublish')} publishState={profile.publish_state}/></MountWhenActive>
  {(businessInformation||!admin)&&<ListingChannels publishState={profile.publish_state} submittedAt={profile.submitted_at} syncedAt={profile.synced_at} dirty={dirty} hasDraft={changes.length>0}/>}</div></>}
- {view==='performance'&&performance&&<GoogleProfilePerformance performance={performance} days={days}/>}
+ {view==='performance'&&<div className="tr-report-print">{!admin&&<WorkDone businessId={businessId} businessName={profile?.observed?.name||''}/>}{performance&&<GoogleProfilePerformance performance={performance} days={days}/>}</div>}
  </div>;
 }
