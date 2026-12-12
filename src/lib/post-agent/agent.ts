@@ -77,7 +77,7 @@ export async function savePostAgent(actor: ReviewActor, businessId: string, vers
   if (settings.enabled && !link.enabled) throw new LiveReviewError('Google access is stopped for this location, so the post agent can’t run.');
   if (settings.enabled) {
     const [brief] = await sql`SELECT scan_status FROM location_post_briefs WHERE business_id=${businessId}`.catch(() => []);
-    if (brief?.scan_status !== 'ready') throw new LiveReviewError('Scan the website in Post brief first. The agent only writes about what’s in the brief.', 409);
+    if (brief?.scan_status !== 'ready') throw new LiveReviewError('Scan your website in AI settings > What the AI knows about you first. The AI only writes about what’s there.', 409);
   }
   const s = settings;
   try {
@@ -201,7 +201,7 @@ export async function planLocation(businessId: string, sql: Sql = liveDb(), deps
   let link;
   try { link = await authorizedLink({ kind: 'admin' }, businessId, sql); } catch { return finish(0, 'This location isn’t connected to Google.'); }
   if (!link.enabled) return finish(0, 'Google access is stopped for this location.');
-  if (agent.scan_status !== 'ready') return finish(0, 'Scan the website in Post brief so the agent has something to write about.');
+  if (agent.scan_status !== 'ready') return finish(0, 'Scan your website in AI settings > What the AI knows about you, so the AI has something to write about.');
   const site: SiteBrief = siteBriefSchema.parse(agent.site ?? {}), choices: BriefChoices = briefChoicesSchema.parse(agent.choices ?? {});
   const observed = (agent.observed ?? {}) as Record<string, unknown>;
   const website = String(agent.website || observed.website || '');
@@ -237,7 +237,7 @@ export async function planLocation(businessId: string, sql: Sql = liveDb(), deps
     if (written >= maxDraftsPerRun) break;
     if (settings.approval !== 'auto' && waiting >= maxWaiting) { lastProblem = `${waiting} drafts are waiting for approval, so no new ones were written.`; break; }
     const topic = slot.holiday ? holidayTopic(slot.holiday) : nextTopic(briefTopics(site, choices, slot.day, reviews), recent, slot.day);
-    if (!topic) { lastProblem = 'The Post brief has nothing the agent may write about. Untick fewer items or add services.'; break; }
+    if (!topic) { lastProblem = 'There’s nothing the AI may write about in AI settings > What the AI knows about you. Untick fewer items or add services.'; break; }
     const [allowance] = await sql`SELECT reserve_marketing_units(${businessId}::uuid,'ai',1,${randomUUID()}) AS allowed`;
     if (!allowance?.allowed) { lastProblem = 'This location’s monthly AI allowance is used up. Drafts resume next month.'; break; }
     const honor = topic.mood === 'honor';

@@ -203,7 +203,7 @@ describe("planning a location", () => {
 
   it("does nothing useful without a connected location or a scanned brief, and says why", async () => {
     const noBrief = fakeDb([{ match: "FROM location_post_agents a JOIN businesses", rows: [agentRow({ scan_status: "failed" })] }]);
-    expect(await planLocation(id, noBrief.sql as never, { now, write })).toMatchObject({ written: 0, reason: expect.stringMatching(/Post brief/) });
+    expect(await planLocation(id, noBrief.sql as never, { now, write })).toMatchObject({ written: 0, reason: expect.stringMatching(/What the AI knows about you/) });
     m.links[id].enabled = false;
     const stopped = fakeDb([{ match: "FROM location_post_agents a JOIN businesses", rows: [agentRow()] }]);
     expect(await planLocation(id, stopped.sql as never, { now, write })).toMatchObject({ reason: expect.stringMatching(/stopped/) });
@@ -221,7 +221,7 @@ describe("planning a location", () => {
 describe("agent settings and approval", () => {
   it("can't switch on before the website is scanned; switching off removes unapproved drafts", async () => {
     const unscanned = fakeDb([{ match: "SELECT scan_status", rows: [{ scan_status: "never" }] }]);
-    await expect(savePostAgent(actor, id, 0, { ...defaultAgentSettings, enabled: true }, unscanned.sql as never)).rejects.toThrow(/Scan the website/);
+    await expect(savePostAgent(actor, id, 0, { ...defaultAgentSettings, enabled: true }, unscanned.sql as never)).rejects.toThrow(/Scan your website/);
     const off = fakeDb([{ match: "UPDATE location_post_agents", rows: [{ version: 3 }] }, { match: "DELETE FROM google_profile_posts", rows: [{ id: "x" }, { id: "y" }] }]);
     expect(await savePostAgent(actor, id, 2, defaultAgentSettings, off.sql as never)).toEqual({ saved: true, version: 3, removed: 2 });
     const stale = fakeDb([{ match: "SELECT scan_status", rows: [{ scan_status: "ready" }] }]);

@@ -3,7 +3,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { CalendarClock, Check, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { WorkspaceLoading } from "./workspace-ui";
-import { PostAgentPanel } from "./post-agent-panel";
 import { PostResultsPanel } from "./post-results";
 import type { PostGroup, ProfilePost } from "@/lib/google-business/profile-posts";
 
@@ -33,7 +32,7 @@ export function PhotoPicker({ value, choices, onChange }: { value: string; choic
         {value === photo.url && <span className="absolute right-1 top-1 rounded-full bg-ink p-0.5 text-white"><Check size={12} aria-hidden="true" /></span>}
       </button>)}
     </div>
-    <span className="text-xs text-muted">{choices.length ? "Tap a photo to use it. " : ""}Add more in the Photos tab or from Post brief.</span>
+    <span className="text-xs text-muted">{choices.length ? "Tap a photo to use it. " : ""}Add more in the Photos tab.</span>
   </fieldset>;
 }
 
@@ -87,7 +86,6 @@ export function GoogleProfilePosts({ businessId, endpoint, photos = [], agentEnd
     catch (e) { setError(e instanceof Error ? e.message : "The post could not be deleted."); } finally { setBusy(false); }
   }
   return <div className="space-y-3">
-    {agentEndpoint && <PostAgentPanel businessId={businessId} endpoint={agentEndpoint} onChange={() => { load().catch((e) => setError(e.message)); }} />}
     {agentEndpoint && <PostResultsPanel businessId={businessId} endpoint={agentEndpoint} />}
     <div className="tr-keyword-toolbar"><span>{posts ? `${posts.length} post${posts.length === 1 ? "" : "s"}` : "Posts"}</span><button className="tr-button-ghost" disabled={busy || !posts} onClick={() => { setError(""); setNotice(""); setTopic(""); setForm({ ...empty }); }}><Plus size={16} />New post</button></div>
     {!publishing && posts && <p className="text-xs text-muted">Posting to Google is off for now. You can write and schedule posts; nothing goes live until posting is switched on.</p>}
