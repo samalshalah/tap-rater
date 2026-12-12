@@ -1,19 +1,28 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { Settings2, Sparkles, X } from "lucide-react";
+import { Settings2, X } from "lucide-react";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { approvalLabels, approvalModes, cadenceLabels, cadences, postTimeZones, timeZoneLabels } from "@/lib/post-agent/calendar";
 import type { AgentSettings, PostAgent } from "@/lib/post-agent/agent";
+import { Toggle } from "./review-automation-controls";
+import { AiRow } from "./ai-setting-row";
 
 const field = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm";
 const ctaLabels: Record<string, string> = { LEARN_MORE: "Learn more", BOOK: "Book", ORDER: "Order online", SHOP: "Shop", SIGN_UP: "Sign up", CALL: "Call now" };
 const hourLabel = (hour: number) => `${hour % 12 || 12}:00 ${hour < 12 ? "AM" : "PM"}`;
-const shortApproval: Record<AgentSettings["approval"], string> = { approve: "you approve each post", auto_48h: "posts unless you act within 48 hours", auto: "posts automatically" };
+const cadenceSentence: Record<AgentSettings["cadence"], string> = { weekly: "1 post a week", three_a_week: "3 posts a week (Mon, Wed, Fri)", every_other_day: "a post every other day", daily: "a post every day" };
+const approvalSentence: Record<AgentSettings["approval"], string> = { approve: "You approve each one before it goes to Google.", auto_48h: "Each one goes to Google unless you edit or skip it within 48 hours.", auto: "They go to Google automatically." };
+/** The posts row of AI settings, in plain words. */
+export function postsSentence(s: AgentSettings, briefReady: boolean) {
+  if (!s.enabled) return briefReady ? "Off. Turn it on and the AI writes Google posts from what it knows about you below." : "Off. Scan your website below first, in What the AI knows about you.";
+  const extras = [s.holidays && "holidays", s.industryDays && "awareness days", s.shoppingDays && "shopping days"].filter(Boolean) as string[];
+  return `Writes ${cadenceSentence[s.cadence]} at ${hourLabel(s.postHour)} ${timeZoneLabels[s.timeZone]}${extras.length ? `, plus ${extras.join(" and ").replace(/ and (?=.* and )/, ", ")}` : ""}. ${approvalSentence[s.approval]}`;
+}
 
-/** AI post agent: one status line in the Posts tab, settings in a dialog. Drafts appear in the post list below. */
+/** AI settings > Google posts: an on/off switch, what the agent does in one sentence, the schedule in a dialog. */
 export function PostAgentPanel({ businessId, endpoint, onChange }: { businessId: string; endpoint: string; onChange: () => void }) {
   const [agent, setAgent] = useState<PostAgent | null>(null), [form, setForm] = useState<AgentSettings | null>(null);
-  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState(""), [confirmOff, setConfirmOff] = useState(false);
   async function call(body?: unknown) {
     const response = await fetch(body ? endpoint : `${endpoint}?businessId=${businessId}`, { cache: "no-store", ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error); return data;
@@ -22,31 +31,34 @@ export function PostAgentPanel({ businessId, endpoint, onChange }: { businessId:
   useEffect(() => { setAgent(null); setNotice(""); setError(""); load().catch(() => setAgent(null)); }, [businessId]);
   if (!agent?.available) return null;
   const s = agent.settings;
-  async function save(event: FormEvent) {
-    event.preventDefault(); if (!form || !agent) return; setBusy(true); setError("");
+  async function store(settings: AgentSettings) {
+    if (!agent) return; setBusy(true); setError(""); setNotice("");
     try {
-      const result = await call({ action: "saveAgent", businessId, version: agent.version, settings: form });
-      setForm(null);
-      setNotice(form.enabled ? "Saved. New drafts appear in the list below within 15 minutes." : `The agent is off.${result.removed ? ` ${result.removed} unapproved draft${result.removed === 1 ? " was" : "s were"} removed.` : ""}`);
+      const result = await call({ action: "saveAgent", businessId, version: agent.version, settings });
+      setForm(null); setConfirmOff(false);
+      setNotice(settings.enabled ? "Saved. New drafts show in Needs you and Posts within 15 minutes." : `Google posts are off.${result.removed ? ` ${result.removed} unapproved draft${result.removed === 1 ? " was" : "s were"} removed.` : ""}`);
       await load(); onChange();
     } catch (e) { setError(e instanceof Error ? e.message : "The settings couldn't be saved."); } finally { setBusy(false); }
   }
+  const save = (event: FormEvent) => { event.preventDefault(); if (form) void store(form); };
+  const openForm = () => { setError(""); setNotice(""); setForm({ ...s, enabled: true }); };
+  function toggle() {
+    if (!agent) return;
+    if (s.enabled) { if (agent.waiting) setConfirmOff(true); else void store({ ...s, enabled: false }); return; }
+    if (agent.version === 0 || !agent.briefReady) openForm(); else void store({ ...s, enabled: true });
+  }
   async function planNow() {
     setBusy(true); setError(""); setNotice("");
-    try { await call({ action: "planNow", businessId }); setNotice("Writing drafts. They appear in the list below within 15 minutes."); await load(); }
+    try { await call({ action: "planNow", businessId }); setNotice("Writing drafts. They show in Needs you and Posts within 15 minutes."); await load(); }
     catch (e) { setError(e instanceof Error ? e.message : "Drafts couldn't be requested."); } finally { setBusy(false); }
   }
   const change = <K extends keyof AgentSettings>(key: K, value: AgentSettings[K]) => setForm((current) => current ? { ...current, [key]: value } : current);
-  return <section className="rounded-xl border border-line bg-white p-3 text-sm">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="min-w-0"><p className="flex items-center gap-2 font-semibold"><Sparkles size={15} aria-hidden="true" />AI post agent<span className="tr-card-status">{s.enabled ? "On" : "Off"}</span></p>
-        <p className="mt-1 text-xs text-muted">{s.enabled ? `${cadenceLabels[s.cadence]} at ${hourLabel(s.postHour)} ${timeZoneLabels[s.timeZone]}, ${shortApproval[s.approval]}.${agent.waiting ? ` ${agent.waiting} waiting for approval.` : ""}` : agent.briefReady ? "Writes Google posts from what the AI knows about you: your services, products, FAQs, offers and holidays." : "Scan your website below, in What the AI knows about you. The AI only writes about what’s there."}</p></div>
-      <div className="flex shrink-0 gap-2">{s.enabled && <button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={planNow}>Write drafts now</button>}
-        <button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={() => { setError(""); setNotice(""); setForm({ ...s, enabled: s.enabled || agent.version === 0 }); }}><Settings2 size={14} aria-hidden="true" />{s.enabled ? "Settings" : "Set up"}</button></div>
-    </div>
-    {s.enabled && agent.lastError && <p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">{agent.lastError}</p>}
-    {notice && <p role="status" className="mt-2 text-xs text-emerald-900">{notice}</p>}
-    {error && !form && <p role="alert" className="mt-2 text-xs text-amber-900">{error}</p>}
+  return <AiRow title={<Toggle label="Google posts" on={s.enabled} disabled={busy} onChange={toggle} />} sentence={postsSentence(s, agent.briefReady)}
+    note={<>{s.enabled && agent.waiting > 0 && <p className="mt-1 text-xs text-muted">{agent.waiting} waiting for your approval in Needs you.</p>}
+      {confirmOff && <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">Turning this off removes the {agent.waiting} draft{agent.waiting === 1 ? "" : "s"} waiting for approval.<button className="tr-button-ghost min-h-8 px-3 text-xs" disabled={busy} onClick={() => store({ ...s, enabled: false })}>Turn off</button><button className="tr-button-ghost min-h-8 px-3 text-xs" disabled={busy} onClick={() => setConfirmOff(false)}>Keep on</button></div>}
+      {s.enabled && agent.lastError && <p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">{agent.lastError}</p>}
+      {notice && <p role="status" className="mt-2 text-xs text-emerald-900">{notice}</p>}
+      {error && !form && <p role="alert" className="mt-2 text-xs text-amber-900">{error}</p>}
     {form && <ModalDialog labelledBy="post-agent-title" onClose={() => !busy && setForm(null)}><form onSubmit={save} className="tr-listing-dialog tr-post-dialog"><header><div><h2 id="post-agent-title" data-dialog-heading tabIndex={-1}>AI post agent</h2><p>Writes Google posts for this location from what the AI knows about it.</p></div><button type="button" disabled={busy} aria-label="Close agent settings" onClick={() => setForm(null)}><X size={16} aria-hidden="true" /></button></header>
       {error && <p role="alert" className="text-red-800">{error}</p>}
       <fieldset disabled={busy} className="tr-post-fields">
@@ -61,6 +73,8 @@ export function PostAgentPanel({ businessId, endpoint, onChange }: { businessId:
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.shoppingDays} onChange={(e) => change("shoppingDays", e.target.checked)} />Shopping days (Valentine’s, Mother’s and Father’s Day, back to school, Small Business Saturday, New Year’s Eve)</label>
         <p className="text-xs text-muted">Each draft uses 1 AI unit of this location’s monthly allowance. Drafts are written up to two weeks ahead.</p>
         <div className="tr-post-actions"><button type="button" className="tr-button-ghost" onClick={() => setForm(null)}>Cancel</button><button className="tr-button-primary">{busy ? "Saving…" : "Save"}</button></div>
-      </fieldset></form></ModalDialog>}
-  </section>;
+      </fieldset></form></ModalDialog>}</>}>
+    {s.enabled && <button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={planNow}>Write drafts now</button>}
+    <button className="tr-button-ghost min-h-9 px-3 text-xs" disabled={busy} onClick={openForm}><Settings2 size={14} aria-hidden="true" />{s.enabled ? "Change schedule" : "Set up"}</button>
+  </AiRow>;
 }

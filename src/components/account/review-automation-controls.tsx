@@ -4,6 +4,7 @@ import {AiKnowledgeSettings} from './ai-knowledge-settings';
 import {useState,useRef} from 'react';
 import {ModalDialog} from '@/components/ui/modal-dialog';
 import type {ReplyStyle} from '@/lib/review-ai-options';
+import {AiRow} from './ai-setting-row';
 export type ReviewAutomation={reviews_draft_only?:boolean;id:string;connected:boolean;ai_consent?:boolean;auto_enabled?:boolean;auto_four?:boolean;auto_five?:boolean;auto_style?:string;profile_ai_enabled?:boolean;settings_version?:number;reply_delay_minutes?:number;draft_low_stars?:boolean};
 export function Toggle({label,on,disabled,onChange}:{label:string;on:boolean;disabled?:boolean;onChange:()=>void}){return <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onChange} className="inline-flex items-center gap-2 text-sm disabled:opacity-50"><span className={'relative inline-block h-5 w-9 rounded-full transition-colors '+(on?'bg-teal-600':'bg-slate-300')}><span className={'absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all '+(on?'left-[18px]':'left-0.5')}/></span><span>{label}</span><span className="text-xs text-muted">{on?'On':'Off'}</span></button>;}
 type AutomationWorkspace={business_id:string;business_name:string;ai_consent:boolean;auto_enabled:boolean;auto_four:boolean;auto_five:boolean;auto_style:ReplyStyle;settings_version:number;reply_delay_minutes:number;draft_low_stars:boolean};
@@ -44,9 +45,18 @@ export function ReviewAutomationControls({location,onSaved,compact=false}:{locat
  </div>;
 }
 
+/** AI settings > Review replies, in plain words. The switches stay in Reviews, where posting needs its own consent. */
+export function replySentence(l:ReviewAutomation){
+ if(!l.ai_consent)return 'AI replies are off. Turn them on in Reviews.';
+ const stars=l.auto_four&&l.auto_five?'4–5':l.auto_five?'5':'4';
+ const auto=!l.reviews_draft_only&&l.auto_enabled&&(l.auto_four||l.auto_five);
+ const low=l.draft_low_stars?' Reviews with 1–3 stars get a draft for you to check.':' Reviews with 1–3 stars are left for you to answer.';
+ return (auto?`Replies to ${stars}-star reviews are written and posted automatically.`:l.reviews_draft_only?'The AI drafts replies. You copy them to Google yourself.':'Nothing is posted automatically. You can ask the AI for a draft on any review.')+low;
+}
 export function ProfileAgentControls({location,onSaved,onReview}:{location:ReviewAutomation;onSaved:()=>Promise<void>;onReview:()=>void}){
  const endpoint=useReviewEndpoint();
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  async function change(){setBusy(true);setError('');try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'profileAgent',settings:{businessId:location.id,enabled:!location.profile_ai_enabled,version:location.settings_version}})});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not save settings.');await onSaved();}catch(e){setError(e instanceof Error?e.message:'Could not save settings.');}finally{setBusy(false);}}
- return <section className="tr-profile-agent tr-card p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-sm font-semibold">Google AI agent</h2><Toggle label="Profile improvements" on={Boolean(location.profile_ai_enabled)} disabled={busy||!location.connected} onChange={change}/></div><span className="sr-only">Checks your profile and prepares improvement drafts for your review.</span><button className="mt-3 text-sm text-teal-700" onClick={onReview}>Review improvements →</button>{error&&<p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}</section>;
+ return <><AiRow title={<Toggle label="Profile suggestions" on={Boolean(location.profile_ai_enabled)} disabled={busy||!location.connected} onChange={change}/>} sentence={location.profile_ai_enabled?'Checks your Google profile and drafts fixes for you to check in Business info > Suggestions. Nothing changes on Google until you publish.':'Off. Turn it on and the AI checks your Google profile and drafts fixes for you.'} note={error&&<p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}><button className="tr-button-ghost min-h-9 px-3 text-xs" onClick={onReview}>See suggestions</button></AiRow>
+ <AiRow title="Review replies" sentence={replySentence(location)}><a className="tr-button-ghost min-h-9 px-3 text-xs" href={`/account/reviews?location=${encodeURIComponent(location.id)}`}>Reply settings</a></AiRow></>;
 }
