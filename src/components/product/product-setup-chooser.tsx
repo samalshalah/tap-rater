@@ -120,10 +120,10 @@ export function ProductSetupChooser(props: ProductSetupChooserProps) {
 
   const modalTitle =
     selectedLinkExperience === "multilink"
-      ? "Set up your Multi-Link stand"
+      ? "Set up Multi-Link"
       : selectedOption.id === "branded_qr_direct"
-        ? "Build your Branded QR stand"
-        : "Set up your custom stand";
+        ? "Customize your stand"
+        : "Customize your stand";
 
   const standQuote = !fixedSelection && configuredUnitPriceCents !== null && selectedOptionId && offers
     ? quoteOffers([{ productId: product.slug, optionId: selectedOptionId, quantity: selectedQuantity, unitAmountCents: configuredUnitPriceCents }], offers) : null;
@@ -292,7 +292,6 @@ export function ProductSetupChooser(props: ProductSetupChooserProps) {
           <div className="flex h-[min(92dvh,780px)] w-full max-w-5xl flex-col overflow-hidden bg-white" style={{ borderRadius: "var(--tr-radius-card)", boxShadow: "var(--tr-shadow-elevated)" }}>
             <div className="flex items-start justify-between gap-4 border-b border-line px-4 py-3 sm:px-6 sm:py-4">
               <div className="min-w-0">
-                <p className="tr-eyebrow">{product.title}</p>
                 <h2 ref={builderHeadingRef} id={builderHeadingId} tabIndex={-1} data-dialog-heading className="mt-1 break-words text-xl font-semibold text-ink focus:outline-none sm:text-2xl">{state.addedPage ? "Added to your cart" : modalTitle}</h2>
                 {state.copyNote && !state.addedPage ? <p className="mt-1 text-xs text-muted">{state.copyNote}</p> : null}
               </div>

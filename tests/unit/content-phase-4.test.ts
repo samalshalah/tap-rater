@@ -56,12 +56,12 @@ describe("final content and shopping continuity", () => {
 
   it.each([undefined, "unknown", ["branded", "standard"]])("ignores an invalid or ambiguous design query: %j", async design => {
     const html = renderToStaticMarkup(await ProductPage({ params: Promise.resolve({ slug: product.slug }), searchParams: Promise.resolve({ design }) }));
-    expect(html).toContain("Set Up My Stand - $46");
+    expect(html).toContain("Set Up My Stand - $49");
   });
 
   it("passes a Branded query from the server and retains a query-free canonical", async () => {
     const props = { params: Promise.resolve({ slug: product.slug }), searchParams: Promise.resolve({ design: "branded" }) };
-    expect(renderToStaticMarkup(await ProductPage(props))).toContain("Set Up My Stand - $46");
+    expect(renderToStaticMarkup(await ProductPage(props))).toContain("Set Up My Stand - $49");
     expect((await generateMetadata(props)).alternates?.canonical).toBe("/product/google-review-stand");
   });
 

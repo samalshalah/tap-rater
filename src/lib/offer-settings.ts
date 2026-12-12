@@ -4,6 +4,7 @@ import { unstable_noStore as noStore } from "next/cache";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/db";
 import { defaultOffers, type OffersSettings } from "@/lib/offers";
 import { analyticsSql } from "@/lib/storefront-analytics-server";
+import { pauseAutomaticOffers } from "@/lib/offer-pause";
 
 export async function getOfferUsage() {
   return analyticsSql().query(
@@ -21,14 +22,14 @@ export async function getOfferUsage() {
 
 export async function getOffersSettings(): Promise<OffersSettings> {
   noStore();
-  if (!hasSupabaseAdminConfig()) return defaultOffers;
+  if (!hasSupabaseAdminConfig()) return pauseAutomaticOffers(defaultOffers);
   const { data, error } = await getSupabaseAdmin()
     .from("site_content")
     .select("payload")
     .eq("key", "automatic_offers")
     .maybeSingle();
   if (error) throw new Error("Offers could not be loaded. Please retry.");
-  return data ? offersSchema.parse(data.payload) : defaultOffers;
+  return pauseAutomaticOffers(data ? offersSchema.parse(data.payload) : defaultOffers);
 }
 export async function saveOffersSettings(value: OffersSettings) {
   const { error } = await getSupabaseAdmin()
