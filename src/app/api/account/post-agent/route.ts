@@ -8,6 +8,7 @@ import { agentMutation, getPostAgent, requestPlanNow, savePostAgent } from '@/li
 import { postResults } from '@/lib/post-agent/results';
 import { needsYou, needsYouAll } from '@/lib/needs-you';
 import { reportDays, workDone } from '@/lib/location-results';
+import { waitingReplies } from '@/lib/waiting-replies';
 
 const noStore = { 'Cache-Control': 'no-store' };
 
@@ -32,6 +33,7 @@ export async function GET(request: Request) {
     if (params.get('view') === 'needs') return NextResponse.json(await needsYou(who.actor, id), { headers: noStore });
     if (params.get('view') === 'results') return NextResponse.json(await postResults(who.actor, id), { headers: noStore });
     if (params.get('view') === 'done') return NextResponse.json(await workDone(who.actor, id, undefined, reportDays(params.get('days'))), { headers: noStore });
+    if (params.get('view') === 'replies') return NextResponse.json(await waitingReplies(who.actor, id), { headers: noStore });
     return NextResponse.json(await getPostAgent(who.actor, id), { headers: noStore });
   } catch (error) { return failure(error); }
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Check, CircleCheck } from "lucide-react";
+import { ReplyBatch } from "./reply-batch";
 import type { InboxLocation, NeedsYou as Needs, SetupState, Trust, WaitingPost } from "@/lib/needs-you";
 
 type Pane = "posts" | "preview" | "improvements" | "ai";
@@ -45,7 +46,7 @@ export function NeedsList({ needs, businessId, profileChanges = 0, postsEndpoint
   needs: ListNeeds; businessId: string; profileChanges?: number; postsEndpoint: string; onOpen: (pane: Pane) => void; onChanged: () => Promise<void> | void;
   trust?: Trust; onTrust?: (turnOn: boolean) => Promise<string>;
 }) {
-  const [error, setError] = useState(""), [busy, setBusy] = useState(""), [notice, setNotice] = useState("");
+  const [error, setError] = useState(""), [busy, setBusy] = useState(""), [notice, setNotice] = useState(""), [replies, setReplies] = useState(false);
   async function run(key: string, work: () => Promise<string>) {
     setBusy(key); setError(""); setNotice("");
     try { setNotice(await work()); } catch (e) { setError(e instanceof Error ? e.message : "That didn't work. Try again."); } finally { setBusy(""); }
@@ -66,7 +67,7 @@ export function NeedsList({ needs, businessId, profileChanges = 0, postsEndpoint
   if (needs.failedPosts) rows.push({ key: "failed", text: `${plural(needs.failedPosts, "post")} couldn't go to Google.`, detail: "Open Posts to see why and try again.", action: <button className={ghost} onClick={() => onOpen("posts")}>Open Posts</button> });
   if (profileChanges) rows.push({ key: "changes", text: `${plural(profileChanges, "change")} to your business info ${profileChanges === 1 ? "isn't" : "aren't"} on Google yet.`, detail: "Check them and publish when ready.", action: <button className={ghost} onClick={() => onOpen("preview")}>Review and publish</button> });
   if (needs.profileFixes.length) rows.push({ key: "fixes", text: `The AI suggested ${plural(needs.profileFixes.length, "profile improvement")} for you to check.`, detail: needs.profileFixes.map((f) => f.title).join(" · "), action: <button className={ghost} onClick={() => onOpen("improvements")}>Review</button> });
-  if (needs.reviewDrafts) rows.push({ key: "reviews", text: `${plural(needs.reviewDrafts, "review reply", "review replies")} drafted and waiting for you.`, detail: "Nothing is sent until you approve it.", action: <a className={ghost} href={`/account/reviews?location=${businessId}`}>Open Reviews</a> });
+  if (needs.reviewDrafts) rows.push({ key: "reviews", text: `${plural(needs.reviewDrafts, "review reply", "review replies")} drafted and waiting for you.`, detail: "Nothing is sent until you approve it.", action: <button className={ghost} aria-expanded={replies} onClick={() => setReplies(!replies)}>{replies ? "Hide replies" : "Read replies"}</button> });
   return <>
     {error && <p role="alert" className="mt-2 text-xs text-amber-900">{error}</p>}
     {notice && <p role="status" className="mt-2 text-xs text-emerald-800">{notice}</p>}
@@ -83,7 +84,8 @@ export function NeedsList({ needs, businessId, profileChanges = 0, postsEndpoint
         <div className="flex shrink-0 gap-2"><button className="tr-button-primary min-h-9 px-3 text-xs" disabled={!!busy} onClick={() => decide(p, "approvePost")}><Check size={14} aria-hidden="true" />Approve</button><button className={ghost} disabled={!!busy} onClick={() => onOpen("posts")}>Edit</button><button className={ghost} disabled={!!busy} onClick={() => decide(p, "skipPost")}>Skip</button></div>
       </li>)}
       {needs.waitingPosts > needs.posts.length && <li className="flex items-center justify-between gap-3 py-2"><p>{plural(needs.waitingPosts - needs.posts.length, "more post")} to approve.</p><button className={ghost} onClick={() => onOpen("posts")}>Open Posts</button></li>}
-      {rows.map((row) => <li key={row.key} className="flex flex-wrap items-start justify-between gap-3 py-2"><div className="min-w-0 flex-1"><p className="font-medium">{row.text}</p>{row.detail && <p className="mt-0.5 text-xs text-muted">{row.detail}</p>}</div><div className="shrink-0">{row.action}</div></li>)}
+      {rows.map((row) => <li key={row.key} className="py-2"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><p className="font-medium">{row.text}</p>{row.detail && <p className="mt-0.5 text-xs text-muted">{row.detail}</p>}</div><div className="shrink-0">{row.action}</div></div>
+        {row.key === "reviews" && replies && <ReplyBatch businessId={businessId} onChanged={onChanged} />}</li>)}
     </ul>
   </>;
 }
