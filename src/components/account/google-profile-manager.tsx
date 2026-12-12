@@ -28,7 +28,7 @@ export function GoogleProfileManager({businessId,admin=false,view,businessInform
  const [profile,setProfile]=useState<Profile|null>(null),[draft,setDraft]=useState<ProfileFields|null>(null),[performance,setPerformance]=useState<Performance|null>(null),[days,setDays]=useState(28),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false),[pane,setPane]=useState<Pane>(initialPane);
  const [findingsOpen,setFindingsOpen]=useState(false);
  const [postsKey,setPostsKey]=useState(0);
- function openFromNeeds(target:'posts'|'preview'|'improvements'){setPane(target);if(target==='improvements')window.setTimeout(()=>{const findings=document.getElementById('profile-ai-findings') as HTMLDetailsElement|null;if(findings){findings.open=true;window.setTimeout(()=>findings.scrollIntoView({behavior:'smooth',block:'start'}),250);}},0);}
+ function openFromNeeds(target:'posts'|'preview'|'improvements'|'ai'){setPane(target);if(target==='improvements')window.setTimeout(()=>{const findings=document.getElementById('profile-ai-findings') as HTMLDetailsElement|null;if(findings){findings.open=true;window.setTimeout(()=>findings.scrollIntoView({behavior:'smooth',block:'start'}),250);}},0);}
  const [googleUpdate,setGoogleUpdate]=useState<GoogleUpdate|null>(null);
  const [photoOptions,setPhotoOptions]=useState<{url:string;label:string}[]>([]);
  type Section='About'|'Contact'|'Hours'|'More';
