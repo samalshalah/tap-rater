@@ -6,7 +6,7 @@ import { customerFeaturePreview } from '@/lib/feature-preview';
 import { LiveReviewError } from '@/lib/google-business/live-review-core';
 import { agentMutation, getPostAgent, requestPlanNow, savePostAgent } from '@/lib/post-agent/agent';
 import { postResults } from '@/lib/post-agent/results';
-import { needsYou } from '@/lib/needs-you';
+import { needsYou, needsYouAll } from '@/lib/needs-you';
 
 const noStore = { 'Cache-Control': 'no-store' };
 
@@ -25,6 +25,7 @@ export async function GET(request: Request) {
   const who = await customer(); if ('response' in who) return who.response;
   if (!who.enabled) return NextResponse.json({ available: false }, { headers: noStore });
   const params = new URL(request.url).searchParams, id = params.get('businessId') || '';
+  if (params.get('view') === 'inbox') { try { return NextResponse.json(await needsYouAll(who.actor), { headers: noStore }); } catch (error) { return failure(error); } }
   if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Choose a location.' }, { status: 400 });
   try {
     if (params.get('view') === 'needs') return NextResponse.json(await needsYou(who.actor, id), { headers: noStore });

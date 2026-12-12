@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { NeedsInbox } from './needs-you';
 import { countMultiLinkPages, countPaidStandQuantity, type CustomerPortalData } from '@/lib/customer-portal';
 import { reviewPerformancePath } from '@/lib/customer-navigation';
 import type { getCustomerReviewSubscription } from '@/lib/customer-review-subscription';
@@ -97,6 +98,7 @@ export function CustomerOverview({ portal, reviewsEnabled, reviews, reviewSubscr
     <section aria-label="Customer overview" className="tr-overview">
       <WorkspacePageHeader title="Overview" subtitle={alerts.length ? `${alerts.length} ${alerts.length === 1 ? 'thing needs' : 'things need'} your attention.` : 'Everything is up to date.'} />
       {metrics.length > 0 && <WorkspaceMetrics items={metrics} />}
+      {reviewsEnabled && <NeedsInbox summary />}
       <section className="tr-overview-block" aria-labelledby="overview-attention">
         <h2 id="overview-attention">Needs your attention</h2>
         {alerts.length > 0 ? <ul>{alerts.map(alert => <li key={alert.title}><span>{alert.title}</span><Link className="tr-button-ghost" href={alert.href}>Open</Link></li>)}</ul>

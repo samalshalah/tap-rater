@@ -16,12 +16,20 @@ export async function enqueueReviewReports(sql=liveDb(),at=new Date()){
  FROM periods WHERE due>changed_at AND due<=${at.toISOString()}::timestamptz ON CONFLICT DO NOTHING`;
 }
 
+/** Weekly report: what went to Google and what waits on the client, shown only once the location uses posts or reply drafts. */
+export function weeklyNeedsRows(w:{posted?:unknown;waiting?:unknown;replies?:unknown}|undefined){
+ const posted=Number(w?.posted??0),waiting=Number(w?.waiting??0),replies=Number(w?.replies??0),rows:Record<string,number>={};
+ if(posted||waiting){rows['Google posts that went out']=posted;rows['Google posts waiting for your approval']=waiting;}
+ if(replies)rows['Review replies waiting for your approval']=replies;
+ return {rows,waiting:waiting+replies};
+}
+
 type Job={id:string;business_id:string;business_name:string;email:string;kind:string;event_key:string;rating:number;low_count:number;high_count:number;
  period_start:string;period_end:string;previous_start:string;zone:string;attempts:number;message:{subject:string;html:string}|null};
 async function compose(job:Job,sql:ReturnType<typeof liveDb>){
  const report=job.kind==='month'||job.kind==='week';
  const title=report?(job.kind==='month'?'Monthly review report':'Weekly review report'):job.kind==='daily'?'Your daily review digest':'New '+job.rating+'-star Google review';
- const rows:Record<string,string|number>={};
+ const rows:Record<string,string|number>={};let waiting=0;
  if(report){
   const [s]=await sql`WITH reviews AS (
     SELECT (data->>'createTime')::timestamptz AS written,
@@ -41,6 +49,13 @@ async function compose(job:Job,sql:ReturnType<typeof liveDb>){
   rows['New Google reviews']=s.new_count;rows['Previous period']=s.previous_count;rows['Average new rating']=s.average??'No new ratings';
   if(Number(s.new_count)>0)rows['New reviews with a Google reply']=Math.round(100*Number(s.answered)/Number(s.new_count))+'%';
   rows['Replies posted to new reviews']=s.posted_new;rows['Replies posted to older reviews']=s.posted_old;rows['Low-star drafts awaiting your review now']=s.private_drafts;
+  if(job.kind==='week'){
+   const [w]=await sql`SELECT (SELECT count(*)::int FROM google_profile_posts WHERE business_id=${job.business_id} AND status='published' AND published_at>=${job.period_start} AND published_at<${job.period_end}) AS posted,
+     (SELECT count(*)::int FROM google_profile_posts WHERE business_id=${job.business_id} AND status='review') AS waiting,
+     (SELECT count(*)::int FROM google_live_reviews r WHERE r.business_id=${job.business_id} AND NOT r.suspected_spam AND r.publish_state='idle' AND r.scheduled_at IS NULL
+       AND r.draft<>'' AND r.approved_version IS DISTINCT FROM r.version AND r.google_edited_at IS NULL AND coalesce(r.data->'reviewReply'->>'comment','')='') AS replies`.catch(()=>[]);
+   const needs=weeklyNeedsRows(w);Object.assign(rows,needs.rows);waiting=needs.waiting;
+  }
  }else if(job.kind==='daily'){
   rows['New 1–3-star reviews']=job.low_count;rows['New 4–5-star reviews']=job.high_count;
  }else{
@@ -51,7 +66,7 @@ async function compose(job:Job,sql:ReturnType<typeof liveDb>){
  }
  const suffix='?location='+encodeURIComponent(job.business_id);
  return {subject:title+' · '+job.business_name,html:buildEmailHtml({title,intro:job.business_name,rows,
- cta:{label:'Open reviews',url:'https://taprater.com/account/reviews'+suffix},
+ cta:waiting?{label:'See what needs you',url:'https://taprater.com/account/notifications'+suffix}:{label:'Open reviews',url:'https://taprater.com/account/reviews'+suffix},
  body:['Notification settings: https://taprater.com/account/notifications'+suffix]})};
 }
 
