@@ -96,7 +96,7 @@ const facts = (extra: Partial<PostFacts> = {}): PostFacts => ({
   businessName: "Jurassic Bark", city: "Winchester", summary: "", tone: "", highlights: [], neverMention: ["Petco"], notes: "",
   topic: { key: "service:full groom", kind: "service", name: "Full Groom", details: "Bath and cut.", url: "", price: "" }, keyword: "dog grooming in Winchester", buttonLabel: "Learn more", ...extra,
 });
-const good = "Looking for dog grooming in Winchester? Our Full Groom covers a calm bath, a careful haircut and tidy finishing touches, so your dog goes home clean and comfortable.\n\nTap Learn more to see what’s included.";
+const good = "Looking for dog grooming in Winchester? Our Full Groom covers a calm bath, a careful haircut and tidy finishing touches, so your dog goes home clean and comfortable.\n\nStop by and see what’s included.";
 
 describe("AI post drafts", () => {
   it("are rejected when they break a posting rule", () => {
@@ -118,7 +118,7 @@ describe("AI post drafts", () => {
     expect(run.mock.calls.map((call) => "response_format" in (call[1] as object))).toEqual([true, false]);
     const system = (run.mock.calls[0][1] as { messages: { content: string }[] }).messages[0].content;
     expect(system).toContain("Never mention: Petco");
-    expect(system).toContain('tap "Learn more"');
+    expect(system).toContain('Never mention the button'); expect(system).not.toContain('tap "Learn more"');
     const bad = vi.fn().mockResolvedValue({ response: { text: "Short." } });
     await expect(writeAgentPost(facts(), { businessId: id, customerId: "c1", service: "profile_fix" }, bad)).rejects.toThrow(/too short/);
   });

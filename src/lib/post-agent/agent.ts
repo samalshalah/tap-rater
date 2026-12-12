@@ -117,6 +117,14 @@ export type PostFacts = {
 
 const phone = /\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/;
 /** Rejects a draft that breaks the rules the prompt sets. Returns the reason, or '' when the draft is fine. */
+/** Google shows the post's button under the text, so a closing "Tap Learn more to …" line only repeats it. */
+export function withoutButtonLine(text: string) {
+  const trimmed = text.trim(), body = trimmed.slice(0, -1);
+  const cut = Math.max(body.lastIndexOf('.'), body.lastIndexOf('!'), body.lastIndexOf('?'), body.lastIndexOf('\n'));
+  if (cut < 0) return trimmed;
+  return /\b(?:tap|click|press|hit|select)\s+(?:the\s+)?["“'‘]?(?:learn more|book|order|shop|buy|sign up|call)\b/i.test(trimmed.slice(cut + 1)) ? trimmed.slice(0, cut + 1).trim() : trimmed;
+}
+
 export function draftProblem(text: string, facts: PostFacts): string {
   if (text.length < 120) return 'too short';
   if (text.length > 1500) return 'too long';
@@ -159,7 +167,7 @@ export async function writeAgentPost(facts: PostFacts, meter: AiUsageContext, ru
     '90-170 words, plain text, two or three short paragraphs. No hashtags, no emojis, no links, no phone numbers, no headings.',
     'Use only the supplied facts. Never invent prices, discounts, offers, awards, guarantees, years in business, hours or closures.',
     topic.kind === 'holiday' ? holidayRules[topic.mood ?? 'celebrate']
-      : `${kindRules[topic.kind] ?? ''} Make the post about the topic. ${facts.keyword ? 'Work the search phrase in once, word for word or very close, where it reads naturally. ' : ''}Mention the city once.${facts.buttonLabel ? ` End with one short sentence inviting the reader to tap "${facts.buttonLabel}".` : ' End with one short invitation to visit or get in touch.'}`,
+      : `${kindRules[topic.kind] ?? ''} Make the post about the topic. ${facts.keyword ? 'Work the search phrase in once, word for word or very close, where it reads naturally. ' : ''}Mention the city once.${facts.buttonLabel ? ' End with one short invitation to visit or get in touch. Never mention the button or tell readers to tap or click anything: Google shows the button under the post.' : ' End with one short invitation to visit or get in touch.'}`,
     topic.kind === 'offer' ? 'Describe the offer exactly as given, including its end date if there is one.' : 'Do not mention any offer or discount.',
     facts.neverMention.length ? `Never mention: ${facts.neverMention.join('; ')}.` : '',
     'Never mention other businesses or competitors.',
@@ -175,7 +183,7 @@ export async function writeAgentPost(facts: PostFacts, meter: AiUsageContext, ru
   let problem = '';
   for (const jsonMode of [true, false]) {
     const result = await invoke(reviewAiModel, { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 700, temperature: 0.6, ...(jsonMode ? { response_format: { type: 'json_object' } } : {}) });
-    const text = postText((result as { response?: unknown }).response).replace(/\n{3,}/g, '\n\n').trim();
+    const text = withoutButtonLine(postText((result as { response?: unknown }).response)).replace(/\n{3,}/g, '\n\n').trim();
     problem = draftProblem(text, facts);
     if (!problem) return text;
   }
