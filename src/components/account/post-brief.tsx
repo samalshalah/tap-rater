@@ -47,8 +47,9 @@ export function PostBriefPanel({ businessId }: { businessId: string }) {
   const edit = (next: Partial<BriefChoices>) => { setChoices((current) => current ? { ...current, ...next } : current); setDirty(true); setNotice(""); };
   const toggle = (key: string) => choices && edit({ hidden: choices.hidden.includes(key) ? choices.hidden.filter((k) => k !== key) : [...choices.hidden, key] });
 
-  if (!brief || !choices) return error ? <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{error}</p> : <WorkspaceLoading label="Loading post brief" />;
+  if (!brief || !choices) return error ? <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{error}</p> : <WorkspaceLoading label="Loading what the AI knows" />;
   if (!brief.available) return <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">This is being set up. Check back soon.</p>;
+  const blocked = choices.offers.some((o) => !o.title.trim()) ? "Give each offer a title before saving." : (choices.events ?? []).some((e) => !e.title.trim() || !e.startsOn) ? "Give each event a title and a date before saving." : "";
   const site = brief.site, scanned = brief.status === "ready" || site.services.length + site.products.length > 0;
   const list = (title: string, kind: "service" | "product" | "city", entries: { name: string; description?: string; price?: string; url?: string }[]) => entries.length > 0 && <fieldset className="text-sm"><legend className="font-semibold">{title} <span className="font-normal text-muted">({entries.length})</span></legend>
     <div className="mt-1 grid gap-1 sm:grid-cols-2">{entries.map((entry) => { const key = briefKey(kind, entry.name); return <label key={key} className="flex items-start gap-2 rounded-lg border border-line bg-white p-2"><input type="checkbox" className="mt-1" checked={!choices.hidden.includes(key)} onChange={() => toggle(key)} /><span className="min-w-0"><span className="font-medium">{entry.name}</span>{entry.price && <span className="text-muted"> · {entry.price}</span>}{entry.description && <span className="block text-xs text-muted line-clamp-2">{entry.description}</span>}</span></label>; })}</div></fieldset>;
@@ -109,7 +110,7 @@ export function PostBriefPanel({ businessId }: { businessId: string }) {
       </div>
       <label>Never mention <span className="text-xs text-muted">(one per line: services you stopped, competitors, words to avoid)</span><textarea rows={3} className={field} value={neverMention} onChange={(e) => { setNeverMention(e.target.value); setDirty(true); }} /></label>
       <label>Notes for the AI <span className="text-xs text-muted">(optional)</span><textarea rows={2} maxLength={500} className={field} value={choices.notes} placeholder="e.g. Family-owned since 1998. Mention free parking." onChange={(e) => edit({ notes: e.target.value })} /></label>
-      <div className="flex items-center justify-end gap-2">{dirty && <span className="text-xs text-muted">Unsaved changes</span>}<button type="button" className="tr-button-primary" disabled={Boolean(busy) || !dirty || choices.offers.some((o) => !o.title.trim()) || (choices.events ?? []).some((e) => !e.title.trim() || !e.startsOn)} onClick={save}>{busy === "save" ? "Saving…" : "Save brief"}</button></div>
+      <div className="flex flex-wrap items-center justify-end gap-2"><span className="text-xs text-muted">{blocked || (dirty ? "Unsaved changes" : "No changes to save")}</span><button type="button" className="tr-button-primary" disabled={Boolean(busy) || !dirty || Boolean(blocked)} onClick={save}>{busy === "save" ? "Saving…" : "Save"}</button></div>
     </fieldset>
   </div>;
 }
