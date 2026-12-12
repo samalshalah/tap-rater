@@ -3,7 +3,7 @@ vi.mock("@/lib/google-business/live-review-core", async (original) => ({
   ...await original<object>(),
   authorizedLink: async (_actor: unknown, id: string) => { if (id !== "b1") throw new Error("Business connection is unavailable."); return { customer_id: "c1" }; },
 }));
-import { workDone } from "@/lib/location-results";
+import { reportDays, workDone } from "@/lib/location-results";
 import { workRows } from "@/components/account/work-done";
 import { monthlyResultRows } from "@/lib/review-email-delivery";
 
@@ -13,11 +13,18 @@ describe("What was done for you", () => {
   it("counts only what reached Google for the owner's location", async () => {
     const calls: { text: string; values: unknown[] }[] = [];
     const sql = (strings: TemplateStringsArray, ...values: unknown[]) => { calls.push({ text: strings.join("?"), values }); return Promise.resolve([{ ai_posts: 4, your_posts: 1, replies: 12, photos: 0 }]); };
-    expect(await workDone(actor, "b1", sql as never)).toEqual({ days: 30, aiPosts: 4, yourPosts: 1, replies: 12, photos: 0 });
+    expect(await workDone(actor, "b1", sql as never)).toEqual({ days: 28, aiPosts: 4, yourPosts: 1, replies: 12, photos: 0 });
+    expect((await workDone(actor, "b1", sql as never, 90)).days).toBe(90);
+    expect(calls.at(-1)?.values).toContain(90);
     expect(calls[0].text).toContain("p.status='published'");
     expect(calls[0].text).toContain("r.attempted_reply=r.data->'reviewReply'->>'comment'");
     expect(calls[0].values).toEqual(expect.arrayContaining(["b1", "c1"]));
     await expect(workDone(actor, "other", sql as never)).rejects.toThrow(/unavailable/);
+  });
+
+  it("uses the Reports period picker's choices, falling back to 28 days", () => {
+    expect([7, 28, 90, 180, 365].map(reportDays)).toEqual([7, 28, 90, 180, 365]);
+    expect([null, "30", "abc", "1000"].map(reportDays)).toEqual([28, 28, 28, 28]);
   });
 
   it("shows a row only for work that happened", () => {

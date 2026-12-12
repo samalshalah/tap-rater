@@ -63,6 +63,6 @@ export function GoogleProfileManager({businessId,admin=false,view,businessInform
  <div hidden={pane!=='editor'}>
 <MountWhenActive key={businessId} active={pane==='editor'}><BusinessProfileEditor requestedSection={editorRequest} businessId={businessId} draft={draft} observed={profile.observed} busy={busy} dirty={dirty} syncedAt={profile.synced_at} onChange={value=>{setDraft(value);setDirty(true);setNotice('');}} onSave={()=>act('save')} onPublish={()=>act('publish')} onCheckPublish={()=>act('checkPublish')} publishState={profile.publish_state}/></MountWhenActive>
  {(businessInformation||!admin)&&<ListingChannels publishState={profile.publish_state} submittedAt={profile.submitted_at} syncedAt={profile.synced_at} dirty={dirty} hasDraft={changes.length>0}/>}</div></>}
- {view==='performance'&&<div className="tr-report-print">{!admin&&<WorkDone businessId={businessId} businessName={profile?.observed?.name||''}/>}{performance&&<GoogleProfilePerformance performance={performance} days={days}/>}</div>}
+ {view==='performance'&&<div className="tr-report-print">{!admin&&<WorkDone businessId={businessId} businessName={profile?.observed?.name||''} days={days}/>}{performance&&<GoogleProfilePerformance performance={performance} days={days}/>}</div>}
  </div>;
 }
