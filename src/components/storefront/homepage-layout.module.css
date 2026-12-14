@@ -81,17 +81,7 @@
 .specifications dt { color: #627076; }
 .specifications dd { margin: 0; }
 .boxNote { font-size: 14px; margin: 18px 0 10px !important; }
-.faqRow { display: grid; gap: 4px; }
-.faqRow > .heading { align-self: start; }
-.faqRow h2 { scroll-margin-top: 84px; }
-.faqGroups { display: grid; min-width: 0; gap: 24px; }
-.faqGroupTitle { margin: 0 0 10px; color: #090e36; font-size: 17px; font-weight: 700; line-height: 1.4; }
-.faqs { min-width: 0; }
-.faqItem { border-top: 1px solid #e6e7f0; }
-.faqItem[open] { padding-bottom: 14px; }
-.faqItem summary { display: grid; align-content: center; padding: 10px 0; font-size: 15px; min-height: 44px; overflow-wrap: anywhere; }
-.faqItem summary [aria-hidden] { flex: 0 0 20px; height: 20px; margin-inline-end: 5px; line-height: 20px; text-align: center; }
-.faqItem p { font-size: 14px; line-height: 1.7; margin-top: 4px; overflow-wrap: anywhere; }
+.faqSection { scroll-margin-top: 84px; }
 .final { border-top: 1px solid #d6dddc; padding-top: 32px; margin-top: 38px; }
 .final .ctas { margin-top: 22px; }
 @media (min-width: 640px) {
@@ -137,7 +127,6 @@
   .tapSteps h3 { font-size: 20px; }
   .mediaRow { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 70px; }
   .quality { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 90px; }
-  .faqRow { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 80px; }
   .final { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding-top: 40px; margin-top: 44px; }
   .final h2 { max-width: 420px; }
   .final .ctas { margin-top: 0; }

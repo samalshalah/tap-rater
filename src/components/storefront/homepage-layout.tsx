@@ -4,6 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import type { MigratedProduct } from "@/data/migrated-products";
 import { lockedBusinessUses, type BusinessUse } from "@/lib/catalog-architecture";
 import { FaqList } from "@/components/storefront/faq-list";
+import { SectionHeader } from "@/components/storefront/section";
 import { homepageFaqGroups } from "@/data/homepage-faqs";
 import { HomepageBrowseCard } from "@/components/storefront/homepage-browse-card";
 import { ProductCard } from "@/components/product/product-card";
@@ -130,13 +131,13 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
     {showFaqs || content.finalCta.enabled ? <section className={`${styles.section} ${styles.soft}`} aria-labelledby={showFaqs ? "home-faqs" : "home-final"} data-home-section="questions">
       <div className={styles.container}>
         {showFaqs ? (
-          <div className={styles.faqRow}>
-            <Heading id="home-faqs" eyebrow="Before you choose" title="Frequently asked questions about NFC stands" />
-            <div className={styles.faqGroups}>
+          <div id="home-faqs" className={styles.faqSection}>
+            <SectionHeader align="left" title="Frequently asked questions about NFC stands" />
+            <div className="mt-7 grid max-w-4xl gap-8">
               {homepageFaqGroups.map(({ heading, faqs }) => (
                 <div key={heading}>
-                  <h3 className={styles.faqGroupTitle}>{heading}</h3>
-                  <FaqList faqs={faqs} className={styles.faqs} itemClassName={styles.faqItem} />
+                  <h3 className="mb-3 text-lg font-semibold text-ink">{heading}</h3>
+                  <FaqList faqs={faqs} className="grid gap-3" />
                 </div>
               ))}
             </div>
