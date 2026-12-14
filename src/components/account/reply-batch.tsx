@@ -57,11 +57,13 @@ export function ReplyBatch({ businessId, onChanged, startOpen = true }: { busine
     return "Done. New 4–5★ reviews get their reply automatically. You can change this in Reviews › Reply settings.";
   });
   if (error && !data) return <p role="alert" className="mt-2 text-xs text-amber-900">{error}</p>;
-  if (!data || (!data.total && !data.trust)) return null;
+  if (!data) return null;
+  const lowNote = data.lowStars > 0 && <p className="mt-2 text-xs text-muted">{data.lowStars === 1 ? "1 reply to a 1–3★ review waits" : `${data.lowStars} replies to 1–3★ reviews wait`} on <a className="underline" href={`/account/reviews?location=${businessId}`}>Reviews</a>, one at a time.</p>;
+  // Only 1–3★ replies waiting: say where they are instead of opening an empty list. The Reviews bar shows nothing.
+  if (!data.total && !data.trust) return startOpen && lowNote ? <div className="mt-2 rounded-lg border border-line p-3">{lowNote}</div> : null;
   const verb = data.mode === "approve" ? "Approve" : "Post";
-  const lowNote = data.lowStars > 0 && <p className="text-xs text-muted">{data.lowStars} 1–3★ {data.lowStars === 1 ? "reply waits" : "replies wait"} on <a className="underline" href={`/account/reviews?location=${businessId}`}>Reviews</a>, one at a time.</p>;
   if (!open) return <div className="tr-card mb-4 flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-    <p>{data.total} 4–5★ {data.total === 1 ? "reply is" : "replies are"} ready. Read them and {data.mode === "approve" ? "approve" : "post"} them together.</p>
+    <p>{data.total === 1 ? `A reply to a 4–5★ review is ready. Read it and ${data.mode === "approve" ? "approve" : "post"} it.` : `${data.total} replies to 4–5★ reviews are ready. Read them and ${data.mode === "approve" ? "approve" : "post"} them together.`}</p>
     <button type="button" className="tr-button-primary min-h-9 px-3 text-xs" onClick={() => setOpen(true)}>Read them</button></div>;
   return <section aria-label="4–5 star replies waiting" className="mt-2 rounded-lg border border-line p-3 text-sm">
     {data.trust && !hideTrust && <div className="mb-3 flex flex-wrap items-start justify-between gap-3 rounded-lg bg-[#f6f8ff] p-3">
