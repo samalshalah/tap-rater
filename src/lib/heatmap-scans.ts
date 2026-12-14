@@ -2,10 +2,10 @@ import {heatmapFeatureEnabled} from '@/lib/heatmap-feature';
 import {liveDb} from './google-business/live-reviews';
 import {weeklyScanPeriod} from './heatmap-schedule';
 import {buildGrid,gridSettingsSchema} from './heatmap-data';
-import {createRankProvider,providerConfigured,rankRequest,scanPeriod,POINT_COST_MICROUSD} from './dataforseo';
+import {type RankProvider,createRankProvider,providerConfigured,rankRequest,scanPeriod,POINT_COST_MICROUSD} from './dataforseo';
 
 /** Called only by the authenticated cron route. No Google write methods are used. */
-export async function runHeatmapMaintenance(sql=liveDb(),provider=createRankProvider(),now=new Date()){
+export async function runHeatmapMaintenance(sql=liveDb(),provider:RankProvider=createRankProvider(),now=new Date()){
  if(!heatmapFeatureEnabled&&!providerConfigured())return {status:'paused',submitted:0,collected:0};
  if(!providerConfigured())return {status:'credentials_required',submitted:0,collected:0};
  const [config]=await sql`SELECT enabled,halt_reason FROM local_rank_provider WHERE id=true`;
@@ -52,6 +52,10 @@ export async function runHeatmapMaintenance(sql=liveDb(),provider=createRankProv
     SELECT run.id,p.track_id,p.point_index,p.request FROM run CROSS JOIN jsonb_to_recordset(${JSON.stringify(points)}::jsonb) AS p(track_id uuid,point_index smallint,request jsonb)`;
   }catch{invalid++;}
  }
+ // Free balance check before reserving points: an empty DataForSEO account rejects every task, and rejected points keep
+ // their reservation, so sending them anyway would use up the month's scan points for nothing.
+ const balance=provider.balance?await provider.balance().catch(()=>null):null;
+ if(balance!==null&&balance<POINT_COST_MICROUSD*100/1e6)return {status:'provider_balance_low',submitted:0,collected,invalid,balance};
  const claimed=await sql`SELECT * FROM claim_local_rank_points()`;
  if(!claimed.length)return {status:'idle_or_capped',submitted:0,collected,invalid};
  let submitted=0;
@@ -63,8 +67,9 @@ export async function runHeatmapMaintenance(sql=liveDb(),provider=createRankProv
    await sql`UPDATE local_rank_points SET state=${result.state},provider_id=${result.providerId??null},actual_microusd=${result.cost??null},error_code=${result.code??(result.state==='uncertain'?'submission_unconfirmed':null)} WHERE id=${result.id} AND state='submitting'`;
    if(result.state==='pending')submitted++;
   }
- }catch{
-  await sql`UPDATE local_rank_points SET state='uncertain',error_code='submission_unconfirmed' WHERE id=ANY(${claimed.map(p=>p.id)}::uuid[]) AND state='submitting'`;
+ }catch(error){
+  const code=String((error as {code?:unknown}).code||'submission_unconfirmed').slice(0,60);
+  await sql`UPDATE local_rank_points SET state='uncertain',error_code=${code} WHERE id=ANY(${claimed.map(p=>p.id)}::uuid[]) AND state='submitting'`;
  }
  return {status:'processed',submitted,collected,invalid};
 }

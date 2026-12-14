@@ -15,10 +15,10 @@ export const workerCatalog=[
 ] as const;
 export function workerMetrics(value:unknown){
  const out:Record<string,number|boolean|string>={};
- if(value&&typeof value==='object')for(const key of ['synced','drafted','published','submitted','collected','invalid','objects','bytes','busy','completed','status']){
+ if(value&&typeof value==='object')for(const key of ['synced','drafted','published','submitted','collected','invalid','objects','bytes','busy','completed','balance','status']){
   const v=(value as Record<string,unknown>)[key];
   if(typeof v==='number'&&Number.isFinite(v)||typeof v==='boolean')out[key]=v;
-  if(key==='status'&&typeof v==='string'&&['disabled','idle_or_capped','processed'].includes(v))out[key]=v;
+  if(key==='status'&&typeof v==='string'&&['disabled','idle_or_capped','processed','provider_balance_low'].includes(v))out[key]=v;
  }
  return out;
 }

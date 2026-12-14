@@ -35,19 +35,34 @@ export function parseRankResult(raw:unknown,id:string,placeId:string):RankResult
  return {state:'complete',rank:match?.rank_group??null,count:organic.length,competitors:competitors.slice(0,20)};
 }
 export function providerConfigured(){return Boolean(process.env.DATAFORSEO_LOGIN&&process.env.DATAFORSEO_PASSWORD);}
+/** The provider as the scan jobs use it; test fakes may leave out the balance check. */
+export type RankProvider=Omit<ReturnType<typeof createRankProvider>,'balance'>&{balance?:()=>Promise<number|null>};
+/** A failed provider call, with the reason saved on the points (http_401, provider_40200, …) so it can be found later. */
+const providerError=(message:string,code:string)=>Object.assign(new Error(message),{code});
 export function createRankProvider(fetcher:typeof fetch=fetch){
  async function request(path:string,body?:unknown){
   if(!providerConfigured())throw new Error('Ranking provider credentials are not configured.');
   const response=await fetcher.call(globalThis,`https://api.dataforseo.com/v3/serp/google/maps/${path}`,{method:body?'POST':'GET',headers:{Authorization:`Basic ${Buffer.from(`${process.env.DATAFORSEO_LOGIN}:${process.env.DATAFORSEO_PASSWORD}`).toString('base64')}`,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000),redirect:'manual',cache:'no-store'});
-  if(!response.ok)throw new Error('Ranking provider request failed.');
+  if(!response.ok)throw providerError('Ranking provider request failed.','http_'+response.status);
   return response.json();
  }
  return {
   // Intentionally no retry: a lost POST response may still represent billable tasks.
   submit:async(points:{id:string;request:unknown}[])=>{
-   const raw=envelope.parse(await request('task_post',points.map(p=>({...p.request as object,tag:p.id}))));
-   if(raw.status_code!==20000)throw new Error('Ranking provider did not confirm submission.');
+   const parsed=envelope.safeParse(await request('task_post',points.map(p=>({...p.request as object,tag:p.id}))));
+   if(!parsed.success)throw providerError('Ranking provider did not confirm submission.','invalid_response');
+   const raw=parsed.data;
+   if(raw.status_code!==20000)throw providerError('Ranking provider did not confirm submission.','provider_'+raw.status_code);
    return points.map(p=>{const matches=raw.tasks?.filter(t=>t.data?.tag===p.id)||[];const t=matches.length===1?matches[0]:undefined;return {id:p.id,providerId:t?.id,code:t&&t.status_code!==20100?'provider_'+t.status_code:undefined,state:t?.status_code===20100&&t.id?'pending' as const:'uncertain' as const,cost:t?.cost===undefined?undefined:Math.ceil(t.cost*1e6)};});
+  },
+  /** Account balance in USD from DataForSEO's free user_data call; null when it can't be read. */
+  balance:async()=>{
+   if(!providerConfigured())return null;
+   const response=await fetcher.call(globalThis,'https://api.dataforseo.com/v3/appendix/user_data',{method:'GET',headers:{Authorization:`Basic ${Buffer.from(`${process.env.DATAFORSEO_LOGIN}:${process.env.DATAFORSEO_PASSWORD}`).toString('base64')}`},signal:AbortSignal.timeout(10_000)});
+   if(!response.ok)throw providerError('Ranking provider account check failed.','http_'+response.status);
+   const raw=await response.json() as {status_code?:number;tasks?:{result?:{money?:{balance?:unknown}}[]|null}[]|null};
+   const balance=raw?.tasks?.[0]?.result?.[0]?.money?.balance;
+   return raw?.status_code===20000&&typeof balance==='number'&&Number.isFinite(balance)?balance:null;
   },
   collect:async(id:string,placeId:string)=>{if(!/^[a-zA-Z0-9-]{1,100}$/.test(id))throw new Error('Invalid provider task');return parseRankResult(await request(`task_get/advanced/${id}`),id,placeId);},
  };

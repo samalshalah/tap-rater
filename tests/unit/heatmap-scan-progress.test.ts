@@ -13,7 +13,7 @@ describe("heat map scan progress", () => {
     expect(p.minutesLeft).toBe(13 + 2 * 15);
   });
   it("is done when nothing is waiting", () => {
-    expect(scanProgress(pts("a", ["complete", "complete", "error"]), "a", new Date(2026, 11, 1, 10, 0))).toEqual({ done: 3, total: 3, active: false, minutesLeft: 0 });
+    expect(scanProgress(pts("a", ["complete", "complete", "error"]), "a", new Date(2026, 11, 1, 10, 0))).toEqual({ done: 3, total: 3, active: false, minutesLeft: 0, stalled: false, unsent: 0 });
   });
   it("draws unfinished points light gray, not dark", () => {
     const { color } = createHeatmapPointDisplay(new Map([[0, { state: "pending", rank: null }], [1, { state: "complete", rank: 2 }]]));

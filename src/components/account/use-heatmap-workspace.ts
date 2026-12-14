@@ -6,7 +6,7 @@ import {indexFirstMeasurements,sameGrid,keywordPoints,matchingScan,selectedScan,
 import {compareCompetitors} from '@/lib/heatmap-competitors';
 import {formatHeatmapDistance,type DistanceUnit} from '@/lib/heatmap-distance';
 import type {HeatmapSnapshot} from './location-heatmap-types';
-import {useHeatmapRankStats,createHeatmapPointDisplay} from './heatmap-rank-stats';
+import {useHeatmapRankStats,createHeatmapPointDisplay,scanProgress} from './heatmap-rank-stats';
 const initial:GridSettings={keyword:'',size:7,spacingKm:0.5,language:'en'};
 export function useHeatmapWorkspace({businessId,admin=false}:{businessId:string;admin?:boolean}){
  const [data,setData]=useState<HeatmapSnapshot|null>(null),[selected,setSelected]=useState(''),[form,setForm]=useState<GridSettings>(initial),[editing,setEditing]=useState(false),[dirty,setDirty]=useState(false);
@@ -46,7 +46,10 @@ export function useHeatmapWorkspace({businessId,admin=false}:{businessId:string;
  const [now,setNow]=useState(Date.now());
  useEffect(()=>{if(!quote)return;setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[quote]);
  const quoteExpired=Boolean(quote&&new Date(quote.expiresAt).getTime()<=now);
- const pending=currentScan?.points.some(p=>p.trackId===selected&&['queued','pending','submitting'].includes(p.state));
+ const capped=Boolean(data?.provider.monthlyPoints&&(data.provider.pointsUsed??0)>=data.provider.monthlyPoints);
+ const currentProgress=scanProgress(currentScan?.points||[],selected,new Date(),{startedAt:currentScan?.created_at,capped});
+ const stalled=currentProgress.stalled;
+ const pending=!stalled&&currentScan?.points.some(p=>p.trackId===selected&&['queued','pending','submitting'].includes(p.state));
  const {targetAverage,completed,found,share}=useHeatmapRankStats(measurements,displayMeasurements);
  const focused=grid.find(p=>p.index===point),span=(settings.size-1)*settings.spacingKm;
  async function request(body?:unknown){const r=await fetch(body?endpoint:`${endpoint}?businessId=${businessId}`,{cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unable to load tracking.');return d;}
@@ -60,6 +63,6 @@ export function useHeatmapWorkspace({businessId,admin=false}:{businessId:string;
  async function submit(e:FormEvent){e.preventDefault();await save(track?{action:'update',businessId,id:track.id,version:track.version,settings:form,active:track.active}:{action:'create',businessId,settings:form});}
  function change<K extends keyof GridSettings>(key:K,value:GridSettings[K]){setQuote(null);setForm({...form,[key]:value});setDirty(true);setPoint(null);}
 
- return {businessId,admin,initial,data,setData,selected,setSelected,form,setForm,editing,setEditing,dirty,busy,setBusy,error,setError,notice,setNotice,point,setPoint,streets,setStreets,tileError,setTileError,latitude,setLatitude,longitude,setLongitude,scanId,setScanId,changeScan,canvasRef,viewport,distanceUnit,setDistanceUnit,distance,view,setView,pointOpen,setPointOpen,quote,setQuote,track,currentScan,scan,scanTrack,settings,anchor,measurements,comparison,contextKey,businessChoice,businessDetails,setBusinessDetails,sort,setSort,chosenBusiness,measurement,competitorRows,missingCompetitors,selectBusiness,recoverCompetitors,label,color,grid,map,historical,estimate,quoteExpired,pending,targetAverage,completed,found,share,focused,span,request,choose,save,scanAction,closeEditor,submit,change};
+ return {stalled,capped,businessId,admin,initial,data,setData,selected,setSelected,form,setForm,editing,setEditing,dirty,busy,setBusy,error,setError,notice,setNotice,point,setPoint,streets,setStreets,tileError,setTileError,latitude,setLatitude,longitude,setLongitude,scanId,setScanId,changeScan,canvasRef,viewport,distanceUnit,setDistanceUnit,distance,view,setView,pointOpen,setPointOpen,quote,setQuote,track,currentScan,scan,scanTrack,settings,anchor,measurements,comparison,contextKey,businessChoice,businessDetails,setBusinessDetails,sort,setSort,chosenBusiness,measurement,competitorRows,missingCompetitors,selectBusiness,recoverCompetitors,label,color,grid,map,historical,estimate,quoteExpired,pending,targetAverage,completed,found,share,focused,span,request,choose,save,scanAction,closeEditor,submit,change};
 }
 export type HeatmapWorkspace=ReturnType<typeof useHeatmapWorkspace>;

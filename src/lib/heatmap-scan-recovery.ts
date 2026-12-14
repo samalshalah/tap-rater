@@ -1,8 +1,8 @@
 import {liveDb} from './google-business/live-reviews';
-import {createRankProvider} from './dataforseo';
+import {type RankProvider,createRankProvider} from './dataforseo';
 
 /** Only GET existing tasks. Never creates tasks, releases reservations, or retries paid work. */
-export async function recoverHeatmapScan(businessId:string,link:{customer_id:unknown;parent:unknown;google_subject:unknown},sql=liveDb(),provider=createRankProvider()){
+export async function recoverHeatmapScan(businessId:string,link:{customer_id:unknown;parent:unknown;google_subject:unknown},sql=liveDb(),provider:RankProvider=createRankProvider()){
  const points=await sql`SELECT p.id,p.provider_id,r.anchor FROM local_rank_points p JOIN local_rank_runs r ON r.id=p.run_id WHERE r.business_id=${businessId} AND r.customer_id=${link.customer_id} AND r.parent=${link.parent} AND r.google_subject=${link.google_subject} AND r.created_at>now()-interval '29 days' AND p.state IN ('pending','uncertain') AND p.provider_id IS NOT NULL ORDER BY p.checked_at NULLS FIRST LIMIT 100`;
  let recovered=0;const codes=new Set<string>();
  for(let offset=0;offset<points.length;offset+=10)await Promise.all(points.slice(offset,offset+10).map(async p=>{

@@ -1,8 +1,8 @@
 import {liveDb,LiveReviewError} from './google-business/live-reviews';
-import {createRankProvider} from './dataforseo';
+import {type RankProvider,createRankProvider} from './dataforseo';
 
 /** Retrieves existing task results only. Never submits a paid task or changes scan settings. */
-export async function recoverHeatmapCompetitors(input:{businessId:string;runId:string;trackId:string},link:{customer_id:unknown;parent:unknown;google_subject:unknown},sql=liveDb(),provider=createRankProvider()){
+export async function recoverHeatmapCompetitors(input:{businessId:string;runId:string;trackId:string},link:{customer_id:unknown;parent:unknown;google_subject:unknown},sql=liveDb(),provider:RankProvider=createRankProvider()){
  const runs=await sql`SELECT id,anchor FROM local_rank_runs WHERE id=${input.runId} AND business_id=${input.businessId} AND customer_id=${link.customer_id} AND parent=${link.parent} AND google_subject=${link.google_subject} AND EXISTS(SELECT 1 FROM jsonb_array_elements(tracks) t WHERE t->>'id'=${input.trackId}) AND created_at>now()-interval '29 days'`;
  if(!runs.length)throw new LiveReviewError('This scan is unavailable or too old to retrieve. Review the cost of a new scan instead.',404);
  const points=await sql`SELECT id,provider_id FROM local_rank_points WHERE run_id=${input.runId} AND track_id=${input.trackId} AND state='complete' AND competitors IS NULL AND provider_id IS NOT NULL ORDER BY point_index LIMIT 49`;
