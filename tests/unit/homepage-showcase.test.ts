@@ -23,6 +23,15 @@ describe("homepage shopping flow", () => {
     expect(html).not.toContain("Best Sellers");
   });
 
+  it("renders 30 collapsed FAQs under five homepage topics", () => {
+    const html = render();
+    const faqSection = html.split('data-home-section="questions">')[1]?.split("</section>")[0];
+    expect(faqSection).toBeDefined();
+    expect(faqSection?.match(/<h3\b/g)).toHaveLength(5);
+    expect(faqSection?.match(/<details\b/g)).toHaveLength(30);
+    expect(faqSection).not.toMatch(/<details[^>]*\bopen(?:[\s=>])/);
+  });
+
   it("keeps five real product action images and routes CTAs to related pages", () => {
     expect(defaultHomepageContent.actions.items).toHaveLength(5);
     expect(defaultHomepageContent.actions.items.every((item) => item.image.src.includes("/uploads/products/"))).toBe(true);
@@ -87,7 +96,7 @@ describe("homepage shopping flow", () => {
     expect(html).not.toContain("<video");
     expect(html).not.toContain("See an actual tap.");
     expect(html).not.toContain("testimonial");
-    expect(html).toContain("Which product is right for me?");
+    expect(html).toContain("Which stand should I choose if I have one main goal?");
   });
 
   it("keeps detailed demonstrations off the simplified homepage", () => {
@@ -95,7 +104,6 @@ describe("homepage shopping flow", () => {
     content.showcase.tapVideoUrl = "/uploads/tap.mp4";
     expect(render(content)).not.toContain("<video");
     expect(render(content)).toContain('href="/bulk-orders"');
-    expect(render(content).match(/<details/g)).toHaveLength(4);
   });
 
   it("keeps optional media empty until supplied and validates URL protocols", () => {

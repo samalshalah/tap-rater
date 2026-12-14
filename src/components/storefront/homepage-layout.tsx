@@ -4,6 +4,8 @@ import { ArrowRight, Check } from "lucide-react";
 import type { MigratedProduct } from "@/data/migrated-products";
 import { lockedBusinessUses, type BusinessUse } from "@/lib/catalog-architecture";
 import { FaqList } from "@/components/storefront/faq-list";
+import { SectionHeader } from "@/components/storefront/section";
+import { homepageFaqGroups } from "@/data/homepage-faqs";
 import { HomepageBrowseCard } from "@/components/storefront/homepage-browse-card";
 import { ProductCard } from "@/components/product/product-card";
 import { getProductPurchaseOptions, isHostedPurchaseOptionEnabled } from "@/lib/purchase-options";
@@ -40,12 +42,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
   const customPrices = products.filter((product) => product.isActive).flatMap((product) =>
     getProductPurchaseOptions(product).filter((option) => option.id === "branded_qr_direct").map((option) => option.priceCents)
   );
-  const faqs = content.faqs.items.some(item => item.enabled && item.area === "global") ? [
-    { question: "Which product is right for me?", answer: "Choose Custom NFC Stands for one customer action, Multi-Link for up to 20 editable links, or Google Reviews Management for review insights and professional reply drafts." },
-    { question: "Do I need a subscription?", answer: "Custom Direct stands are a one-time purchase. Multi-Link is $9.99/month per page, plus a compatible stand. Google Reviews Management is $29/location per month and needs no stand." },
-    { question: "Can I add my branding?", answer: "Every custom stand includes your logo, business name and QR code. Approve your artwork preview before payment." },
-    { question: "Can I order for multiple locations?", answer: "Yes. Use the Bulk Orders request form to tell us your quantities, locations and branding needs. Our team will follow up by email." }
-  ] : [];
+  const showFaqs = content.faqs.items.some((item) => item.enabled && item.area === "global");
   const actions = content.actions.items.filter((item) => item.enabled).sort((a, b) => a.order - b.order);
 
   return <div className={styles.home}>
@@ -131,9 +128,21 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
       </div>
     </section> : null}
 
-    {faqs.length || content.finalCta.enabled ? <section className={`${styles.section} ${styles.soft}`} aria-labelledby={faqs.length ? "home-faqs" : "home-final"} data-home-section="questions">
+    {showFaqs || content.finalCta.enabled ? <section className={`${styles.section} ${styles.soft}`} aria-labelledby={showFaqs ? "home-faqs" : "home-final"} data-home-section="questions">
       <div className={styles.container}>
-        {faqs.length ? <div className={styles.faqRow}><Heading id="home-faqs" eyebrow="Before you choose" title="A few good questions." /><FaqList faqs={faqs} className={styles.faqs} /></div> : null}
+        {showFaqs ? (
+          <div id="home-faqs" className={styles.faqSection}>
+            <SectionHeader align="left" title="Frequently asked questions about NFC stands" />
+            <div className="mt-7 grid max-w-4xl gap-8">
+              {homepageFaqGroups.map(({ heading, faqs }) => (
+                <div key={heading}>
+                  <h3 className="mb-3 text-lg font-semibold text-ink">{heading}</h3>
+                  <FaqList faqs={faqs} className="grid gap-3" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {content.finalCta.enabled ? <div className={styles.final}>
           <h2 id="home-final">Find the right product for your business.</h2>
           <div className={styles.ctas}><Link className="tr-button-primary" href="/shop">Shop All Stands<ArrowRight size={17} aria-hidden="true" /></Link><Link className={styles.textLink} href="/bulk-orders">Request a bulk order<ArrowRight size={16} aria-hidden="true" /></Link></div>

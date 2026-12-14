@@ -81,12 +81,7 @@
 .specifications dt { color: #627076; }
 .specifications dd { margin: 0; }
 .boxNote { font-size: 14px; margin: 18px 0 10px !important; }
-.faqRow { display: grid; gap: 4px; }
-.faqRow > .heading { align-self: start; }
-.faqs { min-width: 0; }
-.faqs details { border: 0; border-top: 1px solid #d6dddc; border-radius: 0; background: transparent; box-shadow: none; padding: 19px 0; }
-.faqs details summary { font-size: 16px; min-height: 28px; }
-.faqs details p { font-size: 14px; line-height: 1.7; margin-top: 12px; }
+.faqSection { scroll-margin-top: 84px; }
 .final { border-top: 1px solid #d6dddc; padding-top: 32px; margin-top: 38px; }
 .final .ctas { margin-top: 22px; }
 @media (min-width: 640px) {
@@ -132,7 +127,6 @@
   .tapSteps h3 { font-size: 20px; }
   .mediaRow { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 70px; }
   .quality { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 90px; }
-  .faqRow { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 80px; }
   .final { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding-top: 40px; margin-top: 44px; }
   .final h2 { max-width: 420px; }
   .final .ctas { margin-top: 0; }
@@ -199,7 +193,6 @@
 .businessCards>article:first-child{grid-column:span 2;grid-row:span 2}
 .businessCards :global(.tr-hover-card){height:100%!important;aspect-ratio:auto!important;min-height:320px!important}
 .businessCards>article:first-child :global(.tr-card-title){font-size:32px}
-.faqs details{border-color:#e6e7f0}.faqs details summary{font-size:15px}
 @media(max-width:900px){.container{padding-inline:24px}.heroInner{padding-inline:24px}.home .heroCopy .heroHeadline{font-size:44px;max-width:400px}.heroCopy{max-width:50%}.heroBody{font-size:16px}.businessCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.businessCards>article:first-child{grid-column:span 2;grid-row:auto}}
 @media(max-width:767px){.hero{display:flex!important;flex-direction:column;min-height:0}.heroInner{padding:28px 24px 36px;order:1}.heroCopy{max-width:100%}.home .heroCopy .heroHeadline{font-size:44px;max-width:100%}.heroMedia{position:relative;order:0;width:100%;height:340px;inset:auto}.heroImage{height:100%}.section{padding-block:40px}.hero :global(.tr-motion-toggle){bottom:14px}.stepImage{height:240px}.businessCards{grid-template-columns:1fr!important}.businessCards>article:first-child{grid-column:auto}.design{padding:22px;grid-template-columns:1fr}.heroBody{font-size:18px}.mediaRow>div{padding:24px}}
 .heroCaption{display:block}
@@ -312,7 +305,6 @@
  .mediaRow > div { padding: 20px; }
  .multiPrice { margin-top: 16px !important; }
  .directNote { margin: 14px 0 10px !important; }
- .faqs details { padding: 14px 0; }
  .final { padding-top: 24px; margin-top: 24px; }
  .design { padding: 18px; gap: 16px; }
  /* Stand specs are on every product page. */
