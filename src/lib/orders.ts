@@ -391,6 +391,18 @@ export async function getAdminOrders(): Promise<{ configured: boolean; orders: O
   }
 }
 
+/** Orders that may still need a label: not shipped yet, oldest first. Payment and address are checked by the caller. */
+export async function getOrdersAwaitingShipment(client: OrdersDbClient = getSupabaseAdmin() as OrdersDbClient): Promise<OrderRecord[]> {
+  const { data, error } = await client
+    .from("orders")
+    .select("*")
+    .in("shipping_status", ["not_shipped", "ready_to_ship"])
+    .order("created_at", { ascending: true })
+    .limit(500);
+  if (error) throw new Error(error.message ?? "Orders could not be loaded.");
+  return Array.isArray(data) ? data.map(normalizeOrderRecord) : [];
+}
+
 export async function getAdminOrderById(orderId: string): Promise<{ configured: boolean; order: OrderRecord | null }> {
   if (!hasSupabaseAdminConfig()) {
     return { configured: false, order: null };

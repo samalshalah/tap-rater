@@ -8,6 +8,7 @@ import type { OrderFulfillmentUpdateInput } from "@/lib/validators";
 import { canReuseOrderArtwork, getAdminOrderArtworkUrl, hasProvisionedArtworkTargets, withoutProductionArtwork } from "./order-artwork";
 import { applyOrderLineItemFulfillmentInference, getOrderLineItemProductionSummary, getOrderProductionBlockers, inferOrderProductionStatus, normalizeOrderRecord } from "./order-model";
 import { guardedOrderUpdate } from "./order-persistence";
+import { buildTrackingUrl } from "./pirate-ship";
 import type { AdminOrderProductionActionInput, AdminOrderProductionActionResult, FulfillmentUpdateResult, OrderRecord, OrdersDbClient, ProductionStatus, ShippingStatus } from "./order-types";
 
 export async function updateOrderFulfillment(orderId: string, input: OrderFulfillmentUpdateInput): Promise<FulfillmentUpdateResult> {
@@ -59,6 +60,9 @@ export async function updateOrderFulfillmentWithClient(
       return { ok: false, error: `Resolve production setup before advancing fulfillment. ${blockers.join("; ")}`, status: 409 };
     }
   }
+
+  // A USPS or UPS number saved without a link gets the carrier's tracking page, so the shipping email can link to it.
+  input = { ...input, trackingUrl: input.trackingUrl || buildTrackingUrl(input.shippingCarrier, input.trackingNumber) };
 
   const now = options.now?.() ?? new Date().toISOString();
   const shippingStatus = transition.shippingStatus;
