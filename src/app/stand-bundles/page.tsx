@@ -49,8 +49,7 @@ export default async function StandBundlesPage() {
           </h2>
           <p className="tr-body mt-4">
             Direct stands are a one-time physical purchase. Optional hosted
-            Multi-Link has a separate recurring fee. Shipping is counted per
-            order: {shippingPolicyText(shipping)}
+            Multi-Link has a separate recurring fee.
           </p>
           <nav className="mt-6 flex flex-wrap gap-4">
             <Link href="/shop" className="tr-button-primary">

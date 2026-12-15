@@ -74,8 +74,7 @@ export default async function PricingPage() {
         <div className="tr-container-narrow">
           <h2 className="tr-section-title">Ordering several stands?</h2>
           <p className="tr-body mt-4">
-            Mix products for different counters or business locations.{" "}
-            {shippingPolicyText(shipping)}
+            Mix products for different counters or business locations.
           </p>
           <div className="mt-5">
             <ProductOffers settings={offers} shipping={shipping} />
