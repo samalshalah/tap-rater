@@ -43,7 +43,7 @@ export const standardDirectOption: PurchaseOption = {
 export const brandedQrDirectOption: PurchaseOption = {
   id: "branded_qr_direct",
   label: "Custom Stand · Logo + QR",
-  priceCents: 4900,
+  priceCents: 3900,
   summary: "Add your logo and QR code, with an optional business name. Approve the artwork preview before payment. Final print artwork is generated after payment.",
   requiresDestinationUrl: true,
   hasQr: true,

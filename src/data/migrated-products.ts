@@ -263,9 +263,9 @@ export const catalogCategories: CatalogCategory[] = [
     slug: "reviews",
     title: "Review Stands",
     eyebrow: "Reviews",
-    description: "Custom NFC review stands with your logo and QR code for Google, Yelp, Facebook, and more. A large 6.5 × 4.25 inch acrylic display, printed in the USA with free U.S. shipping.",
+    description: "Custom NFC review stands with your logo and QR code for Google, Yelp, Facebook, and more. A large 6.5 × 4.25 inch acrylic display, printed in the USA.",
     seoTitle: "Custom NFC Review Stands | Tap Rater",
-    seoDescription: "Shop custom NFC review stands with your logo and QR code. Large 6.5 × 4.25 inch acrylic stands, printed in the USA. Free U.S. shipping.",
+    seoDescription: "Shop custom NFC review stands with your logo and QR code. Large 6.5 × 4.25 inch acrylic stands, printed in the USA. Free U.S. shipping on 3+ stands.",
     buyerIntent: "Choose a platform below, then add the link for your business location during setup.",
     aliases: ["review-stands", "review-plates", "google-review-products", "review-platform-products", "google-review-stands", "review-platform-stands", "google-review-plates"],
     seoCopy:
@@ -678,7 +678,7 @@ const migratedProductsWithoutMarketSort: MigratedProduct[] = [
         title: "Branded",
         description:
           "Branded Google Review Stand with your logo, business name, and a QR code generated from the destination used by NFC. Approve the artwork preview before payment. Final print artwork is generated after payment.",
-        priceCents: 4900,
+        priceCents: 3900,
         requiresDestinationUrl: true,
         hasQr: true,
         requiresLogo: true,
@@ -2104,7 +2104,7 @@ const migratedProductsWithoutMarketSort: MigratedProduct[] = [
     title: "Custom Stand",
     sku: "TR-CUSTOM-STAND",
     categorySlug: "custom-stands",
-    basePriceCents: 4900,
+    basePriceCents: 3900,
     stockStatus: "instock",
     shortDescription: "Custom tabletop NFC stand with your logo, business name, center content, and destination.",
     description:

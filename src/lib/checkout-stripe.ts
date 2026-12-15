@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import { createHash } from "node:crypto";
 import { getDefaultShippingSettings, type ShippingSettingsInput } from "@/lib/shipping-settings";
-import { resolveCheckoutShippingRule } from "@/lib/shipping-rules";
+import { countStands, resolveCheckoutShippingRule } from "@/lib/shipping-rules";
 import { getCheckoutTaxableAmountCents, getCheckoutTaxAmountCents } from "@/lib/tax-rules";
 import { getDefaultTaxSettings, type TaxSettingsInput } from "@/lib/tax-settings";
 import type { CheckoutCustomerInput, CheckoutShippingAddressInput } from "@/lib/validators";
@@ -170,7 +170,7 @@ export function createCheckoutSessionParams({
   taxSettings?: TaxSettingsInput;
 }): Stripe.Checkout.SessionCreateParams {
   const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
-  const shippingRule = resolveCheckoutShippingRule(cart.totalCents, shippingSettings);
+  const shippingRule = resolveCheckoutShippingRule(cart.totalCents, shippingSettings, countStands(cart.rows));
   const taxAmountCents = getCheckoutTaxAmountCents(
     taxSettings,
     getCheckoutTaxableAmountCents({

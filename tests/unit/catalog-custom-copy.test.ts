@@ -13,7 +13,7 @@ describe("custom-only fallback catalog copy", () => {
     const description = buildStripeCheckoutLineItems(cart.rows)[0].price_data?.product_data?.description;
     expect(description).not.toMatch(/Standard is NFC-only|Branded adds/);
     expect(description).toContain("Every custom stand includes NFC");
-    expect(cart.totalCents).toBe(4900);
+    expect(cart.totalCents).toBe(3900);
   });
   it("describes included NFC and QR without advertising retired Standard options", () => {
     for (const product of migratedProducts.filter((p) => p.isActive && getProductPurchaseOptions(p).length)) {

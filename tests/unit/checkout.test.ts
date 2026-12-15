@@ -109,10 +109,10 @@ describe("Stripe checkout helpers", () => {
       manualProductionRequired: false,
       productionWarningCodes: [],
       quantity: 2,
-      unitAmountCents: 4900,
-      lineSubtotalCents: 9800
+      unitAmountCents: 3900,
+      lineSubtotalCents: 7800
     });
-    expect(result.totalCents).toBe(9800);
+    expect(result.totalCents).toBe(7800);
   });
 
   it("rejects the entire checkout instead of silently dropping unavailable or invalid items", () => {
@@ -539,7 +539,7 @@ describe("Stripe checkout helpers", () => {
     item.setup.serviceMode = "HOSTED"; item.setup.serviceAddon = "hosted_multilink";
     item.setup.hostedReservationId = "temporary-reservation";
     const cart = validateCheckoutCart([item], migratedProducts);
-    expect(cart).toMatchObject({ ok: true, checkoutMode: "subscription", totalCents: 4900, recurringTotalCents: 999 });
+    expect(cart).toMatchObject({ ok: true, checkoutMode: "subscription", totalCents: 3900, recurringTotalCents: 999 });
     if (!cart.ok) return;
     expect(cart.rows[0].setup).not.toHaveProperty("hostedPageCode");
     const params = createCheckoutSessionParams({ cart, customer: checkoutCustomer, shippingAddress: checkoutShippingAddress, siteUrl: "https://taprater.com" });
@@ -733,7 +733,7 @@ describe("Stripe checkout helpers", () => {
               sku: "TR-GOOGLE-REV-ST-BRD-REG-WHT"
             }
           },
-          unit_amount: 4900
+          unit_amount: 3900
         }
       }
     ]);
@@ -783,7 +783,7 @@ describe("Stripe checkout helpers", () => {
     expect(params.line_items?.[0]).toMatchObject({
       price_data: {
         currency: "usd",
-        unit_amount: 4900,
+        unit_amount: 3900,
         product_data: {
           name: "Tap Rater Review Stand for Google Reviews"
         }
@@ -792,7 +792,7 @@ describe("Stripe checkout helpers", () => {
     expect(params.line_items?.[1]).toMatchObject({
       price_data: {
         currency: "usd",
-        unit_amount: 1200,
+        unit_amount: 699,
         product_data: {
           name: "Standard shipping",
           metadata: {
@@ -802,17 +802,17 @@ describe("Stripe checkout helpers", () => {
       }
     });
     expect(params.metadata?.stripe_mode).toBe("test");
-    expect(params.metadata?.total_cents).toBe("4900");
+    expect(params.metadata?.total_cents).toBe("3900");
     expect(params.metadata?.recurring_total_cents).toBe("0");
-    expect(params.metadata?.due_today_cents).toBe("6394");
+    expect(params.metadata?.due_today_cents).toBe("4833");
     expect(params.metadata?.checkout_intent).toBe("direct_payment");
     expect(params.metadata?.configured_items).toBe("1");
     expect(params.metadata?.shipping_mode).toBe("flat");
-    expect(params.metadata?.shipping_amount_cents).toBe("1200");
+    expect(params.metadata?.shipping_amount_cents).toBe("699");
     expect(params.metadata?.tax_mode).toBe("manual");
     expect(params.metadata?.tax_label).toBe("Virginia sales tax");
     expect(params.metadata?.tax_rate_bps).toBe("600");
-    expect(params.metadata?.tax_amount_cents).toBe("294");
+    expect(params.metadata?.tax_amount_cents).toBe("234");
     expect(params.metadata?.customer_email).toBe("buyer@example.com");
     expect(params.metadata?.customer_name).toBe("Buyer Name");
     expect(params.metadata?.create_account).toBe("false");
@@ -826,7 +826,7 @@ describe("Stripe checkout helpers", () => {
     item.setup.serviceMode = "HOSTED"; item.setup.serviceAddon = "hosted_multilink";
     item.setup.hostedReservationId = "temporary-reservation";
     const cart = validateCheckoutCart([item], migratedProducts);
-    expect(cart).toMatchObject({ ok: true, checkoutMode: "subscription", totalCents: 4900, recurringTotalCents: 999 });
+    expect(cart).toMatchObject({ ok: true, checkoutMode: "subscription", totalCents: 3900, recurringTotalCents: 999 });
     if (!cart.ok) return;
     expect(cart.rows[0].setup).not.toHaveProperty("hostedPageCode");
     const params = createCheckoutSessionParams({ cart, customer: checkoutCustomer, shippingAddress: checkoutShippingAddress, siteUrl: "https://taprater.com" });
@@ -871,7 +871,7 @@ describe("Stripe checkout helpers", () => {
     item.setup.serviceMode = "HOSTED"; item.setup.serviceAddon = "hosted_multilink";
     item.setup.hostedReservationId = "temporary-reservation";
     const cart = validateCheckoutCart([item], migratedProducts);
-    expect(cart).toMatchObject({ ok: true, checkoutMode: "subscription", totalCents: 4900, recurringTotalCents: 999 });
+    expect(cart).toMatchObject({ ok: true, checkoutMode: "subscription", totalCents: 3900, recurringTotalCents: 999 });
     if (!cart.ok) return;
     expect(cart.rows[0].setup).not.toHaveProperty("hostedPageCode");
     const params = createCheckoutSessionParams({ cart, customer: checkoutCustomer, shippingAddress: checkoutShippingAddress, siteUrl: "https://taprater.com" });
@@ -881,7 +881,7 @@ describe("Stripe checkout helpers", () => {
     expect(validateCheckoutCart([customStandItem()], migratedProducts)).toMatchObject({ ok: true, checkoutMode: "payment" });
   });
 
-  it("adds standard shipping under the free-shipping threshold", () => {
+  it("adds flat shipping below 3 stands", () => {
     const result = validateCheckoutCart([configuredCustomItem], migratedProducts);
 
     expect(result.ok).toBe(true);
@@ -917,7 +917,7 @@ describe("Stripe checkout helpers", () => {
     });
     expect(params.line_items?.[2]).toMatchObject({
       price_data: {
-        unit_amount: 294,
+        unit_amount: 234,
         product_data: {
           name: "Virginia sales tax",
           metadata: {
@@ -928,8 +928,8 @@ describe("Stripe checkout helpers", () => {
     });
   });
 
-  it("adds free shipping at or above the threshold", () => {
-    const result = validateCheckoutCart([{ ...configuredCustomItem, quantity: 2 }], migratedProducts);
+  it("adds free shipping for 3 or more stands", () => {
+    const result = validateCheckoutCart([{ ...configuredCustomItem, quantity: 3 }], migratedProducts);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -946,7 +946,7 @@ describe("Stripe checkout helpers", () => {
     expect(params.line_items).toHaveLength(2);
     expect(params.line_items?.[1]).toMatchObject({
       price_data: {
-        unit_amount: 588,
+        unit_amount: 702,
         product_data: {
           name: "Virginia sales tax",
           metadata: {

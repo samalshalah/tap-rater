@@ -22,8 +22,8 @@ describe("catalog color pricing without size variants", () => {
     const cart = validateCheckoutCart([item], [product]);
     expect(cart.ok).toBe(true);
     if (!cart.ok) return;
-    expect(cart.totalCents).toBe(5600);
-    expect(buildStripeCheckoutLineItems(cart.rows)[0].price_data?.unit_amount).toBe(5600);
+    expect(cart.totalCents).toBe(4600);
+    expect(buildStripeCheckoutLineItems(cart.rows)[0].price_data?.unit_amount).toBe(4600);
   });
 
   it("rejects a retired color submitted from a stale cart", () => {

@@ -36,6 +36,6 @@ describe('custom-only catalog authoring',()=>{
   await saveProductContent(client,{...input(),productOptions:[standardDirectProductOption,brandedQrDirectProductOption]});
   expect(upsert).toHaveBeenCalledWith(expect.objectContaining({standard_angled_image_url:null,standard_front_template_url:null,branded_front_template_url:'/custom-front.png'}));
   const optionWrite=upsert.mock.calls.find(([value])=>Array.isArray(value));
-  expect(optionWrite?.[0]).toEqual([expect.objectContaining({option_code:'branded_qr_direct',price_cents:4900})]);
+  expect(optionWrite?.[0]).toEqual([expect.objectContaining({option_code:'branded_qr_direct',price_cents:3900})]);
  });
 });

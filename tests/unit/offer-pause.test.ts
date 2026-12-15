@@ -10,9 +10,9 @@ describe("temporary automatic offer pause", () => {
     expect(quote.subtotalCents).toBe(quantity * 4900);
     expect(defaultOffers.enabled).toBe(true);
   });
-  it("preserves US shipping but removes promotional thresholds", () => {
-    const settings = pauseAutomaticOffers(defaultOffers);
-    expect(offerShippingSettings({ shippingMode: "flat" }, settings, "US")).toMatchObject({shippingMode:"free",freeShippingThresholdCents:null});
+  it("removes country-wide free shipping and promotional thresholds", () => {
+    const settings = pauseAutomaticOffers({ ...defaultOffers, shipping: { ...defaultOffers.shipping, freeCountryCodes: ["US"] } });
+    expect(offerShippingSettings({ shippingMode: "flat" }, settings, "US")).toMatchObject({shippingMode:"flat",freeShippingThresholdCents:null});
     expect(offerShippingSettings({ shippingMode: "flat" }, settings, "CA")).toMatchObject({shippingMode:"flat",freeShippingThresholdCents:null});
   });
 });

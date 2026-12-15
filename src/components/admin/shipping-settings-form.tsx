@@ -13,6 +13,7 @@ export function ShippingSettingsForm({ settings }: ShippingSettingsFormProps) {
   const [form, setForm] = useState({
     ...settings,
     flatShippingAmount: (settings.flatShippingAmountCents / 100).toFixed(2),
+    freeShippingMinStandsText: settings.freeShippingMinStands === null ? "" : String(settings.freeShippingMinStands ?? 3),
     allowedCountryCodesText: settings.allowedCountryCodes.join(", ")
   });
   const [message, setMessage] = useState<string | null>(null);
@@ -28,6 +29,7 @@ export function ShippingSettingsForm({ settings }: ShippingSettingsFormProps) {
     const payload: ShippingSettingsInput = {
       shippingMode: form.shippingMode,
       flatShippingAmountCents: Math.round(Number(form.flatShippingAmount || 0) * 100),
+      freeShippingMinStands: form.freeShippingMinStandsText.trim() ? Math.round(Number(form.freeShippingMinStandsText)) : null,
       allowedCountryCodes: form.allowedCountryCodesText
         .split(",")
         .map((code) => code.trim().toUpperCase())
@@ -60,8 +62,8 @@ export function ShippingSettingsForm({ settings }: ShippingSettingsFormProps) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
-      <AdminCard title="Checkout shipping" description="Manual mode collects the address but does not add a shipping fee.">
-        <div className="grid gap-4 md:grid-cols-3">
+      <AdminCard title="Checkout shipping" description="Manual mode collects the address but does not add a shipping fee. In flat-rate mode, orders with at least the set number of stands ship free; leave it blank to always charge the flat amount.">
+        <div className="grid gap-4 md:grid-cols-4">
           <label className="block text-sm font-semibold text-ink">
             Shipping mode
             <AdminSelect
@@ -80,6 +82,13 @@ export function ShippingSettingsForm({ settings }: ShippingSettingsFormProps) {
             value={form.flatShippingAmount}
             onChange={(value) => setForm((current) => ({ ...current, flatShippingAmount: value }))}
             placeholder="0.00"
+          />
+
+          <TextField
+            label="Free shipping from (stands)"
+            value={form.freeShippingMinStandsText}
+            onChange={(value) => setForm((current) => ({ ...current, freeShippingMinStandsText: value }))}
+            placeholder="Blank = never free"
           />
 
           <TextField

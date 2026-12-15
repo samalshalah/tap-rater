@@ -3,15 +3,17 @@ import Link from "next/link";
 import { PageHero, SectionShell } from "@/components/storefront/section";
 import { ProductOffers } from "@/components/product/product-offers";
 import { getOffersSettings } from "@/lib/offer-settings";
+import { getShippingSettings } from "@/lib/shipping-settings";
+import { shippingPolicyText } from "@/lib/shipping-rules";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "NFC Stand Bundles for Multiple Counters",
   description:
-    "Mix Tap Rater review, menu and social stands for multiple counters. Compare automatic bundle offers, custom logo and QR designs.",
+    "Mix Tap Rater review, menu and social stands for multiple counters. Custom logo and QR designs, with free U.S. shipping on 3 or more stands.",
   alternates: { canonical: "/stand-bundles" },
 };
 export default async function StandBundlesPage() {
-  const offers = await getOffersSettings();
+  const [offers, shipping] = await Promise.all([getOffersSettings(), getShippingSettings()]);
   return (
     <main className="tr-public-shell text-ink">
       <JsonLd
@@ -23,7 +25,7 @@ export default async function StandBundlesPage() {
       <PageHero
         eyebrow="Stand bundles"
         title="The right stand for every counter."
-        body="Choose several stands for your business, mix products and select a destination for each setup. Available automatic offers are applied in the cart."
+        body={`Choose several stands for your business, mix products and select a destination for each setup. ${shippingPolicyText(shipping)}`}
       />
       <SectionShell spacing="compact">
         <div className="tr-container-narrow">
@@ -40,16 +42,15 @@ export default async function StandBundlesPage() {
             design on every item before checkout.
           </p>
           <div className="mt-6">
-            <ProductOffers settings={offers} />
+            <ProductOffers settings={offers} shipping={shipping} />
           </div>
           <h2 className="tr-section-title mt-8">
             One-time stands, optional hosting
           </h2>
           <p className="tr-body mt-4">
             Direct stands are a one-time physical purchase. Optional hosted
-            Multi-Link has a separate recurring fee and is excluded from stand
-            discounts. Your cart shows the best eligible offer; discounts do not
-            stack. Shipping is calculated on the subtotal after discounts.
+            Multi-Link has a separate recurring fee. Shipping is counted per
+            order: {shippingPolicyText(shipping)}
           </p>
           <nav className="mt-6 flex flex-wrap gap-4">
             <Link href="/shop" className="tr-button-primary">

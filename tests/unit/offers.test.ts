@@ -82,21 +82,21 @@ describe("automatic offers", () => {
       { shippingMode: "flat" as const },
       {...defaultOffers,shipping:{...defaultOffers.shipping,freeCountryCodes:[]}},
     );
-    expect(resolveCheckoutShippingRule(5999, shipping).amountCents).toBe(1200);
+    expect(resolveCheckoutShippingRule(5999, shipping).amountCents).toBe(699);
     expect(resolveCheckoutShippingRule(6000, shipping).amountCents).toBe(0);
     expect(
       resolveCheckoutShippingRule(
         10000,
         offerShippingSettings({ shippingMode: "flat" }, defaultOffers, "CA"),
       ).amountCents,
-    ).toBe(1200);
+    ).toBe(699);
     const result = quoteOffers(
       [{ ...branded(), unitAmountCents: 6100 }],
       defaultOffers,
     );
     expect(
       resolveCheckoutShippingRule(result.subtotalCents, shipping).amountCents,
-    ).toBe(1200);
+    ).toBe(699);
   });
   it("allocates odd cents exactly in Stripe without changing fulfillment rows", () => {
     const quote = quoteOffers([standard(2)], defaultOffers);

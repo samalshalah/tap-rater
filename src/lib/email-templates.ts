@@ -175,11 +175,11 @@ function renderEmailTemplatePreviewHtml(template: EmailTemplateSettings) {
   if (template.key === "customer-order-confirmation") {
     return renderCustomerOrderEmail({
       stripe_checkout_session_id: "cs_test_email_preview", status: "paid", payment_status: "paid",
-      subtotal_cents: 4900, total_cents: 6394, shipping_amount_cents: 1200, currency: "usd",
+      subtotal_cents: 3900, total_cents: 4833, shipping_amount_cents: 699, currency: "usd",
       production_status: "not_started", shipping_status: "not_shipped", internal_notes: "", admin_fulfillment_notes: "",
-      customer_details_json: { tax_summary: { amount_cents: 294 } },
+      customer_details_json: { tax_summary: { amount_cents: 234 } },
       line_items_json: [{ productId: "google-review-stand", title: "Google Review Stand", sku: "GRS",
-        optionId: "branded_qr_direct", optionLabel: "Branded + QR Direct Stand", quantity: 1, unitAmountCents: 4900, lineSubtotalCents: 4900,
+        optionId: "branded_qr_direct", optionLabel: "Branded + QR Direct Stand", quantity: 1, unitAmountCents: 3900, lineSubtotalCents: 3900,
         setup: { destinationUrl: "https://example.com/review" } }]
     }, template, {}, false);
   }
@@ -229,7 +229,7 @@ function getSampleRowsForTemplate(key: EmailTemplateKey) {
     return {
       "Order number": "TR-260901-AB12CD",
       "Customer email": "buyer@example.com",
-      Total: "$49.00",
+      Total: "$39.00",
       "Payment status": "paid"
     };
   }
@@ -257,7 +257,7 @@ function getSampleRowsForTemplate(key: EmailTemplateKey) {
   return {
     "Order number": "TR-260901-AB12CD",
     Status: "Paid",
-    Total: "$49.00"
+    Total: "$39.00"
   };
 }
 
@@ -286,7 +286,7 @@ function getSampleBodyForTemplate(key: EmailTemplateKey) {
 
   return [
     "Order summary:",
-    "1 x Google Review Stand - Branded + QR Direct Stand - $49.00",
+    "1 x Google Review Stand - Branded + QR Direct Stand - $39.00",
     "Destination URL: https://example.com/review",
     "Connection: QR and NFC direct to destination",
     "Support: https://taprater.com/support",

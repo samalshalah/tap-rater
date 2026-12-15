@@ -26,7 +26,7 @@ import {
 } from "react";
 import { useCart } from "@/components/cart/cart-provider";
 import { getCartRows } from "@/lib/cart";
-import { resolveCheckoutShippingRule } from "@/lib/shipping-rules";
+import { countStands, resolveCheckoutShippingRule } from "@/lib/shipping-rules";
 import {
   getCheckoutTaxableAmountCents,
   getCheckoutTaxAmountCents,
@@ -99,7 +99,8 @@ export function EmbeddedCheckoutClient({
   )), [rows, promotion.lineDiscounts]);
   const standTotalCents = promotion.subtotalCents;
   const recurringTotalCents = useMemo(() => calculateRecurringTotalCents(rows), [rows]);
-  const shippingRule = useMemo(() => resolveCheckoutShippingRule(standTotalCents, offerShippingSettings(shippingSettings, offers, shipping.country)), [standTotalCents, shippingSettings, offers, shipping.country]);
+  const standCount = useMemo(() => countStands(rows.map(r => r.item)), [rows]);
+  const shippingRule = useMemo(() => resolveCheckoutShippingRule(standTotalCents, offerShippingSettings(shippingSettings, offers, shipping.country), standCount), [standTotalCents, shippingSettings, offers, shipping.country, standCount]);
   const taxAmountCents = useMemo(() => getCheckoutTaxAmountCents(
     taxSettings,
     getCheckoutTaxableAmountCents({

@@ -156,7 +156,7 @@ describe("cart utilities", () => {
       { productId: "stale-bundle-product", quantity: 1 }
     ]);
 
-    expect(total).toBe(9800);
+    expect(total).toBe(7800);
   });
 
   it("shows the product name saved from the product page, falling back to the built-in name", () => {

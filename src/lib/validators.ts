@@ -257,7 +257,9 @@ export type AdminConfigInput = z.infer<typeof adminConfigSchema>;
 export const shippingSettingsSchema = z.object({
   shippingMode: z.enum(["manual", "free", "flat"]).default("flat"),
   freeShippingThresholdCents: z.number().int().min(1).nullable().optional(),
-  flatShippingAmountCents: z.number().int().min(0).max(100000).default(1200),
+  flatShippingAmountCents: z.number().int().min(0).max(100000).default(699),
+  // Orders with at least this many stands ship free. Missing means 3; null turns the rule off.
+  freeShippingMinStands: z.number().int().min(1).max(99).nullable().optional(),
   allowedCountryCodes: z
     .array(z.string().trim().regex(/^[A-Z]{2}$/))
     .min(1)
@@ -270,7 +272,7 @@ export const shippingSettingsSchema = z.object({
     .string()
     .trim()
     .max(1000)
-    .default("Free shipping on US orders. No minimum.")
+    .default("$6.99 flat shipping on US orders. Free shipping on 3+ stands.")
 });
 
 export const taxSettingsSchema = z.object({

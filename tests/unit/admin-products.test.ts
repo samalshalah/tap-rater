@@ -18,7 +18,7 @@ describe("admin products", () => {
       productKind: "normal_direct",
       status: "draft",
       format: "stand",
-      basePriceCents: 4900,
+      basePriceCents: 3900,
       stockStatus: "instock",
       shortDescription: "",
       description: "",

@@ -359,7 +359,7 @@ export const brandedQrDirectProductOption: ProductOption = {
   optionCode: "branded_qr_direct",
   title: "Branded + QR Direct",
   description: "Branded direct stand with NFC, QR, business name, logo collection, and artwork review.",
-  priceCents: 4900,
+  priceCents: 3900,
   requiresDestinationUrl: true,
   hasQr: true,
   requiresLogo: true,

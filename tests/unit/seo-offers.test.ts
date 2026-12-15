@@ -23,16 +23,16 @@ describe("SEO offer accuracy", () => {
   });
   it("uses eligible single-unit discounts without advertising bulk discounts", () => {
     expect([schema().offers.price]).toEqual([
-      "46.00",
+      "36.00",
     ]);
     expect(
       schema().offers.shippingDetails[0].shippingRate.value,
-    ).toBe("0.00");
+    ).toBe("6.99");
   });
   it("respects exclusions, disabled and scheduled promotions", () => {
     const offers = structuredClone(defaultOffers);
     offers.excludedProducts = [product.slug];
-    expect(schema(offers).offers.price).toBe("49.00");
+    expect(schema(offers).offers.price).toBe("39.00");
     offers.excludedProducts = [];
     offers.upgrade.startsAt = "2035-01-01T00:00:00Z";
     expect(
@@ -45,17 +45,17 @@ describe("SEO offer accuracy", () => {
       ),
     ).toBe(4900);
     offers.enabled = false;
-    expect(schema(offers).offers.price).toBe("49.00");
+    expect(schema(offers).offers.price).toBe("39.00");
   });
   it("uses destination-specific shipping and never invents manually quoted rates", () => {
     const offers = structuredClone(defaultOffers);
-    offers.shipping.thresholdCents = 4500;
+    offers.shipping.thresholdCents = 3000;
     expect(
       schema(offers).offers.shippingDetails[0].shippingRate.value,
     ).toBe("0.00");
     expect(
-      schema(offers).offers.shippingDetails[0].shippingRate.value,
-    ).toBe("0.00");
+      schema(defaultOffers).offers.shippingDetails[0].shippingRate.value,
+    ).toBe("6.99");
     expect(
       schema(offers, {
         ...getDefaultShippingSettings(),

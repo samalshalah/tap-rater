@@ -46,8 +46,8 @@ describe("Google Merchant feed", () => {
     expect(feed).toContain("<g:id>TR-GOOGLE-REV-ST_tr-google-rev-st-brd</g:id>");
     expect(feed).not.toContain("?design=standard</g:link>");
     expect(feed).toContain("?design=branded</g:link>");
-    expect(feed).toContain("<g:price>49.00 USD</g:price>");
-    expect(feed).toContain("<g:sale_price>46.00 USD</g:sale_price>");
+    expect(feed).toContain("<g:price>39.00 USD</g:price>");
+    expect(feed).toContain("<g:sale_price>36.00 USD</g:sale_price>");
     expect(feed.match(/<g:return_policy_label>/g)).toHaveLength(1);
     expect(feed).toContain("custom-branded</g:return_policy_label>");
     expect(feed).not.toContain("g:item_group_id");

@@ -245,7 +245,7 @@ function PreviewContent({ templateKey }: { templateKey: EmailTemplateKey }) {
       <div className="mt-3 space-y-1">
         <p>Order number: 7DXTE2XW0J</p>
         <p>Customer email: buyer@example.com</p>
-        <p>Total: $49.00</p>
+        <p>Total: $39.00</p>
         <p>Option: Branded + QR Direct</p>
         <p>Logo reference: products/customer-logo.png</p>
         <p>QR value: https://example.com/menu</p>
@@ -278,11 +278,11 @@ function PreviewContent({ templateKey }: { templateKey: EmailTemplateKey }) {
     <div className="mt-3 space-y-1">
       <p>Order number: 7DXTE2XW0J</p>
       <p>Status: Paid</p>
-      <p>Subtotal: $49.00</p>
-      <p>Shipping: $12.00</p>
-      <p>Tax: $2.94</p>
-      <p>Total: $63.94</p>
-      <p>1 x Google Review Stand - Branded + QR Direct - $49.00</p>
+      <p>Subtotal: $39.00</p>
+      <p>Shipping: $6.99</p>
+      <p>Tax: $2.34</p>
+      <p>Total: $48.33</p>
+      <p>1 x Google Review Stand - Branded + QR Direct - $39.00</p>
       <p>Destination URL: https://example.com/review</p>
       <p>Connection: QR and NFC direct to destination</p>
       <p>Support: https://taprater.com/support</p>

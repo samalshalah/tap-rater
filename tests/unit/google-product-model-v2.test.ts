@@ -112,7 +112,7 @@ describe("Google Product Model V2", () => {
     if (!googleProduct) return;
 
     expect(getConfiguredUnitPriceCents(googleProduct, standardDirectOption, { sizeCode: "regular", colorCode: "white" })).toBe(3900);
-    expect(getConfiguredUnitPriceCents(googleProduct, brandedQrDirectOption, { sizeCode: "regular", colorCode: "white" })).toBe(4900);
+    expect(getConfiguredUnitPriceCents(googleProduct, brandedQrDirectOption, { sizeCode: "regular", colorCode: "white" })).toBe(3900);
     expect(getConfiguredUnitPriceCents(googleProduct, standardDirectOption, { sizeCode: "a4", colorCode: "white" })).toBeNull();
   });
 

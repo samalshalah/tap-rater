@@ -66,7 +66,7 @@ describe("custom-only sales with historical orders", () => {
     expect(validateCheckoutCart([customStandItem(), retired], [google]).ok).toBe(false);
   });
   it("accepts approved custom artwork and requires a logo and current proof", () => {
-    expect(validateCheckoutCart([customStandItem()], [google])).toMatchObject({ ok: true, totalCents: 4900 });
+    expect(validateCheckoutCart([customStandItem()], [google])).toMatchObject({ ok: true, totalCents: 3900 });
     for (const changes of [{ logoMediaUrl: undefined }, { proofApproved: false }, { proofReceiptId: undefined }]) {
       const item = customStandItem(); Object.assign(item.setup, changes);
       expect(validateCheckoutCart([item], [google]).ok).toBe(false);

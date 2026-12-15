@@ -37,7 +37,7 @@ describe("final content and shopping continuity", () => {
     const html = renderHero("branded_qr_direct");
     expect(html).toContain("Approve your design before payment");
     expect(html).not.toContain("Select Standard");
-    expect(html).toContain("Set Up My Stand - $49");
+    expect(html).toContain("Set Up My Stand - $39");
     expect(html).toContain("Custom Google Review stand with red logo, company name and QR placeholders");
     expect(html).toContain("tap-rater-custom-google-review-stand-01-white-background-angled");
   });
@@ -45,7 +45,7 @@ describe("final content and shopping continuity", () => {
   it("defaults to custom without a redundant design selector", () => {
     const html = renderHero();
     expect(html).not.toContain("Select Standard");
-    expect(html).toContain("Set Up My Stand - $49");
+    expect(html).toContain("Set Up My Stand - $39");
   });
 
   it("never restores a standard option when custom artwork is unavailable", () => {
@@ -56,12 +56,12 @@ describe("final content and shopping continuity", () => {
 
   it.each([undefined, "unknown", ["branded", "standard"]])("ignores an invalid or ambiguous design query: %j", async design => {
     const html = renderToStaticMarkup(await ProductPage({ params: Promise.resolve({ slug: product.slug }), searchParams: Promise.resolve({ design }) }));
-    expect(html).toContain("Set Up My Stand - $49");
+    expect(html).toContain("Set Up My Stand - $39");
   });
 
   it("passes a Branded query from the server and retains a query-free canonical", async () => {
     const props = { params: Promise.resolve({ slug: product.slug }), searchParams: Promise.resolve({ design: "branded" }) };
-    expect(renderToStaticMarkup(await ProductPage(props))).toContain("Set Up My Stand - $49");
+    expect(renderToStaticMarkup(await ProductPage(props))).toContain("Set Up My Stand - $39");
     expect((await generateMetadata(props)).alternates?.canonical).toBe("/product/google-review-stand");
   });
 

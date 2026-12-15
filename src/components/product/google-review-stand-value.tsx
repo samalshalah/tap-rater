@@ -53,7 +53,7 @@ const comparison = (copy: StandValueCopy) => [
   },
   {
     feature: "Shipping",
-    included: "Free U.S. shipping, with no minimum order.",
+    included: "U.S. shipping is $6.99, free on orders of 3 or more stands.",
     diy: "Depends on where you buy printing supplies and a holder."
   },
   {

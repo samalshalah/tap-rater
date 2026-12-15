@@ -57,7 +57,7 @@ describe("catalog architecture", () => {
     });
     expect(brandedQrDirectProductOption).toMatchObject({
       optionCode: "branded_qr_direct",
-      priceCents: 4900,
+      priceCents: 3900,
       hasQr: true,
       requiresLogo: true,
       requiresBusinessName: false,

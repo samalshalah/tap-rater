@@ -22,15 +22,15 @@ describe("shipping settings repository", () => {
     await expect(getShippingSettingsWithClient(client)).resolves.toEqual(getDefaultShippingSettings());
   });
 
-  it("charges $12 shipping under $60 and free shipping at $60 or more", () => {
+  it("charges $6.99 for 1-2 stands whatever the total, and ships 3+ stands free", () => {
     const settings = getDefaultShippingSettings();
 
-    expect(getCheckoutShippingAmountCents(settings, 3900)).toBe(1200);
-    expect(getCheckoutShippingMode(settings, 3900)).toBe("flat");
-    expect(getCheckoutShippingAmountCents(settings, 6000)).toBe(0);
-    expect(getCheckoutShippingMode(settings, 6000)).toBe("free");
-    expect(getCheckoutShippingAmountCents(settings, 7800)).toBe(0);
-    expect(getCheckoutShippingMode(settings, 7800)).toBe("free");
+    expect(getCheckoutShippingAmountCents(settings, 3900, 1)).toBe(699);
+    expect(getCheckoutShippingMode(settings, 3900, 1)).toBe("flat");
+    expect(getCheckoutShippingAmountCents(settings, 7800, 2)).toBe(699);
+    expect(getCheckoutShippingMode(settings, 7800, 2)).toBe("flat");
+    expect(getCheckoutShippingAmountCents(settings, 11700, 3)).toBe(0);
+    expect(getCheckoutShippingMode(settings, 11700, 3)).toBe("free");
   });
 
   it("uses the saved flat shipping amount and supports manual or free modes", () => {

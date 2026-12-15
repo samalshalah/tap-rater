@@ -34,7 +34,7 @@ describe("cart thumbnail delivery", () => {
     expect(html).toContain('width="96" height="96" decoding="async"');
     expect(html).toContain("Increase Tap Rater Review Stand for Google Reviews quantity");
     expect(html).toContain("Remove Tap Rater Review Stand for Google Reviews");
-    expect(html).toContain("$98.00");
+    expect(html).toContain("$78.00");
     expect(html).toContain('class="tr-button-primary">Checkout</button>');
   });
 
