@@ -53,7 +53,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       </> },
       { id: "custom-stand", title: "Put the approved link on a custom stand", content: <>
         <p>A <Link href="/product/google-review-stand">custom Google review stand</Link> combines your logo, an NFC tap option, and a printed QR code. Both tap and scan should open the review destination you approve.</p>
-        <p>Tap Rater’s acrylic display measures <strong>6.5 × 4.25 inches</strong>, with a 50 mm base. It is <strong>printed in the USA</strong> and includes <strong>free U.S. shipping</strong>. The Direct stand is a <strong>$49 one-time purchase with no required subscription</strong>. Preview your branding and review destination before approving the artwork and paying.</p>
+        <p>Tap Rater’s acrylic display measures <strong>6.5 × 4.25 inches</strong>, with a 50 mm base. It is <strong>printed in the USA</strong> ships to the U.S. for <strong>$6.99, free on 3+ stands</strong>. The Direct stand is a <strong>$39 one-time purchase with no required subscription</strong>. Preview your branding and review destination before approving the artwork and paying.</p>
         <p>Put the stand where the front is visible and customers have room to hold a phone. When it arrives, test its NFC area and QR code independently. A tap opens a link notification on a compatible phone; the customer still chooses whether to sign in and write a review.</p>
         <p>See the <Link href="/nfc-vs-qr-google-review-stand">NFC and QR comparison</Link> for the two ways to open a link, or browse the <Link href="/category/reviews">review stand collection</Link> to choose the platform your customers use.</p>
       </> }
@@ -106,7 +106,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       </> },
       { id: "counter-display", title: "Make the link available on your counter", content: <>
         <p>A <Link href="/product/google-review-stand">custom Google review stand</Link> places your logo and review link together at checkout or reception. A compatible phone can tap the NFC area, or the customer can scan the printed QR code. Both open the destination you approve.</p>
-        <p>Tap Rater’s acrylic stand measures <strong>6.5 × 4.25 inches</strong>, is <strong>printed in the USA</strong>, and includes <strong>free U.S. shipping</strong>. The Direct stand costs <strong>$49 once, with no subscription</strong>. Add your logo, check the location, and approve the artwork before payment.</p>
+        <p>Tap Rater’s acrylic stand measures <strong>6.5 × 4.25 inches</strong>, is <strong>printed in the USA</strong>, and ships to the U.S. for <strong>$6.99, free on 3+ stands</strong>. The Direct stand costs <strong>$39 once, with no subscription</strong>. Add your logo, check the location, and approve the artwork before payment.</p>
         <p>Position the stand with its front visible and enough space for a phone. Test both tap and scan yourself. For placement ideas, see the guides for <Link href="/google-review-stand-for/restaurants">restaurants</Link> and <Link href="/google-review-stand-for/salons">salons</Link>.</p>
       </> },
       { id: "check-process", title: "Check the process regularly", content: <>
@@ -168,7 +168,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       </> },
       { id: "choose-custom", title: "Use a stand that looks like it belongs to your business", content: <>
         <p>Your logo helps connect the physical invitation with the business the customer just visited. The <Link href="/product/google-review-stand">Tap Rater custom Google review stand</Link> offers NFC and QR on a <strong>6.5 × 4.25-inch acrylic display</strong>, giving the branding and action room at the counter.</p>
-        <p>It is <strong>printed in the USA</strong>, includes <strong>free U.S. shipping</strong>, and costs <strong>$49 once for the Direct stand, with no required subscription</strong>. You review the custom artwork and destination before payment.</p>
+        <p>It is <strong>printed in the USA</strong>, ships to the U.S. for <strong>$6.99 (free on 3+ stands)</strong>, and costs <strong>$39 once for the Direct stand, with no required subscription</strong>. You review the custom artwork and destination before payment.</p>
         <p>Choose the platform that fits the customer task from the <Link href="/category/reviews">review stand collection</Link>. A Google review invitation should lead clearly to Google; a request to follow your business belongs on a separately labeled <Link href="/product/instagram-follow-stand">Instagram follow stand</Link>.</p>
       </> }
     ],
@@ -225,7 +225,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       { id: "place-stand", title: "Make the follow invitation part of the visit", content: <>
         <p>At a salon, a front-desk stand can support a brief invitation after the appointment. At a boutique, it can sit near checkout where new-arrival information is relevant. At a market stall, keep it visible without hiding the products people came to see.</p>
         <p>A useful staff line is: “We post our new arrivals here if you’d like to follow along.” Point out the stand, then continue the service. Give people room to make the choice on their own phone.</p>
-        <p>Tap Rater’s custom Instagram stand measures <strong>6.5 × 4.25 inches</strong>, with your logo and a matching QR destination on an acrylic display. It is <strong>printed in the USA</strong> and includes <strong>free U.S. shipping</strong>. The Direct stand is <strong>$49 once with no required subscription</strong>, and you approve the artwork before payment.</p>
+        <p>Tap Rater’s custom Instagram stand measures <strong>6.5 × 4.25 inches</strong>, with your logo and a matching QR destination on an acrylic display. It is <strong>printed in the USA</strong> and ships to the U.S. for <strong>$6.99, free on 3+ stands</strong>. The Direct stand is <strong>$39 once with no required subscription</strong>, and you approve the artwork before payment.</p>
         <p>Use the <Link href="/product/instagram-follow-stand">Instagram follow stand</Link> for a clear Instagram invitation, or browse the <Link href="/category/social-media">social media stands</Link> for another platform. Keep a Google review request separate and clearly labeled; our <Link href="/guides/how-to-ask-for-google-reviews">review-request guide</Link> covers that different task.</p>
       </> },
       { id: "measure-following", title: "Check profile activity and real customer questions", content: <>

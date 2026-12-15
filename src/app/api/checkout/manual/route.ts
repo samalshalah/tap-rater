@@ -9,6 +9,7 @@ import { createManualPendingOrderForCheckout } from "@/lib/orders";
 import { getCheckoutProducts } from "@/lib/product-repository";
 import { checkPublicRateLimit, rateLimitResponse } from "@/lib/public-rate-limit";
 import { getCheckoutShippingAmountCents, getCheckoutShippingMode, getShippingSettings } from "@/lib/shipping-settings";
+import { countStands } from "@/lib/shipping-rules";
 import { checkoutCartSchema } from "@/lib/validators";
 
 const manualCheckoutSchema = checkoutCartSchema.extend({
@@ -48,8 +49,8 @@ export async function POST(request: Request) {
   const promotion = quoteOffers(cart.rows.map(row => ({ ...row, recurring: row.destinationMode === "HOSTED" })), offers);
   cart.rows = cart.rows.map((row, i) => ({ ...row, lineSubtotalCents: row.lineSubtotalCents - promotion.lineDiscounts[i], ...(promotion.lineDiscounts[i] ? { discountCents: promotion.lineDiscounts[i], offerId: promotion.offerId!, offerLabel: promotion.label! } : {}) }));
   cart.totalCents = promotion.subtotalCents;
-  const shippingAmountCents = getCheckoutShippingAmountCents(shippingSettings, cart.totalCents);
-  const shippingMode = getCheckoutShippingMode(shippingSettings, cart.totalCents);
+  const shippingAmountCents = getCheckoutShippingAmountCents(shippingSettings, cart.totalCents, countStands(cart.rows));
+  const shippingMode = getCheckoutShippingMode(shippingSettings, cart.totalCents, countStands(cart.rows));
   const result = await createManualPendingOrderForCheckout({
     rows: cart.rows,
     subtotalCents: cart.totalCents,

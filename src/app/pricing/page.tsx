@@ -4,6 +4,8 @@ import { PageHero, SectionShell } from "@/components/storefront/section";
 import { getStorefrontProducts } from "@/lib/product-repository";
 import { getProductPurchaseOptions } from "@/lib/purchase-options";
 import { getOffersSettings } from "@/lib/offer-settings";
+import { getShippingSettings } from "@/lib/shipping-settings";
+import { shippingPolicyText } from "@/lib/shipping-rules";
 import { brandedStandCatalogHref } from "@/lib/category-routes";
 import { singleStandPrice } from "@/lib/offers";
 import { formatPrice } from "@/lib/products";
@@ -16,9 +18,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 export default async function PricingPage() {
-  const [products, offers] = await Promise.all([
+  const [products, offers, shipping] = await Promise.all([
     getStorefrontProducts(),
     getOffersSettings(),
+    getShippingSettings(),
   ]);
   const minimum = (id: string) => {
     const prices = products
@@ -71,15 +74,13 @@ export default async function PricingPage() {
         <div className="tr-container-narrow">
           <h2 className="tr-section-title">Ordering several stands?</h2>
           <p className="tr-body mt-4">
-            Mix products for different counters or business locations. The cart
-            applies the best eligible discount automatically. Offers do not
-            combine. US orders ship free with no minimum purchase.
+            Mix products for different counters or business locations.
           </p>
           <div className="mt-5">
-            <ProductOffers settings={offers} />
+            <ProductOffers settings={offers} shipping={shipping} />
           </div>
           <nav className="mt-5 flex flex-wrap gap-5 text-brand underline">
-            <Link href="/stand-bundles">Explore stand bundles</Link>
+            <Link href="/stand-bundles">Stands for multiple counters</Link>
             <Link href="/shipping">Shipping details</Link>
             <Link href="/refund-policy">Returns and order changes</Link>
           </nav>
@@ -89,9 +90,9 @@ export default async function PricingPage() {
           <p className="tr-body mt-4">
             A physical stand configured with the destination supplied during
             checkout. Your logo, business name, NFC and a QR code are included. Both NFC and QR open the same destination. Website, booking and social services at that
-            destination remain managed by their own provider. US shipping is free
-            with no minimum. Applicable taxes and any available international
-            shipping charges appear at checkout.
+            destination remain managed by their own provider.{" "}
+            {shippingPolicyText(shipping)} Applicable taxes and any available
+            international shipping charges appear at checkout.
           </p>
           <p className="tr-body mt-4">
             For work outside the available product options,{" "}

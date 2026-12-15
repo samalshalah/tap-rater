@@ -15,20 +15,20 @@ describe("Meta checkout and catalog matching", () => {
   it("quotes Meta's three-stand selection together instead of quoting only the active setup", () => {
     const entries = parseMetaCheckout("TR-YELP-STAND_tr-yelp-stand-brd:2,TR-CHECK-INFORMATION-STAND-BRD:1", migratedProducts);
     const quote = quoteMetaCheckout(entries, defaultOffers);
-    expect(entries.map(e => [e.quantity, e.unitAmountCents])).toEqual([[2, 4900], [1, 4900]]);
-    expect(quote.originalCents).toBe(14700);
-    expect(quote.discountCents).toBe(1500);
-    expect(quote.subtotalCents).toBe(13200);
-    expect(quote.lineDiscounts).toEqual([1000, 500]);
+    expect(entries.map(e => [e.quantity, e.unitAmountCents])).toEqual([[2, 3900], [1, 3900]]);
+    expect(quote.originalCents).toBe(11700);
+    expect(quote.discountCents).toBe(1194);
+    expect(quote.subtotalCents).toBe(10506);
+    expect(quote.lineDiscounts).toEqual([796, 398]);
   });
   it("uses configured catalog prices and applies the same mixed-design and disabled-offer rules as checkout", () => {
     const entries = parseMetaCheckout(`${branded}:2,${branded}:1`, [product]);
     const quote = quoteMetaCheckout(entries, defaultOffers);
-    expect(quote.originalCents).toBe(14700);
-    expect(quote.subtotalCents).toBe(13200);
-    expect(quoteMetaCheckout(entries, { ...defaultOffers, enabled: false }).subtotalCents).toBe(14700);
+    expect(quote.originalCents).toBe(11700);
+    expect(quote.subtotalCents).toBe(10506);
+    expect(quoteMetaCheckout(entries, { ...defaultOffers, enabled: false }).subtotalCents).toBe(11700);
     const changed = entries.map(e => ({ ...e, unitAmountCents: e.unitAmountCents + 100 }));
-    expect(quoteMetaCheckout(changed, { ...defaultOffers, enabled: false }).subtotalCents).toBe(15000);
+    expect(quoteMetaCheckout(changed, { ...defaultOffers, enabled: false }).subtotalCents).toBe(12000);
   });
   it("preserves mixed design selections and aggregates repeated quantities using exported IDs", () => {
     const result = parseMetaCheckout(`${branded}:2,${branded}:1,${branded}:3`, [product]);

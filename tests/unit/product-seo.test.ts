@@ -33,7 +33,7 @@ describe("product SEO generation", () => {
 
     expect(seo.generatedTitle).toBe("Tap Rater Review Stand for Google Reviews");
     expect(seo.generatedDescription).toBe(
-      "Get more Google reviews with a Tap Rater NFC review stand. Includes your logo, business name, NFC and QR. Starts at $49."
+      "Get more Google reviews with a Tap Rater NFC review stand. Includes your logo, business name, NFC and QR. Starts at $39."
     );
     expect(seo.generatedTitle.length).toBeLessThanOrEqual(64);
     expect(seo.generatedDescription.length).toBeLessThanOrEqual(158);
@@ -53,9 +53,9 @@ describe("product SEO generation", () => {
       })
     );
 
-    expect(seo.generatedTitle).toBe("Book Appointment Stand | NFC Booking Stand from $49");
+    expect(seo.generatedTitle).toBe("Book Appointment Stand | NFC Booking Stand from $39");
     expect(seo.generatedDescription).toBe(
-      "Let customers book appointments with one tap. Works with booking links like Vagaro, Booksy, Fresha, Calendly, Zocdoc, or any booking URL. Starts at $49."
+      "Let customers book appointments with one tap. Works with booking links like Vagaro, Booksy, Fresha, Calendly, Zocdoc, or any booking URL. Starts at $39."
     );
     expect(seo.generatedDescription).not.toContain("Vagaro Stand");
   });

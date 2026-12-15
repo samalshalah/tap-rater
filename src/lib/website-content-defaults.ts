@@ -103,7 +103,7 @@ export const defaultFaqContent: FaqContent = {
     },
     {
       question: "How much is shipping?",
-      answer: "Free shipping on US orders. No minimum. Any available international shipping rates and applicable tax are shown at checkout before payment. See our shipping page for current preparation and delivery estimates; contact us before ordering for a deadline.",
+      answer: "U.S. shipping is $6.99 per order, and free on orders of 3 or more stands. Any available international shipping rates and applicable tax are shown at checkout before payment. See our shipping page for current preparation and delivery estimates; contact us before ordering for a deadline.",
       area: "global", order: 60, enabled: true
     },
     {
@@ -120,7 +120,7 @@ export const defaultHomepageContent: HomepageThemeContent = {
     enabled: true,
     eyebrow: "NFC Business Stands",
     headline: "Tap Rater NFC Business Stands.",
-    body: "Put reviews, menus, bookings, and social follows one tap away. Your logo and business name on a large 6.5 × 4.25-inch acrylic stand, printed in the USA with free U.S. shipping.",
+    body: "Put reviews, menus, bookings, and social follows one tap away. Your logo and business name on a large 6.5 × 4.25-inch acrylic stand, printed in the USA, with free U.S. shipping on 3+ stands.",
     primaryCta: { label: "Shop Stands", href: "/shop" },
     secondaryCta: { label: "Customize Yours", href: brandedStandCatalogHref },
     proofPoints: ["Direct stands: no subscription", "Branded: preview before payment"],

@@ -27,7 +27,7 @@ export function createBlankAdminProduct(): MigratedProduct {
     productKind: "normal_direct",
     status: "draft",
     sortOrder: 1000,
-    basePriceCents: 4900,
+    basePriceCents: 3900,
     stockStatus: "instock",
     shortDescription: "",
     description: "",

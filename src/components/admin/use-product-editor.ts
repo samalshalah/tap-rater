@@ -305,7 +305,7 @@ export function useProductEditor({
     const finalSortOrder = Math.max(0, Math.min(100000, Math.round(sortOrder || 1000)));
     const finalOptions = visibleOptions.map((option) => ({ ...option, priceCents: Math.max(0, Math.round(option.priceCents)) }));
     const finalActiveOptions = finalOptions.filter((option) => option.isActive);
-    const basePriceCents = finalActiveOptions.length > 0 ? Math.min(...finalActiveOptions.map((option) => option.priceCents)) : 4900;
+    const basePriceCents = finalActiveOptions.length > 0 ? Math.min(...finalActiveOptions.map((option) => option.priceCents)) : 3900;
     const supportedDestinations = getSupportedDestinations(primaryPlatformSlug);
     const shortDescription = readOptionalString(String(form.get("shortDescription") ?? "")) ?? `${finalTitle} NFC stand.`;
     const description = readOptionalString(String(form.get("description") ?? "")) ?? shortDescription;

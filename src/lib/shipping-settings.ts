@@ -13,12 +13,13 @@ export type ShippingSettingsDbClient = {
 export function getDefaultShippingSettings(): ShippingSettingsInput {
   return {
     shippingMode: "flat",
-    flatShippingAmountCents: 1200,
+    // freeShippingMinStands is left out so it means the default of 3 (see shipping-rules.ts).
+    flatShippingAmountCents: 699,
     allowedCountryCodes: ["US"],
     handlingTimeText: "",
     supportedRegionsText: "United States",
     defaultCarrierNotes: "",
-    customerFacingShippingNote: "Free shipping on US orders. No minimum."
+    customerFacingShippingNote: "$6.99 flat shipping on US orders. Free shipping on 3+ stands."
   };
 }
 
@@ -56,6 +57,7 @@ export async function saveShippingSettings(client: ShippingSettingsDbClient, inp
   const payload: ShippingSettingsInput = {
     shippingMode: parsed.shippingMode,
     flatShippingAmountCents: parsed.flatShippingAmountCents,
+    ...(parsed.freeShippingMinStands !== undefined ? { freeShippingMinStands: parsed.freeShippingMinStands } : {}),
     allowedCountryCodes: parsed.allowedCountryCodes,
     handlingTimeText: parsed.handlingTimeText,
     supportedRegionsText: parsed.supportedRegionsText,
@@ -76,12 +78,12 @@ export async function saveShippingSettings(client: ShippingSettingsDbClient, inp
   invalidatePublicData(websiteCacheTag);
 }
 
-export function getCheckoutShippingAmountCents(settings: ShippingSettingsInput, subtotalCents = 0) {
-  return resolveCheckoutShippingRule(subtotalCents, settings).amountCents;
+export function getCheckoutShippingAmountCents(settings: ShippingSettingsInput, subtotalCents = 0, standQuantity = 0) {
+  return resolveCheckoutShippingRule(subtotalCents, settings, standQuantity).amountCents;
 }
 
-export function getCheckoutShippingMode(settings: ShippingSettingsInput, subtotalCents = 0): "manual" | "free" | "flat" {
-  return resolveCheckoutShippingRule(subtotalCents, settings).mode;
+export function getCheckoutShippingMode(settings: ShippingSettingsInput, subtotalCents = 0, standQuantity = 0): "manual" | "free" | "flat" {
+  return resolveCheckoutShippingRule(subtotalCents, settings, standQuantity).mode;
 }
 
 // Public display cache only; checkout keeps using the fresh read above.

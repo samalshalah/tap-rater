@@ -45,7 +45,7 @@ describe("product variant structured data", () => {
   it("advertises one custom offer with its existing SKU and landing URL", () => {
     const data = schema(google);
     expect(data["@type"]).toBe("Product"); expect(data.hasVariant).toBeUndefined();
-    expect(data.offers).toMatchObject({ price: "49.00", priceCurrency: "USD", availability: "https://schema.org/InStock" });
+    expect(data.offers).toMatchObject({ price: "39.00", priceCurrency: "USD", availability: "https://schema.org/InStock" });
     expect(data.sku).toContain("BRD"); expect(data.url).toBe("https://taprater.com/product/google-review-stand");
     // The same main photo as the page hero, feed and social tags.
     expect(data.image[0]).toBe(`https://taprater.com${getPrimaryProductImage(google)!.src}`);
@@ -72,7 +72,7 @@ describe("product variant structured data", () => {
       { ...size, code: "quote", skuSuffix: "Q", isDefault: true, priceAdjustmentCents: null }, size
     ], colorOptions: [{ code: "white", label: "White", skuSuffix: "W", priceAdjustmentCents: 200, isDefault: true, isActive: true }] };
     expect(getDefaultPurchasableProductSize(product)?.code).toBe("small");
-    expect(schema(product)).toMatchObject({ offers: { price: "56.00" } });
+    expect(schema(product)).toMatchObject({ offers: { price: "46.00" } });
     expect(schema(product).sku).toMatch(/-S-W$/);
     const html = renderToStaticMarkup(createElement(ProductHero, { product, galleries: {}, destination: "Google", fromPrice: "$39", initialOptionId: "standard_direct" }));
     // The chooser owns the visible price; the hero must not repeat it.

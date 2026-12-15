@@ -6,6 +6,7 @@ import {marketingAmount,type MarketingPurchase} from '@/lib/marketing-plan';
 import { requestIsInternal } from "@/lib/storefront-analytics-server";
 import { getOffersSettings } from "@/lib/offer-settings";
 import { defaultOffers, offerShippingSettings, quoteOffers, type OffersSettings } from "@/lib/offers";
+import { pauseAutomaticOffers } from "@/lib/offer-pause";
 import { linkAnalyticsCheckout } from "@/lib/storefront-analytics-server";
 import { NextResponse } from "next/server";
 import type { MigratedProduct } from "@/data/migrated-products";
@@ -32,6 +33,7 @@ import {
   getShippingSettings,
   type ShippingSettingsInput,
 } from "@/lib/shipping-settings";
+import { countStands } from "@/lib/shipping-rules";
 import {
   getCheckoutTaxableAmountCents,
   getCheckoutTaxAmountCents,
@@ -185,7 +187,7 @@ export async function handleCheckoutPost(
     );
   }
   let offers: OffersSettings;
-  try { offers = await (dependencies.getOffersSettings ?? (() => Promise.resolve({ ...defaultOffers, enabled: false })))(); }
+  try { offers = await (dependencies.getOffersSettings ?? (() => Promise.resolve(pauseAutomaticOffers(defaultOffers))))(); }
   catch { return NextResponse.json({ error: "Offers could not be verified. Please retry." }, { status: 503 }); }
   const shippingSettings = offerShippingSettings(await dependencies.getShippingSettings(), offers, parsed.data.shippingAddress.country);
   if (!shippingSettings.allowedCountryCodes.includes(parsed.data.shippingAddress.country)) return NextResponse.json({ error: "Shipping is not available to this country." }, { status: 400 });
@@ -234,13 +236,16 @@ export async function handleCheckoutPost(
     itemCount: cart.rows.length,
     totalCents: cart.totalCents,
   });
+  const standCount = countStands(cart.rows);
   const shippingAmountCents = getCheckoutShippingAmountCents(
     shippingSettings,
     cart.totalCents,
+    standCount,
   );
   const shippingMode = getCheckoutShippingMode(
     shippingSettings,
     cart.totalCents,
+    standCount,
   );
   const taxAmountCents = getCheckoutTaxAmountCents(
     taxSettings,

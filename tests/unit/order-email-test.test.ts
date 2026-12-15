@@ -14,7 +14,7 @@ describe("Multi-Link order email test", () => {
     expect(html).toContain('href="https://taprater.com/account/stands"');
     expect(html).toContain("Logo: Uploaded");
     expect(html).toContain("Artwork confirmed: Yes");
-    expect(html).toContain("$73.93");
+    expect(html).toContain("$58.32");
     expect(html).not.toMatch(/Destination URL:|NFC target:|open the destination link directly|\/p\/your-page/);
   });
 

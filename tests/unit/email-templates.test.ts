@@ -81,14 +81,12 @@ describe("email template settings", () => {
     expect(html).not.toContain("<script>");
   });
 
-  it("previews the current $49 QR and NFC stand with coherent synthetic totals", () => {
+  it("previews the current $39 QR and NFC stand with coherent synthetic totals", () => {
     const html = buildEmailTemplatePreviewHtml(defaultEmailTemplates["customer-order-confirmation"]);
     expect(html).toContain("Branded + QR Direct");
     expect(html).toContain("Connection: QR and NFC open the destination link directly");
-    for (const amount of ["$49.00", "$12.00", "$2.94", "$63.94"]) expect(html).toContain(amount);
+    for (const amount of ["$39.00", "$6.99", "$2.34", "$48.33"]) expect(html).toContain(amount);
     expect(html).not.toContain("Standard Direct");
-    expect(html).not.toContain("$39.00");
-    expect(html).not.toContain("$53.34");
   });
 
   it("visibly marks every synthetic preview without marking normal customer rendering", () => {
@@ -97,7 +95,6 @@ describe("email template settings", () => {
       expect(html).toMatch(/<body[^>]*>\s*<p[^>]*><strong>TEST EMAIL ONLY/);
       expect(html).toContain("No purchase was made. Do not fulfill this sample order.");
       expect(html).not.toContain("Standard Direct");
-      expect(html).not.toContain("$39.00");
     }
     expect(renderEmailTemplateHtml(defaultEmailTemplates["customer-order-confirmation"], {}))
       .not.toContain("TEST EMAIL ONLY");

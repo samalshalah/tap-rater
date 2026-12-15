@@ -5,6 +5,7 @@ import { ModalDialog } from "@/components/ui/modal-dialog";
 import { maxCartItemQuantity } from "@/lib/cart";
 import { freeShippingCountries,quoteOffers } from "@/lib/offers";
 import { formatPrice } from "@/lib/format-price";
+import { freeShippingMinStands } from "@/lib/shipping-rules";
 import { BadgeCheck, CircleDollarSign, Flag, Minus, PencilLine, Plus, Truck, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -276,7 +277,8 @@ export function ProductSetupChooser(props: ProductSetupChooserProps) {
           <li className="flex items-start gap-2"><BadgeCheck size={17} className="mt-px shrink-0 text-brand" aria-hidden="true" />Approve your design before payment</li>
           <li className="flex items-start gap-2"><Flag size={17} className="mt-px shrink-0 text-brand" aria-hidden="true" />Printed in the USA</li>
           {shipping ? <li className="flex items-start gap-2"><Truck size={17} className="mt-px shrink-0 text-brand" aria-hidden="true" /><span>
-            {freeShippingCountries(offers).includes("US") ? "Free U.S. shipping, no minimum" : shipping.shippingMode === "free" ? "Free shipping on supported orders" : shipping.shippingMode === "manual" ? "Shipping is reviewed after the order" : `Shipping: ${formatPrice(shipping.flatShippingAmountCents)}`}
+            {freeShippingCountries(offers).includes("US") ? "Free U.S. shipping, no minimum" : shipping.shippingMode === "free" ? "Free shipping on supported orders" : shipping.shippingMode === "manual" ? "Shipping is reviewed after the order" : `${formatPrice(shipping.flatShippingAmountCents)} U.S. shipping`}
+            {!freeShippingCountries(offers).includes("US") && shipping.shippingMode === "flat" && freeShippingMinStands(shipping) !== null ? `, free on ${freeShippingMinStands(shipping)}+ stands` : ""}
             {!freeShippingCountries(offers).includes("US") && shipping.shippingMode === "flat" && offers?.shipping.enabled ? `. Free at ${formatPrice(offers.shipping.thresholdCents)} in merchandise after discounts (${offers.shipping.countryCodes.join(", ")})` : ""}
           </span></li> : null}
           {selectedLinkExperience === "multilink"

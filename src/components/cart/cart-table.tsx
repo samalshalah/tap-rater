@@ -12,7 +12,7 @@ import {
   getCartRows,
   type CartRow,
 } from "@/lib/cart";
-import { resolveCheckoutShippingRule } from "@/lib/shipping-rules";
+import { countStands, resolveCheckoutShippingRule, standsUntilFreeShipping } from "@/lib/shipping-rules";
 import { getCheckoutTaxableAmountCents, getCheckoutTaxAmountCents } from "@/lib/tax-rules";
 import type { TaxSettingsInput } from "@/lib/validators";
 
@@ -44,7 +44,10 @@ export function CartTable({
   const promotion = useMemo(() => quoteOffers(offerLines, offers), [offerLines, offers]);
   const standTotal = promotion.subtotalCents;
   const recurringTotal = useMemo(() => calculateRecurringTotalCents(rows), [rows]);
-  const shippingRule = resolveCheckoutShippingRule(standTotal, offerShippingSettings(shippingSettings, offers));
+  const effectiveShipping = offerShippingSettings(shippingSettings, offers);
+  const standCount = countStands(rows.map(r => r.item));
+  const shippingRule = resolveCheckoutShippingRule(standTotal, effectiveShipping, standCount);
+  const standsToFreeShipping = standsUntilFreeShipping(effectiveShipping, standCount);
   const taxAmountCents = getCheckoutTaxAmountCents(
     taxSettings,
     getCheckoutTaxableAmountCents({
@@ -212,6 +215,13 @@ export function CartTable({
               {shippingRule.amountCents > 0 ? formatPrice(shippingRule.amountCents) : "Free"}
             </span>
           </div>
+          {standsToFreeShipping !== null && standCount > 0 ? (
+            <p className="text-xs text-muted" data-testid="free-shipping-nudge">
+              {standsToFreeShipping === 0
+                ? "Your order ships free in the U.S."
+                : `Add ${standsToFreeShipping} more stand${standsToFreeShipping === 1 ? "" : "s"} for free U.S. shipping.`}
+            </p>
+          ) : null}
           <div className="flex items-center justify-between gap-4">
             <span className="text-muted">Tax</span>
             <span className="text-right font-medium text-ink">{taxSettings.taxMode === "manual" && taxSettings.manualTaxRateBps > 0 ? "Enter shipping state" : formatPrice(0)}</span>
