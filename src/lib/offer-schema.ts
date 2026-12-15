@@ -14,12 +14,12 @@ export const offersSchema = z
     bundle3: z.object({
       ...schedule,
       standardCents: price.max(11700),
-      brandedCents: price.max(14700),
+      brandedCents: price.max(11700),
     }),
     bundle5: z.object({
       ...schedule,
       standardCents: price.max(19500),
-      brandedCents: price.max(24500),
+      brandedCents: price.max(19500),
     }),
     upgrade: z.object({
       ...schedule,
