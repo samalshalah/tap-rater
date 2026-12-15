@@ -1,9 +1,10 @@
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { isEtsyOrder } from "@/lib/complimentary-order-types";
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminOrdersWorkspace, type AdminOrdersWorkspaceOrder } from "@/components/admin/admin-orders-workspace";
-import { AdminLinkButton } from "@/components/admin/admin-ui";
+import { AdminExternalButton, AdminLinkButton } from "@/components/admin/admin-ui";
+import { isPirateShipReady } from "@/lib/pirate-ship";
 import { requireAdmin } from "@/lib/admin-auth";
 import {
   getAdminOrders,
@@ -20,6 +21,7 @@ export default async function AdminOrdersPage({ searchParams }: AdminOrdersPageP
   await requireAdmin();
   const params = await searchParams;
   const { configured, orders } = await getAdminOrders();
+  const toShipCount = orders.filter(isPirateShipReady).length;
   const workspaceOrders = orders.filter((order) => Boolean(order.id)).map(toWorkspaceOrder);
 
   return (
@@ -29,7 +31,12 @@ export default async function AdminOrdersPage({ searchParams }: AdminOrdersPageP
           title={params?.filter === "production" ? "Production queue" : "Orders"}
           section={params?.filter === "production" ? "Operations" : "Commerce"}
           description="Paid and complimentary stand orders, from payment through production, shipping and delivery."
-          actions={<AdminLinkButton href="/admin/orders/new" variant="primary"><Plus size={14} aria-hidden="true" />Create complimentary order</AdminLinkButton>}
+          actions={<>
+            <AdminExternalButton href="/api/admin/orders/pirate-ship-export" variant="outline" disabled={toShipCount === 0} title="Paid orders that have not shipped, as a spreadsheet for Pirate Ship. Etsy orders are left out.">
+              <Download size={14} aria-hidden="true" />Pirate Ship CSV ({toShipCount})
+            </AdminExternalButton>
+            <AdminLinkButton href="/admin/orders/new" variant="primary"><Plus size={14} aria-hidden="true" />Create complimentary order</AdminLinkButton>
+          </>}
         />
 
         <AdminOrdersWorkspace configured={configured} orders={workspaceOrders} initialFilter={params?.filter} />
