@@ -91,7 +91,7 @@ it('leaves an empty draft for the owner after malformed output and failed qualit
   .mockResolvedValueOnce({response:'malformed'})
   .mockResolvedValueOnce({response:{reply:'Thanks!'}});
  await expect(generateAutomaticReviewReply('Example',5,'Wonderful experience','friendly',run)).resolves.toEqual({
-  text:'', reason:expect.any(String)
+  text:'', reason:expect.any(String), issues:expect.any(Array)
  });
  expect(run).toHaveBeenCalledTimes(3);
 });

@@ -68,7 +68,7 @@ export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),gener
   if (fallback && !reply.trim() && reviewStars(review.data) >= 4 && Number(review.auto_draft_retries ?? 0) < MAX_POSITIVE_DRAFT_RETRIES) {
    await sql`UPDATE google_live_reviews SET auto_attempt_at=now()+interval '1 day'-interval '15 minutes',auto_draft_retries=auto_draft_retries+1
     WHERE id=${review.id} AND auto_attempt_at=${claimTime}::timestamptz AND version=${review.version}`;
-   console.info('Automatic review reply retry tomorrow', {businessId, reason:fallback.reason});
+   console.info('Automatic review reply retry tomorrow', {businessId, reviewId:String(review.id), reason:fallback.reason, issues:fallback.issues});
    return {drafted:false};
   }
   stage = 'save';
@@ -83,7 +83,7 @@ export async function prepareAutomaticDraft(businessId:string,sql=liveDb(),gener
   await sql`UPDATE google_review_links SET draft_error=NULL,draft_checked_at=now() WHERE business_id=${businessId} AND enabled AND ai_consent AND settings_version=${link.settings_version}`;
   await resolveReviewWorkerAlert(sql,businessId,'draft');
   if (saved.length) {
-   if (fallback) console.info('Automatic review fallback saved', {businessId, reason:fallback.reason});
+   if (fallback) console.info('Automatic review fallback saved', {businessId, reviewId:String(review.id), reason:fallback.reason, issues:fallback.issues});
    else {
     stage = 'schedule';
     await scheduleSavedReply(String(review.id), Number(review.version)+1, sql);
