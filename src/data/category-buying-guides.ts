@@ -16,9 +16,9 @@ export type CategoryBuyingGuide = {
 
 export const categoryBuyingGuides: Record<CatalogCategorySlug, CategoryBuyingGuide> = {
   reviews: {
-    heading: "Choose a custom review stand for your business",
-    introduction: "Put your branding on the counter with a custom NFC review stand. Your logo, optional business name, and printed QR code share a large 6.5 × 4.25 inch acrylic display. Each stand is printed in the USA. U.S. shipping is $6.99, free on orders of 3 or more stands. Choose your platform, then add the link for the business location customers should open.",
-    decision: "A salon or dealership can also choose a stand for an industry platform such as Booksy or DealerRater. Check the destination on a phone before ordering, since some platforms require an account or completed visit to leave a review.",
+    heading: "Which NFC review stand fits your business?",
+    introduction: "Start with the page customers use to find you. A Google stand can open the review form for one location. A Yelp stand helps visitors browse your listing, photos and hours. For a salon or dealership, customers may already know your Booksy or DealerRater profile.",
+    decision: "For two counters at the same address, you can use the same link on both stands. For separate branches, pair each address with its own link and check the artwork for each location before payment.",
     options: [
       { slug: "google-review-stand", purpose: "Create a custom Google review stand with your logo, NFC tap, and a QR code for your location's review form.", consideration: "Approve your branded artwork before payment. Confirm the business name and address for each branch." },
       { slug: "yelp-review-stand", purpose: "Help visitors discover your Yelp business page.", consideration: "Use a profile-discovery prompt; Yelp says businesses should not ask for reviews." },
@@ -28,7 +28,7 @@ export const categoryBuyingGuides: Record<CatalogCategorySlug, CategoryBuyingGui
     setupHeading: "Prepare the right review destination",
     setup: "Open your chosen URL on a phone outside your business administrator account. Verify the public business identity and follow the link far enough to understand what the customer sees. If your platform provides a review link, use the appropriate location-specific destination. Keep private account pages and individual invitation links off a stand shared by all visitors.",
     placement: "Place the stand where a visit naturally ends: a checkout counter, reception desk, or collection point. Leave room to approach the NFC area with a phone. Where review requests are permitted, invite honest feedback consistently without rewards or selecting only happy customers. For Yelp, present the stand as a way to find the business page instead.",
-    related: [{ href: "/nfc-vs-qr-google-review-stand", label: "Compare NFC and QR review stands" }, { href: "/business/restaurant-food", label: "Review stands for restaurants" }, { href: "/business/automotive", label: "Stands for dealerships and repair shops" }],
+    related: [{ href: "/guides/which-review-sites-matter", label: "Choose a review platform" }, { href: "/bulk-orders", label: "Order stands for multiple locations" }, { href: "/nfc-vs-qr-google-review-stand", label: "Compare NFC and QR review stands" }, { href: "/business/restaurant-food", label: "Review stands for restaurants" }, { href: "/business/automotive", label: "Stands for dealerships and repair shops" }],
     faqs: [
       { question: "How big are the custom review stands?", answer: "The acrylic stand measures 6.5 × 4.25 inches (165 × 108 mm), with a 1.97 inch (50 mm) base. The large display gives your logo, business name, and QR code room on a reception desk or checkout counter." },
       { question: "Which review stand should I choose for several locations?", answer: "Choose the platform your business uses, then supply the correct URL for each location. Identical designs can use different destinations. Test each branch's link rather than assuming a company-wide page will direct customers to the right office." },

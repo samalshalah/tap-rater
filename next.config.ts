@@ -70,7 +70,7 @@ const nextConfig: NextConfig = {
       })),
       { source: "/faq", destination: "/faqs", permanent: true },
       { source: "/contact", destination: "/contact-us", permanent: true },
-      { source: "/review-links-generator", destination: "/product/google-review-stand", permanent: true },
+      { source: "/review-links-generator", destination: "/google-review-link-generator", permanent: true },
       { source: "/shop-by-use", destination: "/business", permanent: true },
       // Ecommerce / Online Brand is no longer offered: online-only brands have no counter for a stand.
       { source: "/solutions/ecommerce-online-brand", destination: "/business", permanent: true },

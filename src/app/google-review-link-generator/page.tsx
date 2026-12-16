@@ -5,7 +5,7 @@ import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/s
 import { FaqList } from "@/components/storefront/faq-list";
 import { JsonLd, faqJsonLd, breadcrumbJsonLd, absoluteUrl } from "@/lib/seo";
 
-const title = "Free Google Review Link Generator";
+const title = "Free Google Review Link & QR Code Generator";
 const description = "Find your business, copy your Google review link and download a free QR code. Use it in messages, on printed signs or with an NFC review stand. No signup.";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: "/google-review-link-generator" },
@@ -40,6 +40,7 @@ export default function GoogleReviewLinkGeneratorPage() {
       <div><SectionHeader eyebrow="Already on Google?" title="Find your review link in Google Business Profile." />
         <p className="tr-body mt-4">Open the profile you manage, choose Read Reviews, then Get more reviews. Copy the link and paste it into the tool above to create your QR code.</p>
         <p className="tr-body-sm mt-4">Google also provides a review QR code from a desktop browser. <a href="https://support.google.com/business/answer/16816815" target="_blank" rel="noopener noreferrer" className="underline text-brand">See Google’s instructions ↗</a></p>
+        <p className="tr-body-sm mt-4">Printing signs for several locations? <Link href="/guides/google-review-link-qr-code" className="underline text-brand">Check each QR code before printing</Link> so customers reach the right branch.</p>
       </div>
       <div className="tr-card p-6"><h2 className="text-2xl font-semibold">Use your Google review link with NFC.</h2><p className="tr-body mt-4">An NFC review link generator prepares the destination URL. Writing that URL to a physical tag is a separate step. Choose the URL or website record in your tag-writing app, write it to a compatible tag, then test it with a phone.</p><p className="tr-body mt-4">For a Tap Rater stand, supply the link during customization. Your stand combines NFC and a printed QR code with your branding.</p><Link href="/product/google-review-stand" className="tr-editorial-link mt-5">Explore Custom Google Review Stands →</Link></div>
     </div></SectionShell>

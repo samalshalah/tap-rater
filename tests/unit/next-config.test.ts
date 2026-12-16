@@ -13,6 +13,7 @@ describe("next config redirects", () => {
       expect.arrayContaining([
         { source: "/faq", destination: "/faqs", permanent: true },
         { source: "/contact", destination: "/contact-us", permanent: true },
+        { source: "/review-links-generator", destination: "/google-review-link-generator", permanent: true },
         { source: "/shop-by-use", destination: "/business", permanent: true },
         { source: "/solutions", destination: "/business", permanent: true },
         { source: "/solutions/:slug", destination: "/business/:slug", permanent: true },

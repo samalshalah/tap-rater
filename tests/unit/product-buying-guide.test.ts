@@ -6,6 +6,14 @@ import { getProductBuyingFaqs, getProductBuyingGuide, resolveProductPageSeo } fr
 const products = staticStorefrontProducts();
 
 describe("product buying guides", () => {
+  it("uses the live Google stand title for fallback data without replacing merchant text", () => {
+    const stand = products.find(product => product.slug === "google-review-stand")!;
+    const seo = resolveProductPageSeo({ ...stand, seoDescription: "" });
+    expect(seo.title).toBe("Google Review Stand with NFC & QR | Custom Logo");
+    expect(seo.description).toContain("Google review form");
+    expect(resolveProductPageSeo({ ...stand, seoTitle: "My Google stand" }).title).toBe("My Google stand");
+  });
+
   it("covers every public catalog product with distinct substantive guidance", () => {
     expect(products.length).toBeGreaterThanOrEqual(52);
     for (const product of products) {

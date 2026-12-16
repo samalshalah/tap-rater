@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { businessGuides, businessGuideHref, guideStand, guidesForStand, relatedBusinessGuides } from "@/data/business-guides";
 import { businessGuideContent } from "@/content/business-guides";
@@ -10,6 +11,13 @@ const productSlugs = new Set(migratedProducts.map((product) => product.slug));
 const publicFile = (path: string) => `public${path}`;
 
 describe("business guides", () => {
+  it.each(["google-review-link-qr-code", "how-to-ask-for-google-reviews", "get-more-google-reviews"])(
+    "links directly to the free generator in the body of %s", (slug) => {
+      const html = businessGuideContent[slug].sections.map(section => renderToStaticMarkup(section.content)).join("");
+      expect(html).toContain('href="/google-review-link-generator"');
+    }
+  );
+
   it("has content, unique slugs and unique titles for every guide", () => {
     expect(businessGuides.length).toBe(14);
     for (const key of ["slug", "title", "seoTitle", "description"] as const) {
