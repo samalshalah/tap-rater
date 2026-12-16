@@ -52,11 +52,6 @@ const comparison = (copy: StandValueCopy) => [
     diy: "Generate your QR code, print the sign, and assemble the display yourself."
   },
   {
-    feature: "Shipping",
-    included: "U.S. shipping is $6.99, free on orders of 3 or more stands.",
-    diy: "Depends on where you buy printing supplies and a holder."
-  },
-  {
     feature: "Ongoing cost",
     included: `No subscription or Tap Rater account required for the direct ${copy.directLink}.`,
     diy: `A QR code that points directly to your ${copy.destination} needs no subscription.`

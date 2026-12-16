@@ -3,10 +3,9 @@
 import type { ProductSetupChooserProps, SetupStep } from "./product-setup-chooser-types";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 import { maxCartItemQuantity } from "@/lib/cart";
-import { freeShippingCountries,quoteOffers } from "@/lib/offers";
+import { quoteOffers } from "@/lib/offers";
 import { formatPrice } from "@/lib/format-price";
-import { freeShippingMinStands } from "@/lib/shipping-rules";
-import { BadgeCheck, CircleDollarSign, Flag, Minus, PencilLine, Plus, Truck, X } from "lucide-react";
+import { BadgeCheck, CircleDollarSign, Flag, Minus, PencilLine, Plus, Smartphone, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usDeliveryEstimate } from "@/lib/delivery-estimates";
@@ -276,11 +275,7 @@ export function ProductSetupChooser(props: ProductSetupChooserProps) {
         <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-[13px] font-medium leading-5 text-ink" aria-label="Included with your stand">
           <li className="flex items-start gap-2"><BadgeCheck size={17} className="mt-px shrink-0 text-brand" aria-hidden="true" />Approve your design before payment</li>
           <li className="flex items-start gap-2"><Flag size={17} className="mt-px shrink-0 text-brand" aria-hidden="true" />Printed in the USA</li>
-          {shipping ? <li className="flex items-start gap-2"><Truck size={17} className="mt-px shrink-0 text-brand" aria-hidden="true" /><span>
-            {freeShippingCountries(offers).includes("US") ? "Free U.S. shipping, no minimum" : shipping.shippingMode === "free" ? "Free shipping on supported orders" : shipping.shippingMode === "manual" ? "Shipping is reviewed after the order" : `${formatPrice(shipping.flatShippingAmountCents)} U.S. shipping`}
-            {!freeShippingCountries(offers).includes("US") && shipping.shippingMode === "flat" && freeShippingMinStands(shipping) !== null ? `, free on ${freeShippingMinStands(shipping)}+ stands` : ""}
-            {!freeShippingCountries(offers).includes("US") && shipping.shippingMode === "flat" && offers?.shipping.enabled ? `. Free at ${formatPrice(offers.shipping.thresholdCents)} in merchandise after discounts (${offers.shipping.countryCodes.join(", ")})` : ""}
-          </span></li> : null}
+          <li className="flex items-start gap-2"><Smartphone size={17} className="mt-px shrink-0 text-brand" aria-hidden="true" />Tap with NFC or scan the QR</li>
           {selectedLinkExperience === "multilink"
             ? <li className="flex items-start gap-2"><PencilLine size={17} className="mt-px shrink-0 text-brand" aria-hidden="true" />Edit your links anytime</li>
             : <li className="flex items-start gap-2"><CircleDollarSign size={17} className="mt-px shrink-0 text-brand" aria-hidden="true" />No subscription</li>}
