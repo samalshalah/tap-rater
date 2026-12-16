@@ -5,7 +5,18 @@
  * Keep claims factual and policy-safe: no incentives, no review gating, and no requests for
  * reviews where the platform forbids them (Yelp).
  */
-export type ProductPlatformCopy = { audience: string; placement: string };
+export type ProductPlatformCopy = {
+  audience: string;
+  placement: string;
+  setup?: {
+    heading: string;
+    instructions: string;
+    businessHref: string;
+    businessLabel: string;
+    originalDescription: string;
+    description: string;
+  };
+};
 
 export const productPlatformCopy: Record<string, ProductPlatformCopy> = {
   "yelp-review-stand": {
@@ -29,6 +40,14 @@ export const productPlatformCopy: Record<string, ProductPlatformCopy> = {
     placement: "On the kitchen counter or entry table beside the welcome book. Families often split tasks at checkout, so a spot everyone passes works better than a bedroom."
   },
   "agoda-review-stand": {
+    setup: {
+      heading: "Which Agoda link should go on the hotel stand?",
+      instructions: "Open your public Agoda property page in a private browser window. Check the address and photos, especially if you operate nearby hotels under the same brand. Copy the property link without guest or reservation details. The stand opens your listing. Guests who booked through Agoda can follow their own post-stay review invitation.",
+      businessHref: "/business/hotel-travel",
+      businessLabel: "Compare NFC stands for hotels and guesthouses",
+      originalDescription: "Help guests find the right property on Agoda when they plan their next stay. Custom logo, NFC tap and QR code. Ready to use.",
+      description: "Give hotel guests a direct link to your Agoda property listing with a custom NFC review stand. Add your logo and a QR code for the front desk."
+    },
     audience: "Hotels, hostels and guesthouses that get bookings through Agoda, which is especially popular with travelers from Asia. Agoda invites guests who booked through it to review after their stay.",
     placement: "At the front desk where guests return keys and settle extras, or in the lobby near the elevators. Keep it on the guest side of the desk, away from registration forms."
   },
@@ -41,10 +60,26 @@ export const productPlatformCopy: Record<string, ProductPlatformCopy> = {
     placement: "At the closing table, an open house sign-in desk or the brokerage reception. Closing day suits it: the client has just finished working with you and has a moment to share honest feedback."
   },
   "realtor-review-stand": {
+    setup: {
+      heading: "Should you link to an agent or a brokerage?",
+      instructions: "For a closing appointment, use the public Realtor.com profile of the agent who worked with the client. For a shared reception desk, use the office profile if the whole team serves visitors. Check the name, photo and service area on a phone before approving the design.",
+      businessHref: "/business/real-estate",
+      businessLabel: "Compare stands for agents and brokerages",
+      originalDescription: "Give buyers a shortcut to your Realtor.com page after meeting you in person. Custom logo, NFC tap and QR code. Ready to use.",
+      description: "Share your Realtor.com agent or brokerage profile at closings and client meetings. Customize an NFC review stand with your logo and a printed QR code."
+    },
     audience: "Agents and brokerages with a Realtor.com agent profile, where buyers and sellers can see ratings and recommendations from past clients alongside current listings.",
     placement: "At the brokerage front desk, on the table during listing presentations, or at closing. Agents who meet clients in cafés can keep a stand in the car for signing appointments."
   },
   "homes-review-stand": {
+    setup: {
+      heading: "Choose a Homes.com link for your open house",
+      instructions: "For a sign that travels with you each weekend, link to your Homes.com agent profile so visitors can find your current listings. For a stand dedicated to one property, open the listing on a second phone and check the street address and unit number. Recheck the destination before moving that stand to a new showing.",
+      businessHref: "/business/real-estate",
+      businessLabel: "Explore NFC stands for open houses",
+      originalDescription: "Let visitors return to your chosen Homes.com page after an open house. Custom logo, NFC tap and QR code. Ready to use.",
+      description: "Help open house visitors save your Homes.com listing or find your agent profile. Add your logo to a custom real estate stand with NFC and a QR code."
+    },
     audience: "Agents and brokerages listed on Homes.com, where buyers browsing homes can also read about the agent behind each listing.",
     placement: "At open houses beside the sign-in sheet and at the brokerage reception. Open house visitors can tap to see your other listings even if they are not ready to buy."
   },

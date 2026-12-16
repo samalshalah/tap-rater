@@ -74,7 +74,7 @@ export default async function PricingPage() {
         <div className="tr-container-narrow">
           <h2 className="tr-section-title">Ordering several stands?</h2>
           <p className="tr-body mt-4">
-            Mix products for different counters or business locations.
+            Mix products for different counters or business locations. For branch-specific artwork and links, <Link href="/bulk-orders" className="text-brand underline">request a bulk NFC stand quote</Link>.
           </p>
           <div className="mt-5">
             <ProductOffers settings={offers} shipping={shipping} />
@@ -90,7 +90,7 @@ export default async function PricingPage() {
           <p className="tr-body mt-4">
             A physical stand configured with the destination supplied during
             checkout. Your logo, business name, NFC and a QR code are included. Both NFC and QR open the same destination. Website, booking and social services at that
-            destination remain managed by their own provider.{" "}
+            destination remain managed by their own provider. To offer several destinations, <Link href="/multi-link/demo" className="text-brand underline">preview a Multi-Link page</Link>.{" "}
             {shippingPolicyText(shipping)} Applicable taxes and any available
             international shipping charges appear at checkout.
           </p>

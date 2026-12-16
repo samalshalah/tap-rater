@@ -8,10 +8,12 @@ const demoHref = (type: string, focus: MultiLinkDemoFocus) => `/multi-link/demo?
 import { createQrSvg } from "@/lib/qr-code";
 import { formatPrice } from "@/lib/products";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
+import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
+const title = "Multi-Link Demo for NFC & QR Code Stands";
 export const metadata: Metadata = {
-  title: "Multi-Link Demo: See What Customers See",
-  description: "Try a sample Multi-Link page for a restaurant, spa, car dealership, dental office, hotel or home services business. One tap on the stand opens a page like this.",
+  title,
+  description: "Preview the page customers open when they tap an NFC stand or scan its QR code. Try sample menus, booking links, reviews and social profiles by business type.",
   alternates: { canonical: "/multi-link/demo" }
 };
 
@@ -25,12 +27,13 @@ export default async function MultiLinkDemoPage({ searchParams }: { searchParams
   const monthly = formatPrice(hostedMultiLinkServiceAddon.monthlyPriceCents);
 
   return <main className="tr-public-shell text-ink">
+    <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Multi-Link", href: "/multi-link" }, { name: title, href: "/multi-link/demo" }])} />
     <section className="tr-container py-10 lg:py-16">
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-16 lg:gap-y-0">
         <div className="min-w-0 lg:col-start-1">
-          <p className="tr-eyebrow text-brand">Multi-Link demo</p>
-          <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">See what your customers see.</h1>
-          <p className="tr-body mt-4 max-w-xl">One tap or scan on the stand opens a page like this. Pick a business type to see the links we recommend for it.</p>
+          <p className="tr-eyebrow text-brand">Interactive preview</p>
+          <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">{title}</h1>
+          <p className="tr-body mt-4 max-w-xl">Choose a business type to see what customers open with one tap or scan. Switch between All links, Reviews and Social to compare the layouts.</p>
 
           <nav aria-label="Business type" className="mt-6 flex flex-wrap gap-2">
             {multiLinkDemos.map((item) => {
@@ -80,7 +83,9 @@ export default async function MultiLinkDemoPage({ searchParams }: { searchParams
         <h2 className="tr-section-title">How customers use a Multi-Link page</h2>
         <p className="tr-body mt-4">The NFC tap area and the QR code on the stand both open the page. Customers do not need an app or an account. They pick the link they want, such as leaving a review, viewing the menu, booking a visit or following you on social media.</p>
         <p className="tr-body mt-4">You choose up to {hostedMultiLinkServiceAddon.maxLinks} links and their order. When something changes, such as a new booking system or a seasonal menu, you update the page and the same stand keeps working.</p>
-        <p className="tr-body-sm mt-4">Have several locations? <Link href="/multi-link/many-locations" className="font-semibold text-brand underline underline-offset-4">Set up a page for each location</Link>.</p>
+        <h2 className="tr-section-title mt-8">What should customers see first?</h2>
+        <p className="tr-body mt-4">At a restaurant table, put the menu first. At a salon reception desk, lead with the next appointment. At an open house, start with the property details and follow with the agent’s contact page.</p>
+        <p className="tr-body-sm mt-4">Have several locations? <Link href="/multi-link/many-locations" className="font-semibold text-brand underline underline-offset-4">Set up a page for each location</Link> or <Link href="/bulk-orders" className="font-semibold text-brand underline underline-offset-4">request a quote for multiple stands</Link>.</p>
       </div>
     </section>
   </main>;

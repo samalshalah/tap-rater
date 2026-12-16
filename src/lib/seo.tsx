@@ -3,7 +3,7 @@ import { resolveCheckoutShippingRule } from "@/lib/shipping-rules";
 import type { ShippingSettingsInput } from "@/lib/shipping-settings";
 import type { MigratedProduct } from "@/data/migrated-products";
 import { generateProductVariantSku, getConfiguredUnitPriceCents, getDefaultProductColor, getDefaultPurchasableProductSize, getProductBaseSku } from "@/lib/product-model";
-import { resolveProductSeo } from "@/lib/product-seo";
+import { resolveProductPageSeo } from "@/lib/product-buying-guide";
 import { getProductPurchaseOptions } from "@/lib/purchase-options";
 import { getProductPhotoUrls } from "@/lib/product-gallery";
 import { getPublicSiteUrl } from "@/lib/public-site-url";
@@ -23,7 +23,7 @@ function productImageUrls(product: MigratedProduct) {
 }
 
 export function productJsonLd(product: MigratedProduct, context?: { offers?: OffersSettings | null; shipping?: ShippingSettingsInput; reviews?: PublicProductReviews }) {
-  const seo = resolveProductSeo(product);
+  const seo = resolveProductPageSeo(product);
   const url = absoluteUrl(`/product/${product.slug}`);
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",

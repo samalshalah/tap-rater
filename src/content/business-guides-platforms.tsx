@@ -304,12 +304,12 @@ export const platformGuideContent: Record<string, GuideContent> = {
       { id: "by-industry", title: "The second site, by industry", content: <>
         <ul>
           <li><strong>Restaurants and cafés:</strong> Yelp and Tripadvisor. Yelp doesn’t allow asking for reviews, so a <Link href="/product/yelp-review-stand">Yelp stand</Link> should only help people find your page. A <Link href="/product/tripadvisor-review-stand">Tripadvisor stand</Link> can invite reviews.</li>
-          <li><strong>Hotels and vacation rentals:</strong> Tripadvisor, plus the booking platform guests used, such as <Link href="/product/airbnb-review-stand">Airbnb</Link>.</li>
+          <li><strong>Hotels and vacation rentals:</strong> Match the stand to the booking platform. An <Link href="/product/agoda-review-stand">Agoda review stand</Link> helps guests find your hotel listing again. For vacation rentals, link to the individual property on <Link href="/product/airbnb-review-stand">Airbnb</Link>.</li>
           <li><strong>Dentists, doctors and clinics:</strong> <Link href="/product/zocdoc-review-stand">Zocdoc</Link> and <Link href="/product/healthgrades-review-stand">Healthgrades</Link>, where patients compare providers.</li>
           <li><strong>Lawyers:</strong> <Link href="/product/avvo-review-stand">Avvo</Link>, alongside Google.</li>
           <li><strong>Home services and contractors:</strong> <Link href="/product/angi-review-stand">Angi</Link> and <Link href="/product/houzz-review-stand">Houzz</Link>.</li>
           <li><strong>Car dealers and auto shops:</strong> <Link href="/product/dealerrater-review-stand">DealerRater</Link> for dealers. Most repair shops focus on Google.</li>
-          <li><strong>Real estate agents:</strong> <Link href="/product/zillow-review-stand">Zillow</Link>.</li>
+          <li><strong>Real estate agents:</strong> At a closing, share the agent profile clients know from <Link href="/product/zillow-review-stand">Zillow</Link> or <Link href="/product/realtor-review-stand">Realtor.com</Link>. At an open house, a <Link href="/product/homes-review-stand">Homes.com stand</Link> can take visitors back to the listing.</li>
           <li><strong>Online stores:</strong> Trustpilot. See <Link href="/guides/trustpilot-reviews-for-small-business">how to collect Trustpilot reviews</Link>.</li>
           <li><strong>Any business with an active community:</strong> Facebook recommendations. See <Link href="/guides/turn-on-facebook-reviews">how to turn on Facebook reviews</Link>.</li>
         </ul>

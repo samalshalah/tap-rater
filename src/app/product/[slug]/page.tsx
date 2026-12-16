@@ -179,6 +179,11 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
             <p className="tr-body-sm mt-2">{platformCopy.placement}</p>
           </> : null}
         </PhoneCollapse>
+        {platformCopy?.setup ? <>
+          <h3 className="text-lg font-semibold text-ink mt-6">{platformCopy.setup.heading}</h3>
+          <p className="tr-body-sm mt-2">{platformCopy.setup.instructions}</p>
+          <Link href={platformCopy.setup.businessHref} className="tr-editorial-link mt-4">{platformCopy.setup.businessLabel}</Link>
+        </> : null}
         {product.slug === "google-review-stand" ? <>
           <h3 className="text-lg font-semibold text-ink mt-6">NFC tap and QR code on one Google review stand</h3>
           <p className="tr-body-sm mt-2">At checkout, customers can hold an unlocked NFC phone near the stand. Across a wide reception desk, they can scan the printed QR code from their side of the counter. Both open the same Google review form. <Link href="/nfc-vs-qr-google-review-stand" className="font-semibold text-brand underline underline-offset-4">Compare NFC and QR code review stands</Link>.</p>

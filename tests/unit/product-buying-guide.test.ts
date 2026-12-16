@@ -1,11 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { productBuyingGuides } from "@/data/product-buying-guides";
+import { getProductPlatformCopy } from "@/data/product-platform-copy";
+import { productJsonLd } from "@/lib/seo";
 import { staticStorefrontProducts } from "@/lib/product-repository";
 import { getProductBuyingFaqs, getProductBuyingGuide, resolveProductPageSeo } from "@/lib/product-buying-guide";
 
 const products = staticStorefrontProducts();
 
 describe("product buying guides", () => {
+  it.each(["agoda-review-stand", "realtor-review-stand", "homes-review-stand"])(
+    "keeps page and product schema descriptions consistent for %s", slug => {
+      const product = products.find(item => item.slug === slug)!;
+      const setup = getProductPlatformCopy(slug)!.setup!;
+      const seeded = { ...product, catalogManaged: true, seoDescription: setup.originalDescription };
+      for (const item of [product, seeded]) {
+        expect(resolveProductPageSeo(item).description).toBe(setup.description);
+        expect(productJsonLd(item)).toMatchObject({ description: setup.description });
+      }
+      expect(resolveProductPageSeo({ ...seeded, seoDescription: "Merchant description" }).description).toBe("Merchant description");
+    }
+  );
+
   it("uses the live Google stand title for fallback data without replacing merchant text", () => {
     const stand = products.find(product => product.slug === "google-review-stand")!;
     const seo = resolveProductPageSeo({ ...stand, seoDescription: "" });

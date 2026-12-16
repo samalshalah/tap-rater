@@ -1,5 +1,7 @@
 import { migratedProducts, type MigratedProduct } from "@/data/migrated-products";
 import { productBuyingGuides } from "@/data/product-buying-guides";
+import { getProductPlatformCopy } from "@/data/product-platform-copy";
+import { brandedProductDescription } from "@/lib/branded-product-description";
 import { getProductFaqs } from "@/lib/product-page-content";
 import { getProductPurchaseOptions } from "@/lib/purchase-options";
 import { resolveProductSeo } from "@/lib/product-seo";
@@ -44,6 +46,14 @@ export function resolveProductPageSeo(product: MigratedProduct) {
     seo.isTitleCustom = false;
   }
   // Refresh seeded descriptions without replacing a merchant's custom SEO text.
+  const setup = getProductPlatformCopy(product.slug)?.setup;
+  if (setup) {
+    const usesFallback = !product.catalogManaged && (product.seoDescription === catalogProduct?.seoDescription ||
+      product.seoDescription === brandedProductDescription(product).seoDescription);
+    if (!product.seoDescription?.trim() || seo.description === setup.originalDescription || usesFallback) {
+      return { ...seo, description: setup.description, generatedDescription: setup.description, isDescriptionCustom: false };
+    }
+  }
   if (!product.catalogManaged && guide && (!product.seoDescription?.trim() || product.seoDescription === catalogProduct?.seoDescription)) {
     const firstSentence = guide.introduction.split(/(?<=\.)\s+(?=[A-Z])/)[0];
     const description = firstSentence.length <= 158
