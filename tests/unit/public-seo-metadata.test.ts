@@ -120,6 +120,17 @@ describe("canonical public category URLs", () => {
     expect(paths).toContain("/category/feedback");
   });
 
+  it("refreshes seeded review category snippets while respecting merchant edits", async () => {
+    const reviews = catalogCategories.find(category => category.slug === "reviews")!;
+    mocks.standType.mockResolvedValue(reviews);
+    const metadata = await categoryMetadata(params("reviews"));
+    expect(metadata.title).toBe("Custom NFC Review Stands for Google, Yelp & Facebook");
+    expect(metadata.description).toContain("preview your custom acrylic stand");
+    expect(metadata.openGraph).toMatchObject({ title: metadata.title, description: metadata.description });
+    mocks.standType.mockResolvedValue({ seoTitle: "Our stands | Tap Rater", seoDescription: "Merchant copy" });
+    expect(await categoryMetadata(params("reviews"))).toMatchObject({ title: "Our stands", description: "Merchant copy" });
+  });
+
   it("does not index an empty collection, but allows a populated enabled collection", async () => {
     mocks.standType.mockResolvedValue({ title: "Reviews" });
     mocks.products.mockResolvedValue([]);

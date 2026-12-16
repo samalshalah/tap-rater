@@ -37,6 +37,12 @@ export function resolveProductPageSeo(product: MigratedProduct) {
   const seo = resolveProductSeo(product);
   const guide = getProductBuyingGuide(product);
   const catalogProduct = migratedProducts.find((candidate) => candidate.slug === product.slug);
+  // Match the live Google stand title when the fallback catalog supplies the old display name.
+  if (product.slug === "google-review-stand" && (!product.seoTitle?.trim() || product.seoTitle === catalogProduct?.seoTitle)) {
+    const title = "Google Review Stand with NFC & QR | Custom Logo";
+    seo.title = seo.generatedTitle = title;
+    seo.isTitleCustom = false;
+  }
   // Refresh seeded descriptions without replacing a merchant's custom SEO text.
   if (!product.catalogManaged && guide && (!product.seoDescription?.trim() || product.seoDescription === catalogProduct?.seoDescription)) {
     const firstSentence = guide.introduction.split(/(?<=\.)\s+(?=[A-Z])/)[0];

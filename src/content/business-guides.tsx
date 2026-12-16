@@ -31,7 +31,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       </> },
       { id: "save-qr-code", title: "Save the QR code or create one from your link", content: <>
         <p>The same sharing panel provides a QR code. On a computer, right-click it and choose <strong>Save image as</strong>. Save the original file with the location name, so the image and the link stay together.</p>
-        <p>You can also encode the verified review link in a QR tool you already use. Choose a URL code, paste the complete link, and check the exported image. Review any service’s terms before relying on it for permanent printed material: a code that uses a provider’s redirect may depend on that service remaining available.</p>
+        <p>Already have the link? Paste it into the <Link href="/google-review-link-generator">free Google review link generator</Link> and download the QR code. You can also search by business name and city if you need to look up another location.</p>
         <p>Keep a clear border around the code, preserve its square shape, and use a sharp file. Do not stretch it to fill a narrow label or cover part of it with a logo. When a code sits inside a custom design, test the final artwork, not just the original image.</p>
         <p>You do not need to buy a stand to obtain a review link or share it digitally. The physical display is an optional way to make that link available at your counter.</p>
       </> },
@@ -71,7 +71,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
     sections: [
       { id: "correct-link", title: "Start with the correct Google review link", content: <>
         <p>Before writing the message, check where your link opens. A well-written invitation still creates confusion if it sends someone to a different branch or a general website page.</p>
-        <p>Copy the review link from your managed Google Business Profile and test it on a phone. Our <Link href="/guides/google-review-link-qr-code">Google review link and QR code guide</Link> walks through the setup. Keep a separate, clearly labeled link for each location.</p>
+        <p>Before you send a request, <Link href="/google-review-link-generator">find your Google review link</Link> and open it on a phone. Check the business name and address, then paste the link into the message template below. For printed requests, follow our <Link href="/guides/google-review-link-qr-code">Google review QR code guide</Link>.</p>
       </> },
       { id: "request-templates", title: "Six review request templates you can adapt", content: <>
         <p>Replace the words in square brackets with your own details. Use a communication channel the customer expects, and keep the request about the visit they actually had.</p>
@@ -132,7 +132,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       </> },
       { id: "remove-link-friction", title: "Remove the extra search step", content: <>
         <p>Ask someone who does not manage your Business Profile to follow your existing review link. Confirm that they reach the correct business location and can find the review form. They do not need to submit a review for this check.</p>
-        <p>If you have no direct review link yet, follow the <Link href="/guides/google-review-link-qr-code">Google review link and QR setup guide</Link>. Use that approved destination consistently in your emails, printed materials, and stand artwork.</p>
+        <p>Use the <Link href="/google-review-link-generator">free Google review link generator</Link> to get a link for each branch. Follow the <Link href="/guides/google-review-link-qr-code">QR setup guide</Link> to test each code before printing it on receipts or signs.</p>
         <p>Keep separate links for different branches. If customers mention the wrong address or an unfamiliar business name, treat it as a destination problem to investigate before asking more people to use the link.</p>
       </> },
       { id: "choose-placement", title: "Put the invitation where a customer can use it", content: <>

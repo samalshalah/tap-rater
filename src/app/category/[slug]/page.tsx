@@ -54,12 +54,21 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const products = await getStorefrontProductsByCategory(category.slug);
   const isMultiLinkCategory = category.slug === "website-links";
   const configuredTitle = standType?.seoTitle && withoutSiteTitleSuffix(standType.seoTitle);
-  const seoTitle = isMultiLinkCategory && configuredTitle === legacyMultiLinkCopy.title
+  let seoTitle = isMultiLinkCategory && configuredTitle === legacyMultiLinkCopy.title
     ? category.seoTitle
     : standType?.seoTitle || category.seoTitle;
-  const seoDescription = isMultiLinkCategory && standType?.seoDescription === legacyMultiLinkCopy.description
+  let seoDescription = isMultiLinkCategory && standType?.seoDescription === legacyMultiLinkCopy.description
     ? category.seoDescription
     : standType?.seoDescription || category.seoDescription;
+
+  if (category.slug === "reviews") {
+    if (withoutSiteTitleSuffix(seoTitle) === withoutSiteTitleSuffix(category.seoTitle)) {
+      seoTitle = "Custom NFC Review Stands for Google, Yelp & Facebook";
+    }
+    if (seoDescription === category.seoDescription) {
+      seoDescription = "Compare NFC review stands for Google, Yelp, Facebook and Tripadvisor. Add your logo and QR code, then preview your custom acrylic stand before payment.";
+    }
+  }
 
   return {
     title: withoutSiteTitleSuffix(seoTitle),
@@ -153,9 +162,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <p className="tr-body-sm max-w-xl">{buyerIntent}</p>
         </div>
         {copy.body ? <p className="tr-body-sm mt-4 max-w-3xl whitespace-pre-line">{copy.body}</p> : null}
-        {isReviewCategory ? (
+        {reviewPlatforms.some(({ slug }) => slug === "google-review-stand") ? (
           <p className="tr-body-sm mt-4 max-w-3xl">
-            Start with a <Link href="/product/google-review-stand" className="font-semibold text-brand underline underline-offset-4">custom Google review stand</Link> or choose another platform below. Every stand includes your logo, NFC, and a printed QR code. Customers tap or scan to open your chosen review page or business listing. Preview your artwork before payment.
+            Want customers to open your Google review form? Choose a <Link href="/product/google-review-stand" className="font-semibold text-brand underline underline-offset-4">custom Google review stand</Link> and <Link href="/google-review-link-generator" className="font-semibold text-brand underline underline-offset-4">find your location’s review link</Link> before ordering.
           </p>
         ) : null}
         {reviewPlatforms.length > 0 ? (

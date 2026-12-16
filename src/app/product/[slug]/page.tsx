@@ -181,7 +181,9 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
         </PhoneCollapse>
         {product.slug === "google-review-stand" ? <>
           <h3 className="text-lg font-semibold text-ink mt-6">NFC tap and QR code on one Google review stand</h3>
-          <p className="tr-body-sm mt-2">Each stand works as an NFC Google review stand and a Google review QR code stand. Customers hold an unlocked, NFC-enabled phone near the stand, or scan the printed QR code with their camera. Both open the same Google review link, with no app to install. Not sure which matters more at your counter? <Link href="/nfc-vs-qr-google-review-stand" className="font-semibold text-brand underline underline-offset-4">Compare NFC and QR code review stands</Link>.</p>
+          <p className="tr-body-sm mt-2">At checkout, customers can hold an unlocked NFC phone near the stand. Across a wide reception desk, they can scan the printed QR code from their side of the counter. Both open the same Google review form. <Link href="/nfc-vs-qr-google-review-stand" className="font-semibold text-brand underline underline-offset-4">Compare NFC and QR code review stands</Link>.</p>
+          <h3 className="text-lg font-semibold text-ink mt-5">Check your location before printing</h3>
+          <p className="tr-body-sm mt-2">Use the <Link href="/google-review-link-generator" className="font-semibold text-brand underline underline-offset-4">free Google review link generator</Link> to find your business by name and city. Match the street address, open the link on your phone and confirm the business name on the review form. Paste that link into your stand setup and preview your logo before payment.</p>
           <GoogleReviewStandGuideLinks />
         </> : <StandGuideLinks slug={product.slug} standName={standName} />}
       </div></SectionShell>
@@ -203,7 +205,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
         <div className="tr-container">
           <SectionHeader align="left" title={`${standName} questions & answers`} />
           <FaqList faqs={productFaqs} className="mt-7 grid max-w-4xl gap-3" />
-          {product.slug === "google-review-stand" ? <p className="tr-body-sm mt-5">During stand setup, search for your business by name and city or paste your existing Google review link.</p> : null}
+          {product.slug === "google-review-stand" ? <p className="tr-body-sm mt-5">Ordering for several branches? <Link href="/bulk-orders" className="font-semibold text-brand underline underline-offset-4">Plan a bulk order</Link> with a separate Google review link for each location.</p> : null}
           {product.slug === "instagram-follow-stand" ? <p className="tr-body-sm mt-5">Need help with the destination? <Link href="/guides/instagram-qr-code-for-business" className="font-semibold text-brand underline underline-offset-4">Find your Instagram QR code and set up your follow invitation</Link>.</p> : null}
         </div>
       </SectionShell>
