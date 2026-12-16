@@ -3,7 +3,48 @@ import { generateReviewSuggestions, reviewerFirstName } from "../review-ai-provi
 import { resolveReviewWorkerAlert } from "../review-worker-alerts";
 import { replyStyles } from "../review-ai-options";
 import type { ReviewActor } from "../review-workspaces";
-import { livePublishingEnabled, liveDb, LiveReviewError, actorEmail, reviewStars, clientFor, loadLiveReview, reserveAi, assertReviewNotSpam, scheduledReplyEligible, assertReviewServiceStillRunning } from "./live-review-core";
+import { livePublishingEnabled, liveDb, LiveReviewError, actorEmail, reviewStars, clientFor, loadLiveReview, reserveAi, assertReviewNotSpam, scheduledReplyEligible, assertReviewServiceStillRunning, type LiveClient } from "./live-review-core";
+import { GoogleBusinessError, type GoogleReview } from "./client";
+
+/** Hours Google's list may leave out a review, while still listing the rest of its location, before it counts as removed. */
+const REMOVED_AFTER_HOURS = 24;
+export const REMOVED_ON_GOOGLE = 'Google no longer lists this review, so it was probably removed. Nothing was posted.';
+export const REPLY_REFUSED_BY_GOOGLE = 'Google would not accept a reply to this review through its API. Reply to it in Google Business Profile.';
+type GoogleReviewRead = { review: GoogleReview; fromGoogle: boolean } | { removed: true };
+
+/**
+ * Reads a review from Google before a write. Google's single-review read sometimes answers "not found" for a review
+ * its list still returns (Dec 2026: NOVA Implant, Bingo Tires). Then the copy from the latest list sync is used, but
+ * only while that sync is recent. A review the list has left out for a day while the rest of the location is still
+ * listed was removed on Google. In any other case the original "not found" error stands.
+ */
+export async function readGoogleReview(client: LiveClient, review: Record<string, unknown>, sql = liveDb()): Promise<GoogleReviewRead> {
+ try { return { review: await client.getReview(String(review.resource)), fromGoogle: true }; }
+ catch (error) {
+  if (!(error instanceof GoogleBusinessError) || error.code !== 'not_found') throw error;
+  // synced_at moves with every page of the location's list sync, which walks every page about hourly and refreshes
+  // fetched_at on each review it returns. (It skips reviews mid-publish, so only idle ones can count as removed.)
+  const [state] = await sql`SELECT r.data,
+   (l.synced_at>now()-interval '6 hours' AND l.last_error IS NULL AND r.fetched_at>=l.synced_at-interval '3 hours') AS listed,
+   (l.synced_at>now()-interval '6 hours' AND l.last_error IS NULL AND r.publish_state='idle' AND r.fetched_at<l.synced_at-${REMOVED_AFTER_HOURS}*interval '1 hour') AS removed
+   FROM google_live_reviews r JOIN google_review_links l ON l.business_id=r.business_id
+   WHERE r.id=${String(review.id)}`;
+  if (state?.listed) return { review: state.data as GoogleReview, fromGoogle: false };
+  if (state?.removed) return { removed: true };
+  throw error;
+ }
+}
+
+/** Stops the queue for a review that was removed on Google, and closes the location's publish alert if nothing else is waiting. */
+async function retireRemovedReview(sql: ReturnType<typeof liveDb>, id: string, businessId: string, attemptId?: unknown) {
+ await sql`UPDATE google_live_reviews SET publish_state='idle',version=version+1,scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,
+  schedule_failures=0,auto_schedule_cancelled=true,last_publish_error=${REMOVED_ON_GOOGLE}
+  WHERE id=${id} AND (publish_state='idle' OR attempt_id IS NOT DISTINCT FROM ${attemptId ?? null})`;
+ await resolvePublishAlertIfClear(sql, businessId);
+}
+
+/** Google answered the reply write with a 4xx, so nothing was written and a later check cannot change the outcome. */
+const definitiveRefusal = (error: unknown) => error instanceof GoogleBusinessError && [400, 401, 403, 404].includes(error.status);
 
 export async function saveLiveDraft(actor:ReviewActor,id:string,draft:string,version:number,sql=liveDb()){
  const {review}=await loadLiveReview(actor,id,sql);assertReviewNotSpam(review);
@@ -51,7 +92,9 @@ export async function publishLiveReply(actor:ReviewActor,id:string,version:numbe
  }
  const client=await makeClient(String(link.owner));
  // Refresh immediately before a write so we do not blindly overwrite changes made on Google.
- const current=await client.getReview(String(review.resource));
+ const read=await readGoogleReview(client,review,sql);
+ if('removed' in read){await retireRemovedReview(sql,id,String(link.business_id));return {published:false,removed:true};}
+ const current=read.review;
  if((current.reviewReply?.comment || '')!==(review.data.reviewReply?.comment || '')
   || current.comment!==review.data.comment || current.starRating!==review.data.starRating)
   throw new LiveReviewError('The review text, rating, or reply changed on Google. Refresh it before publishing.');
@@ -117,6 +160,15 @@ export async function publishLiveReply(actor:ReviewActor,id:string,version:numbe
   await sql`UPDATE google_live_reviews SET data=jsonb_set(data,'{reviewReply}',${JSON.stringify(reply)}::jsonb),publish_state='published',version=version+1,fetched_at=now(),scheduled_at=NULL,last_publish_error=NULL WHERE id=${id} AND attempt_id=${attempt}`;
   return {published:true};
  }catch(error){
+  if(definitiveRefusal(error)){
+   // Nothing was written, so a "Check publish result" read is not needed (and fails the same way for these reviews).
+   // A refused reply is final: it is not retried, and the location's publish alert stays open for a person.
+   const notFound=error instanceof GoogleBusinessError&&error.status===404;
+   const message=notFound?REPLY_REFUSED_BY_GOOGLE:(error as Error).message;
+   await sql`UPDATE google_live_reviews SET publish_state='idle',scheduled_at=NULL,last_publish_error=${message.slice(0,1000)},
+    schedule_failures=CASE WHEN ${notFound} THEN greatest(schedule_failures,5) ELSE schedule_failures END WHERE id=${id} AND attempt_id=${attempt}`;
+   throw new LiveReviewError(message);
+  }
   const message=error instanceof Error?error.message:'Google did not confirm the reply.';
   await sql`UPDATE google_live_reviews SET publish_state='uncertain',last_publish_error=${message.slice(0,1000)} WHERE id=${id} AND attempt_id=${attempt}`;
   throw new LiveReviewError('Publishing was not confirmed. Use Check publish result before taking another action. No automatic retry will be sent.');
@@ -127,7 +179,12 @@ export async function reconcileLiveReply(actor:ReviewActor,id:string,sql=liveDb(
  const {review,link}=await loadLiveReview(actor,id,sql);
  if(!['publishing','uncertain'].includes(review.publish_state))return {resolved:true};
  if(Date.now()-new Date(review.attempted_at).getTime()<60_000)throw new LiveReviewError('Wait one minute for the outstanding Google request to finish.');
- const current=await (await makeClient(String(link.owner))).getReview(String(review.resource));
+ const read=await readGoogleReview(await makeClient(String(link.owner)),review,sql);
+ if('removed' in read){
+  await retireRemovedReview(sql,id,String(link.business_id),review.attempt_id);
+  return {resolved:true,published:false,alreadyReplied:false,queued:false,needsAttention:false,removed:true};
+ }
+ const current=read.review;
  const actualReply=String(current.reviewReply?.comment||'').trim();
  const matched=Boolean(actualReply)&&actualReply===String(review.attempted_reply||'').trim();
  const stale=Date.now()-new Date(review.attempted_at).getTime()>300_000;
@@ -142,7 +199,7 @@ export async function reconcileLiveReply(actor:ReviewActor,id:string,sql=liveDb(
   &&review.schedule_consent_at&&new Date(review.schedule_consent_at).getTime()===new Date(link.consent_at).getTime()
   &&Number(review.schedule_failures||0)<5);
  const nextState=matched?'published':hasOtherReply||stale?'idle':'uncertain';
- const updated=await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),
+ const updated=await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=CASE WHEN ${read.fromGoogle} THEN now() ELSE fetched_at END,
   publish_state=${nextState},version=version+1,
   scheduled_at=CASE WHEN ${retryable} THEN now() ELSE NULL END,
   scheduled_version=CASE WHEN ${retryable} THEN version+1 ELSE NULL END,
@@ -163,11 +220,18 @@ export async function verifyAndRecoverLiveReply(actor:ReviewActor,id:string,busi
  if(['publishing','uncertain'].includes(review.publish_state))return reconcileLiveReply(actor,id,sql,makeClient);
  const failed = Number(review.schedule_failures || 0) > 0 || (!automatic && Boolean(review.last_publish_error));
  if(review.publish_state!=='idle'||!String(review.draft || '').trim()||review.scheduled_at||!failed)throw new LiveReviewError('This review is no longer a failed automatic reply. Refresh the location status.');
- const current=await (await makeClient(String(link.owner))).getReview(String(review.resource));
+ const read=await readGoogleReview(await makeClient(String(link.owner)),review,sql);
+ if('removed' in read){
+  await retireRemovedReview(sql,id,String(link.business_id));
+  return {resolved:true,published:false,alreadyReplied:false,queued:false,needsAttention:false,removed:true};
+ }
+ const current=read.review;
+ // Keep the list sync's time when the copy came from it, so a review Google stops listing still ages out as removed.
+ const fetchedAt=new Date(!read.fromGoogle&&review.fetched_at?review.fetched_at:Date.now()).toISOString();
  if(current.reviewId!==review.data.reviewId||(current.name&&current.name!==review.resource))throw new LiveReviewError('Google returned a different review. No reply was queued.');
  const actualReply=String(current.reviewReply?.comment||'').trim();
  if(actualReply){
-  const updated=await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),version=version+1,scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,schedule_failures=0,last_publish_error=NULL,auto_schedule_cancelled=true
+  const updated=await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=${fetchedAt}::timestamptz,version=version+1,scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,schedule_failures=0,last_publish_error=NULL,auto_schedule_cancelled=true
    WHERE id=${id} AND version=${review.version} AND publish_state='idle' RETURNING id`;
   if(!updated.length)throw new LiveReviewError('This review changed during the Google check. Refresh its status.');
   await resolvePublishAlertIfClear(sql,String(link.business_id));
@@ -182,19 +246,19 @@ export async function verifyAndRecoverLiveReply(actor:ReviewActor,id:string,busi
  if(contentChanged && autopilotEligible){
   // The customer edited a 4–5★ review: write a fresh draft for the new text instead of parking the old one.
   // It is scheduled again only after the new draft is saved, so this repeats only if the review changes again.
-  await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),version=version+1,draft='',draft_generated_at=NULL,auto_attempt_at=NULL,
+  await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=${fetchedAt}::timestamptz,version=version+1,draft='',draft_generated_at=NULL,auto_attempt_at=NULL,
    scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,last_publish_error=NULL
    WHERE id=${id} AND version=${review.version} AND publish_state='idle'`;
   return {resolved:true,published:false,alreadyReplied:false,queued:false,needsAttention:false};
  }
  if(contentChanged || !autopilotEligible){
   // An edited review whose reply a person approved is finished: marked "Edited on Google", never posted for the new text.
-  await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),version=version+1,scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,auto_schedule_cancelled=true,
+  await sql`UPDATE google_live_reviews SET data=${JSON.stringify(current)}::jsonb,fetched_at=${fetchedAt}::timestamptz,version=version+1,scheduled_at=NULL,scheduled_version=NULL,schedule_consent_at=NULL,auto_schedule_cancelled=true,
    google_edited_at=CASE WHEN ${contentChanged} THEN now() ELSE google_edited_at END
    WHERE id=${id} AND version=${review.version} AND publish_state='idle'`;
   return {resolved:true,published:false,alreadyReplied:false,queued:false,needsAttention:!contentChanged,editedOnGoogle:contentChanged};
  }
- const updated=await sql`UPDATE google_live_reviews r SET data=${JSON.stringify(current)}::jsonb,fetched_at=now(),version=r.version+1,
+ const updated=await sql`UPDATE google_live_reviews r SET data=${JSON.stringify(current)}::jsonb,fetched_at=${fetchedAt}::timestamptz,version=r.version+1,
   scheduled_at=now(),scheduled_version=r.version+1,schedule_consent_at=l.consent_at,
   schedule_failures=${automatic?Number(review.schedule_failures||0)+1:0},last_publish_error=NULL
   FROM google_review_links l,businesses b,customers c,google_business_connections g

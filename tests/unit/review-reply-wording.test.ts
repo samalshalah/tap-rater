@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from 'vitest';
-import {replyQualityIssues,reviewerFirstName,generateAutomaticReviewReply} from '@/lib/review-ai-provider';
+import {replyQualityIssues,reviewerFirstName,generateAutomaticReviewReply,parseAutomaticReply} from '@/lib/review-ai-provider';
 
 describe('reviewer first name',()=>{
  it('uses a plausible first name only',()=>{
@@ -58,14 +58,64 @@ describe('automatic reply fallback',()=>{
  it('keeps a style-only reply for the owner on 1–3★ reviews',async()=>{
   const styleOnly='We appreciate your kind words about the timely service and the cut. It was great having you in the chair today.';
   const result=await generateAutomaticReviewReply('Shop',3,'Great place, amazing haircuts and very timely service','friendly',vi.fn().mockResolvedValue(reply(styleOnly)));
-  expect(result).toEqual({text:styleOnly,reason:'quality_check'});
+  expect(result).toEqual({text:styleOnly,reason:'quality_check',issues:expect.any(Array)});
  });
  it('leaves the draft empty when no attempt is usable',async()=>{
+  // JSON mode returns junk, then the plain-text retries return two words: nothing complete enough to post.
   const result=await generateAutomaticReviewReply('Shop',5,'Great place, amazing haircuts','friendly',vi.fn().mockResolvedValue({response:'not json'}));
-  expect(result).toEqual({text:'',reason:'invalid_output'});
+  expect(result).toMatchObject({text:''});
  });
  it('accepts a natural short mention of what the customer liked',async()=>{
   const ok='Thanks, Michael! A great fade with no appointment needed is exactly the visit we hope for. See you next time you are in Gainesville.';
   expect(await generateAutomaticReviewReply('Shop',5,"Best fade I've gotten in Gainesville. No appointment needed, quick and clean",'friendly',vi.fn().mockResolvedValue(reply(ok)),undefined,'Michael')).toBe(ok);
+ });
+});
+
+// Dec 2026: Workers AI's JSON mode began stopping after 20–40 tokens, so most 4–5★ reviews got no reply.
+describe('reading the model answer',()=>{
+ const full='Thanks so much, Omar! We are glad the visit went well. See you again soon.';
+ it.each([
+  ['an object',{reply:full}],
+  ['a JSON string',JSON.stringify({reply:full})],
+  ['a code fence','```json\n'+JSON.stringify({reply:full})+'\n```'],
+  ['raw line breaks in the string','{"reply": "Thanks so much, Omar! We are glad the visit went well.\nSee you again soon."}'],
+  ['extra keys',JSON.stringify({reply:full,tone:'friendly'})],
+ ])('reads %s',(_,raw)=>{expect(parseAutomaticReply(raw)?.replace(/\n/,' ')).toBe(full);});
+ it('keeps the complete sentences of an answer cut off mid-string',()=>{
+  expect(parseAutomaticReply('{"reply": "Thanks so much, Omar! We are glad the visit went well. See you ag')).toBe('Thanks so much, Omar! We are glad the visit went well.');
+ });
+ it('reads nothing from a cut-off answer with no full sentence',()=>{
+  expect(parseAutomaticReply('{"reply": "Thanks so much, Om')).toBeUndefined();
+ });
+ it('takes plain text only when it was asked for',()=>{
+  expect(parseAutomaticReply(full)).toBeUndefined();
+  expect(parseAutomaticReply(full,{plainText:true})).toBe(full);
+  expect(parseAutomaticReply('"'+full+'"',{plainText:true})).toBe(full);
+ });
+});
+
+describe('automatic reply when JSON mode cuts the answer short',()=>{
+ const good='Thank you for the kind words, Omar! It means a lot that the visit felt easy from start to finish. We hope to welcome you back soon.';
+ it('asks again without JSON mode and posts the full plain-text reply',async()=>{
+  const run=vi.fn()
+   .mockResolvedValueOnce({response:'{"reply": "Thank you for the kind words, Omar! It means'})
+   .mockResolvedValueOnce({response:good});
+  expect(await generateAutomaticReviewReply('Shop',5,'Great service, very quick','friendly',run,undefined,'Omar')).toBe(good);
+  expect(run.mock.calls[0][1].response_format).toEqual({type:'json_object'});
+  expect(run.mock.calls[1][1].response_format).toBeUndefined();
+  expect(run.mock.calls[1][1].messages[0].content).toContain('Return only the reply text itself');
+ });
+ it('posts a complete but short 4–5★ reply rather than leaving the review unanswered',async()=>{
+  const short='Thank you so much, Omar, it was a pleasure having you visit us today.';
+  const run=vi.fn().mockResolvedValue({response:short});
+  expect(await generateAutomaticReviewReply('Shop',5,'Great service, very quick','friendly',run,undefined,'Omar')).toBe(short);
+ });
+ it('never posts a short reply for 1–3★ reviews',async()=>{
+  const short='Thank you so much, Omar, it was a pleasure having you visit us today.';
+  expect(await generateAutomaticReviewReply('Shop',3,'It was fine','friendly',vi.fn().mockResolvedValue({response:short}))).toMatchObject({text:'',reason:'quality_check'});
+ });
+ it('reports the failed checks for the worker log',async()=>{
+  const result=await generateAutomaticReviewReply('Shop',5,'Great service','friendly',vi.fn().mockResolvedValue({response:'Thanks!'}));
+  expect(result).toMatchObject({text:'',issues:['reply is incomplete or too brief']});
  });
 });
