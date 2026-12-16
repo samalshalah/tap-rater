@@ -4,11 +4,29 @@ import {
   getStorefrontProductsByCategoryFromClient,
   getStorefrontProductsFromClient,
   getStorefrontRelatedProductsFromClient,
+  getStorefrontRelatedProducts,
+  staticStorefrontProducts,
   normalizeStorefrontProductRow
 } from "@/lib/product-repository";
 import type { ProductRepositoryClient } from "@/lib/product-repository";
 
 describe("product repository", () => {
+  it.each([
+    ["tripadvisor-review-stand", "agoda-review-stand"],
+    ["hotels-review-stand", "agoda-review-stand"],
+    ["zillow-review-stand", "homes-review-stand"],
+    ["zillow-review-stand", "realtor-review-stand"],
+    ["homes-review-stand", "realtor-review-stand"]
+  ])("links %s to %s only while available", (source, target) => {
+    const catalog = staticStorefrontProducts();
+    const product = catalog.find(item => item.slug === source)!;
+    const related = getStorefrontRelatedProducts(product, catalog, 5);
+    expect(related.map(item => item.slug)).toContain(target);
+    expect(related).not.toContain(product);
+    const unavailable = catalog.map(item => item.slug === target ? { ...item, stockStatus: "outofstock" as const } : item);
+    expect(getStorefrontRelatedProducts(product, unavailable, 5).map(item => item.slug)).not.toContain(target);
+  });
+
   it("normalizes Supabase products into storefront product shape", () => {
     const product = normalizeStorefrontProductRow({
       slug: "google-review-stand",

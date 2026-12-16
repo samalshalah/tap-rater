@@ -4,10 +4,12 @@ import { BulkOrderForm } from "@/components/forms/bulk-order-form";
 import { FaqList } from "@/components/storefront/faq-list";
 import { ProcessStepCard } from "@/components/storefront/process-step-card";
 import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
+import { breadcrumbJsonLd, faqJsonLd, JsonLd } from "@/lib/seo";
 
+const title = "Bulk NFC Review Stands for Multiple Locations";
 export const metadata: Metadata = {
-  title: "Bulk Orders for Your Business",
-  description: "Request Custom NFC Stands, Multi-Link pages or Google Reviews Management for your team or multiple locations.",
+  title,
+  description: "Request a bulk quote for custom NFC and QR stands. Mix stand types, match each branch to its own link and review artwork before payment.",
   alternates: { canonical: "/bulk-orders" }
 };
 
@@ -26,10 +28,12 @@ const faqs = [
 
 export default function BulkOrdersPage() {
   return <main className="tr-public-shell text-ink">
-    <PageHero eyebrow="Bulk Orders" title="Bulk Orders for Your Business" body="One team or many locations. Tell us what you need and we’ll help you plan it." />
+    <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: title, href: "/bulk-orders" }])} />
+    <JsonLd data={faqJsonLd(faqs)} />
+    <PageHero eyebrow="Bulk orders" title={title} body="Get a quote for custom stands with your logo, NFC and a printed QR code. Mix review, menu or social stands and choose a link for each counter." />
     <SectionShell tone="soft" spacing="compact"><div className="tr-container-narrow"><div className="tr-card p-5 md:p-8">
       <h2 className="text-2xl font-semibold mb-2">Tell us about your order</h2>
-      <p className="text-sm text-muted mb-7">Custom NFC Stands, Multi-Link or Google Reviews Management.</p>
+      <p className="text-sm text-muted mb-7">For example, two counters at each of three branches means six stands and three locations. Include any differences in artwork or delivery addresses in the notes.</p>
       <BulkOrderForm />
     </div></div></SectionShell>
     <SectionShell spacing="compact">
@@ -38,7 +42,10 @@ export default function BulkOrdersPage() {
         <div className="mt-8 tr-mobile-card-grid grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {steps.map(([title, body], index) => <ProcessStepCard key={title} title={title} description={body} index={index} />)}
         </div>
-        <p className="tr-body-sm mt-6">Ordering for one location? <Link href="/shop" className="font-semibold text-brand underline underline-offset-4">Shop custom NFC stands</Link>. Several links on one stand? <Link href="/multi-link/many-locations" className="font-semibold text-brand underline underline-offset-4">Set up Multi-Link for many locations</Link>.</p>
+        <h2 className="tr-section-title mt-8">Which link belongs on each stand?</h2>
+        <p className="tr-body mt-4">For <Link href="/category/reviews" className="text-brand underline">NFC review stands</Link>, list the branch name, street address and destination together. Two desks at the same hotel can share a link. A second hotel needs its own listing. Use the <Link href="/google-review-link-generator" className="text-brand underline">Google review link generator</Link> to check each location.</p>
+        <p className="tr-body mt-4">If guests need a menu, booking link and review page at the same counter, try the <Link href="/multi-link/demo" className="text-brand underline">interactive Multi-Link demo</Link>. You can <Link href="/multi-link/many-locations" className="text-brand underline">set up a separate page for each branch</Link>. Hosting carries a monthly fee per page.</p>
+        <p className="tr-body-sm mt-6">Already know what you need? <Link href="/shop" className="font-semibold text-brand underline underline-offset-4">Shop custom NFC stands</Link>.</p>
       </div>
     </SectionShell>
     <SectionShell tone="soft" spacing="compact">

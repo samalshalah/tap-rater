@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { productJsonLd } from "@/lib/seo";
+import { resolveProductPageSeo } from "@/lib/product-buying-guide";
 import { describe, expect, it } from "vitest";
 import { migratedProducts, type MigratedProduct } from "@/data/migrated-products";
 import { generateProductSeo, resolveProductSeo } from "@/lib/product-seo";
@@ -156,11 +156,13 @@ describe("product SEO generation", () => {
     );
   });
 
-  it("uses resolved SEO in product structured data", () => {
-    const source = readFileSync(join(process.cwd(), "src/lib/seo.tsx"), "utf8");
-
-    expect(source).toContain('import { resolveProductSeo } from "@/lib/product-seo";');
-    expect(source).toContain("const seo = resolveProductSeo(product);");
-    expect(source).toContain("description: seo.description");
-  });
+  it.each([undefined, "Custom text supplied by the merchant"])(
+    "uses the resolved page description in product structured data for %s", seoDescription => {
+      const product = productFixture({ seoDescription });
+      const seo = resolveProductPageSeo(product);
+      expect(seo.description).toBeTruthy();
+      if (seoDescription) expect(seo.description).toBe(seoDescription);
+      expect(productJsonLd(product)).toMatchObject({ description: seo.description });
+    }
+  );
 });

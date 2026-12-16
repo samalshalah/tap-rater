@@ -190,13 +190,25 @@ export async function getStorefrontProductsByCategory(slug: string): Promise<Mig
     .sort(compareStorefrontProducts);
 }
 
+// Broad categories include general review stands. Show the closest platform alternatives first.
+const reviewAlternatives = [
+  ["agoda-review-stand", "hotels-review-stand", "tripadvisor-review-stand", "airbnb-review-stand", "vrbo-review-stand"],
+  ["realtor-review-stand", "homes-review-stand", "zillow-review-stand", "apartments-review-stand"]
+];
+
 export function getStorefrontRelatedProducts(product: MigratedProduct, products: MigratedProduct[], limit = 3, businessGroups: string[][] = []): MigratedProduct[] {
   const sameCategory = products.filter(
     (item) => item.slug !== product.slug && item.categorySlug === product.categorySlug && item.isActive && item.stockStatus === "instock"
   );
 
   const sharedBusinesses = (slug: string) => businessGroups.filter((group) => group.includes(slug)).length;
-  return sameCategory.sort((a, b) => sharedBusinesses(b.slug) - sharedBusinesses(a.slug) || compareStorefrontProducts(a, b)).slice(0, limit);
+  const alternatives = reviewAlternatives.find(group => group.includes(product.slug));
+  const isAlternative = (slug: string) => alternatives?.includes(slug) ? 1 : 0;
+  return sameCategory.sort((a, b) =>
+    isAlternative(b.slug) - isAlternative(a.slug) ||
+    sharedBusinesses(b.slug) - sharedBusinesses(a.slug) ||
+    compareStorefrontProducts(a, b)
+  ).slice(0, limit);
 }
 
 export async function getStorefrontProductBySlugFromClient(

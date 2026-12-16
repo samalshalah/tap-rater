@@ -49,7 +49,10 @@ export default async function StandBundlesPage() {
           </h2>
           <p className="tr-body mt-4">
             Direct stands are a one-time physical purchase. Optional hosted
-            Multi-Link has a separate recurring fee.
+            Multi-Link has a separate recurring fee. <Link href="/multi-link/demo" className="text-brand underline">Try the Multi-Link demo</Link> to see how several links fit on one stand.
+          </p>
+          <p className="tr-body mt-4">
+            Ordering for several branches? <Link href="/bulk-orders" className="text-brand underline">Request a bulk order quote</Link> with the number of counters and delivery locations.
           </p>
           <nav className="mt-6 flex flex-wrap gap-4">
             <Link href="/shop" className="tr-button-primary">
