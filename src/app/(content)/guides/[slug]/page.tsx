@@ -104,7 +104,7 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
         <div>
           <p className="tr-eyebrow">Your logo. Your link.</p>
           <h2 className="tr-section-title mt-3">Make room for your brand at the counter</h2>
-          <p className="tr-body mt-4">A 6.5 × 4.25-inch custom acrylic stand with NFC and QR. Printed in the USA. $39 once for Direct, with no required subscription.</p>
+          <p className="tr-body mt-4">A 6.5 × 4.25-inch custom acrylic stand with NFC and QR. Printed in the USA. $39 once for Direct, with no required subscription. U.S. shipping is $6.99, free on 3+ stands.</p>
           <p className="tr-body-sm mt-3">Check your design and destination before approving the artwork and paying.</p>
           <Link href={guide.productHref} className="tr-button-primary mt-6">Personalize my {guide.standLabel}</Link>
         </div>

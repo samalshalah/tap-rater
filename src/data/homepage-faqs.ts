@@ -140,7 +140,7 @@ export const homepageFaqGroups = [
       },
       {
         question: "How long does a custom stand take to arrive?",
-        answer: "Custom stands are printed in the USA. U.S. delivery usually takes 4–6 business days after payment and artwork approval. Ask for a delivery estimate when placing a bulk order."
+        answer: "Custom stands are printed in the USA. U.S. shipping is $6.99, free on orders of 3 or more stands. U.S. delivery usually takes 4–6 business days after payment and artwork approval. Ask for a delivery estimate when placing a bulk order."
       }
     ]
   }
