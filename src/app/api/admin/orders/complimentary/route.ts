@@ -12,7 +12,13 @@ export async function POST(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   if (!hasSupabaseAdminConfig()) return NextResponse.json({ error: "Order storage is unavailable." }, { status: 503 });
   const parsed = complimentaryOrderSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid order." }, { status: 400 });
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const error = issue?.path[0] === "shippingAddress" ? "Complete the street, city, state and ZIP, or leave the whole address blank."
+      : issue?.path.join(".") === "customer.email" ? "Enter a valid client email, or leave it blank."
+      : issue?.message ?? "Invalid order.";
+    return NextResponse.json({ error }, { status: 400 });
+  }
   try {
     const input = parsed.data;
     if (input.logoStorageKey && (!isSafeProductMediaKey(input.logoStorageKey) || !await getProductMediaObject(input.logoStorageKey))) return NextResponse.json({ error: "Upload a valid logo before creating the order." }, { status: 400 });

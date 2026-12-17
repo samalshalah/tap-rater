@@ -21,9 +21,20 @@ export const complimentaryDesignSchema = z.object({
   showBusinessNameOnProof: z.boolean().default(true)
 });
 
+const blankToUndefined = (value: unknown) => typeof value === "string" && !value.trim() ? undefined : value;
+const addressFields = ["line1", "line2", "city", "state", "postalCode"] as const;
+// The form always sends name, phone and country with the address, so it counts as given only when a street field is filled in.
+const blankAddressToUndefined = (value: unknown) =>
+  value && typeof value === "object" && addressFields.every(key => !String((value as Record<string, unknown>)[key] ?? "").trim()) ? undefined : value;
+
+// Etsy and other marketplace sales often come without the buyer's email, phone or address, so only the name is required.
+export const complimentaryCustomerSchema = checkoutCustomerSchema.extend({
+  email: z.preprocess(blankToUndefined, z.string().trim().email().max(180).optional())
+});
+
 export const complimentaryOrderSchema = z.object({
   requestId: z.string().uuid(),
-  customer: checkoutCustomerSchema,
+  customer: complimentaryCustomerSchema,
   productId: z.string().min(1),
   optionId: z.enum(["standard_direct", "branded_qr_direct"]),
   quantity: z.number().int().min(1).max(100),
@@ -34,12 +45,11 @@ export const complimentaryOrderSchema = z.object({
   orderType: z.enum(complimentaryOrderTypes).optional(),
   reason: z.string().trim().max(1000).optional(),
   delivery: z.enum(["free_shipping", "pickup"]),
-  shippingAddress: checkoutShippingAddressSchema.optional()
+  shippingAddress: z.preprocess(blankAddressToUndefined, checkoutShippingAddressSchema.optional())
 }).superRefine((v, ctx) => {
   if ((!v.orderType && (v.reason?.length ?? 0) < 3) || (v.orderType === "Other" && !v.reason)) {
     ctx.addIssue({ code: "custom", path: ["reason"], message: "Enter the order source or reason." });
   }
-  if (v.delivery === "free_shipping" && !v.shippingAddress) ctx.addIssue({ code: "custom", path: ["shippingAddress"], message: "Enter a shipping address." });
   if (v.optionId === "branded_qr_direct" && !v.logoStorageKey) ctx.addIssue({ code: "custom", path: ["logoStorageKey"], message: "Upload a logo for a branded stand." });
 });
 
@@ -75,7 +85,8 @@ export function buildComplimentaryOrder(input: z.infer<typeof complimentaryOrder
     stripe_checkout_session_id: `comp_${input.requestId}`,
     // Existing schema uses paid for settled orders; payment_status distinguishes gifts from paid sales.
     status: "paid", payment_status: "complimentary",
-    email: input.customer.email, customer_name: input.customer.name,
+    // No email means no customer emails (confirmation, shipping, refund) are ever sent for this order.
+    email: input.customer.email ?? null, customer_name: input.customer.name,
     subtotal_cents: 0, total_cents: 0, shipping_amount_cents: 0, currency: "usd",
     shipping_mode: "free", shipping_method: input.delivery === "pickup" ? "Pickup" : "Complimentary shipping",
     customer_details_json: { name: input.customer.name, email: input.customer.email, phone: input.customer.phone, source: "admin_complimentary", complimentary_order_type: input.orderType, complimentary_reason: input.reason, delivery: input.delivery },
@@ -127,7 +138,7 @@ export function canChangeComplimentaryStand(order: OrderRecord) {
 
 export function buildComplimentaryStandChange(order: OrderRecord, input: z.infer<typeof changeComplimentaryStandSchema>, products: MigratedProduct[]) {
   const replacement = buildComplimentaryOrder({
-    ...input, requestId: "unused", customer: { name: order.customer_name ?? "Client", email: order.email ?? "", phone: "", createAccount: false },
+    ...input, requestId: "unused", customer: { name: order.customer_name ?? "Client", email: order.email ?? undefined, phone: "", createAccount: false },
     quantity: order.line_items_json[0].quantity, reason: "Stand change", delivery: "pickup"
   }, products);
   return {

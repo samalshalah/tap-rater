@@ -3,6 +3,9 @@ import { migratedProducts } from "@/data/migrated-products";
 import { buildComplimentaryOrder, complimentaryOrderSchema } from "@/lib/complimentary-orders";
 import { canAdvanceOrderFulfillment, isOrderPaymentConfirmed } from "@/lib/order-fulfillment-rules";
 import { applyAdminOrderProductionActionWithClient, getOrderProductionBlockers } from "@/lib/orders";
+import type { OrderRecord } from "@/lib/order-types";
+import { isPirateShipReady } from "@/lib/pirate-ship";
+import { sendShippingNotificationEmail } from "@/lib/shipping-emails";
 import { PaymentMemoryDb } from "../helpers/payment-memory-db";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), db: vi.fn(), products: vi.fn(), media: vi.fn() }));
@@ -54,8 +57,33 @@ describe("complimentary orders", () => {
       expect((await POST(request())).status).toBe(400);
     }
   });
-  it("requires shipping address and a stored logo for branded orders", async () => {
-    expect((await POST(request({ ...input, delivery: "free_shipping" }))).status).toBe(400);
+  it("creates an Etsy order with no email, phone or address and sends nothing to the client", async () => {
+    const blankAddress = { name: "Test Client", line1: "", line2: "", city: "", state: "", postalCode: "", country: "US", phone: "" };
+    const response = await POST(request({ ...input, orderType: "Etsy", reason: "Etsy order 3456789012", delivery: "free_shipping", customer: { name: "Test Client", email: "", phone: "" }, shippingAddress: blankAddress }));
+    expect(response.status).toBe(201);
+    const order = db.table("orders")[0] as unknown as OrderRecord & { customer_details_json: Record<string, unknown> };
+    expect(order).toMatchObject({ email: null, total_cents: 0, payment_status: "complimentary", shipping_address_json: null, customer_details_json: { complimentary_order_type: "Etsy" } });
+    expect(order.customer_details_json?.email).toBeUndefined();
+    expect(order.line_items_json[0]).toMatchObject({ proofRequired: true, productionStatus: "pending_branded_proof_review" });
+    expect(isPirateShipReady({ ...order, customer_details_json: { ...order.customer_details_json, complimentary_order_type: "Free / giveaway" } })).toBe(false);
+    const sendEmailFn = vi.fn();
+    expect(await sendShippingNotificationEmail({ order, sendEmailFn })).toEqual({ sent: false, reason: "missing_customer_email" });
+    expect(sendEmailFn).not.toHaveBeenCalled();
+    expect(db.table("customers")).toHaveLength(0);
+  });
+  it("still stores an address or email when one is given, and rejects half-filled or invalid ones", async () => {
+    const address = { name: "Test Client", line1: "1 Main St", city: "Austin", state: "TX", postalCode: "78701", country: "US" };
+    expect((await POST(request({ ...input, delivery: "free_shipping", shippingAddress: address }))).status).toBe(201);
+    expect(db.table("orders")[0]).toMatchObject({ email: "client@example.com", shipping_address_json: { address: { line1: "1 Main St", city: "Austin", state: "TX", postal_code: "78701" } } });
+    const partial = await POST(request({ ...input, requestId: "22222222-2222-4222-8222-222222222222", delivery: "free_shipping", shippingAddress: { ...address, city: "", postalCode: "" } }));
+    expect(partial.status).toBe(400);
+    expect((await partial.json()).error).toMatch(/leave the whole address blank/);
+    const badEmail = await POST(request({ ...input, requestId: "33333333-3333-4333-8333-333333333333", customer: { name: "Test Client", email: "not-an-email" } }));
+    expect(badEmail.status).toBe(400);
+    expect((await badEmail.json()).error).toMatch(/valid client email/);
+    expect((await POST(request({ ...input, requestId: "44444444-4444-4444-8444-444444444444", customer: { name: "" } }))).status).toBe(400);
+  });
+  it("requires a stored logo for branded orders", async () => {
     expect((await POST(request({ ...input, quantity: 0 }))).status).toBe(400);
     expect((await POST(request({ ...input, design: { logoSizePercent: 999 } }))).status).toBe(400);
     expect((await POST(request({ ...input, optionId: "branded_qr_direct", logoStorageKey: undefined }))).status).toBe(400);
