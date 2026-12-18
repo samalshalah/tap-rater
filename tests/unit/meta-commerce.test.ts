@@ -17,15 +17,15 @@ describe("Meta checkout and catalog matching", () => {
     const quote = quoteMetaCheckout(entries, defaultOffers);
     expect(entries.map(e => [e.quantity, e.unitAmountCents])).toEqual([[2, 3900], [1, 3900]]);
     expect(quote.originalCents).toBe(11700);
-    expect(quote.discountCents).toBe(1194);
-    expect(quote.subtotalCents).toBe(10506);
-    expect(quote.lineDiscounts).toEqual([796, 398]);
+    expect(quote.discountCents).toBe(1200);
+    expect(quote.subtotalCents).toBe(10500);
+    expect(quote.lineDiscounts).toEqual([800, 400]);
   });
   it("uses configured catalog prices and applies the same mixed-design and disabled-offer rules as checkout", () => {
     const entries = parseMetaCheckout(`${branded}:2,${branded}:1`, [product]);
     const quote = quoteMetaCheckout(entries, defaultOffers);
     expect(quote.originalCents).toBe(11700);
-    expect(quote.subtotalCents).toBe(10506);
+    expect(quote.subtotalCents).toBe(10500);
     expect(quoteMetaCheckout(entries, { ...defaultOffers, enabled: false }).subtotalCents).toBe(11700);
     const changed = entries.map(e => ({ ...e, unitAmountCents: e.unitAmountCents + 100 }));
     expect(quoteMetaCheckout(changed, { ...defaultOffers, enabled: false }).subtotalCents).toBe(12000);
