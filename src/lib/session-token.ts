@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-type TokenPurpose = "admin-session" | "customer-session" | "customer-login";
+type TokenPurpose = "admin-session" | "customer-session" | "customer-login" | "customer-mobile";
 const futureClockSkewMs = 5 * 60 * 1000;
 
 export function createSessionToken(purpose: TokenPurpose, email: string, issuedAt: number, secret: string) {

@@ -38,6 +38,17 @@ export function parseCustomerLoginToken(value: string | undefined, now = Date.no
   return payload;
 }
 
+/** The phone app's sign-in token. A different purpose from the cookie, so neither works in place of the other. */
+export const customerMobileTokenTtlMs = 90 * 24 * 60 * 60 * 1000;
+
+export function createCustomerMobileToken(email: string, issuedAt = Date.now()) {
+  return createSessionToken("customer-mobile", email, issuedAt, requireCustomerSecret());
+}
+
+export function parseCustomerMobileToken(value: string | undefined, now = Date.now()): CustomerSession | null {
+  return parseSessionToken(value, "customer-mobile", getCustomerSecret(), customerMobileTokenTtlMs, now);
+}
+
 export const requireCustomer = cache(async () => {
   const cookieStore = await cookies();
   const session = parseCustomerSession(cookieStore.get(customerCookieName)?.value);
