@@ -35,6 +35,7 @@ const staticRoutes = [
   "/shipping",
   "/terms",
   "/privacy-policy",
+  "/delete-account",
   "/refund-policy"
 ];
 
