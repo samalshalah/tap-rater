@@ -116,7 +116,8 @@ Amazon buyers **never need the app**. Tapping a new stand already opens `/r/{COD
 Notes:
 
 - **Phase 1 status (2026-12-18):** built on branch `mobile-api-v1`: token, sign-in, refresh, sign-out, config, me, needs, replies, reviews, posts, post-agent, stands, stand label/location, stand lookup and stand activation. Push (needs DB 1–2) comes in phase 4, and the owner encoder (needs DB 3 and the owner token) in phase 5.
-- **Phase 4 status (2026-12-18):** built on branch `mobile-push`: `GET/PUT/DELETE /api/mobile/v1/push`, sign-out forgets the phone, and a `mobile-push` cron step (`/api/internal/mobile-push`). DB 1–2 are written in `supabase/2026-12-18-mobile-push.sql` and **not run**. Until they are, the routes answer "not set up yet" and the cron step does nothing.
+- **Phase 4 status (2026-12-18):** built on branch `mobile-push`: `GET/PUT/DELETE /api/mobile/v1/push`, sign-out forgets the phone, and a `mobile-push` cron step (`/api/internal/mobile-push`). DB 1–2 (`supabase/2026-12-18-mobile-push.sql`) were run on the live database on 2026-12-18.
+- **Phase 5 status (2026-12-18):** built on branch `mobile-stands`: owner sign-in (`POST /api/mobile/v1/admin/session`, an `admin-mobile` token that a new admin password cancels), the encoder list and `…/encoded`. DB 3 is written in `supabase/2026-12-18-stand-nfc.sql` (two columns plus a unique index on the tag serial). It was run on the live database on 2026-12-18 with the owner's OK. Push (DB 1–2) is live in the database since PR #16.
 - **Owner sign-in for the encoder.** The website's admin login is the `ADMIN_EMAIL` / `ADMIN_PASSWORD` pair. The app would get an `admin-mobile` token signed with `ADMIN_SESSION_SECRET`, used **only** by the two encoder routes. Client accounts never see the encoder.
 
 ### 4d. What push needs
