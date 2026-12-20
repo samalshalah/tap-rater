@@ -89,8 +89,8 @@ export function defaultBusinessUseGuide(slug: string): BusinessUseGuide {
     howItWorksTitle: "How Your Restaurant Stand Works",
     steps: [
       { title: "Choose the action and design", body: "Pick a stand for your menu, reviews, or social profile, then compare the available designs and current prices on its product page. Start with one destination at one counter before planning additional stands for the rest of your space." },
-      { title: "Provide and check your link", body: "Supply the public destination for the correct restaurant location. Open it on a phone to check that it works for a guest who is not signed into your accounts. If you choose Branded, review your business details and approve the design before payment." },
-      { title: "Place it and invite guests to connect", body: "Position your stand where it is easy to see and reach. Guests tap a compatible NFC phone, or scan the printed QR on a Branded stand. Test the finished setup yourself and show staff where the destination leads so they can answer questions." }
+      { title: "Provide and check your link", body: "Supply the public destination for the correct restaurant location. Open it on a phone to check that it works for a guest who is not signed into your accounts. Review your business details and approve the design before payment." },
+      { title: "Place it and invite guests to connect", body: "Position your stand where it is easy to see and reach. Guests tap with an NFC phone or scan the printed QR code. Test the finished setup yourself and show staff where the destination leads so they can answer questions." }
     ],
     faqTitle: "Restaurant Stand FAQs",
     recommendations: [
@@ -100,7 +100,7 @@ export function defaultBusinessUseGuide(slug: string): BusinessUseGuide {
     ],
     faqs: [
       { question: "Which stand should my restaurant start with?", answer: "Choose the action guests ask about most. A menu stand helps guests find your menu or ordering page, while a Google Review stand opens your restaurant’s review destination. An Instagram stand suits sharing your latest dishes and updates. Match the first stand to the spot where you will place it." },
-      { question: "Can guests scan a QR code instead of tapping?", answer: "Yes, when you choose a Branded + QR design. Every new stand includes both NFC and a printed QR code. Branded adds your business identity and a QR code alongside NFC, giving guests a choice of how to open your destination. Check the options on the product page." },
+      { question: "Can guests scan a QR code instead of tapping?", answer: "Yes. Every stand includes both NFC and a printed QR code, so guests can tap or scan with the camera." },
       { question: "Do restaurant stands need a monthly subscription?", answer: "A direct stand opens one destination and does not require a Tap Rater hosted subscription. Optional hosted Multi-Link has a separate monthly charge and provides an editable page with several destinations. Your existing menu, ordering, or reservation provider may have its own fees, separate from the physical stand." },
       { question: "Will it work with my existing menu or ordering website?", answer: "Use a public, mobile-friendly URL for your existing menu or ordering page. The stand opens that link; your provider continues to handle menu content, orders, payments, and reservations. Test the link as a guest before ordering and avoid temporary session links or pages that require your staff login." },
       { question: "Can different restaurant locations use different links?", answer: "Yes. Supply the correct destination for each stand when configuring your order. Check that each menu, ordering page, and Google review link belongs to the intended location. For multiple tables or counters, compare stand bundles and keep a record of which destination is assigned to each stand." }

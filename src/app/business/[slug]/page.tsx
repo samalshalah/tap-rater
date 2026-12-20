@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getBusinessUsePageCopy } from "@/lib/business-use-content";
+import { businessUseSummary } from "@/lib/business-use-summary";
 import { ProductCard } from "@/components/product/product-card";
 import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
 import { getPublicBusinessUseBySlug, getPublicBusinessUses } from "@/lib/admin-business-uses";
@@ -131,7 +132,7 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
         eyebrow={businessUse.title}
         title={guide.headline || `NFC Stands for ${businessUse.title}`}
         cta={{ href: "#bundle", label: bundle.ctaLabel || "Choose your stand" }}
-        body={guide.heroBody || copy.intro}
+        body={guide.heroBody || businessUseSummary(businessUse)}
         image={{
           src: heroImage,
           alt: businessUse.title,
@@ -176,7 +177,7 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
         <div className="tr-container">
           <SectionHeader eyebrow="Make it yours" title="Personalize your stand" body="Select your design on the product page. Available options and current prices appear before you buy." />
           <div className="mt-7 tr-mobile-card-grid grid gap-5 md:grid-cols-3">
-            <div className="rounded-xl border border-line p-6"><h3 className="text-xl font-semibold">Branded + QR</h3><p className="tr-body-sm mt-3">Your business name and logo, with NFC and a printed QR code. Visitors can tap or scan. Approve your design before payment.</p></div>
+            <div className="rounded-xl border border-line p-6"><h3 className="text-xl font-semibold">Your logo, NFC and QR</h3><p className="tr-body-sm mt-3">Every stand has your business name and logo, an NFC tap area and a printed QR code. Visitors can tap or scan. You approve the design before you pay.</p></div>
             <div className="rounded-xl border border-line p-6"><h3 className="text-xl font-semibold">Need several links?</h3><p className="tr-body-sm mt-3">Optional hosted Multi-Link puts your website, social profiles, and other links on one editable page. A separate monthly charge applies.</p><Link href="/multi-link" className="tr-editorial-link mt-4">Explore Multi-Link →</Link></div>
           </div>
         </div>
