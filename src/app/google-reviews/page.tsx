@@ -9,7 +9,7 @@ import styles from './reviews-landing.module.css';
 import {ProductFamilyHero} from '@/components/storefront/product-family-hero';
 
 const faqs=[
- {question:'How do I use my reply drafts?',answer:'Import your reviews, prepare a reply draft, and edit it to match your business. Copy your finished reply and publish it yourself in Google Business Profile when you are ready.'},
+ {question:'How do I use my reply drafts?',answer:'Import your reviews, prepare a reply draft, and edit it to match your business. When it is ready, submit it to Google in one click. You can also turn on autopilot for 4–5-star reviews. 1–3-star replies always wait for you.'},
  {question:'What do I need to connect my business?',answer:'You need a Google account that owns or manages the Google Business Profile. Find your business and connect that Google account to see your unanswered-review breakdown before payment. Your selected location and connection are saved for setup after account activation. You keep ownership of your profile.'},
  {question:'I already have Reviews access. Should I buy again?',answer:'No. Sign in to your existing Tap Rater account to use your Reviews workspace or check Subscription management. If the location is already connected to another Tap Rater workspace, contact support before purchasing. A location cannot be connected to two workspaces.'},
  {question:'What does the monthly allowance include?',answer:'Each subscribed location includes 1,000 reply drafts per month. You can edit and save drafts before deciding whether to use them. AI drafting requires your opt-in; check every draft for accuracy and tone.'},
@@ -30,7 +30,7 @@ export default async function GoogleReviewsLanding({searchParams}:{searchParams?
  <div className={styles.features}>{[
   {icon:Download,title:'Review insights',body:'See ratings, feedback and review trends together.'},
   {icon:FilePenLine,title:'Professional reply drafts',body:'Prepare a thoughtful response to any rating. Edit before you share.'},
-  {icon:Send,title:'You choose what posts',body:'Copy your finished reply and publish it in Google Business Profile.'}
+  {icon:Send,title:'You choose what posts',body:'Submit replies to Google in one click, or turn on 4–5-star autopilot.'}
  ].map(({icon:Icon,title,body})=><article className={styles.feature} key={title}><span className={styles.icon}><Icon size={24} strokeWidth={1.5} aria-hidden="true"/></span><h3>{title}</h3><p>{body}</p></article>)}</div>
  </div></SectionShell>
 
@@ -38,7 +38,7 @@ export default async function GoogleReviewsLanding({searchParams}:{searchParams?
  <ol className={styles.steps}>{[
   ['Find and connect','Find your business, then connect the Google account that manages it. No payment is needed to see your review snapshot.'],
   ['See your reviews, then subscribe','See unanswered reviews by star rating. Add your details and pay when you’re ready. We’ll save your business for account setup.'],
-  ['Draft, edit, decide','Set your reply preferences, prepare drafts, and make them your own. Copy your finished replies to Google when you’re ready.']
+  ['Draft, edit, decide','Set your reply preferences, prepare drafts, and make them your own. Submit them to Google in one click when you’re ready.']
  ].map(([title,body],i)=><li key={title}><span className={styles.stepNumber}>0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
  <p className={styles.existing}>Already using Tap Rater Reviews? <Link href="/account/reviews">Open your workspace <ArrowRight size={15} aria-hidden="true"/></Link></p>
  </div></SectionShell>
