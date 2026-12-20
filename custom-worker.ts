@@ -28,8 +28,6 @@ export default {
     };
     await invoke('reviews','google-reviews');
     await invoke('review-emails','review-notifications');
-    // Phone app alerts: idle until the push tables exist (supabase/2026-12-18-mobile-push.sql).
-    await invoke('mobile-push','mobile-push');
     // Alert delivery runs independently of scans and publishing.
     try {await observeWorker('client-alerts',async()=>{const response=await openNextWorker.fetch(new Request('https://taprater.com/api/internal/client-failures',{
       method:'POST',headers:{'x-internal-secret':env.ADMIN_SESSION_SECRET,'Content-Type':'application/json'},body:JSON.stringify({action:'drain'}),

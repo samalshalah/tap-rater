@@ -88,18 +88,9 @@ const sections = [
     ],
   },
   {
-    title: "Tap Rater phone app",
-    body: [
-      "The Tap Rater app for iPhone and Android uses the same account as the website. It keeps your sign-in in the phone's secure storage (Keychain on iPhone, Keystore on Android) and remembers the location you last chose. Signing out removes them from the phone.",
-      "If you turn on alerts, we store the phone's push token, whether it is an iPhone or Android phone, the app version and the alerts you chose. Alerts are sent through Expo's push service and then Apple or Google. Alert text names the location and the star rating, never the reviewer's name or what they wrote. Every alert is off until you turn it on. You can turn alerts off in the app, and signing out stops them.",
-      "The app uses NFC and the camera only when you choose Add a stand or Check a stand, to read the stand's link or QR code. It accepts only taprater.com stand links and does not keep camera images. When we program a stand, we record its NFC tag's serial number with the stand.",
-      "The app has no ads and no third-party analytics, and it does not track you across other apps or websites.",
-    ],
-  },
-  {
     title: "Deleting your account",
     body: [
-      "You can ask us to delete your account in the app (Account, then Delete my account) or by email, as described at taprater.com/delete-account. We delete the account within 30 days and email you when it's done. We keep order, invoice and payment records as long as tax and accounting law requires.",
+      "You can ask us to delete your account by emailing support@taprater.com from the email address on your account. We delete the account within 30 days and email you when it's done. We keep order, invoice and payment records as long as tax and accounting law requires.",
     ],
   },
   {

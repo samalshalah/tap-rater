@@ -1,6 +1,6 @@
 # Tap Rater
 
-Tap Rater (taprater.com) sells custom NFC/QR review stands and Multi-Link pages, and runs the Google Reviews Management subscription ($29 per location per month): review imports, AI reply drafts, one-click and autopilot replies, Heat Map and reports. Every stand gets a permanent device URL with activation and tap analytics. The client workspace also serves the mobile app API (`/api/mobile/v1`).
+Tap Rater (taprater.com) sells custom NFC/QR review stands and Multi-Link pages, and runs the Google Reviews Management subscription ($29 per location per month): review imports, AI reply drafts, one-click and autopilot replies, Heat Map and reports. Every stand gets a permanent device URL with activation and tap analytics.
 
 Stripe checkout runs in live mode; live credentials are stored as Cloudflare secrets. Deployment is in [docs/deployment.md](docs/deployment.md). Finished phase notes and old release records are in `docs/archive/`.
 
@@ -376,4 +376,3 @@ npx wrangler secret put <NAME> -c wrangler.cloudflare-git.jsonc
 
 - Stripe Tax is not set up.
 - Shipping is a flat rate ($6.99, free on 3+ stands), not calculated per address.
-- The Tap Rater mobile app is built but not yet in the App Store or Google Play.
