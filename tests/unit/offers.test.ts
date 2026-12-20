@@ -20,7 +20,7 @@ const standard = (quantity = 1) => ({
 const branded = (quantity = 1) => ({
   ...standard(quantity),
   optionId: "branded_qr_direct",
-  unitAmountCents: 4900,
+  unitAmountCents: 3900,
 });
 describe("automatic offers", () => {
   it("reports discounted purchase revenue to analytics and rejects inconsistent savings", () => {
@@ -34,24 +34,33 @@ describe("automatic offers", () => {
       [standard(), { ...branded(), productId: "yelp-review-stand" }],
       defaultOffers,
     );
-    expect(quote.subtotalCents).toBe(8215);
+    expect(quote.subtotalCents).toBe(7215);
     expect(quote.lineDiscounts).toEqual([585, 0]);
   });
   it.each([
-    [3, 10500, 13200],
-    [5, 16600, 20800],
+    [3, 10500, 10500],
+    [5, 16600, 16600],
   ])("charges exact %i-stand bundle totals", (n, std, brd) => {
     expect(quoteOffers([standard(n)], defaultOffers).subtotalCents).toBe(std);
     expect(quoteOffers([branded(n)], defaultOffers).subtotalCents).toBe(brd);
   });
   it("combines per-design bundle rates without stacking upgrade savings", () => {
     const result = quoteOffers([standard(2), branded()], defaultOffers);
-    expect(result.subtotalCents).toBe(11400);
+    expect(result.subtotalCents).toBe(10500);
     expect(result.offerId).toBe("bundle3");
   });
+  it("rejects bundle prices above the $39-per-stand total", () => {
+    for (const [key, max] of [["bundle3", 11700], ["bundle5", 19500]] as const) {
+      const settings = structuredClone(defaultOffers);
+      settings[key].brandedCents = max;
+      expect(offersSchema.safeParse(settings).success).toBe(true);
+      settings[key].brandedCents = max + 100;
+      expect(offersSchema.safeParse(settings).success).toBe(false);
+    }
+  });
   it("applies the upgrade offer alone and chooses the best candidate", () => {
-    expect(quoteOffers([branded()], defaultOffers).subtotalCents).toBe(4600);
-    expect(quoteOffers([branded(2)], defaultOffers).discountCents).toBe(735);
+    expect(quoteOffers([branded()], defaultOffers).subtotalCents).toBe(3600);
+    expect(quoteOffers([branded(2)], defaultOffers).discountCents).toBe(600);
   });
   it("respects exclusions, hosted products, disabled offers and schedules", () => {
     expect(

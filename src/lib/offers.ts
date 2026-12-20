@@ -2,12 +2,14 @@ import type { OffersSettings } from "./offer-schema";
 export type { OffersSettings } from "./offer-schema";
 
 const active = { enabled: true, startsAt: null, endsAt: null };
+// Since 2026-12-15 Standard and Custom (branded) stands are both $39, so both bundle prices start from it.
+const bundleBasePriceCents = 3900;
 export const defaultOffers: OffersSettings = {
   enabled: true,
   excludedProducts: [],
   second: { ...active, percent: 15 },
-  bundle3: { ...active, standardCents: 10500, brandedCents: 13200 },
-  bundle5: { ...active, standardCents: 16600, brandedCents: 20800 },
+  bundle3: { ...active, standardCents: 10500, brandedCents: 10500 },
+  bundle5: { ...active, standardCents: 16600, brandedCents: 16600 },
   upgrade: { ...active, savingCents: 300 },
   shipping: { enabled: true, thresholdCents: 6000, countryCodes: ["US"], freeCountryCodes: [] },
 };
@@ -109,7 +111,7 @@ export function quoteOffers(
       `${size}+ stand bundle`,
       lines.map((r, i) => {
         if (!eligible[i]) return 0;
-        const base = r.optionId === "standard_direct" ? 3900 : 4900;
+        const base = bundleBasePriceCents;
         const target =
           r.optionId === "standard_direct"
             ? rule.standardCents
