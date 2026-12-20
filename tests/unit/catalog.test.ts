@@ -17,7 +17,7 @@ describe("catalog categories", () => {
       "Appointment & Reservation Stands",
       "Menu & Info Stands",
       "Feedback Stands",
-      "Multi-Link Stand",
+      "Multi-Link Ready Stands",
       "Custom Stands"
     ]);
   });

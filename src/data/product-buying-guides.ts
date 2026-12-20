@@ -81,7 +81,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
   ],
   "edmunds-review-stand": [
     "Help buyers revisit your Edmunds dealer destination from the showroom with an NFC Edmunds Review Stand. It connects a vehicle discussion to the public page your dealership wants customers to find.",
-    "Use a finance waiting area or sales consultation desk where visitors have a natural pause. Make the display part of your dealer information rather than placing it among documents requiring signatures. For dealer groups, identify the individual store on the Branded design.",
+    "Use a finance waiting area or sales consultation desk where visitors have a natural pause. Make the display part of your dealer information rather than placing it among documents requiring signatures. For dealer groups, print the store name on the stand so buyers know which location it is for.",
     "Confirm the public Edmunds destination shows the correct dealership, not simply the vehicle make or a regional search. Open it on mobile without a staff session and verify that the information a customer needs is accessible from the first page.",
     "Can I point it to a particular car on Edmunds?",
     "A direct stand can open the URL you provide, but individual inventory pages may expire. For ongoing showroom use, choose a dealer destination that remains relevant after a vehicle is sold."
@@ -210,14 +210,14 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Set it in a reception departure area where using a phone is comfortable and optional. For a group practice, consider a separate display for each provider rather than leaving patients to infer the destination. Keep the printed business identity consistent with the linked page.",
     "Verify the practitioner name and location on RateMDs before submitting the link. Review the public page on a mobile browser and check for confusing duplicates. Use a destination appropriate for every visitor to that reception desk.",
     "What if two providers have similar names?",
-    "Check the full profile details before ordering, including the practice location. Use the Branded design to identify the intended practice or provider clearly, and test the configured destination when the stand arrives."
+    "Check the full profile details before ordering, including the practice location. Print the practice or provider name on the stand so patients know whose profile it opens, and test the configured destination when the stand arrives."
   ],
   "caredash-review-stand": [
     "Check your intended CareDash destination before choosing a CareDash Review Stand. This platform-specific design is only useful when you have a working public URL that patients can recognize and access.",
     "Before planning a reception display, open the exact destination on a phone and confirm that it still serves the purpose you need. A platform name printed on a stand should match the page patients reach. If it does not, select a design for your current provider page instead.",
-    "Do not assume an old CareDash profile address remains available. Verify the complete link and any redirects before ordering. If you now use your practice website or another directory, the Patient Resources or Custom Stand may be a clearer match for that destination.",
+    "Do not assume an old CareDash profile address remains available. Verify the complete link and any redirects before ordering. If you now use your practice website or another directory, the Patient Resources Stand may be a clearer match for that destination.",
     "What should I choose if my old CareDash link no longer works?",
-    "Use a stand that matches a current, working destination, such as Patient Resources or a Custom Stand. Do not order this platform-specific design with an unverified legacy profile URL."
+    "Use a stand that matches a current, working destination, such as the Patient Resources Stand. Do not order this platform-specific design with an unverified legacy profile URL."
   ],
   "opencare-review-stand": [
     "Connect your dental reception area to a chosen Opencare destination with an NFC Opencare Review Stand. It offers patients a convenient route to the public practice page your team wants them to find.",
@@ -256,10 +256,10 @@ const entries: Record<string, [string, string, string, string, string]> = {
   ],
   "findlaw-review-stand": [
     "Make your chosen FindLaw attorney or firm destination easier to reach with an NFC FindLaw Review Stand. It creates a useful connection between a law office reception desk and a public professional page.",
-    "Position it with general office information, away from confidential documents or signature stations. Visitors should have room to open the destination without feeling rushed. If your firm shares a building with other practices, the Branded design can clarify which office the link represents.",
+    "Position it with general office information, away from confidential documents or signature stations. Visitors should have room to open the destination without feeling rushed. If your firm shares a building with other practices, print the office name on the stand so visitors know which office the link is for.",
     "Send the specific public profile you intend visitors to see, not a broad lawyer search. Verify the firm name, location, and current contact details. Test the link from a mobile browser so the first page matches the purpose of the display.",
     "Can it link to our own law firm website instead?",
-    "A direct stand opens the URL supplied with the order, but the design should match the destination. For your own website, choose the Website or Custom Stand to make the visitor's next step clear."
+    "A direct stand opens the URL supplied with the order, but the design should match the destination. For your own website, choose the Business Services Stand or the Business Information Stand so the printed message matches the page."
   ],
   "lawyers-review-stand": [
     "Share your Lawyers.com professional destination from the reception desk with an NFC Lawyers.com Review Stand. Visitors can locate the public attorney or firm page selected by your office.",
@@ -322,7 +322,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Place it in the tour waiting area or at the end of a leasing consultation. Keep the community name visible, especially when one office manages several buildings. A separate stand at each property can prevent visitors from reaching a neighboring community's page.",
     "Use the public community listing and check the property name, address, and photos. Do not link to a resident's application or account. Preview the page on mobile to ensure it represents the property where the stand will be displayed.",
     "Can residents use it to access their private portal?",
-    "This design is intended to match an Apartments.com destination. For a private resident portal, choose an Information or Custom Stand with an appropriate general login URL rather than a link to one resident's account."
+    "This design is intended to match an Apartments.com destination. For a private resident portal, choose the Business Information Stand with your general resident login page rather than a link to one resident's account."
   ],
   "trulia-review-stand": [
     "Help property visitors open your selected Trulia destination with an NFC Trulia Review Stand. It gives an office or property display a direct connection to the public real estate page you supply.",

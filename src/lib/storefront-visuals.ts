@@ -155,7 +155,7 @@ export const customerActionCards: CustomerActionCard[] = [
     image: { src: "/uploads/products/taprater-text-stands/rate-your-experience/rate-your-experience-custom-angled.png", alt: "Rate Your Experience Stand" }
   },
   {
-    title: "Multi-Link Stand",
+    title: "Multi-Link Ready Stands",
     description: "Add a hosted page for reviews, social profiles, websites, booking, menus, and more.",
     href: "/category/website-link-stands",
     image: multiLinkDemoImage

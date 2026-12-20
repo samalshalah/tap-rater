@@ -321,7 +321,7 @@ export const catalogCategories: CatalogCategory[] = [
   },
   {
     slug: "website-links",
-    title: "Multi-Link Stand",
+    title: "Multi-Link Ready Stands",
     eyebrow: "Multi-Link",
     description: "Compare NFC stands that support a hosted Multi-Link page. Choose a design for your counter or front desk so customers can tap or scan and choose your menu, booking page, social profiles, or other links.",
     seoTitle: "Multi-Link Compatible NFC Stands | Tap Rater",

@@ -17,11 +17,12 @@ type FooterContent = {
 };
 
 const footerLinkOverrides: Record<string, { label?: string; href?: string }> = {
-  "/category/website-link-stands|Website & Link Stands": { label: "Multi-Link Stand" },
-  "/category/website-link-stands|Website Link Stands": { label: "Multi-Link Stand" },
-  "/category/website-link-stands|Website Links": { label: "Multi-Link Stand" },
-  "/category/website-link-stands|Multi-Link": { label: "Multi-Link Stand" },
-  "/category/website-link-stands|Multi-Link Stands": { label: "Multi-Link Stand" },
+  "/category/website-link-stands|Website & Link Stands": { label: "Multi-Link Ready Stands" },
+  "/category/website-link-stands|Website Link Stands": { label: "Multi-Link Ready Stands" },
+  "/category/website-link-stands|Website Links": { label: "Multi-Link Ready Stands" },
+  "/category/website-link-stands|Multi-Link": { label: "Multi-Link Ready Stands" },
+  "/category/website-link-stands|Multi-Link Stands": { label: "Multi-Link Ready Stands" },
+  "/category/website-link-stands|Multi-Link Stand": { label: "Multi-Link Ready Stands" },
   "/solutions/auto-dealerships|Automotive": { href: "/business/automotive" },
   "/solutions/restaurants-cafes|Restaurants": { href: "/business/restaurant-food" },
   "/solutions/beauty-wellness|Beauty & Wellness": { href: "/business/beauty-salon-wellness" }
@@ -43,7 +44,7 @@ const defaultFooterContent: FooterContent = {
         { label: "All Stands", href: "/shop", order: 10, enabled: true },
         { label: "Review Stands", href: "/category/reviews", order: 20, enabled: true },
         { label: "Menu Stands", href: "/category/menu", order: 30, enabled: true },
-        { label: "Multi-Link Stand", href: "/category/website-link-stands", order: 40, enabled: true },
+        { label: "Multi-Link Ready Stands", href: "/category/website-link-stands", order: 40, enabled: true },
         { label: "Multi-Link", href: "/multi-link", order: 50, enabled: true }
       ]
     },
