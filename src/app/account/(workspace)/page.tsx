@@ -7,6 +7,7 @@ import {AccountShell} from '@/components/account/account-shell';
 import {requireCustomer} from '@/lib/customer-auth';
 import {getCustomerReviewSubscription} from '@/lib/customer-review-subscription';
 
+export const metadata={title:'Overview',robots:{index:false,follow:false}};
 export default async function AccountPage(){
   const { email } = await requireCustomer();
   const experiencePromise = getCustomerWorkspaceExperience(email);

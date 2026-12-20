@@ -23,6 +23,14 @@ for (const name of ["custom-google-hero-cutout", "nfc-notification-white", "goog
   console.log(`${name}: ${source.length} -> ${encoded.length} bytes; visible pixels and alpha identical`);
 }
 
+// The Multi-Link demo shows the phone at most ~275 CSS px wide (220px box, 1.25 scale),
+// so serve a 600px display copy instead of the 1049px lossless original.
+{
+  const display = await sharp(await readFile("public/assets/google-review-phone.png")).resize({ width: 600 }).webp({ quality: 82, effort: 6 }).toBuffer();
+  await writeFile("public/assets/google-review-phone-w600.webp", display);
+  console.log(`google-review-phone-w600: ${display.length} bytes`);
+}
+
 // This is the exact logo used by the live header. Other legacy logo source files
 // contain placeholders, so derive favicon exports from this verified brand asset.
 const logo = await readFile("public/uploads-optimized/brand/tap-rater-logo-w160.webp");

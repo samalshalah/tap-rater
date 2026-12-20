@@ -6,6 +6,7 @@ import { getStripeModeSafe } from "@/lib/checkout";
 import { validateStripePublicConfig } from "@/lib/stripe-public-config";
 import { getTaxSettings } from "@/lib/tax-settings";
 
+export const metadata = { title: 'Cart', robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function CartPage() {

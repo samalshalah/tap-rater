@@ -21,6 +21,7 @@ async function loadGrantedStands(codes:string[]):Promise<Record<string,GrantedSt
   }catch{return {};}
 }
 
+export const metadata={title:'Multi-Link',robots:{index:false,follow:false}};
 export default async function AccountMultiLinkPage({searchParams}:{searchParams?:Promise<{billing_error?:string}>}) {
   const params=await searchParams;
   const session = await requireCustomer();

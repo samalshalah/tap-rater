@@ -4,6 +4,7 @@ import {CustomerOrdersManager} from '@/components/account/customer-orders-manage
 import {requireCustomer} from '@/lib/customer-auth';
 import {getOrderLineItemProductionSummary} from '@/lib/orders';
 import {getCustomerPortal} from '@/lib/customer-portal';
+export const metadata={title:'Orders',robots:{index:false,follow:false}};
 export default async function AccountOrdersPage({searchParams}:{searchParams?:Promise<{billing_error?:string}>}){
  const session=await requireCustomer();
  const portal=await getCustomerPortal(session.email);
