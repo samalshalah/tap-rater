@@ -2,7 +2,7 @@
 
 ## November 14 launch-readiness update
 
-Deployed with owner authorization as Worker version `407657af-4eb5-4230-b6e6-3b8daa13d59a`; see `google-reviews-launch-validation.md` for acceptance evidence and remaining provider tests.
+Deployed with owner authorization as Worker version `407657af-4eb5-4230-b6e6-3b8daa13d59a`; see `archive/google-reviews-launch-validation.md` for acceptance evidence and remaining provider tests.
 
 Google Reviews sales remain disabled in `marketing-sales.ts`; Google Growth remains paused in `business-optimization-feature.ts`. Do not open sales based solely on the automated checks below.
 

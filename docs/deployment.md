@@ -18,25 +18,23 @@ Production uses the tested local Worker bundle and an explicitly authorized Wran
 
 On 2026-10-27, push-triggered Cloudflare builds finished out of order and replaced newer manually tested releases. The two running builds were cancelled before restoring the tested release. GitHub CI and the manual validation workflow only build and test; neither deploys. Do not enable a second publisher alongside the manual release path.
 
-Validate the release before deployment:
+Deploy only when the owner asks. The release steps are:
 
 ```bash
-npx tsc --noEmit
+npm run -s check:unused
 npm test
-npm run cf:build
-node --import tsx scripts/test-public-cache.ts
-npx wrangler deploy -c wrangler.cloudflare-git.jsonc --dry-run
+npm run -s build
+git push origin nextjs-commerce          # then wait for GitHub CI on that exact commit
+npm run -s deploy:live -- --skip-tests   # --skip-tests only when CI passed for this exact commit
 ```
 
-The Worker deploy command, when explicitly approved, is:
+`npm run build` rewrites a few generated files (`next-env.d.ts`, `public/uploads-optimized/manifest.json`, `src/data/client-catalog.json`, `src/data/custom-product-thumbnails.json`, `src/data/upload-variant-widths.json`). Restore them with `git checkout -- <those files>` before `deploy:live`, which refuses to run on a folder with changes.
 
-```bash
-npx wrangler deploy -c wrangler.cloudflare-git.jsonc --keep-vars
-```
+`scripts/deploy-live.mjs` refuses to deploy unless this copy is on `nextjs-commerce`, matches GitHub exactly, already includes the commit that is live now, and CI passed. It deploys with the label `nextjs-commerce <commit>` and confirms the live build matches. Roll back with `npx wrangler rollback <previous version id> -c wrangler.cloudflare-git.jsonc -y`; `npx wrangler deployments list -c wrangler.cloudflare-git.jsonc` shows the version ids.
 
-Do not manually deploy, change routing, or enable live Stripe without explicit owner approval.
+Do not change routing or Stripe settings without explicit owner approval.
 
-After deployment and pushing the release commit, verify that the active version still matches the deployed version with `wrangler deployments list`, and that `https://taprater.com/BUILD_ID` matches the tested `.next/BUILD_ID`. Run the public route/authentication smoke checks. A successful upload alone does not prove that the tested version remains live. Keep `src/lib/heatmap-feature.ts` false until the owner explicitly requests reactivation.
+Feature switches: `src/lib/heatmap-feature.ts` is `true` (Heat Map released to every Google Reviews Management customer on 2026-12-07). `src/lib/business-optimization-feature.ts` is `false`, so Listings and profile tools only show for `customers.feature_preview` accounts.
 
 ## Manual Validation Workflow
 

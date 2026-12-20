@@ -1,6 +1,6 @@
 # Tap Rater mobile app — plan (draft for approval)
 
-Status: **plan only. Nothing is built.** Written 2026-12-18. The goal, in the user's words: "making taprater more usefull, so i want full app."
+Status (updated 2026-12-20): phases 1–6 are built and merged (PRs #15–#18). The app code lives in a separate local repo, `C:\Sites\Taprater-app`, not yet on GitHub or in the app stores. Written 2026-12-18. The goal, in the user's words: "making taprater more usefull, so i want full app."
 
 ---
 

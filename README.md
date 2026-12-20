@@ -1,8 +1,8 @@
 # Tap Rater
 
-Tap Rater is a Next.js ecommerce storefront for NFC review stands and review plates, plus a platform foundation for permanent device URLs, activation, analytics, and future hosted reputation pages. Phase 1 sells only tabletop stands and flat plates while cards, name tags, badges, bundles, and platform products remain postponed or quote-based.
+Tap Rater (taprater.com) sells custom NFC/QR review stands and Multi-Link pages, and runs the Google Reviews Management subscription ($29 per location per month): review imports, AI reply drafts, one-click and autopilot replies, Heat Map and reports. Every stand gets a permanent device URL with activation and tap analytics. The client workspace also serves the mobile app API (`/api/mobile/v1`).
 
-Stripe checkout runs in live mode following the owner's October 8 authorization and successful test order. Matching live credentials are stored in Cloudflare encrypted secrets. See [current release and workspace status](docs/release-readiness-20261008.md) for verification limits.
+Stripe checkout runs in live mode; live credentials are stored as Cloudflare secrets. Deployment is in [docs/deployment.md](docs/deployment.md). Finished phase notes and old release records are in `docs/archive/`.
 
 ## Stack
 
@@ -34,7 +34,7 @@ npm run backend:build
 npm run backend:db-check
 ```
 
-QA evidence belongs in `artifacts/`; temporary runs belong in `tmp/`. Both are excluded from application type checking and test discovery. Keep generated builds and dependency snapshots out of source control. The [workspace cleanup record](docs/release-readiness-20261008.md#workspace-cleanup) documents the recoverable local archive and restore mapping.
+QA evidence belongs in `artifacts/` and temporary runs in `tmp/`; both are gitignored and excluded from type checking and test discovery. The only tracked files there are the recovery scripts in `artifacts/ecommerce-phase-4/`, used by `docs/recovery-runbook.md`. Keep generated builds and dependency snapshots out of source control.
 
 Local dev usually runs at:
 
@@ -129,9 +129,9 @@ This key is public by design, so lock it down before using it outside local test
 
 The activation flow requests only `place_id`, `name`, and `formatted_address` from Places Autocomplete, restricted to US establishments.
 
-### Stripe Checkout Test Mode
+### Stripe Checkout
 
-Stripe Checkout is available for test mode only. The checkout API rejects live secret keys and requires a `sk_test_` key.
+Production runs Stripe in live mode with live keys stored as Cloudflare secrets. For local development use test keys only:
 
 ```env
 STRIPE_SECRET_KEY=sk_test_...
@@ -147,9 +147,7 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 Then copy the `whsec_...` signing secret into `STRIPE_WEBHOOK_SECRET`.
 
-Use Stripe test cards only. The standard successful test card is `4242 4242 4242 4242` with any future expiration date, any three-digit CVC, and any ZIP/postal code.
-
-Do not enable live payment processing until the business bank account and live Stripe account are explicitly approved.
+Locally, use Stripe test cards only. The standard successful test card is `4242 4242 4242 4242` with any future expiration date, any three-digit CVC, and any ZIP/postal code.
 
 ## Database Table Checklist
 
@@ -362,71 +360,20 @@ SUPABASE_SERVICE_ROLE_KEY=
 
 No Stripe configuration is required for activation.
 
-## Deployment Checklist
+## Deployment
 
-- For Cloudflare, deploy this app as a Worker with OpenNext. Do not use the older Pages command `@cloudflare/next-on-pages`; Tap Rater has SSR pages, API routes, admin auth, activation, and redirect logic that should run through OpenNext on Workers.
-- Set required environment variables in the deployment platform.
-- Run `npm run build`.
-- Run `npm run cf:build` for the Cloudflare Worker bundle.
-- Run `npm test`.
-- Run `npm run smoke` against the local production server or deployed URL.
-- Test public product pages and category pages.
-- Test cart persistence after refresh.
-- Test Stripe checkout with test cards only.
-- Test Stripe webhook order creation with the Stripe CLI.
-- Test customer forms: contact, setup, and change-link.
-- Test admin login at `/admin/login`.
-- Test admin product editing and requests inbox.
-- Confirm database writes are working where persistence is expected.
-- Connect bank account and enable live Stripe only after explicit approval.
+Tap Rater runs as one Cloudflare Worker, `tap-rater-app-git`, built with OpenNext (not `@cloudflare/next-on-pages`). The domains `https://taprater.com` and `https://www.taprater.com` route to it. Cloudflare automatic builds are off; GitHub CI only builds and tests.
 
-Cloudflare Worker commands:
+Deploy with `npm run deploy:live` after the checks in [docs/deployment.md](docs/deployment.md). The deploy config is `wrangler.cloudflare-git.jsonc`; `wrangler.jsonc` points at the same Worker for local Wrangler commands. Do not add Cloudflare API tokens to GitHub Actions.
+
+Set production secrets in Cloudflare Workers, never in Git:
 
 ```bash
-npm run cf:build
-npm run deploy
+npx wrangler secret put <NAME> -c wrangler.cloudflare-git.jsonc
 ```
 
-The active Cloudflare Worker is:
+## Known Gaps
 
-```text
-tap-rater-app-git
-```
-
-The production domains `https://taprater.com` and `https://www.taprater.com` are routed to that Worker. Cloudflare Workers Git integration is the source-of-truth deployment path for the `nextjs-commerce` branch. The repository also keeps a manual GitHub Actions validation workflow for tests and bundle generation only:
-
-```text
-.github/workflows/deploy-cloudflare-worker.yml
-```
-
-Do not add Cloudflare API tokens to GitHub Actions unless a new deployment workflow is intentionally approved. The active Worker deployment config is `wrangler.cloudflare-git.jsonc`; `wrangler.jsonc` is kept aligned to the same Worker name for local Wrangler commands.
-
-Set production secrets in Cloudflare Workers, not in Git:
-
-```bash
-npx wrangler secret put ADMIN_EMAIL
-npx wrangler secret put ADMIN_PASSWORD
-npx wrangler secret put ADMIN_SESSION_SECRET
-npx wrangler secret put CUSTOMER_SESSION_SECRET
-npx wrangler secret put DATABASE_URL
-npx wrangler secret put NEXT_PUBLIC_SUPABASE_URL
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-npx wrangler secret put RESEND_API_KEY
-npx wrangler secret put RESEND_FROM_EMAIL
-npx wrangler secret put RESEND_WEBHOOK_SECRET
-npx wrangler secret put ORDER_NOTIFICATION_EMAIL
-npx wrangler secret put ADMIN_NOTIFICATION_EMAIL
-```
-
-Stripe secrets should stay test-mode only until live checkout is explicitly approved.
-
-## Known Not Live Yet
-
-- Live Stripe payments.
-- Live paid orders.
-- Live Stripe webhooks.
-- Live tax calculation.
-- Live shipping calculation.
-- Subscription billing for premium hosted features.
-
-Stripe checkout is test-mode only until live payments are explicitly approved.
+- Stripe Tax is not set up.
+- Shipping is a flat rate ($6.99, free on 3+ stands), not calculated per address.
+- The Tap Rater mobile app is built but not yet in the App Store or Google Play.

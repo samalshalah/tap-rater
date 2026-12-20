@@ -22,6 +22,10 @@ Most retired work was already included in the canonical branch. `automotive-land
 
 Local branches, worktrees and uncommitted changes were preserved. They are not evidence of additional active GitHub branches.
 
+## Local cleanup on 2026-12-20
+
+GitHub already had only `nextjs-commerce`. On the main local checkout, 47 local branches were deleted: their work was already in `nextjs-commerce` (`pirate-ship-export` and `fix/order-artwork-and-email-row` as patch-equivalent commits), except `pricing-39-shipping-3plus`, whose shipping-wording change was redone on the current code. Seven finished worktrees were removed. `claude/busy-kirch-259345` was kept: it holds `supabase/2026-12-15-heatmap-release-rejected-points.sql`, not yet applied.
+
 ## Recover an archived branch
 
 Use the exact recovery tag in the JSON inventory:

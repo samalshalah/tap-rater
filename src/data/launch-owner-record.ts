@@ -1,4 +1,4 @@
-// Owner statements recorded in docs/ecommerce-phase-6.md and docs/release-readiness-20261008.md.
+// Owner statements recorded in docs/ecommerce-phase-6.md and docs/archive/release-readiness-20261008.md.
 // Configuration authorization does not certify real payments or payout settlement.
 export const launchOwnerRecord = {
   recordedOn: "2026-09-08",
