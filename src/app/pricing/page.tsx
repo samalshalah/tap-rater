@@ -5,7 +5,6 @@ import { getStorefrontProducts } from "@/lib/product-repository";
 import { getProductPurchaseOptions } from "@/lib/purchase-options";
 import { getOffersSettings } from "@/lib/offer-settings";
 import { getShippingSettings } from "@/lib/shipping-settings";
-import { shippingPolicyText } from "@/lib/shipping-rules";
 import { brandedStandCatalogHref } from "@/lib/category-routes";
 import { singleStandPrice } from "@/lib/offers";
 import { formatPrice } from "@/lib/products";
@@ -91,7 +90,7 @@ export default async function PricingPage() {
             A physical stand configured with the destination supplied during
             checkout. Your logo, business name, NFC and a QR code are included. Both NFC and QR open the same destination. Website, booking and social services at that
             destination remain managed by their own provider. To offer several destinations, <Link href="/multi-link/demo" className="text-brand underline">preview a Multi-Link page</Link>.{" "}
-            {shippingPolicyText(shipping)} Applicable taxes and any available
+            Applicable taxes and any available
             international shipping charges appear at checkout.
           </p>
           <p className="tr-body mt-4">

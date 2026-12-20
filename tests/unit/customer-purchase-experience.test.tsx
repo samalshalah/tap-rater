@@ -85,14 +85,14 @@ it('does not expose a stand overview to service-only customers',async()=>{
 
 it('groups both products with one shared account section and one active stand link',()=>{
  const groups=groupCustomerNavigation(navigationForPurchases({service:true,stands:true,multilink:true}));
- expect(groups.map(g=>g.label)).toEqual(['Overview','Google Reviews','Google Profile','Stands','Multi-Link','Account']);
+ expect(groups.map(g=>g.label)).toEqual(['Overview','Google Reviews','Local tools','Stands','Multi-Link','Account']);
  expect(groups[0].links.map(l=>l.href)).toEqual(['/account']);
  expect(groups[1].links.map(l=>l.href)).toContain(reviewPerformancePath);
  // Released to every Google Reviews customer (Heat Map since 2026-12-07); Listings stays preview-only.
  expect(groups[2].links.map(l=>l.href)).toEqual(['/account/profile','/account/reviews/widget','/account/heatmap','/account/reports','/account/notifications']);
  expect(groups[3].links.map(l=>l.href)).toEqual(['/account/stands','/account/orders']);
  expect(groups[4].links.map(l=>l.href)).toEqual(['/account/multilink']);
- const preview=groupCustomerNavigation(navigationForPurchases({service:true,preview:true})).find(g=>g.label==='Google Profile');
+ const preview=groupCustomerNavigation(navigationForPurchases({service:true,preview:true})).find(g=>g.label==='Local tools');
  expect(preview?.links.map(l=>l.href)).toEqual(['/account/profile','/account/reviews/widget','/account/heatmap','/account/local','/account/reports','/account/notifications']);
  expect(navigationForPurchases({stands:true}).map(l=>l.href)).not.toContain('/account/profile');
  expect(isNavigationActive(reviewPerformancePath,'/account/reviews')).toBe(false);

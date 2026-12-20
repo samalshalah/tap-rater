@@ -44,7 +44,7 @@ export function navigationForPurchases({service=false,stands=false,multilink=fal
 
 export function groupCustomerNavigation(links:typeof customerNavigation){
  const group=(href:string)=>href==='/account'?'overview':previewNavigation.some(p=>p.href===href)?'local':isLocationTool(href)?'reviews':(href==='/account/stands'||href==='/account/orders')?'stands':href==='/account/multilink'?'multilink':'account';
- return ([['overview','Overview'],['reviews','Google Reviews'],['local','Google Profile'],['stands','Stands'],['multilink','Multi-Link'],['account','Account']] as const).map(([id,label])=>({id,label,links:links.filter(link=>group(link.href)===id)})).filter(section=>section.links.length);
+ return ([['overview','Overview'],['reviews','Google Reviews'],['local','Local tools'],['stands','Stands'],['multilink','Multi-Link'],['account','Account']] as const).map(([id,label])=>({id,label,links:links.filter(link=>group(link.href)===id)})).filter(section=>section.links.length);
 }
 
 export const locationTools=customerNavigation.filter(link=>[reviewPerformancePath,'/account/reviews',reviewWidgetPath,'/account/locations'].includes(link.href));

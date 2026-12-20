@@ -4,7 +4,6 @@ import { PageHero, SectionShell } from "@/components/storefront/section";
 import { ProductOffers } from "@/components/product/product-offers";
 import { getOffersSettings } from "@/lib/offer-settings";
 import { getShippingSettings } from "@/lib/shipping-settings";
-import { shippingPolicyText } from "@/lib/shipping-rules";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "NFC Stand Bundles for Multiple Counters",
@@ -25,7 +24,7 @@ export default async function StandBundlesPage() {
       <PageHero
         eyebrow="Stand bundles"
         title="The right stand for every counter."
-        body={`Choose several stands for your business, mix products and select a destination for each setup. ${shippingPolicyText(shipping)}`}
+        body="Choose several stands for your business, mix products and select a destination for each setup."
       />
       <SectionShell spacing="compact">
         <div className="tr-container-narrow">
