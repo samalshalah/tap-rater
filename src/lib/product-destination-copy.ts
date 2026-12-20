@@ -60,7 +60,7 @@ export function getProductDestinationCopy(product: MigratedProduct): ProductDest
 
 const platformDestinationCopy = new Map<string, ProductDestinationCopy>([
   ["google", { label: "Google review", highlightTarget: "Google review destination", linkType: "Google review link" }],
-  ["yelp", { label: "Yelp review", highlightTarget: "Yelp review destination", linkType: "Yelp review link" }],
+  ["yelp", { label: "Yelp review", highlightTarget: "Yelp review destination", linkType: "Yelp business page" }],
   ["facebook", { label: "Facebook review", highlightTarget: "Facebook review destination", linkType: "Facebook review link" }],
   ["tripadvisor", { label: "TripAdvisor review", highlightTarget: "TripAdvisor review destination", linkType: "TripAdvisor review link" }],
   ["ubereats", { label: "Uber Eats ordering", highlightTarget: "Uber Eats restaurant page", linkType: "Uber Eats ordering page" }],

@@ -1,6 +1,7 @@
 import { indexableRobots } from "@/lib/social-metadata";
 import { MultiLinkDemoVisual } from "@/components/storefront/multi-link-demo-visual";
 import { getStandTypeHeroImage } from "@/lib/stand-type-image";
+import { customOnlyPublicText } from "@/lib/custom-only-public-content";
 import { getCategoryVisual } from "@/lib/storefront-visuals";
 import { CategoryBuyingGuide } from "@/components/storefront/category-buying-guide";
 import Link from "next/link";
@@ -82,7 +83,8 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
       description: seoDescription,
       url: getCategoryHref(category.slug),
       images: [{
-        url: standType?.bannerImageUrl || standType?.imageUrl || getCategoryVisual(category).src,
+        // Older stand type images were retired; map them to current photos so shared links show a picture.
+        url: customOnlyPublicText(standType?.bannerImageUrl || standType?.imageUrl || getCategoryVisual(category).src),
         alt: standType?.title || category.title
       }]
     }
