@@ -33,9 +33,9 @@ const cardCopy: Record<string, string> = {
 };
 
 function cardText(useCase: { slug: string; shortDescription?: string; description?: string }) {
-  if (useCase.shortDescription) return useCase.shortDescription;
-  const usesDefault = !useCase.description || useCase.description === defaultDescriptions.get(useCase.slug);
-  return (usesDefault && cardCopy[useCase.slug]) || useCase.description;
+  const stored = useCase.shortDescription || useCase.description;
+  const usesDefault = !stored || stored === defaultDescriptions.get(useCase.slug);
+  return (usesDefault && cardCopy[useCase.slug]) || stored;
 }
 
 const hubFaqs = [
