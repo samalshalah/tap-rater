@@ -184,21 +184,21 @@ export function ProductSetupDialogContent({
                   <div>
                     <p className="text-sm font-semibold text-ink">Stand design</p>
                     <p className="mt-1 text-sm leading-6 text-muted">
-                      {selectedLinkExperience === "multilink" ? "Upload your logo. It goes on your stand and at the top of your Multi-Link page." : "Upload your logo. You can also print your business name."}
+                      {selectedLinkExperience === "multilink" ? "Upload your logo. It goes on your stand and at the top of your Multi-Link page." : "Upload your logo. You can also print a short line, like your business name, a welcome or a quote."}
                     </p>
                   </div>
 
                   <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-ink">
                     <input type="checkbox" checked={printBusinessName} onChange={event => setShowBusinessNameOnProof(event.target.checked)} />
-                    Add business name to stand
+                    {selectedLinkExperience === "multilink" ? "Add business name to stand" : "Add a line of text to the stand"}
                   </label>
                   {printBusinessName && (selectedLinkExperience === "multilink" ? (
                     <p className="text-sm text-muted">{businessName}</p>
                   ) : (
                     <label className="grid gap-2 text-sm font-semibold text-ink">
-                      Business name (optional)
+                      Your text (optional)
                       <input className="tr-input" value={businessName}
-                        onChange={event => setBusinessName(event.target.value)} placeholder="Your business name" />
+                        onChange={event => setBusinessName(event.target.value)} placeholder="Your business name, a welcome or a quote" />
                     </label>
                   ))}
 

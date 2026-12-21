@@ -69,7 +69,7 @@ export const CartItemList = memo(function CartItemList({ rows, decreaseItem, inc
                   ) : null}
                   {row.item.setup?.businessName ? (
                     <p>
-                      <span className="text-muted">Business name:</span>{" "}
+                      <span className="text-muted">Stand text:</span>{" "}
                       <span className="text-ink">{row.item.setup.businessName}</span>
                     </p>
                   ) : null}

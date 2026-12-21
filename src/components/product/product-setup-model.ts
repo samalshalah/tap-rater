@@ -33,7 +33,7 @@ export function getOptionShortSummary(option: PurchaseOption) {
   }
 
   if (option.id === "branded_qr_direct") {
-    return "Your logo + business name + QR";
+    return "Your logo + QR + optional text";
   }
 
   return "Ready-made stand design";

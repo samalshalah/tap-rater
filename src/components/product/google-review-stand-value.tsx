@@ -33,7 +33,7 @@ export type StandValuePlatform = keyof typeof standValueCopy;
 const comparison = (copy: StandValueCopy) => [
   {
     feature: "Your branding",
-    included: "Your logo and optional business name, with an artwork preview to approve before payment.",
+    included: "Your logo and an optional line of text, like your business name, a welcome or a quote, with an artwork preview to approve before payment.",
     diy: "Create and arrange your own logo, text, and QR code."
   },
   {

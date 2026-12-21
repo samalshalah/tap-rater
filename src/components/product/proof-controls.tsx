@@ -116,7 +116,7 @@ export function ProofControls({
       </ControlRow>
 
       {onPrintBusinessNameChange && hasBusinessName ? (
-        <ControlRow label="Business name">
+        <ControlRow label="Your text">
           <label className="flex min-h-9 items-center gap-2 text-sm text-ink">
             <input type="checkbox" className="h-4 w-4 accent-brand" checked={showBusinessNameOnProof} onChange={(event) => onPrintBusinessNameChange(event.target.checked)} />
             Print it on the stand
@@ -124,8 +124,8 @@ export function ProofControls({
         </ControlRow>
       ) : null}
 
-      <ControlRow label="Name size" hint={showBusinessNameOnProof ? undefined : "Business name isn’t printed."}>
-        <SizeStepper label="Name size" value={proofFontSizePercent} min={50} max={160} disabled={!showBusinessNameOnProof} onChange={onProofFontSizePercentChange} />
+      <ControlRow label="Text size" hint={showBusinessNameOnProof ? undefined : "Your text isn’t printed."}>
+        <SizeStepper label="Text size" value={proofFontSizePercent} min={50} max={160} disabled={!showBusinessNameOnProof} onChange={onProofFontSizePercentChange} />
       </ControlRow>
 
       <ControlRow label="Position">

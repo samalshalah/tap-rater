@@ -96,7 +96,7 @@ export const CheckoutSummary = memo(function CheckoutSummary({
                 </div>
                 {row.item.setup?.businessName ? (
                   <p className="mt-2 truncate text-xs text-muted">
-                    Business: {row.item.setup.businessName}
+                    Stand text: {row.item.setup.businessName}
                   </p>
                 ) : null}
                 {row.item.setup?.serviceMode === "HOSTED" &&

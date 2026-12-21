@@ -80,13 +80,13 @@ export function getPrintLogoRegion(region: ArtworkRegion, design: Pick<PrintArtw
 function outlineBusinessName(name: string, region: ArtworkRegion, percent: number) {
   const font = getPrintFont();
   for (const character of name) {
-    if (!font.charToGlyphIndex(character)) throw new Error("The business name contains a character this print font cannot render. Contact us for custom lettering.");
+    if (!font.charToGlyphIndex(character)) throw new Error("This text has a character our print font cannot show. Please remove it, or contact us for custom lettering.");
   }
   const requestedSize = 68 * Math.min(160, Math.max(50, percent)) / 100;
   const measure = font.getPath(name, 0, 0, requestedSize).getBoundingBox();
   const scale = Math.min(1, region.width * 0.96 / Math.max(1, measure.x2 - measure.x1), region.height * 0.9 / Math.max(1, measure.y2 - measure.y1));
   const size = requestedSize * scale;
-  if (size < 18) throw new Error("The business name is too long to print clearly. Please shorten it.");
+  if (size < 18) throw new Error("This text is too long to print clearly. Please shorten it.");
   const bounds = font.getPath(name, 0, 0, size).getBoundingBox();
   const x = region.x + (region.width - (bounds.x2 - bounds.x1)) / 2 - bounds.x1;
   const y = region.y + (region.height - (bounds.y2 - bounds.y1)) / 2 - bounds.y1;
