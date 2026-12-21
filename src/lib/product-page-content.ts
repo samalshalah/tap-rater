@@ -200,7 +200,7 @@ export function getProductHowItWorks(product: MigratedProduct): Array<ProductPag
 export function getProductSpecifications(product: MigratedProduct) {
   return (product.specifications ?? []).map((specification) =>
     ["Connectivity", "Connection", "Technology"].includes(specification.label) && ["NFC + QR", "NFC and QR", "NFC & QR"].includes(specification.value)
-      ? { ...specification, value: "NFC and printed QR, personalized with your logo and business name." }
+      ? { ...specification, value: "NFC and printed QR, personalized with your logo and an optional line of text." }
       : specification);
 }
 

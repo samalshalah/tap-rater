@@ -38,7 +38,7 @@ export default async function PricingPage() {
     [
       "Custom Logo + QR",
       minimum("branded_qr_direct"),
-      "Your logo, business name and a printed QR code alongside NFC. Review and approve your artwork preview before payment. Current eligible single-stand savings are included in the price above.",
+      "Your logo and a printed QR code alongside NFC. Review and approve your artwork preview before payment. Current eligible single-stand savings are included in the price above.",
       brandedStandCatalogHref,
     ],
     [
@@ -53,7 +53,7 @@ export default async function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title="Choose the design and service you need."
-        body="Direct stands are a one-time purchase. Every stand includes your logo and QR code, with optional hosted Multi-Link. Your custom stand includes your logo, business name, NFC and QR code."
+        body="Direct stands are a one-time purchase. Every stand includes your logo and QR code, with optional hosted Multi-Link. Your custom stand includes your logo, NFC and QR code."
       />
       <SectionShell tone="soft" spacing="compact">
         <div className="tr-container tr-mobile-card-grid grid gap-4 md:grid-cols-2">
@@ -88,7 +88,7 @@ export default async function PricingPage() {
           </h2>
           <p className="tr-body mt-4">
             A physical stand configured with the destination supplied during
-            checkout. Your logo, business name, NFC and a QR code are included. Both NFC and QR open the same destination. Website, booking and social services at that
+            checkout. Your logo, NFC and a QR code are included. Both NFC and QR open the same destination. Website, booking and social services at that
             destination remain managed by their own provider. To offer several destinations, <Link href="/multi-link/demo" className="text-brand underline">preview a Multi-Link page</Link>.{" "}
             Applicable taxes and any available
             international shipping charges appear at checkout.

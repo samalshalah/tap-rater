@@ -95,7 +95,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     headline: "NFC & QR Stands for Dental & Healthcare Practices",
     seoTitle: "NFC & QR Stands for Dental & Healthcare Practices",
     seoDescription: "Connect patients to practice information, resources and service pages. Explore healthcare NFC and QR stands with your logo, plus reception tips.",
-    introduction: "Help patients find your practice’s public information without searching for it. A stand at reception opens your practice website, a service page or a patient resource page. Pick a page that anyone in the waiting room can see. Every stand has your practice name, logo, NFC and a printed QR code. Appointments, records and private messages stay in the systems you already use.",
+    introduction: "Help patients find your practice’s public information without searching for it. A stand at reception opens your practice website, a service page or a patient resource page. Pick a page that anyone in the waiting room can see. Every stand has your logo, NFC and a printed QR code. Appointments, records and private messages stay in the systems you already use.",
     recommendationsTitle: "Recommended Stands for Practices and Clinics",
     placementTitle: "Where to Place Stands in Your Practice",
     howItWorksTitle: "How Your Practice Stand Works",
@@ -118,7 +118,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     faqs: [
       { question: "Does the stand act as a patient portal?", answer: "No. The stand only opens a web page. It is not a patient portal or records system. Link it to a public page, never to a page with one patient’s details." },
       { question: "Can I link to appointment information?", answer: "Yes. Link to your public appointment page or the booking page you already use. Your booking provider handles times and confirmations. Test it on a phone before you order." },
-      { question: "Which design works for a reception desk?", answer: "Every stand has your practice name, logo, NFC and a printed QR code, so patients can tap or scan. Put it where patients can see it. Staff can help anyone whose phone doesn’t tap." },
+      { question: "Which design works for a reception desk?", answer: "Every stand has your logo, NFC and a printed QR code, so patients can tap or scan. Put it where patients can see it. Staff can help anyone whose phone doesn’t tap." },
       { question: "Can each clinic location have different resources?", answer: "Yes. Give each office its own stand linked to that office’s page, even if they share a brand. Check the address and phone number on each page, and label the stands so they don’t get mixed up." },
       { question: "Do I need a new website or subscription?", answer: "No. A stand can open a page you already have, with no monthly fee. Each stand is $39. If you want several links on one page, add Multi-Link for $9.99 a month. It does not replace your website or booking system." }
     ]
@@ -127,7 +127,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     headline: "NFC & QR Stands for Contractors & Home Services",
     seoTitle: "NFC & QR Stands for Contractors & Home Services",
     seoDescription: "Help homeowners explore your services, find your business details and open Google reviews. Compare NFC stands for showrooms, trade events and counters.",
-    introduction: "Turn a showroom conversation or trade event visit into a clear next step for homeowners. Tap Rater stands connect your physical display to your existing service information, project pages, or Google review destination. Choose a public link that explains what you do and the areas you serve, then place it where customers already stop to ask questions. Custom stands include NFC, your business name, logo, and printed QR code for a scan option.",
+    introduction: "Turn a showroom conversation or trade event visit into a clear next step for homeowners. Tap Rater stands connect your physical display to your existing service information, project pages, or Google review destination. Choose a public link that explains what you do and the areas you serve, then place it where customers already stop to ask questions. Custom stands include NFC, your logo and a printed QR code for a scan option.",
     recommendationsTitle: "Recommended Stands for Home Service Businesses",
     placementTitle: "Where Contractors Can Use NFC Stands",
     howItWorksTitle: "How Your Home Services Stand Works",
@@ -159,7 +159,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     headline: "NFC & QR Stands for Law Firms & Legal Offices",
     seoTitle: "NFC & QR Stands for Law Firms & Legal Offices",
     seoDescription: "Share firm information, practice areas and professional profiles from reception. Explore law office NFC and QR stands with your logo, plus setup tips.",
-    introduction: "Give visitors an easy way to find your firm’s public information at reception or at an event. A stand opens your website, a practice-area page or a professional profile on their phone. Pick a page meant for anyone, and make sure it shows the right office. Every stand has your firm name, logo, NFC and a printed QR code. Private client messages stay in the systems you already use.",
+    introduction: "Give visitors an easy way to find your firm’s public information at reception or at an event. A stand opens your website, a practice-area page or a professional profile on their phone. Pick a page meant for anyone, and make sure it shows the right office. Every stand has your logo, NFC and a printed QR code. Private client messages stay in the systems you already use.",
     recommendationsTitle: "Recommended Stands for Law Firms",
     placementTitle: "Where to Place Stands in a Legal Office",
     howItWorksTitle: "How Your Law Office Stand Works",
@@ -247,7 +247,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       { question: "Can clients book their next appointment from a stand?", answer: "A service page can include a link to your existing booking provider. The provider handles available times, deposits, cancellations, and confirmations; the stand does not manage those functions. Choose a destination that clearly identifies the salon location and service provider so clients can take the next step without guessing." },
       { question: "Can separate stylists use different destinations?", answer: "Yes. You can configure stands for different public profiles or service pages. Decide whether a shared reception stand should represent the whole salon or a specific provider. Use clear branding and placement. A printed stand always opens the same link, so if a stylist’s booking or profile address may change, add Multi-Link to update it anytime." },
       { question: "Should I choose Instagram or a Google Review stand first?", answer: "Choose based on the conversation you want to support. Instagram suits showing your portfolio and keeping clients connected with updates. Google suits making the review destination accessible after a visit. Neither action happens automatically; clients decide whether to follow, sign in, or submit feedback when the page opens." },
-      { question: "Can the stand match my salon branding?", answer: "Yes. Every stand carries your business name and logo, with an NFC tap area and a printed QR code. You review the design preview before you pay. Each stand is $39." },
+      { question: "Can the stand match my salon branding?", answer: "Yes. Every stand carries your logo, an NFC tap area and a printed QR code, and you can add a short line, like your salon name, a welcome or a quote. You review the design preview before you pay. Each stand is $39." },
       { question: "Can I combine my service menu and social profiles?", answer: "Yes. Link to your website if it already has those choices, or add Multi-Link for $9.99 a month to put up to 20 links on one page you can change anytime. Your booking platform still handles appointments." }
     ]
   },
@@ -255,7 +255,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     headline: "NFC & QR Stands for Online Brands & Pop-Up Shops",
     seoTitle: "NFC & QR Stands for Online Brands & Pop-Up Shops",
     seoDescription: "Bring your online brand to markets and pop-ups with NFC stands for store information, Instagram, and TikTok. Compare logo stands and event setup tips.",
-    introduction: "Connect an in-person product discovery with the online brand you have built. Tap Rater stands help shoppers at pop-ups, markets, and showrooms open your existing store information or social profiles on their phones. Choose a destination they can revisit after the event, rather than making them remember an account name. Custom stands include NFC, your logo, business name, and printed QR code. Your ecommerce platform continues to manage shopping, payments, shipping, and customer accounts.",
+    introduction: "Connect an in-person product discovery with the online brand you have built. Tap Rater stands help shoppers at pop-ups, markets, and showrooms open your existing store information or social profiles on their phones. Choose a destination they can revisit after the event, rather than making them remember an account name. Custom stands include NFC, your logo and a printed QR code. Your ecommerce platform continues to manage shopping, payments, shipping, and customer accounts.",
     recommendationsTitle: "Recommended Stands for Online Brands",
     placementTitle: "Where to Place Stands at Pop-Ups and Markets",
     howItWorksTitle: "How Your Brand’s NFC Stand Works",
@@ -280,7 +280,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       { question: "Can shoppers use the link after the pop-up ends?", answer: "They can revisit a public page through their browser history or other ways they save it. Choose a destination you intend to maintain after the event, such as your main store information or social profile. Avoid building the experience around a temporary promotion that will leave visitors at an expired page." },
       { question: "Can one stand connect to multiple social channels?", answer: "A stand opens one page. To offer several channels and your store together, link to a page on your own website or add Multi-Link for $9.99 a month, with up to 20 links you can change anytime." },
       { question: "Will tapping automatically subscribe someone to updates?", answer: "No. Opening a website or social profile does not automatically subscribe a visitor or submit their contact information. Any newsletter form belongs to your existing provider, and a social follow is the visitor’s choice. Describe the destination clearly rather than implying that tapping completes a sign-up." },
-      { question: "Which design should I take to a market?", answer: "Every stand gives shoppers both a tap and a camera-scan option and shows your business name and logo. Plan for a reachable tabletop position. Check the venue connection before relying on any online destination as your only source of product information." }
+      { question: "Which design should I take to a market?", answer: "Every stand gives shoppers both a tap and a camera-scan option and shows your logo. Plan for a reachable tabletop position. Check the venue connection before relying on any online destination as your only source of product information." }
     ]
   },
   "retail-local-business": {

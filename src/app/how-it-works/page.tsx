@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const steps = [
   ["Choose your stand", "Pick a review, menu, booking, social, feedback, or website stand from the active shop catalog."],
-  ["Add your link", "Add your destination URL, business name and logo, then approve the artwork preview."],
+  ["Add your link", "Add your link and logo, plus an optional line like your business name, a welcome or a quote, then approve the artwork preview."],
   ["Confirm NFC setup", "The NFC tap and the printed QR code both open the link you provide."],
   ["Checkout", "Tap Rater collects the order and shipping details before preparing your stand."]
 ];
@@ -42,7 +42,7 @@ export default function HowItWorksPage() {
           <SectionHeader
             eyebrow="Four steps"
             title="Choose, connect, confirm, and receive."
-            body="Personalize your custom stand with your logo, business name and QR code."
+            body="Personalize your custom stand with your logo and QR code."
           />
           <div className="mt-8 tr-mobile-card-grid grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {steps.map(([title, body], index) => (

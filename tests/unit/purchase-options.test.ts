@@ -24,7 +24,7 @@ describe("purchase option readiness", () => {
   it("corrects known claims idempotently without removing adjacent custom copy", () => {
     const copy = "Ready-made Google Review Stand with QR and NFC programmed to the Google review link you provide. Includes our reception instructions.";
     const corrected = correctKnownPurchaseCopy(copy);
-    expect(corrected).toContain("Every new stand includes your logo, business name, NFC and a printed QR code.");
+    expect(corrected).toContain("Every new stand includes your logo, NFC and a printed QR code.");
     expect(corrected).toContain("Includes our reception instructions.");
     expect(correctKnownPurchaseCopy(corrected)).toBe(corrected);
     const custom = "Branded printed QR artwork: keep  two spaces and production notes.";

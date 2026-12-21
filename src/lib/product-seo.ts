@@ -72,7 +72,7 @@ function buildDescription({
 }) {
   const options = getProductPurchaseOptions(product);
   const supportsBranded = options.some((option) => option.id === "branded_qr_direct");
-  const optionCopy = supportsBranded ? "Includes your logo, business name, NFC and QR." : "Custom design availability is shown on the product page.";
+  const optionCopy = supportsBranded ? "Includes your logo, NFC and QR." : "Custom design availability is shown on the product page.";
   const actionCopy = getDescriptionAction({ product, platform, useCase });
 
   if ((product.destinationType ?? "").includes("booking")) {

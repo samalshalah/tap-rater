@@ -33,7 +33,7 @@ describe("product SEO generation", () => {
 
     expect(seo.generatedTitle).toBe("Tap Rater Review Stand for Google Reviews");
     expect(seo.generatedDescription).toBe(
-      "Get more Google reviews with a Tap Rater NFC review stand. Includes your logo, business name, NFC and QR. Starts at $39."
+      "Get more Google reviews with a Tap Rater NFC review stand. Includes your logo, NFC and QR. Starts at $39."
     );
     expect(seo.generatedTitle.length).toBeLessThanOrEqual(64);
     expect(seo.generatedDescription.length).toBeLessThanOrEqual(158);

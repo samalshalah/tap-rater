@@ -4,7 +4,7 @@ import { brandedStandCatalogHref } from "@/lib/category-routes";
 const retiredClaims: [string, string][] = [
   [
     "Standard is NFC-only; Branded adds printed QR, your logo, and business name.",
-    "Every stand includes your logo, business name, NFC and a printed QR code."
+    "Every stand includes your logo, NFC and a printed QR code."
   ],
   [
     "Standard is NFC-only; Branded adds your logo and a printed QR code.",
@@ -12,7 +12,7 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Standard is NFC-only. Branded adds your logo, business name and a destination QR code.",
-    "Every stand includes your logo, business name, NFC and a destination QR code."
+    "Every stand includes your logo, NFC and a destination QR code."
   ],
   [
     "Explore Standard and Branded stands",
@@ -28,11 +28,11 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Standard uses NFC only. Choose Branded when you want your logo, business name and a printed QR code for customers who prefer scanning.",
-    "Your custom stand includes NFC, your logo, business name and a printed QR code for customers who prefer scanning."
+    "Your custom stand includes NFC, your logo and a printed QR code for customers who prefer scanning."
   ],
   [
     "Standard gives you an NFC tap. Branded adds your logo, business name and a printed QR.",
-    "Your custom stand includes NFC, your logo, business name and a printed QR."
+    "Your custom stand includes NFC, your logo and a printed QR."
   ],
   [
     "Standard is NFC-only; Branded adds your business identity and a printed QR code.",
@@ -44,11 +44,11 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Standard is NFC-only; Branded adds your logo, business name and QR code.",
-    "Every custom stand includes NFC, your logo, business name and QR code."
+    "Every custom stand includes NFC, your logo and a QR code."
   ],
   [
     "Standard direct stands are NFC-only. Branded adds your logo, business name and a destination QR code.",
-    "Custom direct stands include NFC, your logo, business name and a destination QR code."
+    "Custom direct stands include NFC, your logo and a destination QR code."
   ],
   [
     " Standard provides NFC without a printed QR.",
@@ -60,7 +60,7 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Use Branded for your logo, business name and QR code, or Standard for NFC only.",
-    "Your custom stand includes NFC, your logo, business name and QR code."
+    "Your custom stand includes NFC, your logo and a QR code."
   ],
   [
     "Branded adds a logo and QR; Standard uses NFC only.",
@@ -100,19 +100,19 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Standard offers NFC tapping; Branded adds the practice name, logo, and a printed QR code.",
-    "Custom stands include NFC, the practice name, logo, and a printed QR code."
+    "Custom stands include NFC, your logo and a printed QR code."
   ],
   [
     "Standard provides a ready-made NFC design. Branded adds your practice name, logo, and printed QR code for visitors who prefer scanning.",
-    "Custom stands include NFC, your practice name, logo, and printed QR code for visitors who prefer scanning."
+    "Custom stands include NFC, your logo and a printed QR code for visitors who prefer scanning."
   ],
   [
     "Standard stands use NFC; Branded designs add your business name, logo, and printed QR code for a scan option.",
-    "Custom stands include NFC, your business name, logo, and printed QR code for a scan option."
+    "Custom stands include NFC, your logo and a printed QR code for a scan option."
   ],
   [
     "Standard offers NFC; Branded adds your firm name, logo, and a printed QR code.",
-    "Custom stands include NFC, your firm name, logo, and a printed QR code."
+    "Custom stands include NFC, your logo and a printed QR code."
   ],
   [
     "Standard supports NFC tapping; Branded adds your name, logo, and printed QR so visitors can also scan.",
@@ -128,7 +128,7 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Standard uses NFC tapping; Branded adds your logo, business name, and printed QR code.",
-    "Custom stands include NFC, your logo, business name, and printed QR code."
+    "Custom stands include NFC, your logo and a printed QR code."
   ],
   [
     "Standard stands provide NFC tapping; Branded adds your store name, logo, and a printed QR code.",
@@ -148,7 +148,7 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Choose Standard for NFC tapping or Branded + QR for your logo, business name, and a printed QR code.",
-    "Every custom stand includes NFC, your logo, business name, and a printed QR code."
+    "Every custom stand includes NFC, your logo and a printed QR code."
   ],
   [
     "Choose Standard or Branded + QR",
@@ -164,7 +164,7 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Branded adds a QR code generated from your destination, your logo, and business name.",
-    "Your logo, business name and QR code are included."
+    "Your logo and QR code are included."
   ],
   [
     "Do Standard Direct stands require",
@@ -176,7 +176,7 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Standard is NFC-only, with no printed QR. Branded adds a destination-generated QR, logo, and business name.",
-    "Every custom stand includes NFC, a destination-generated QR, logo, and business name."
+    "Every custom stand includes NFC, your logo and a QR code made from your link."
   ],
   [
     "Standard uses NFC only, with no printed QR. Branded adds a QR code generated from the same Google review link.",
@@ -188,11 +188,11 @@ const retiredClaims: [string, string][] = [
   ],
   [
     "Standard is NFC-only, with no printed QR.",
-    "Every new stand includes your logo, business name, NFC and a printed QR code."
+    "Every new stand includes your logo, NFC and a printed QR code."
   ],
   [
     "Choose Standard for the ready-made Tap Rater Google design, or Branded to add your logo and business name.",
-    "Personalize your stand with your logo and business name."
+    "Personalize your stand with your logo, and add a short line like your business name, a welcome or a quote."
   ],
   [
     "Standard Direct is ready for checkout.",

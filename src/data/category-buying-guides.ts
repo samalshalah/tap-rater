@@ -49,7 +49,7 @@ export const categoryBuyingGuides: Record<CatalogCategorySlug, CategoryBuyingGui
     ],
     setupHeading: "Make your account easy to recognize",
     setup: "Check your public username, profile image, and business name before submitting the destination. Open it on another phone or while signed out to see any browser, app, or sign-in steps. Use a link that remains relevant after a campaign ends. For an event, verify the account represents the team or professional actually attending.",
-    placement: "Set the stand where the reason to follow is visible: beside a product display, near a salon's finished-look area, or on an event table. Keep the invitation focused and leave room for a phone. Your logo and business name show visitors whose account it is, and the printed QR code lets them scan with the camera if they can't tap.",
+    placement: "Set the stand where the reason to follow is visible: beside a product display, near a salon's finished-look area, or on an event table. Keep the invitation focused and leave room for a phone. Your logo shows visitors whose account it is, and the printed QR code lets them scan with the camera if they can't tap.",
     related: [{ href: "/multi-link", label: "Compare a hosted social link page" }, { href: "/business/beauty-salon-wellness", label: "Social stands for salons" }, { href: "/business/retail-local-business", label: "Stands for retail counters" }],
     faqs: [
       { question: "Does tapping automatically follow my account?", answer: "No. A tap opens your destination. Visitors decide whether to sign in, follow, subscribe, or send a connection request using the options provided by that platform." },
@@ -147,7 +147,7 @@ export const categoryBuyingGuides: Record<CatalogCategorySlug, CategoryBuyingGui
     decision: "Every stand has your logo, NFC and a printed QR code that opens your link. The exact fields depend on the stand you choose. For one platform, such as Google reviews, a platform stand is the clearest choice. A Custom Stand suits a broader business message or destination that needs its own visual identity.",
     options: [
       { slug: "connect-with-us-stand", purpose: "Build a display around your own business and message.", consideration: "Review the available editable fields in the configurator." },
-      { slug: "google-review-stand", purpose: "Combine business branding with a recognizable review platform.", consideration: "Your logo, business name and QR code are included." },
+      { slug: "google-review-stand", purpose: "Combine business branding with a recognizable review platform.", consideration: "Your logo and QR code are included." },
       { slug: "menu-and-order-stand", purpose: "Match a menu or ordering display to your restaurant.", consideration: "Prepare a public menu link for the correct branch." }
     ],
     setupHeading: "Prepare your logo, business name, and destination",
@@ -155,7 +155,7 @@ export const categoryBuyingGuides: Record<CatalogCategorySlug, CategoryBuyingGui
     placement: "Design for the counter where the stand will sit. A reception display needs a name visitors recognize, while an event table may need a stronger explanation of what the link offers. Keep the NFC area and printed QR easy to approach with a phone. For multiple branches, check each stand's business details and destination separately before ordering.",
     related: [{ href: "/shop", label: "Browse all stands" }, { href: "/stand-bundles", label: "Plan stands for multiple locations" }, { href: "/how-it-works", label: "See the setup process" }],
     faqs: [
-      { question: "What can I customize on a stand?", answer: "Every stand has your logo and a QR code made from your link, and you can add your business name. Other text depends on the stand you choose. Use the fields and preview in the product configurator to confirm exactly what will appear." },
+      { question: "What can I customize on a stand?", answer: "Every stand has your logo and a QR code made from your link, and you can add a short line, like your business name, a welcome or a quote. Other text depends on the stand you choose. Use the fields and preview in the product configurator to confirm exactly what will appear." },
       { question: "Can I review the artwork before paying?", answer: "Yes. You approve an artwork preview before payment. Check the name, logo, and layout carefully. Final print artwork is generated after payment based on the approved configuration." },
       { question: "Do custom stands require a subscription?", answer: "No. Each stand is a one-time $39 purchase. Multi-Link is optional at $9.99 a month if you want up to 20 links on one page." },
       { question: "Can each branch have a different destination?", answer: "Yes. Prepare the correct link and business details for each stand. Similar-looking branches may need different review, menu, or booking URLs, so verify each configuration rather than assuming one destination fits every location." },

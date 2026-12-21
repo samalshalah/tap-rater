@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 const hubFaqs = [
   { question: "Which stand should I choose for my business?", answer: "Start with what you want customers to do: leave a review, follow you, book a visit, see your menu or open your website. Pick your business above to see the stands that fit it, or shop all stands." },
-  { question: "What comes on every stand?", answer: "Every stand is a 6.5 × 4.25 inch acrylic display with your logo, business name, an NFC tap area and a printed QR code. You see your artwork before you pay. Each stand is $39, and U.S. shipping is $6.99, free on 3 or more stands." },
+  { question: "What comes on every stand?", answer: "Every stand is a 6.5 × 4.25 inch acrylic display with your logo, an NFC tap area and a printed QR code. You can also add a short line, like your business name, a welcome or a quote. You see your artwork before you pay. Each stand is $39, and U.S. shipping is $6.99, free on 3 or more stands." },
   { question: "Can I use stands at several locations?", answer: "Yes. Each stand opens its own link, so every location can have its own review page or booking page. Order one stand per counter or location, or use Bulk Orders for a larger order." },
   { question: "Can one stand open more than one link?", answer: "A stand opens one link. Add Multi-Link for $9.99 a month to open a page with up to 20 links that you can change anytime." }
 ];
@@ -67,7 +67,7 @@ export default async function SolutionsPage() {
       <SectionShell spacing="compact">
         <div className="tr-container-narrow">
           <h2 className="tr-section-title">Looking for a stand for Google reviews?</h2>
-          <p className="tr-body mt-4">For a restaurant checkout, reception desk, or service counter, the <Link href="/product/google-review-stand" className="font-semibold text-brand underline underline-offset-4">review stand for Google Reviews</Link> connects visitors to your business’s review form. Every custom stand includes NFC, your logo, business name, and a printed QR code.</p>
+          <p className="tr-body mt-4">For a restaurant checkout, reception desk, or service counter, the <Link href="/product/google-review-stand" className="font-semibold text-brand underline underline-offset-4">review stand for Google Reviews</Link> connects visitors to your business’s review form. Every custom stand includes NFC, your logo and a printed QR code.</p>
           <p className="tr-body mt-4">During stand setup, search for your business location or paste its Google review link. You can check the destination before ordering.</p>
           <nav aria-label="Google review stands by business" className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-brand underline underline-offset-4">
             {googleReviewStandGuides.map((guide) => <Link key={guide.href} href={guide.href}>{guide.label}</Link>)}

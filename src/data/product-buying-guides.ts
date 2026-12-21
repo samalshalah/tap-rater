@@ -474,7 +474,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
   "custom-direct-stand": [
     "Build a counter display around your own business and destination with the Custom NFC Stand. Choose the available design options to connect your logo, message, and customer action in one physical stand.",
     "Start with the action you want visitors to understand, then place the stand where that action makes sense. An enquiry prompt belongs near consultations; a menu link belongs where guests choose food. Keep the main message short enough to read before someone reaches for their phone.",
-    "Prepare a working destination URL and clear brand assets for the options shown in the configurator. Check the mobile destination before reviewing your artwork. For Branded orders, inspect the business name, logo, and preview carefully before approving the purchase.",
+    "Prepare a working destination URL and clear brand assets for the options shown in the configurator. Check the mobile destination before reviewing your artwork. Check the logo, any added text and the preview carefully before approving the purchase.",
     "What should I prepare for a custom stand order?",
     "Have your destination link, business name, and a clear logo ready, plus any content requested by the selected design. Use the configurator's actual preview and available fields to confirm what will appear on your stand."
   ]

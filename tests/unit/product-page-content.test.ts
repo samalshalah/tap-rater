@@ -73,7 +73,7 @@ describe("product page content", () => {
       specifications: [{ label: "Connectivity", value: "NFC + QR" }, { label: "Finish", value: "Our printed finish" }],
       includedItems: [{ label: "Printed QR code", appliesTo: "all" }, { label: "Printed setup instructions", appliesTo: "all" }]
     });
-    expect(getProductSpecifications(product)[0].value).toBe("NFC and printed QR, personalized with your logo and business name.");
+    expect(getProductSpecifications(product)[0].value).toBe("NFC and printed QR, personalized with your logo and an optional line of text.");
     expect(getProductSpecifications(product)[1]).toEqual(product.specifications![1]);
     expect(getProductIncludedItems(product)[0]).toEqual({ label: "Printed QR code", appliesTo: "branded" });
     expect(getProductIncludedItems(product)[1]).toEqual(product.includedItems![1]);

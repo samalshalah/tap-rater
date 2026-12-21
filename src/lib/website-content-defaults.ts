@@ -20,7 +20,7 @@ export const defaultHeaderNavigation: HeaderNavigationContent = {
 };
 
 export const defaultFooterContent: FooterContent = {
-  intro: "NFC tabletop stands for reviews, menus, booking, social media, feedback, and custom business links. Every stand includes your logo, business name, NFC and a printed QR code.",
+  intro: "NFC tabletop stands for reviews, menus, booking, social media, feedback, and custom business links. Every stand includes your logo, NFC and a printed QR code.",
   columns: [
     {
       label: "Shop",
@@ -70,7 +70,7 @@ export const defaultFaqContent: FaqContent = {
   items: [
     {
       question: "What can a Tap Rater stand open?",
-      answer: "A custom Direct stand opens one customer-provided destination URL by NFC tap or printed QR. That can be a review page, menu, booking page, survey, social profile, website, or custom URL. Your logo, business name and QR code are included.",
+      answer: "A custom Direct stand opens one customer-provided destination URL by NFC tap or printed QR. That can be a review page, menu, booking page, survey, social profile, website, or custom URL. Your logo and QR code are included.",
       area: "global",
       order: 10,
       enabled: true
@@ -84,7 +84,7 @@ export const defaultFaqContent: FaqContent = {
     },
     {
       question: "Can I add my logo or business name?",
-      answer: "Branded stands include your logo, business name, and a QR code generated from your destination. Approve the artwork preview before payment. Final print artwork is generated after payment.",
+      answer: "Every stand includes your logo and a QR code made from your link, and you can add a short line, like your business name, a welcome or a quote. Approve the artwork preview before payment. Final print artwork is generated after payment.",
       area: "global",
       order: 30,
       enabled: true
@@ -120,7 +120,7 @@ export const defaultHomepageContent: HomepageThemeContent = {
     enabled: true,
     eyebrow: "NFC Business Stands",
     headline: "Tap Rater NFC Business Stands.",
-    body: "Put reviews, menus, bookings, and social follows one tap away. Your logo and business name on a large 6.5 × 4.25-inch acrylic stand, printed in the USA, with free U.S. shipping on 3+ stands.",
+    body: "Put reviews, menus, bookings, and social follows one tap away. Your logo on a large 6.5 × 4.25-inch acrylic stand, printed in the USA, with free U.S. shipping on 3+ stands.",
     primaryCta: { label: "Shop Stands", href: "/shop" },
     secondaryCta: { label: "Customize Yours", href: brandedStandCatalogHref },
     proofPoints: ["Direct stands: no subscription", "Branded: preview before payment"],
@@ -202,7 +202,7 @@ export const defaultHomepageContent: HomepageThemeContent = {
     enabled: true,
     eyebrow: "Custom Branding",
     headline: "Made for your business",
-    body: "Add your business name, logo, and destination-generated QR with Branded. Approve the artwork preview before payment. Final print artwork is generated after payment.",
+    body: "Add your logo and a QR code made from your link, plus an optional line like your business name, a welcome or a quote. Approve the artwork preview before payment. Final print artwork is generated after payment.",
     cta: { label: "Shop Branded Stands", href: brandedStandCatalogHref },
     image: { src: "/uploads/products/branded-demo-river-cafe-stand.png", alt: "Finished River Cafe branded Tap Rater stand demo with logo and QR code" },
     bullets: ["Your logo", "Your business", "Your destination", "Approve preview before payment"]

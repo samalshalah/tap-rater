@@ -38,7 +38,7 @@ export const headerNavigationSchema = z.object({
 });
 
 export const footerContentSchema = z.object({
-  intro: z.string().trim().max(500).default("NFC tabletop stands for local businesses. Every stand includes your logo, business name, NFC and a printed QR code."),
+  intro: z.string().trim().max(500).default("NFC tabletop stands for local businesses. Every stand includes your logo, NFC and a printed QR code."),
   columns: z
     .array(
       z.object({

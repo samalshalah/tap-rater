@@ -38,7 +38,7 @@ export function getCustomGallery(product: MigratedProduct): GalleryImage[] {
     caption: `${name} · ${label}`, panel: { heading, items }
   });
   return [
-    { id: "custom-angled", label: "Custom stand", src, alt: `${product.title} custom angled design`, caption: `${name} with your logo, business name and printed QR code.` },
+    { id: "custom-angled", label: "Custom stand", src, alt: `${product.title} custom angled design`, caption: `${name} with your logo and printed QR code.` },
     panel("customize", "Make it yours", "Made for your business", [
       { title: "1 · Upload your logo", body: "Use the logo you want printed on this stand." },
       { title: "2 · Add your name", body: "Enter your business name as it should appear." },
@@ -55,7 +55,7 @@ export function getCustomGallery(product: MigratedProduct): GalleryImage[] {
       { title: "Keep it within reach", body: "Leave enough space for a phone to tap or scan the front." }
     ]),
     panel("details", "Stand details", "Your custom design", [
-      { title: "Your own branding", body: "Your logo and business name personalize the existing design." },
+      { title: "Your own branding", body: "Your logo, plus an optional line like your business name, a welcome or a quote, personalizes the design." },
       { title: "NFC + printed QR", body: "Two ways to open one destination on a compatible phone." },
       { title: "Review your proof", body: "Check the design and destination during setup before approving your order." }
     ]),
@@ -72,7 +72,7 @@ export function getCustomGallery(product: MigratedProduct): GalleryImage[] {
 export const productGalleries: Record<string, Partial<Record<PurchaseOptionId, GalleryImage[]>>> = {
   "google-review-stand": {
     branded_qr_direct: [
-      ["01-white-background-angled", "Custom Google Review stand with red logo, company name and QR placeholders", "Custom Google stand — personalized with your logo, business name and review QR code."],
+      ["01-white-background-angled", "Custom Google Review stand with red logo, company name and QR placeholders", "Custom Google stand — personalized with your logo and review QR code."],
       ["02-customization-steps", "How to personalize the Google stand with your business details", "Add your logo, business name and Google review link."],
       ["03-front-product", "Front view of the custom Google Review stand", "Front view of the custom design."],
       ["04-tap-or-scan", "NFC tap and QR scan options on the custom Google stand", "Customers can tap with NFC or scan your printed QR code."],

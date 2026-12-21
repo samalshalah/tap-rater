@@ -180,7 +180,7 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
         <div className="tr-container">
           <SectionHeader eyebrow="Make it yours" title="Personalize your stand" body="Choose your stand, add your logo and approve the design. Each stand is $39, and U.S. shipping is $6.99, free on 3 or more stands." />
           <div className="mt-7 tr-mobile-card-grid grid gap-5 md:grid-cols-3">
-            <div className="rounded-xl border border-line p-6"><h3 className="text-xl font-semibold">Your logo, NFC and QR</h3><p className="tr-body-sm mt-3">Every stand has your business name and logo, an NFC tap area and a printed QR code. Visitors can tap or scan. You approve the design before you pay.</p></div>
+            <div className="rounded-xl border border-line p-6"><h3 className="text-xl font-semibold">Your logo, NFC and QR</h3><p className="tr-body-sm mt-3">Every stand has your logo, an NFC tap area and a printed QR code. You can also add a short line, like your business name, a welcome or a quote. Visitors can tap or scan. You approve the design before you pay.</p></div>
             <div className="rounded-xl border border-line p-6"><h3 className="text-xl font-semibold">Need several links?</h3><p className="tr-body-sm mt-3">Add Multi-Link for $9.99 a month to put up to 20 links, like your website and social profiles, on one page you can change anytime.</p><Link href="/multi-link" className="tr-editorial-link mt-4">Explore Multi-Link →</Link></div>
           </div>
         </div>

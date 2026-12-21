@@ -35,7 +35,7 @@ function normalizeFooterLink(link: FooterContent["columns"][number]["links"][num
 }
 
 const defaultFooterContent: FooterContent = {
-  intro: "NFC tabletop stands for reviews, menus, booking, social media, feedback, and business links. Every stand includes your logo, business name, NFC and a printed QR code.",
+  intro: "NFC tabletop stands for reviews, menus, booking, social media, feedback, and business links. Every stand includes your logo, NFC and a printed QR code.",
   columns: [
     {
       label: "Shop",

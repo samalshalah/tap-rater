@@ -6,13 +6,13 @@ const categories: Record<string, [string, string, string]> = {
   reviews: [
     "Choose a review stand for the right destination",
     "Use a review stand at a checkout counter or reception desk to make your existing business profile easier to find. Choose the platform your customers use and supply the destination for the correct business location. A stand opens that link; it does not create a review or guarantee a rating.",
-    "Your custom stand includes NFC, your logo, business name and a printed QR code for customers who prefer scanning. Test the destination before ordering, especially if your business has more than one location. Follow the destination platform’s rules for requesting reviews.",
+    "Your custom stand includes NFC, your logo and a printed QR code for customers who prefer scanning. Test the destination before ordering, especially if your business has more than one location. Follow the destination platform’s rules for requesting reviews.",
   ],
 
   "social-media": [
     "Turn an in-person visit into a social connection",
     "Place a social stand where customers already pause: a checkout counter, reception desk or event table. Select the profile you maintain most actively, whether it is Instagram, Facebook, TikTok or another supported destination. The stand opens your profile; visitors choose whether to follow.",
-    "Use a public profile URL and check it on a phone before ordering. Your custom stand includes NFC, your logo, business name and a printed QR. If you need several destinations, compare the optional hosted Multi-Link service instead of choosing one profile.",
+    "Use a public profile URL and check it on a phone before ordering. Your custom stand includes NFC, your logo and a printed QR. If you need several destinations, compare the optional hosted Multi-Link service instead of choosing one profile.",
   ],
 
   appointments: [
@@ -30,13 +30,13 @@ const categories: Record<string, [string, string, string]> = {
   feedback: [
     "Give customers a clear route to feedback",
     "Connect a feedback stand to an existing survey or feedback form. Place it where customers can respond comfortably after their visit. Keep the destination easy to use on a phone and explain what feedback you are asking for.",
-    "The form provider manages responses and any information customers submit. Tap Rater opens the link you supply. Every custom stand includes NFC, your logo, business name and QR code. Use a general feedback form rather than a link tied to one customer or session.",
+    "The form provider manages responses and any information customers submit. Tap Rater opens the link you supply. Every custom stand includes NFC, your logo and a QR code. Use a general feedback form rather than a link tied to one customer or session.",
   ],
 
   "website-links": [
     "Choose one destination or an editable link page",
     "A direct stand sends visitors to one URL, such as your website, service list or contact page. It is a one-time physical product purchase. Choose a stable, public address and test how it appears on a phone before ordering.",
-    "When customers need several choices, optional hosted Multi-Link provides an editable Tap Rater page with up to 20 links and a separate monthly charge. Custom direct stands include NFC, your logo, business name and a destination QR code.",
+    "When customers need several choices, optional hosted Multi-Link provides an editable Tap Rater page with up to 20 links and a separate monthly charge. Custom direct stands include NFC, your logo and a destination QR code.",
   ],
 };
 
@@ -86,7 +86,7 @@ const uses: Record<string, [string, string, string]> = {
   "beauty-salon-wellness": [
     "Help clients find their next booking",
     "Place a booking stand at reception or checkout to open your existing appointment page. A social stand can point clients to a portfolio of your work, while a review stand makes a public business profile easier to reach.",
-    "Choose the right salon location and provider link before ordering. Your booking platform continues to manage appointment times and payments. Your custom stand includes NFC, your logo, business name and QR code.",
+    "Choose the right salon location and provider link before ordering. Your booking platform continues to manage appointment times and payments. Your custom stand includes NFC, your logo and a QR code.",
   ],
 
   "ecommerce-online-brand": [

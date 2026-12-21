@@ -20,7 +20,7 @@ export function getProductBuyingFaqs(product: MigratedProduct) {
     {
       question: "Which design includes a printed QR code?",
       answer: brandedAvailable
-        ? "Every custom stand includes NFC, a destination-generated QR code, your logo, and business name. Review the artwork preview before payment so the design and destination match your business."
+        ? "Every custom stand includes NFC, your logo and a QR code made from your link. Review the artwork preview before payment so the design and destination match your business."
         : "This custom design is currently unavailable. Browse available custom stands for your logo and QR code."
     },
     {

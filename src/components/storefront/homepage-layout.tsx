@@ -36,7 +36,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
   // Future custom CMS image overrides still render normally.
   const legacyHeroImages = [defaultHomepageContent.hero.image.src, "/uploads/products/taprater-text-stands/rate-your-experience/rate-your-experience-custom-angled.png"];
   const heroImage = legacyHeroImages.includes(content.hero.image.src)
-    ? { src: "/assets/custom-google-hero-cutout.webp", alt: "Custom Google Review stand with your logo, business name, NFC and QR code" }
+    ? { src: "/assets/custom-google-hero-cutout.webp", alt: "Custom Google Review stand with your logo, NFC and QR code" }
     : content.hero.image;
   const legacyHero = ["Tap Rater NFC Business Stands.", "Turn Every Tap Into Action.", "Connect customers. Manage reviews."].includes(content.hero.headline);
   const customPrices = products.filter((product) => product.isActive).flatMap((product) =>
@@ -120,7 +120,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
     {content.actions.enabled && actions.length ? <section id="custom-nfc-stands" className={styles.section} aria-labelledby="home-actions" data-home-section="actions">
       <div className={styles.container}>
         <Heading id="home-actions" eyebrow="Custom NFC Stand Designs" title="What would you like customers to do?" href="/shop" link="View all stands" />
-        <p className={styles.standSummary}>Your logo, business name, NFC and QR included. Approve the preview before payment.</p>
+        <p className={styles.standSummary}>Your logo, NFC and QR included. Approve the preview before payment.</p>
         <div className={styles.actionGrid} data-home-category-cards>
           {actions.map((item) => <HomepageBrowseCard key={item.href} href={item.href} title={item.title} description={item.description} image={item.image} variant="type" />)}
         </div>
