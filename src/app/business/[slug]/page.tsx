@@ -39,6 +39,7 @@ export async function generateMetadata({ params }: BusinessUsePageProps): Promis
   return {
     title,
     description,
+    ...(guide.keywords?.length ? { keywords: guide.keywords } : {}),
     alternates: { canonical: `/business/${businessUse.slug}` },
     openGraph: {
       title,

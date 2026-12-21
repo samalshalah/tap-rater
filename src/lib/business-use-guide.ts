@@ -8,6 +8,7 @@ export const businessUseGuideSchema = z.object({
   introduction: z.string().trim().max(600).default(""),
   seoTitle: z.string().trim().max(180).optional(),
   seoDescription: z.string().trim().max(320).optional(),
+  keywords: z.array(z.string().trim().min(2).max(80)).max(10).optional(),
   heroBody: z.string().trim().max(400).optional(),
   bundle: z.object({
     eyebrow: z.string().trim().max(80).default(""),

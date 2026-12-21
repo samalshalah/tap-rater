@@ -3,14 +3,15 @@ import type { BusinessUseGuide } from "@/lib/business-use-guide";
 // Each industry owns its copy. The storefront supplies only the shared design comparison.
 export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
   automotive: {
-    headline: "NFC Review & Social Stands for Car Dealerships",
+    headline: "Review & Social Stands for Car Dealerships",
     heroBody: "The Rate Your Experience stand opens your Google, DealerRater, Cars.com and CarGurus reviews. The Follow Us stand opens Facebook, Instagram, YouTube and TikTok. Choose one or both, and change the links anytime from your account.",
-    seoTitle: "NFC Review & Social Stands for Car Dealerships",
-    seoDescription: "Custom NFC and QR stands for car dealerships: one tap opens every dealer review site or social page. Your logo, with links you can edit for $9.99/month.",
-    introduction: "Dealership and auto shop stands that open every review site and social page your customers use, from one tap.",
+    seoTitle: "Car Dealership Review & Social Stands with NFC",
+    seoDescription: "Make dealership reviews easy. Custom NFC and QR stands for car dealerships open Google, DealerRater, Cars.com and your social pages in one tap.",
+    keywords: ["car dealership reviews", "dealership review stand", "dealership reviews", "car dealer review sites", "NFC review stand for car dealerships"],
+    introduction: "Stands for car dealerships that make dealership reviews easy: one tap opens every review site and social page your customers use.",
     bundle: {
       eyebrow: "Choose your stand",
-      title: "More Reviews or More Followers? Pick Your Stand.",
+      title: "More Dealership Reviews or More Followers? Pick Your Stand.",
       body: "Want more reviews? Put the Rate Your Experience stand where keys are handed back. Want more followers? Put the Follow Us stand where customers wait. Choose one, or get both.",
       ctaLabel: "Choose your stand",
       note: "Each stand is ordered on its own. Its Multi-Link page holds up to 20 links and is billed monthly per page. Add, remove or reorder links from your account anytime without reprinting the stand. Stands make your pages easy to reach; they don’t guarantee reviews, ratings or sales.",
@@ -20,7 +21,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       ]
     },
     challengesEyebrow: "Why Multi-Link",
-    challengesTitle: "Why Dealers Choose Multi-Link",
+    challengesTitle: "Why Car Dealerships Choose Multi-Link",
     challenges: [
       { title: "One stand, every site", body: "Buyers check different review sites. One tap shows them all, so you don’t need six stands on one desk." },
       { title: "Change links, keep the stand", body: "New listing or new social account? Update the page from your phone. The stand never needs reprinting." },
@@ -29,9 +30,9 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     ],
     recommendationsTitle: "Prefer One Site per Stand?",
     recommendationsBody: "Single-site stands open one page and have no monthly fee.",
-    placementTitle: "Where Dealers Put Them",
+    placementTitle: "Where to Put Stands in Your Dealership",
     howItWorksTitle: "How It Works",
-    faqTitle: "Dealership Stand FAQs",
+    faqTitle: "Car Dealership Stand FAQs",
     productGroupsTitle: "Single-Site Stands",
     productGroups: [
       { title: "Dealer review sites", body: "", productSlugs: ["dealerrater-review-stand", "cars-review-stand", "cargurus-review-stand", "edmunds-review-stand", "autotrader-review-stand", "carfax-review-stand"] },
@@ -53,6 +54,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     ],
     faqs: [
       { question: "What is a Multi-Link stand?", answer: "A stand with your logo, NFC and a printed QR code that opens your own Tap Rater page. That page lists the links you choose, like Google, DealerRater and Cars.com, so customers pick the one they use." },
+      { question: "Which review sites matter for a car dealership?", answer: "Google matters most, because its reviews show in search and on Google Maps. Car buyers also read DealerRater, Cars.com, CarGurus and Edmunds. The Rate Your Experience stand can list all of them on one page, with Google first." },
       { question: "How much does it cost?", answer: "The stand is a one-time purchase shown on its product page. Each Multi-Link page is $9.99 per month and holds up to 20 links." },
       { question: "Can I change the links later?", answer: "Yes. Add, remove, rename or reorder links from your Tap Rater account and press Publish. The stand stays the same." },
       { question: "Will it get my dealership more reviews?", answer: "We can’t promise that. The stand makes your review sites easy to reach at the right moment. Customers decide whether to leave a review and what to write." },
