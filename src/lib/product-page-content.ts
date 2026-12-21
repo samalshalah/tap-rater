@@ -175,6 +175,10 @@ export function getReviewDestination(product: MigratedProduct): string {
   return getProductDestinationCopy(product).label;
 }
 
+function pasteLinkText(linkType: string) {
+  return /\b(?:link|URL)$/.test(linkType) ? `Paste your ${linkType}` : `Paste the link to your ${linkType}`;
+}
+
 export function getProductHowItWorks(product: MigratedProduct): Array<ProductPageContentItem & { step: number }> {
   if (product.howItWorks?.length) {
     return product.howItWorks.map((step) => ({ ...step, body: correctKnownProductDetailCopy(product, step.body) }));
@@ -191,9 +195,9 @@ export function getProductHowItWorks(product: MigratedProduct): Array<ProductPag
   return product.howItWorks?.length
     ? product.howItWorks
     : [
-        { step: 1, title: "Choose your setup", body: "Select the available design option for this product." },
-        { step: 2, title: "Add your destination link", body: "Provide the URL customers should open." },
-        { step: 3, title: "Place it on your counter", body: "Use the finished stand where customers already pause." }
+        { step: 1, title: "Add your link and logo", body: `${pasteLinkText(getProductDestinationCopy(product).linkType)} and upload your logo.` },
+        { step: 2, title: "Approve the preview", body: "Check the artwork and test the link on your phone before you pay." },
+        { step: 3, title: "Put it on your counter", body: "Place the stand where customers wait or pay. They tap or scan to open your link." }
       ];
 }
 

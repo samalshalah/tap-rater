@@ -19,7 +19,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
   "google-review-stand": [
     "Make your Google review form easy to reach from the checkout counter with an NFC Google Review Stand. Customers can open the correct business location on their own phone while their visit is still fresh.",
     "Place the stand where a visit naturally finishes: beside the receipt printer, at reception, or near the pickup point. Leave room for a phone to approach the NFC area. Invite honest feedback consistently, without rewards or choosing only customers who seem happy.",
-    "Supply the Google review link for this specific location. Open it on a phone and check the business name and address before ordering. A branch across town needs its own destination; the stand does not decide which location a customer visited.",
+    "Use the Google review link for this specific location. Open it on a phone and check the business name and address before ordering. A branch across town needs its own destination; the stand does not decide which location a customer visited.",
     "Does tapping the Google stand automatically leave a review?",
     "No. The tap opens your destination. The customer decides whether to sign in, choose a rating, and submit a review. Purchasing a stand does not purchase reviews or a particular rating."
   ],
@@ -42,12 +42,12 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "A host desk, tour meeting point, or guest departure counter gives visitors time to use their phone without holding up an entrance. For an attraction with several ticketed experiences, place the stand where guests can recognize which venue or activity the listing represents.",
     "Choose the exact public Tripadvisor listing for your venue. Check the name, city, and listing category, especially when a hotel and its restaurant have separate pages. Test the link on mobile so a guest lands on the intended business rather than a general search.",
     "Can one stand represent both our hotel and restaurant?",
-    "A direct stand opens one supplied URL. If the hotel and restaurant have separate listings, use separate destinations or choose an available Multi-Link option to let visitors select the appropriate page."
+    "Each stand opens one link. If the hotel and restaurant have separate listings, use separate destinations or choose an available Multi-Link option to let visitors select the appropriate page."
   ],
   "ubereats-review-stand": [
     "Bring your Uber Eats storefront within reach at the pickup counter with a custom NFC ordering stand. It connects visitors to your restaurant page so they can browse the menu and order through Uber Eats.",
     "Place it beside the pickup instructions rather than in the food handoff area. Customers collecting orders should be able to identify the restaurant and open its destination without blocking drivers or staff. For a shared kitchen, label each brand's stand clearly.",
-    "Supply the customer-facing Uber Eats restaurant link for the correct branch. Avoid temporary checkout URLs or a merchant login. Test the page on a phone and confirm the delivery or pickup location shown matches the business represented on the stand.",
+    "Use the customer-facing Uber Eats restaurant link for the correct branch. Avoid temporary checkout URLs or a merchant login. Test the page on a phone and confirm the delivery or pickup location shown matches the business represented on the stand.",
     "Will this let every visitor submit an Uber Eats rating?",
     "The stand opens a link; it does not create an order or grant review eligibility. Any rating options depend on the customer's account, order, and the platform's available features."
   ],
@@ -77,14 +77,14 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Position it near the invoice collection area after a service explanation is complete. A customer should be able to distinguish your repair location from other branches. Keep vehicle-specific paperwork separate so the shared stand always points to the business rather than an individual customer's records.",
     "Provide a public CARFAX business page suitable for all visitors. Do not use a private report, account session, or link containing customer information. Check the shop name and address on mobile before sending the URL with your order.",
     "Is a vehicle history report included?",
-    "No. This is a physical NFC stand connected to your supplied URL. It does not purchase reports or provide access to private vehicle information; choose a public destination appropriate for your customers."
+    "No. This is a physical NFC stand connected to your link. It does not purchase reports or provide access to private vehicle information; choose a public destination appropriate for your customers."
   ],
   "edmunds-review-stand": [
     "Help buyers revisit your Edmunds dealer destination from the showroom with an NFC Edmunds Review Stand. It connects a vehicle discussion to the public page your dealership wants customers to find.",
     "Use a finance waiting area or sales consultation desk where visitors have a natural pause. Make the display part of your dealer information rather than placing it among documents requiring signatures. For dealer groups, print the store name on the stand so buyers know which location it is for.",
     "Confirm the public Edmunds destination shows the correct dealership, not simply the vehicle make or a regional search. Open it on mobile without a staff session and verify that the information a customer needs is accessible from the first page.",
     "Can I point it to a particular car on Edmunds?",
-    "A direct stand can open the URL you provide, but individual inventory pages may expire. For ongoing showroom use, choose a dealer destination that remains relevant after a vehicle is sold."
+    "The stand can open any link you choose, but individual inventory pages may expire. For ongoing showroom use, choose a dealer destination that remains relevant after a vehicle is sold."
   ],
   "cars-review-stand": [
     "Connect showroom conversations to your Cars.com dealership page with the NFC Cars.com Review Stand. Buyers can open your supplied destination without typing a dealer name into a search box.",
@@ -133,7 +133,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Place it on the estimate discussion table after the homeowner has reviewed the scope of work. A stable, visible display is more useful than a link buried in paperwork. Match the stand to the business handling the project, especially when several trades share a showroom.",
     "Verify the current public URL you want customers to open and confirm the company name and service area. If the page redirects, follow it through to its final destination before ordering. Do not supply an internal lead-management dashboard.",
     "Will this stand generate HomeAdvisor leads automatically?",
-    "No. It opens your supplied link for people who tap it. The stand does not purchase leads, create a marketplace listing, or enroll your business in a separate service."
+    "No. It opens your link for people who tap it. The stand does not purchase leads, create a marketplace listing, or enroll your business in a separate service."
   ],
   "thumbtack-review-stand": [
     "Share your Thumbtack professional destination during an in-person consultation with an NFC Thumbtack Review Stand. Customers can find the profile you select without retyping your business details.",
@@ -154,7 +154,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Set the display beside your service-area information or project consultation materials. Customers should be able to reach it while seated or waiting, without interrupting staff. When several businesses share a counter, use the design and placement to identify the contractor clearly.",
     "Check that your chosen Porch URL shows the correct company and territory. Open the full link on a phone before submitting it with your order. Prefer a public business page over search results that may display several unrelated providers.",
     "Can it send customers to a different business in each town?",
-    "A direct stand opens one configured URL; it does not select a destination by the visitor's location. Use a separate destination per stand when different offices need different public pages."
+    "Each stand opens one link; it does not select a destination by the visitor's location. Use a separate destination per stand when different offices need different public pages."
   ],
   "airbnb-review-stand": [
     "Connect guests with your chosen Airbnb listing using an NFC Airbnb Review Stand. It gives a rental property a recognizable digital destination at a reception point or in the guest information area.",
@@ -180,7 +180,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
   "hotels-review-stand": [
     "Make your Hotels.com property destination easy to open from the front desk with an NFC Hotels.com Review Stand. Guests can reach the hotel page you select while planning or finishing their visit.",
     "Place it in the lobby information area or beside departure instructions, with room for guests to use their phones away from the queue. If your building contains more than one hotel brand, position the stand at the desk associated with the correct property.",
-    "Supply the public hotel listing and verify the city, hotel name, and photos. Do not use a personal booking itinerary. Check the final destination after any redirect, especially if the hotel's name or ownership has recently changed.",
+    "Use the public hotel listing and verify the city, hotel name, and photos. Do not use a personal booking itinerary. Check the final destination after any redirect, especially if the hotel's name or ownership has recently changed.",
     "Will a tap verify that someone stayed at our hotel?",
     "No. The stand only opens the configured URL. Booking verification and any available review action remain part of the platform's process; a tap does not establish a completed stay."
   ],
@@ -189,7 +189,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Use a reception checkout area where patients can choose whether to open the page after their appointment. In a practice with several clinicians, make it clear which provider the stand represents. Keep shared displays separate from paperwork containing patient details.",
     "Check the provider's name, specialty, and location on the public Healthgrades page. A similarly named clinician can lead patients to the wrong profile. Use only a public destination, never an appointment record, patient portal session, or personalized message.",
     "Should each clinician have a separate stand?",
-    "If each clinician uses a different public profile, separate stands can make the destination clearer. A direct stand opens one URL, so confirm the provider it represents before placing it at a shared desk."
+    "If each clinician uses a different public profile, separate stands can make the destination clearer. Each stand opens one link, so confirm the provider it represents before placing it at a shared desk."
   ],
   "vitals-review-stand": [
     "Connect a clinic reception desk to your chosen Vitals provider page with an NFC Vitals Review Stand. Patients can find the intended public destination without spelling a clinician's name into search.",
@@ -224,14 +224,14 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Place the stand at the checkout desk after the treatment or scheduling conversation. Keep it distinct from consent forms and appointment paperwork. A patient should understand that tapping opens a public destination rather than completing an administrative requirement for the visit.",
     "Check the practice name, location, and accessible actions on the Opencare page you supply. Test from a mobile browser outside your staff account. Avoid patient-specific invitations or private booking links on a stand used by everyone.",
     "Will it link every patient to their own appointment?",
-    "No. A shared direct stand opens the same supplied URL for each visitor. Patient-specific appointment access should continue through the practice's normal booking or communication process."
+    "No. A shared stand opens the same link for every visitor. Patient-specific appointment access should continue through the practice's normal booking or communication process."
   ],
   "avvo-review-stand": [
     "Help visitors find the intended Avvo attorney profile with an NFC Avvo Review Stand. It connects a reception or consultation space to a public professional destination selected by your office.",
     "Place it at the end of a consultation area where visitors can save the profile privately on their phone. In a multi-attorney firm, identify the professional represented by the stand. Keep the display separate from engagement documents and confidential case materials.",
     "Verify the attorney name, location, and practice information on the public Avvo page. Use a stable profile link rather than a search page showing several professionals. Check the destination without your office's account session before submitting the order.",
     "Can a firm use one stand for several attorneys?",
-    "A direct stand points to one URL. If individual attorneys have separate profiles, choose separate stands or an available Multi-Link configuration that clearly labels each public destination."
+    "Each stand opens one link. If individual attorneys have separate profiles, choose separate stands or an available Multi-Link configuration that clearly labels each public destination."
   ],
   "taskrabbit-review-stand": [
     "Make your Taskrabbit professional destination easy to share in person with an NFC Taskrabbit Review Stand. It suits a service desk or workspace where customers want to find the provider they have met.",
@@ -259,7 +259,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Position it with general office information, away from confidential documents or signature stations. Visitors should have room to open the destination without feeling rushed. If your firm shares a building with other practices, print the office name on the stand so visitors know which office the link is for.",
     "Send the specific public profile you intend visitors to see, not a broad lawyer search. Verify the firm name, location, and current contact details. Test the link from a mobile browser so the first page matches the purpose of the display.",
     "Can it link to our own law firm website instead?",
-    "A direct stand opens the URL supplied with the order, but the design should match the destination. For your own website, choose the Business Services Stand or the Business Information Stand so the printed message matches the page."
+    "The stand opens the link you choose, but the design should match the page. For your own website, choose the Business Services Stand or the Business Information Stand so the printed message matches the page."
   ],
   "lawyers-review-stand": [
     "Share your Lawyers.com professional destination from the reception desk with an NFC Lawyers.com Review Stand. Visitors can locate the public attorney or firm page selected by your office.",
@@ -271,7 +271,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
   "zillow-review-stand": [
     "Connect your real estate office to a selected Zillow professional page with an NFC Zillow Review Stand. It helps clients save the agent destination behind the conversation at an open house or office visit.",
     "Use the stand on an open-house welcome table or at a closing follow-up desk. If it travels between properties, keep the destination focused on the agent rather than a listing that may soon be sold. Make the agent identity visible to visitors entering the space.",
-    "Supply the public agent or team profile that matches the display. Check the name and market area, particularly when agents share a surname. Open the destination on mobile to confirm it remains useful outside your own signed-in account.",
+    "Use the public agent or team profile that matches the display. Check the name and market area, particularly when agents share a surname. Open the destination on mobile to confirm it remains useful outside your own signed-in account.",
     "Should the stand link to my agent profile or today's listing?",
     "An agent profile suits a reusable office or open-house stand. A listing URL is more specific and may stop being useful after the property sells, so choose it only for a display dedicated to that property."
   ],
@@ -280,7 +280,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Place it at an agency reception desk or consultation table where clients review their next steps. Keep it separate from property-specific documents if the stand represents the agent's overall business. A Branded version can identify the agent or team behind the destination.",
     "Verify your public Realtor.com professional URL and check the office and agent details. Avoid a temporary search result or private lead dashboard. Test the page from a phone to confirm that clients can recognize the professional they met.",
     "Can a brokerage order a stand for each agent?",
-    "Yes. Supply the correct destination and design details for each stand. When agents have separate public profiles, verify each URL individually instead of reusing the brokerage link by default."
+    "Yes. Use the correct link and design for each stand. When agents have separate public profiles, verify each URL individually instead of reusing the brokerage link by default."
   ],
   "homes-review-stand": [
     "Make your Homes.com professional destination accessible from a real estate consultation desk with an NFC Homes.com Review Stand. Visitors can open the public page you choose without typing a long address.",
@@ -306,7 +306,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
   "styleseat-review-stand": [
     "Make your StyleSeat professional destination easy to find from the salon chair or checkout desk with an NFC StyleSeat Review Stand. It gives clients a direct connection to the beauty professional they visited.",
     "Place it at your own station's consultation or payment area, with a clean space for a phone. In a suite shared by several professionals, a clearly identified stand helps clients reach the right person. Avoid positioning it beside another provider's booking materials.",
-    "Supply the public StyleSeat page for your professional identity. Check the displayed name and services, then test it from a phone without your business session. A private appointment or payment link is not a suitable shared destination.",
+    "Use the public StyleSeat page for your professional identity. Check the displayed name and services, then test it from a phone without your business session. A private appointment or payment link is not a suitable shared destination.",
     "Can I take this stand with me to a new salon suite?",
     "The physical stand can move with you. Before using it in the new space, check that its destination and printed business details still match your current professional page and location."
   ],
@@ -332,9 +332,9 @@ const entries: Record<string, [string, string, string, string, string]> = {
     "Visitors may reach an unavailable or changed page. Choose a durable destination where possible and check it when the property's status changes; discuss destination updates before relying on an old listing URL."
   ],
   "rate-your-experience-stand": [
-    "Invite customers to review your business on the sites they already use with the Rate Your Experience NFC Stand. With Multi-Link, one tap opens a page with your review sites: Google first, then the sites customers in your field check, such as DealerRater and Cars.com for dealerships or Tripadvisor for restaurants and hotels. As a direct stand, it opens one review link or your own feedback form.",
+    "Invite customers to review your business on the sites they already use with the Rate Your Experience NFC Stand. With Multi-Link, one tap opens a page with your review sites: Google first, then the sites customers in your field check, such as DealerRater and Cars.com for dealerships or Tripadvisor for restaurants and hotels. Without Multi-Link, it opens one review link or your own feedback form.",
     "Place it where the visit ends, such as a checkout counter, reception exit or key handover desk, so customers can tap while the experience is fresh. Keep the invitation neutral: every customer sees the same review sites, whether or not they seem satisfied.",
-    "For Multi-Link, choose your business type during setup and the review sites for that business are filled in. Add your profile links, remove any you don't use and add more, up to 20 links; links left empty are not shown. Test each link on a phone before the stand goes out. For a direct stand, provide one review link, such as your Google review link, or a feedback form you control.",
+    "For Multi-Link, choose your business type during setup and the review sites for that business are filled in. Add your profile links, remove any you don't use and add more, up to 20 links; links left empty are not shown. Test each link on a phone before the stand goes out. Without Multi-Link, use one review link, such as your Google review link, or a feedback form you control.",
     "Can the stand send only happy customers to review sites?",
     "No. The stand shows every customer the same choices and never routes people by rating. Google's review policy and the FTC's consumer review rule do not allow asking only satisfied customers for reviews, so keep the invitation the same for everyone."
   ],
@@ -348,7 +348,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
   "menu-and-order-stand": [
     "Put your menu and ordering destination on the table with the Menu and Order NFC Stand. Guests can open the page you select while deciding what to eat, without typing a website address.",
     "Use it at a table, takeaway counter, or pickup waiting area where guests have time to browse. Keep the NFC face reachable and away from spills. If your ordering system requires a table or branch selection, make those instructions clear beside the stand.",
-    "Supply the customer-facing menu or ordering URL for the correct restaurant. Test opening the menu, selecting items, and identifying the location before ordering. Avoid a staff dashboard or a checkout link that contains another customer's basket.",
+    "Use the customer-facing menu or ordering URL for the correct restaurant. Test opening the menu, selecting items, and identifying the location before ordering. Avoid a staff dashboard or a checkout link that contains another customer's basket.",
     "Does this stand include an ordering system?",
     "No. It connects guests to your existing menu or ordering page. Item availability, payment, order routing, and kitchen notifications depend on that destination, so choose a system that supports your restaurant's workflow."
   ],
@@ -390,7 +390,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
   "instagram-follow-stand": [
     "Connect your in-store experience to your Instagram profile with an NFC Instagram Follow Stand. It gives customers a direct route to the photos, work, and updates behind your business.",
     "Use it beside a finished-look mirror, product display, or checkout point where your visual work is fresh in the customer's mind. Keep the stand close to your brand name and leave space to approach it with a phone. A clear profile identity helps visitors recognize your account.",
-    "Supply the public Instagram profile URL you want customers to open. Check the username carefully and test it outside your own account. A profile is generally more reusable than a single post or temporary campaign destination.",
+    "Use the public Instagram profile URL you want customers to open. Check the username carefully and test it outside your own account. A profile is generally more reusable than a single post or temporary campaign destination.",
     "Should I link to my Instagram profile or a post?",
     "Choose the profile for a lasting follow invitation. A specific post suits a temporary campaign, but the stand will keep opening that post until its destination changes, so plan for the campaign's end."
   ],
@@ -411,7 +411,7 @@ const entries: Record<string, [string, string, string, string, string]> = {
   "linkedin-follow-stand": [
     "Make professional follow-up easier at reception or an event with an NFC LinkedIn Follow Stand. It gives visitors a direct link to the company or professional profile behind the conversation.",
     "Place it on a conference table, recruitment desk, or office welcome counter. Decide whether the display represents an individual or the organization, and make that identity obvious. A company-focused stand is easier to share across staff than one pointing to a single employee.",
-    "Supply the public LinkedIn company Page or personal profile URL you intend visitors to open. Check the name and role on mobile. Avoid account-management links, private messages, or a page that depends on your signed-in administrator access.",
+    "Use the public LinkedIn company Page or personal profile URL you intend visitors to open. Check the name and role on mobile. Avoid account-management links, private messages, or a page that depends on your signed-in administrator access.",
     "Can our recruiting team use this stand at several events?",
     "Yes, when the same public destination remains relevant at each event. A company Page can provide a consistent team identity. Before reusing the display, confirm that the page and any printed business details are still current."
   ],
@@ -425,9 +425,9 @@ const entries: Record<string, [string, string, string, string, string]> = {
   "snapchat-follow-stand": [
     "Give visitors a direct route to your Snapchat destination with an NFC Snapchat Follow Stand. It suits a branded counter or event space where customers want to find your account from their phone.",
     "Place it in a social engagement area or beside event merchandise, with your business identity clearly visible. Keep the destination relevant to the audience using that location. A stable account link helps returning visitors recognize the same business beyond a single event.",
-    "Supply the public Snapchat destination you want visitors to open and test it on a phone. Confirm the account name and any app handoff before ordering. Do not use a private conversation or a temporary invitation that is unsuitable for ongoing public use.",
+    "Use the public Snapchat destination you want visitors to open and test it on a phone. Confirm the account name and any app handoff before ordering. Do not use a private conversation or a temporary invitation that is unsuitable for ongoing public use.",
     "Does this product include a printed Snapcode?",
-    "Your custom stand includes NFC and a destination-generated QR code alongside your business details; do not assume that QR is a Snapchat Snapcode. Review the actual artwork option before checkout."
+    "Your custom stand includes NFC and a QR code made from your link alongside your business details; do not assume that QR is a Snapchat Snapcode. Review the actual artwork option before checkout."
   ],
   "pinterest-follow-stand": [
     "Connect your showroom inspiration to your Pinterest destination with an NFC Pinterest Follow Stand. Customers can find the boards or profile you choose while browsing your products or creative work.",

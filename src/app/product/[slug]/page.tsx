@@ -142,6 +142,12 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   ), ...nfcProductFaqs];
   const buyingGuide = getProductBuyingGuide(product);
   const standName = shortProductTitle(product.title).replace(/^Custom /, "");
+  const standArticle = /^(?:[AEIOU]|X\b)/i.test(standName) ? "an" : "a";
+  // The intro at the top already shows the first sentence; don't repeat it in "How the stand works".
+  const introFirstSentence = product.shortDescription?.trim().split(/(?<=\.)\s+/)[0];
+  const bodyDescription = introFirstSentence && product.description?.startsWith(introFirstSentence)
+    ? product.description.slice(introFirstSentence.length).trimStart() || product.description
+    : product.description;
   const platformCopy = getProductPlatformCopy(product.slug);
   const primaryImage = getPrimaryProductImage(product);
 
@@ -171,9 +177,9 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
       <SectionShell spacing="compact"><div className="tr-container-narrow">
         <h2 className="tr-section-title">How the {standName} works</h2>
         <PhoneCollapse label="Read more about this stand">
-          <p className="tr-body mt-4 whitespace-pre-line">{product.description}</p>
+          <p className="tr-body mt-4 whitespace-pre-line">{bodyDescription}</p>
           {platformCopy ? <>
-            <h3 className="text-lg font-semibold text-ink mt-6">Who uses a {standName}</h3>
+            <h3 className="text-lg font-semibold text-ink mt-6">Who uses {standArticle} {standName}</h3>
             <p className="tr-body-sm mt-2">{platformCopy.audience}</p>
             <h3 className="text-lg font-semibold text-ink mt-5">Where to place your {standName}</h3>
             <p className="tr-body-sm mt-2">{platformCopy.placement}</p>
