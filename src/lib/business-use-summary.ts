@@ -20,3 +20,20 @@ export function businessUseSummary(useCase: { slug: string; shortDescription?: s
   const usesDefault = !stored || stored === defaultDescriptions.get(useCase.slug);
   return (usesDefault && cardCopy[useCase.slug]) || stored;
 }
+
+const heroAlts: Record<string, string> = {
+  "auto-dealerships": "Customers collecting car keys at a dealership desk with a review stand",
+  "restaurants-cafes": "Café counter with a Menu & Order NFC stand beside the card reader",
+  "hotels-hospitality": "Guests checking in at a hotel front desk with a social media stand",
+  "healthcare-dental": "Patient at a dental reception desk with a Google review stand",
+  "home-services": "Contractor going over a clipboard with a homeowner in a kitchen",
+  "legal-services": "Attorney at an office desk with a Google review stand",
+  "real-estate": "Agent signing papers beside small model houses and house keys",
+  "beauty-wellness": "Client at a wellness studio front desk with a Google review stand",
+  "retail-grocery": "Shop owner packing orders at a laptop"
+};
+
+export function businessHeroAlt(imageUrl: string, title: string) {
+  const name = imageUrl.split(/[?#]/u)[0].split("/").pop()?.replace(/(-w\d+)?\.(webp|png|jpe?g)$/iu, "") ?? "";
+  return heroAlts[name] || `${title} stands`;
+}

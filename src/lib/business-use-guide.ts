@@ -76,15 +76,15 @@ export function defaultBusinessUseGuide(slug: string): BusinessUseGuide {
   if (slug !== "restaurant-food") return industryBusinessGuides[slug] ?? { headline: "", introduction: "", recommendations: [], faqs: [] };
   return {
     headline: "NFC & QR Stands for Restaurants",
-    seoTitle: "NFC & QR Stands for Restaurants, Cafés & Takeaways",
+    seoTitle: "NFC & QR Stands for Restaurants, Cafés & Takeout",
     seoDescription: "Explore restaurant NFC stands for menus, Google reviews, and social profiles. Explore custom logo and QR designs, placement tips, and setup options.",
-    introduction: "Help guests reach your menu, Google review page, or social profile from the places they already pause. Tap Rater stands connect a physical table or counter to your existing online destination. Custom stands include NFC, your restaurant name, logo, and a printed QR code for guests who prefer scanning. Start with the action that matters most at your restaurant, café, or takeaway, then choose a design and the correct destination for your location.",
+    introduction: "Help guests reach your menu, Google review page, or social profile from the places they already pause. Tap Rater stands connect a physical table or counter to your existing online destination. Custom stands include NFC, your restaurant name, logo, and a printed QR code for guests who prefer scanning. Start with the action that matters most at your restaurant, café, or takeout counter, then choose a design and the correct destination for your location.",
     recommendationsTitle: "Recommended Stands for Your Restaurant",
     placementTitle: "Where to Place Your Restaurant Stands",
     placements: [
       { title: "Tables and ordering counters", productSlug: "menu-and-order-stand", body: "Let diners open your current menu before they order, whether they are seated at a table or waiting at a café counter. Use the public menu or ordering URL for that location. Your existing provider continues to handle menu updates, orders, and payments." },
       { title: "Checkout and the host desk", productSlug: "google-review-stand", body: "Make your restaurant’s Google review page easy to reach as guests finish their meal. Place the stand beside checkout or the host desk, with space away from the payment terminal. Invite honest feedback from all guests and check that the destination belongs to this restaurant location." },
-      { title: "Pickup and waiting areas", productSlug: "instagram-follow-stand", body: "Give guests waiting for takeaway orders a way to discover new dishes, daily specials, and upcoming events on your restaurant’s Instagram profile. Position the stand beside pickup signage where phones can reach it. Opening the profile leaves the decision to follow with the guest." }
+      { title: "Pickup and waiting areas", productSlug: "instagram-follow-stand", body: "Give guests waiting for takeout orders a way to discover new dishes, daily specials, and upcoming events on your restaurant’s Instagram profile. Position the stand beside pickup signage where phones can reach it. Opening the profile leaves the decision to follow with the guest." }
     ],
     howItWorksTitle: "How Your Restaurant Stand Works",
     steps: [

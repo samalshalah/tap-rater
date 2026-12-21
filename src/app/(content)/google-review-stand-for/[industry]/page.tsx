@@ -21,7 +21,9 @@ const industries = {
     faqs: [
       { question: "Can a dental practice use a Google review stand?", answer: "Yes. Use a public Google review link for the correct dental office location. The stand makes that page easier to reach; each patient decides whether to sign in and leave feedback." },
       { question: "Where should a dental review stand go?", answer: "A clear patient-facing space at reception or checkout works well. Keep it separate from payment, patient records, and any clinical guidance." },
-      { question: "Can different dental offices use the same branding?", answer: "Yes, but each office should use its own Google review link. Confirm the address and business name in the destination before approving each stand." }
+      { question: "Can different dental offices use the same branding?", answer: "Yes, but each office should use its own Google review link. Confirm the address and business name in the destination before approving each stand." },
+      { question: "How much does a Google review stand cost?", answer: "Each stand is $39 and comes with your logo, practice name, NFC and a printed QR code. U.S. shipping is $6.99, free on 3 or more stands." },
+      { question: "How should staff mention the stand?", answer: "Ask every patient the same way, for example at checkout, and leave the choice to them. Do not offer anything in return or ask for a certain star rating." }
     ]
   },
   restaurants: {
@@ -38,7 +40,9 @@ const industries = {
     faqs: [
       { question: "Where should a restaurant put a Google review stand?", answer: "Use a reachable host, pickup, or checkout counter. A stand should be easy to see without interrupting payments, seating, or service." },
       { question: "Can one restaurant brand use different review links?", answer: "Yes. Each location should have a stand linked to its own Google Business Profile so guests reach the restaurant they visited." },
-      { question: "Do diners need an app to use the stand?", answer: "No Tap Rater app is required. Guests can tap with an NFC-enabled phone or scan the QR code with their camera, then Google may ask them to sign in." }
+      { question: "Do diners need an app to use the stand?", answer: "No Tap Rater app is required. Guests can tap with an NFC-enabled phone or scan the QR code with their camera, then Google may ask them to sign in." },
+      { question: "How much does a Google review stand cost?", answer: "Each stand is $39 and comes with your logo, restaurant name, NFC and a printed QR code. U.S. shipping is $6.99, free on 3 or more stands." },
+      { question: "Can I put a review stand on every table?", answer: "Yes. Every stand for the same restaurant opens the same Google review page, so you can place one on each table or at each counter." }
     ]
   },
   salons: {
@@ -55,7 +59,9 @@ const industries = {
     faqs: [
       { question: "Can a salon use a Google review stand?", answer: "Yes. Configure the stand for the public Google review link of the exact salon location. Clients choose whether to leave feedback after opening the page." },
       { question: "Should the stand go near the salon checkout?", answer: "Checkout can work after the appointment is complete, provided the stand is on the client side and separate from payment and tipping instructions." },
-      { question: "Can the stand match my salon branding?", answer: "Yes. Add your logo and optional business name during setup, then approve the custom design before payment." }
+      { question: "Can the stand match my salon branding?", answer: "Yes. Every stand has your logo and salon name. You approve the design before you pay." },
+      { question: "How much does a Google review stand cost?", answer: "Each stand is $39 and comes with your logo, salon name, NFC and a printed QR code. U.S. shipping is $6.99, free on 3 or more stands." },
+      { question: "Can each stylist have their own stand?", answer: "Google reviews belong to the salon location, not to each stylist, so every stand opens the same review page. You can still place one at each station." }
     ]
   },
   "auto-repair-shops": {
@@ -72,7 +78,9 @@ const industries = {
     faqs: [
       { question: "Where should an auto repair shop put a Google review stand?", answer: "On the service counter where customers collect their keys and invoice. Keep it on the customer side, away from the card reader, so it is easy to reach after the visit." },
       { question: "Can several service bays or locations share one stand design?", answer: "Yes. You can use the same branding at each location, but each shop should use its own Google review link so customers review the location that worked on their vehicle." },
-      { question: "Can customers use the stand if their phone has no NFC?", answer: "Yes. Every stand includes a printed QR code that opens the same Google review link, so customers can scan it with their phone camera instead of tapping." }
+      { question: "Can customers use the stand if their phone has no NFC?", answer: "Yes. Every stand includes a printed QR code that opens the same Google review link, so customers can scan it with their phone camera instead of tapping." },
+      { question: "How much does a Google review stand cost?", answer: "Each stand is $39 and comes with your logo, shop name, NFC and a printed QR code. U.S. shipping is $6.99, free on 3 or more stands." },
+      { question: "Does this work for a dealership service department?", answer: "Yes. Use the Google review link for the dealership location your service customers visit. To offer several review sites from one stand, see the Automotive stands page." }
     ]
   },
   hotels: {
@@ -89,7 +97,9 @@ const industries = {
     faqs: [
       { question: "Where should a hotel put a Google review stand?", answer: "At the front desk where guests check out or return key cards. A second stand can go at a concierge or breakfast host desk if it is in a guest-facing spot." },
       { question: "Can a hotel group use the same design at each property?", answer: "Yes. Keep your branding consistent, but link each property’s stands to that property’s own Google review page so guests review the hotel they stayed at." },
-      { question: "Does the stand replace post-stay review emails?", answer: "No. It is another way for guests to reach your Google review page while they are still at the desk. Guests still choose whether to sign in and leave feedback." }
+      { question: "Does the stand replace post-stay review emails?", answer: "No. It is another way for guests to reach your Google review page while they are still at the desk. Guests still choose whether to sign in and leave feedback." },
+      { question: "How much does a Google review stand cost?", answer: "Each stand is $39 and comes with your logo, hotel name, NFC and a printed QR code. U.S. shipping is $6.99, free on 3 or more stands." },
+      { question: "Can I put review stands in guest rooms?", answer: "You can, but a stand at the front desk is seen by every departing guest. Every stand for the same hotel opens the same Google review page." }
     ]
   },
   "retail-stores": {
@@ -106,7 +116,9 @@ const industries = {
     faqs: [
       { question: "Where should a retail store put a Google review stand?", answer: "Beside the register, on the customer side, where it can be seen while purchases are bagged. Keep it clear of the card reader so it does not slow down checkout." },
       { question: "Can a shop with several locations use one design?", answer: "Yes. Use the same branding at each shop and link every stand to its own location’s Google review page." },
-      { question: "Do shoppers need an app to leave a review?", answer: "No Tap Rater app is needed. Shoppers tap with an NFC-enabled phone or scan the QR code, and Google may ask them to sign in before they leave feedback." }
+      { question: "Do shoppers need an app to leave a review?", answer: "No Tap Rater app is needed. Shoppers tap with an NFC-enabled phone or scan the QR code, and Google may ask them to sign in before they leave feedback." },
+      { question: "How much does a Google review stand cost?", answer: "Each stand is $39 and comes with your logo, store name, NFC and a printed QR code. U.S. shipping is $6.99, free on 3 or more stands." },
+      { question: "Can I have more than one stand in the store?", answer: "Yes. Every stand for the same store opens the same Google review page, so you can place one at each register." }
     ]
   }
 } as const;
@@ -150,7 +162,7 @@ export default async function IndustryGoogleReviewStandPage({ params }: PageProp
 
   return (
     <main className="tr-public-shell text-ink">
-      <JsonLd data={breadcrumbJsonLd([{ name: "Shop by business", href: "/business" }, ...(business ? [{ name: business.businessTitle, href: businessHref }] : []), { name: content.title, href: path }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Shop by business", href: "/business" }, ...(business ? [{ name: business.businessTitle, href: businessHref }] : []), { name: content.title, href: path }])} />
       <JsonLd data={faqJsonLd([...content.faqs])} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebPage", url: absoluteUrl(path) }} />
       <PageHero
@@ -174,7 +186,7 @@ export default async function IndustryGoogleReviewStandPage({ params }: PageProp
 
       <SectionShell tone="soft" spacing="compact">
         <div className="tr-container-narrow">
-          <SectionHeader align="left" title="Custom design, clear destination" body="Add your business logo and optional name during setup. NFC tap and the printed QR code are prepared for the same Google review destination, and you approve the design before payment." />
+          <SectionHeader align="left" title="Custom design, clear destination" body="Add your logo and business name during setup. NFC tap and the printed QR code are prepared for the same Google review destination, and you approve the design before payment." />
           <div className="mt-7 flex flex-wrap gap-3"><Link href="/product/google-review-stand" className="tr-button-primary">Build my Google review stand</Link><Link href="/category/reviews" className="tr-button-outline">Browse all NFC review stands</Link></div>
         </div>
       </SectionShell>

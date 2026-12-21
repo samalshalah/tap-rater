@@ -126,7 +126,7 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
   "home-services": {
     headline: "NFC & QR Stands for Contractors & Home Services",
     seoTitle: "NFC & QR Stands for Contractors & Home Services",
-    seoDescription: "Help homeowners explore your services, find business information, and open Google reviews. Compare NFC stands for showrooms, trade events, and service counters.",
+    seoDescription: "Help homeowners explore your services, find your business details and open Google reviews. Compare NFC stands for showrooms, trade events and counters.",
     introduction: "Turn a showroom conversation or trade event visit into a clear next step for homeowners. Tap Rater stands connect your physical display to your existing service information, project pages, or Google review destination. Choose a public link that explains what you do and the areas you serve, then place it where customers already stop to ask questions. Custom stands include NFC, your business name, logo, and printed QR code for a scan option.",
     recommendationsTitle: "Recommended Stands for Home Service Businesses",
     placementTitle: "Where Contractors Can Use NFC Stands",

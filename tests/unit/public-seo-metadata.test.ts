@@ -198,7 +198,7 @@ describe("social preview image coverage", () => {
     { imageUrl: "https://cdn.example.com/restaurant.jpg", expected: "https://cdn.example.com/restaurant.jpg" }
   ])("uses configured business-use media $expected", async ({ expected, ...media }) => {
     mocks.businessUse.mockResolvedValue({ slug: "restaurants", title: "Restaurants", ...media });
-    expect((await solutionMetadata(params("restaurants"))).openGraph).toMatchObject({ images: [{ url: expected, alt: "Restaurants" }] });
+    expect((await solutionMetadata(params("restaurants"))).openGraph).toMatchObject({ images: [{ url: expected, alt: "Restaurants stands" }] });
   });
 
   // The page hero's first photo is the image every channel shares.

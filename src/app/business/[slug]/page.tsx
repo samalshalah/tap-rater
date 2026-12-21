@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getBusinessUsePageCopy } from "@/lib/business-use-content";
-import { businessUseSummary } from "@/lib/business-use-summary";
+import { businessHeroAlt, businessUseSummary } from "@/lib/business-use-summary";
 import { ProductCard } from "@/components/product/product-card";
 import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
 import { getPublicBusinessUseBySlug, getPublicBusinessUses } from "@/lib/admin-business-uses";
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: BusinessUsePageProps): Promis
       description,
       url: `/business/${businessUse.slug}`,
       images: socialImage
-        ? [{ url: socialImage, alt: businessUse.title }]
+        ? [{ url: socialImage, alt: businessHeroAlt(socialImage, businessUse.title) }]
         : [defaultSocialImage]
     }
   };
@@ -119,7 +119,7 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
           </div>
             {reviewStandGuide ? (
               <p className="tr-body-sm mt-6">
-                Need help with placement or setup? Read our guide to <Link href={reviewStandGuide.href} className="font-semibold text-brand underline underline-offset-4">{reviewStandGuide.label}</Link>.
+                Need help with placement or setup? Read our guide to <Link href={reviewStandGuide.href} className="font-semibold text-brand underline underline-offset-4">{"businessLinkLabel" in reviewStandGuide ? reviewStandGuide.businessLinkLabel : reviewStandGuide.label}</Link>.
               </p>
             ) : null}
           </div>
@@ -128,7 +128,7 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
 
   return (
     <main className="tr-public-shell text-ink">
-      <JsonLd data={breadcrumbJsonLd([{ name: "Shop by business", href: "/business" }, { name: businessUse.title, href: `/business/${businessUse.slug}` }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Shop by business", href: "/business" }, { name: businessUse.title, href: `/business/${businessUse.slug}` }])} />
       <PageHero
         spacing="compact"
         backLink={{ href: "/business", label: "Shop by business" }}
@@ -138,7 +138,7 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
         body={guide.heroBody || businessUseSummary(businessUse)}
         image={{
           src: heroImage,
-          alt: businessUse.title,
+          alt: businessHeroAlt(heroImage, businessUse.title),
           fit: "cover", priority: true
         }}
       />
