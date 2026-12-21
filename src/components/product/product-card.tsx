@@ -14,12 +14,12 @@ const replacementThumbnails: Partial<Record<string, StorefrontVisual>> = {
   "view-our-menu-stand": customProductGalleries["menu-and-order-stand"][0]
 };
 
-export function ProductCard({ product, design }: { product: MigratedProduct; design?: "branded" }) {
+export function ProductCard({ product, design, linkType }: { product: MigratedProduct; design?: "branded"; linkType?: string }) {
   const image = replacementThumbnails[getCanonicalProductSlug(product.slug)] ?? getProductVisual(product);
   const category = getCategoryBySlug(product.categorySlug);
   const purchaseLabel = getPurchaseLabel(product, design);
   const destination = getReviewDestination(product);
-  const outcome = `Tap or scan to open your ${getProductDestinationCopy(product).linkType}.`;
+  const outcome = `Tap or scan to open your ${linkType ?? getProductDestinationCopy(product).linkType}.`;
 
   return (
     <Link

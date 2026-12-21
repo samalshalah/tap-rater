@@ -16,11 +16,11 @@ export const nfcProductFaqs = [
 export function brandedProductDescription(product: MigratedProduct) {
   const destination = getProductDestinationCopy(product);
   const name = shortProductTitle(product.title).replace(/^Custom /, "");
-  const shortDescription = `Personalize your ${name} with a custom design featuring your business logo, name and QR code. Customers tap with an NFC-enabled phone or scan the QR code to open your ${destination.linkType}.`;
-  const seoDescription = `Custom ${name} with your business logo and name. NFC tap and QR code. Personalize your design and preview before payment.`;
+  const shortDescription = `Personalize your ${name} with your logo and a QR code, plus an optional line of text. Customers tap with an NFC-enabled phone or scan the QR code to open your ${destination.linkType}.`;
+  const seoDescription = `Custom ${name} with your logo, NFC tap and QR code. Personalize your design and preview before payment.`;
   return {
     shortDescription,
     description: `${shortDescription} Add your destination link and logo during setup, then approve your artwork before payment. The NFC tag and printed QR code are prepared for the same destination. NFC (Near Field Communication) works at close range with compatible phones; customers can use their camera to scan the QR code instead. No Tap Rater app is needed. The stand needs no battery or charging; the phone needs internet access to load your linked page. Direct-link stands have no subscription.`,
-    seoDescription: seoDescription.length <= 158 ? seoDescription : `Custom ${name} with your business logo, name, NFC tap and QR code. Preview before payment.`
+    seoDescription: seoDescription.length <= 158 ? seoDescription : `Custom ${name} with your logo, NFC tap and QR code. Preview before payment.`
   };
 }

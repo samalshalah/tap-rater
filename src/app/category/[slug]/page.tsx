@@ -34,6 +34,16 @@ const legacyMultiLinkCopy = {
   description: "Shop NFC and QR stands that can add a hosted Multi-Link page with up to 20 customer links."
 };
 
+// Older stand type text still stored in the database, with its current wording.
+const legacyCategoryText: Record<string, string> = {
+  "Stands that collect private feedback or survey responses.": "Stands that open your feedback form or survey, so customers can answer on their own phone.",
+  "Website and link stands open one direct destination URL. Multi-Link is an optional hosted service add-on for compatible products.": "Each stand opens one link. With Multi-Link, that link is your own page of up to 20 links, like your menu, booking page and social profiles, and you can change them anytime without reprinting the stand."
+};
+const refreshLegacyText = (text?: string) => text && Object.entries(legacyCategoryText).reduce((current, [before, after]) => current.split(before).join(after), text);
+
+// Stands on these pages open any link, so say what the page is about.
+const categoryCardLinkType: Record<string, string> = { appointments: "booking page", feedback: "feedback or review page" };
+
 const featuredReviewPlatforms = [
   { label: "Google", slug: "google-review-stand" },
   { label: "Yelp", slug: "yelp-review-stand" },
@@ -132,7 +142,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const description = usesDefaultDescription
     ? category.description
     : standTypeDescription;
-  const copy = getBusinessUsePageCopy({ description, longContent: activeStandType.longContent });
+  const pageCopy = getBusinessUsePageCopy({ description, longContent: activeStandType.longContent });
+  const copy = { ...pageCopy, intro: refreshLegacyText(pageCopy.intro) ?? pageCopy.intro, body: refreshLegacyText(pageCopy.body) };
   const buyerIntent = activeStandType.buyerIntent || category.buyerIntent;
   const optionsId = isReviewCategory ? "review-stand-options" : "stand-options";
   const hasMultiLinkOptions = products.some(productSupportsMultiLink);
@@ -185,7 +196,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         ) : null}
         <div className="tr-product-grid mt-6">
           {products.length > 0 ? (
-            products.map((product) => <ProductCard key={product.slug} product={product} />)
+            products.map((product) => <ProductCard key={product.slug} product={product} linkType={categoryCardLinkType[category.slug]} />)
           ) : (
             <div className="col-span-full py-6 text-sm font-semibold text-muted">
               Products are being prepared.

@@ -51,6 +51,9 @@ const nextConfig: NextConfig = {
   // Don't turn on experimental.inlineCss: on account pages (about 620 KB of CSS) Next.js
   // streamed React's data scripts into the middle of the inline <style>, so the page
   // never loaded ("Connection closed", React error 412) and sat on "Loading your workspace".
+  // Next.js's default list of crawlers that get the title, description and canonical in <head>,
+  // plus Googlebot: without it, slower pages such as /category/* streamed them into <body>.
+  htmlLimitedBots: /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
   images: {
     remotePatterns: [
       {

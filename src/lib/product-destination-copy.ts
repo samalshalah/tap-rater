@@ -58,6 +58,8 @@ export function getProductDestinationCopy(product: MigratedProduct): ProductDest
   return { label: "direct link", highlightTarget: "destination link", linkType: "destination URL" };
 }
 
+// Airbnb, Vrbo, Agoda, Hotels.com, Zocdoc, Opencare, Fresha, Booksy, StyleSeat and Vagaro only take reviews
+// from people who booked there, so their stands open the listing or profile, not a review form.
 const platformDestinationCopy = new Map<string, ProductDestinationCopy>([
   ["google", { label: "Google review", highlightTarget: "Google review destination", linkType: "Google review link" }],
   ["yelp", { label: "Yelp review", highlightTarget: "Yelp review destination", linkType: "Yelp business page" }],
@@ -90,20 +92,20 @@ const platformDestinationCopy = new Map<string, ProductDestinationCopy>([
   ["thumbtack", { label: "Thumbtack review", highlightTarget: "Thumbtack review destination", linkType: "Thumbtack review link" }],
   ["houzz", { label: "Houzz review", highlightTarget: "Houzz review destination", linkType: "Houzz review link" }],
   ["porch", { label: "Porch review", highlightTarget: "Porch review destination", linkType: "Porch review link" }],
-  ["airbnb", { label: "Airbnb review", highlightTarget: "Airbnb review destination", linkType: "Airbnb review link" }],
-  ["agoda", { label: "Agoda review", highlightTarget: "Agoda review destination", linkType: "Agoda review link" }],
-  ["vrbo", { label: "Vrbo review", highlightTarget: "Vrbo review destination", linkType: "Vrbo review link" }],
-  ["hotels", { label: "Hotels.com review", highlightTarget: "Hotels.com review destination", linkType: "Hotels.com review link" }],
+  ["airbnb", { label: "Airbnb review", highlightTarget: "Airbnb listing", linkType: "Airbnb listing" }],
+  ["agoda", { label: "Agoda review", highlightTarget: "Agoda property page", linkType: "Agoda property page" }],
+  ["vrbo", { label: "Vrbo review", highlightTarget: "Vrbo listing", linkType: "Vrbo listing" }],
+  ["hotels", { label: "Hotels.com review", highlightTarget: "Hotels.com property page", linkType: "Hotels.com property page" }],
   ["healthgrades", { label: "Healthgrades review", highlightTarget: "Healthgrades review destination", linkType: "Healthgrades review link" }],
   ["vitals", { label: "Vitals review", highlightTarget: "Vitals review destination", linkType: "Vitals review link" }],
-  ["zocdoc", { label: "Zocdoc review", highlightTarget: "Zocdoc review destination", linkType: "Zocdoc review link" }],
+  ["zocdoc", { label: "Zocdoc review", highlightTarget: "Zocdoc profile", linkType: "Zocdoc profile" }],
   ["ratemds", { label: "RateMDs review", highlightTarget: "RateMDs review destination", linkType: "RateMDs review link" }],
   ["caredash", { label: "CareDash review", highlightTarget: "CareDash review destination", linkType: "CareDash review link" }],
-  ["opencare", { label: "Opencare review", highlightTarget: "Opencare review destination", linkType: "Opencare review link" }],
-  ["fresha", { label: "Fresha review", highlightTarget: "Fresha review destination", linkType: "Fresha review link" }],
-  ["booksy", { label: "Booksy review", highlightTarget: "Booksy review destination", linkType: "Booksy review link" }],
-  ["styleseat", { label: "StyleSeat review", highlightTarget: "StyleSeat review destination", linkType: "StyleSeat review link" }],
-  ["vagaro", { label: "Vagaro review", highlightTarget: "Vagaro review destination", linkType: "Vagaro review link" }],
+  ["opencare", { label: "Opencare review", highlightTarget: "Opencare profile", linkType: "Opencare profile" }],
+  ["fresha", { label: "Fresha review", highlightTarget: "Fresha booking page", linkType: "Fresha booking page" }],
+  ["booksy", { label: "Booksy review", highlightTarget: "Booksy profile", linkType: "Booksy profile" }],
+  ["styleseat", { label: "StyleSeat review", highlightTarget: "StyleSeat profile", linkType: "StyleSeat profile" }],
+  ["vagaro", { label: "Vagaro review", highlightTarget: "Vagaro booking page", linkType: "Vagaro booking page" }],
   ["instagram", { label: "Instagram", highlightTarget: "Instagram profile", linkType: "Instagram profile URL" }],
   ["tiktok", { label: "TikTok", highlightTarget: "TikTok profile", linkType: "TikTok profile URL" }],
   ["linkedin", { label: "LinkedIn", highlightTarget: "LinkedIn page", linkType: "LinkedIn page URL" }],
