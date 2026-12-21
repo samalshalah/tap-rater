@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { FaqList } from "@/components/storefront/faq-list";
 import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, JsonLd } from "@/lib/seo";
+import { googleReviewStandGuides } from "@/lib/google-review-stand-guides";
 
 const industries = {
   dentists: {
@@ -128,7 +129,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: content.title,
     description: content.description,
-    alternates: { canonical: `/google-review-stand-for/${industry}` }
+    alternates: { canonical: `/google-review-stand-for/${industry}` },
+    openGraph: {
+      title: content.title,
+      description: content.description,
+      url: `/google-review-stand-for/${industry}`,
+      images: [{ url: content.image, alt: content.imageAlt }]
+    }
   };
 }
 
@@ -137,10 +144,13 @@ export default async function IndustryGoogleReviewStandPage({ params }: PageProp
   const content = getIndustry(industry);
   if (!content) notFound();
   const path = `/google-review-stand-for/${industry}`;
+  const business = googleReviewStandGuides.find((guide) => guide.href === path);
+  const otherGuides = googleReviewStandGuides.filter((guide) => guide.href !== path);
+  const businessHref = business ? `/business/${business.solution}` : "/business";
 
   return (
     <main className="tr-public-shell text-ink">
-      <JsonLd data={breadcrumbJsonLd([{ name: "Shop", href: "/shop" }, { name: content.title, href: path }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Shop by business", href: "/business" }, ...(business ? [{ name: business.businessTitle, href: businessHref }] : []), { name: content.title, href: path }])} />
       <JsonLd data={faqJsonLd([...content.faqs])} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebPage", url: absoluteUrl(path) }} />
       <PageHero
@@ -171,6 +181,18 @@ export default async function IndustryGoogleReviewStandPage({ params }: PageProp
 
       <SectionShell spacing="compact">
         <div className="tr-container-narrow"><SectionHeader align="left" title={`${content.title} FAQs`} /><FaqList faqs={[...content.faqs]} className="mt-7 grid gap-3" /></div>
+      </SectionShell>
+
+      <SectionShell tone="soft" spacing="compact">
+        <nav aria-label="More stands and guides" className="tr-container-narrow">
+          <h2 className="text-xl font-semibold">More for your {content.singular}</h2>
+          {business ? <p className="tr-body-sm mt-3">See every stand we suggest for your business on the <Link href={businessHref} className="font-semibold text-brand underline underline-offset-4">{business.businessTitle} stands</Link> page.</p> : null}
+          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+            {otherGuides.map(({ href, label }) => (
+              <li key={href}><Link href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">{label}</Link></li>
+            ))}
+          </ul>
+        </nav>
       </SectionShell>
     </main>
   );

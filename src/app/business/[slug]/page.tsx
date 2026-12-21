@@ -1,5 +1,6 @@
 import styles from "@/components/storefront/business-pages.module.css";
-import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+import { optimizedUploadSrc, optimizedUploadSrcSet } from "@/lib/optimized-upload";
 import { BuyingGuide } from "@/components/storefront/buying-guide";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,7 +30,9 @@ export async function generateMetadata({ params }: BusinessUsePageProps): Promis
     return { title: "Business Use Not Found" };
   }
 
-  const socialImage = businessUse.bannerImageUrl || businessUse.imageUrl;
+  const uploadedImage = businessUse.bannerImageUrl || businessUse.imageUrl;
+  // Share the 1200px copy when one exists; the original uploads are over 1 MB.
+  const socialImage = uploadedImage && optimizedUploadSrcSet(uploadedImage) ? optimizedUploadSrc(uploadedImage, 1200) : uploadedImage;
   const guide = await getBusinessUseGuide(slug);
   const title = withoutSiteTitleSuffix(businessUse.seoTitle || guide.seoTitle || `${businessUse.title} NFC Stands`);
   const description = businessUse.seoDescription || guide.seoDescription || businessUse.shortDescription || businessUse.description;
@@ -175,10 +178,10 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
       </div></SectionShell> : null}
       {guide.bundle ? null : <SectionShell spacing="compact">
         <div className="tr-container">
-          <SectionHeader eyebrow="Make it yours" title="Personalize your stand" body="Select your design on the product page. Available options and current prices appear before you buy." />
+          <SectionHeader eyebrow="Make it yours" title="Personalize your stand" body="Choose your stand, add your logo and approve the design. Each stand is $39, and U.S. shipping is $6.99, free on 3 or more stands." />
           <div className="mt-7 tr-mobile-card-grid grid gap-5 md:grid-cols-3">
             <div className="rounded-xl border border-line p-6"><h3 className="text-xl font-semibold">Your logo, NFC and QR</h3><p className="tr-body-sm mt-3">Every stand has your business name and logo, an NFC tap area and a printed QR code. Visitors can tap or scan. You approve the design before you pay.</p></div>
-            <div className="rounded-xl border border-line p-6"><h3 className="text-xl font-semibold">Need several links?</h3><p className="tr-body-sm mt-3">Optional hosted Multi-Link puts your website, social profiles, and other links on one editable page. A separate monthly charge applies.</p><Link href="/multi-link" className="tr-editorial-link mt-4">Explore Multi-Link →</Link></div>
+            <div className="rounded-xl border border-line p-6"><h3 className="text-xl font-semibold">Need several links?</h3><p className="tr-body-sm mt-3">Add Multi-Link for $9.99 a month to put up to 20 links, like your website and social profiles, on one page you can change anytime.</p><Link href="/multi-link" className="tr-editorial-link mt-4">Explore Multi-Link →</Link></div>
           </div>
         </div>
       </SectionShell>}
@@ -188,7 +191,7 @@ export default async function BusinessUsePage({ params }: BusinessUsePageProps) 
         <nav aria-label="More buying guidance" className="mt-6 flex flex-wrap gap-5 text-brand underline"><Link href="/how-it-works">How NFC stands work</Link><Link href="/pricing">Compare pricing</Link><Link href="/stand-bundles">Stands for multiple counters</Link></nav>
         {googleReviewRecommendation ? <p className="tr-body-sm mt-5">During Google review stand setup, search for your business by name and city or paste its review link. Check that the link opens the correct location before ordering.</p> : null}
       </div></SectionShell> : null}
-      {guide.faqs.length ? <SectionShell tone="soft" spacing="compact"><div className="tr-container-narrow"><h2 className="tr-section-title">{guide.faqTitle || `${businessUse.title} Stand FAQs`}</h2><div className="mt-6 divide-y divide-line">{guide.faqs.map((faq, index) => <details key={index} className="py-5"><summary className="cursor-pointer text-lg font-semibold text-ink">{faq.question}</summary><p className="tr-body mt-3">{faq.answer}</p></details>)}</div></div></SectionShell> : null}
+      {guide.faqs.length ? <SectionShell tone="soft" spacing="compact"><div className="tr-container-narrow"><JsonLd data={faqJsonLd(guide.faqs)} /><h2 className="tr-section-title">{guide.faqTitle || `${businessUse.title} Stand FAQs`}</h2><div className="mt-6 divide-y divide-line">{guide.faqs.map((faq, index) => <details key={index} className="py-5"><summary className="cursor-pointer text-lg font-semibold text-ink">{faq.question}</summary><p className="tr-body mt-3">{faq.answer}</p></details>)}</div></div></SectionShell> : null}
       {!guide.steps?.length && !guide.placements?.length ? <BuyingGuide slug={businessUse.slug} kind="solution" /> : null}
     </main>
   );
