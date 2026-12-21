@@ -28,7 +28,7 @@ export function EmptyState({ message }: { message: string }) {
 
 export function formatKind(kind: CustomerPortalStand["kind"]) {
   if (kind === "multilink") return "Multi-Link";
-  if (kind === "branded") return "Branded Direct";
+  if (kind === "branded") return "Logo + QR";
   if (kind === "custom") return "Custom";
   return "Standard Direct";
 }

@@ -311,7 +311,7 @@ export function createProductSetupActions({
       }
 
       if (!proofFrontTemplateUrl) {
-        setError("Branded artwork is not configured for this product yet.");
+        setError("Artwork is not set up for this stand yet.");
         setStep("design");
         return;
       }

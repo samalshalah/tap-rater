@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: cart.message, reason: cart.reason }, { status: 400 });
   }
   if (cart.rows.some((row) => row.optionId === "branded_qr_direct")) {
-    return NextResponse.json({ error: "Branded stands require the approved-artwork Stripe checkout." }, { status: 409 });
+    return NextResponse.json({ error: "This stand needs approved artwork. Please use the card checkout." }, { status: 409 });
   }
 
   const promotion = quoteOffers(cart.rows.map(row => ({ ...row, recurring: row.destinationMode === "HOSTED" })), offers);

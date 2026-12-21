@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const steps = [
   ["Choose your stand", "Pick a review, menu, booking, social, feedback, or website stand from the active shop catalog."],
   ["Add your link", "Add your destination URL, business name and logo, then approve the artwork preview."],
-  ["Confirm NFC setup", "The NFC tap target uses the customer-provided URL. Branded + QR stands also generate a matching QR code."],
+  ["Confirm NFC setup", "The NFC tap and the printed QR code both open the link you provide."],
   ["Checkout", "Tap Rater collects the order and shipping details before preparing your stand."]
 ];
 

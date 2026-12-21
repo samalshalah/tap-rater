@@ -56,7 +56,7 @@ const uses: Record<string, [string, string, string]> = {
   "hotel-travel": [
     "Help guests find useful information",
     "Use the front desk or concierge area to connect guests to property information, local guidance, a booking page or a public review profile. For more than one property, confirm that the destination matches the location printed or represented on the stand.",
-    "Choose a guest-information link for arrival and a review profile for guests who want to share their experience. Branded stands add a logo, business name and QR code.",
+    "Choose a guest-information link for arrival and a review profile for guests who want to share their experience. Every stand has your logo, NFC and a printed QR code.",
   ],
 
   "healthcare-dental": [
@@ -74,7 +74,7 @@ const uses: Record<string, [string, string, string]> = {
   legal: [
     "Public firm information at reception",
     "Use a reception stand to open a firm website, public attorney profile or consultation booking page. Check the destination for the correct office and make sure the page explains what visitors can do next.",
-    "The stand does not provide legal advice or a confidential intake system; those remain with your existing website and tools. Branded adds your firm’s name, logo and a QR code.",
+    "The stand does not give legal advice or take confidential intake; those stay with your website and tools. Every stand has your firm’s logo, NFC and a printed QR code.",
   ],
 
   "real-estate": [
@@ -92,7 +92,7 @@ const uses: Record<string, [string, string, string]> = {
   "ecommerce-online-brand": [
     "Bring your online brand to an in-person event",
     "At markets, pop-ups and showroom counters, a stand can take visitors to your store, product collection or social profile. Choose a destination that is useful beyond a single temporary promotion whenever possible.",
-    "Tap Rater opens your link; checkout, fulfilment and customer data remain with your existing store. A Multi-Link page can offer several destinations for a separate monthly charge. Branded adds a logo and QR;",
+    "Tap Rater opens your link; checkout, shipping and customer data stay with your store. Add Multi-Link for $9.99 a month to offer up to 20 links on one page. Every stand has your logo, NFC and a printed QR code.",
   ],
 
   "retail-local-business": [

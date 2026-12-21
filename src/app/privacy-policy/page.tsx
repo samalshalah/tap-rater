@@ -14,7 +14,7 @@ const sections = [
     title: "Information we collect",
     body: [
       "Tap Rater collects the information needed to sell, customize, support, and fulfill NFC stand orders. This may include your name, email address, business name, destination link, shipping or order details, uploaded logo files, design notes, and support request details.",
-      "For Branded + QR orders, we collect the business name, destination URL, logo file, and generated QR value needed to prepare the stand.",
+      "For stand orders, we collect the business name, destination URL, logo file, and generated QR value needed to prepare the stand.",
     ],
   },
   {

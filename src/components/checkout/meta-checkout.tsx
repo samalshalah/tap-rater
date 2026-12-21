@@ -33,10 +33,10 @@ export function MetaCheckout({ entries, offers, quote, hasCoupon }: { entries: R
   return <main className="tr-public-shell text-ink"><div className="tr-container max-w-4xl py-8">
     <p className="tr-eyebrow">Your Facebook or Instagram selection</p>
     <h1 className="mt-2 text-3xl font-semibold">Finish your stand setup</h1>
-    <p className="mt-3 text-muted">Your selected designs and quantities are below. Add the business link for each stand, and approve artwork for Branded designs, before checkout.</p>
+    <p className="mt-3 text-muted">Your selected designs and quantities are below. Add the business link for each stand and approve its artwork before checkout.</p>
     {hasCoupon && <p role="status" className="mt-4 rounded-lg border border-line p-3">Coupon codes are not supported here. Your best eligible Tap Rater offer is applied automatically in your cart; review the final total before paying.</p>}
     <ul className="my-6 grid gap-2">{entries.map((item, index) => <li key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-white p-4">
-      <span>{item.product.title} · {item.optionId === "standard_direct" ? "Standard" : "Branded"} · Qty {item.quantity}<span className="mt-1 block text-sm text-muted">{formatPrice(item.unitAmountCents)} each · {formatPrice(item.unitAmountCents * item.quantity)} before offers</span></span>
+      <span>{item.product.title} · {item.optionId === "standard_direct" ? "Standard" : "Logo + QR"} · Qty {item.quantity}<span className="mt-1 block text-sm text-muted">{formatPrice(item.unitAmountCents)} each · {formatPrice(item.unitAmountCents * item.quantity)} before offers</span></span>
       {done(item.id) ? <span className="font-medium text-brand">In your cart</span> : <button disabled={!restored} className="min-h-11 px-3 font-semibold text-brand underline" onClick={() => setActive(index)}>{index === active ? "Selected" : "Set up"}</button>}
     </li>)}</ul>
     <section aria-label="Order summary" className="tr-card mb-6 p-5">

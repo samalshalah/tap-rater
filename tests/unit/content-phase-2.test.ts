@@ -57,8 +57,8 @@ describe("content phase 2", () => {
   it("shows the owner-approved preparation and transit estimates separately from costs", async () => {
     const html = renderToStaticMarkup(await ShippingPage());
     expect(html).toContain("Shipping costs");
-    expect(html).toContain("Standard preparation");
-    expect(html).toContain("Branded preparation");
+    expect(html).toContain("Stand preparation");
+    expect(html).not.toContain("Branded preparation");
     expect(html).not.toContain("Shipping timelines");
     expect(html).toContain("Preparation time</h2>");
     expect(html).toContain("prepared in 1 business day");

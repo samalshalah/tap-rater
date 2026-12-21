@@ -71,7 +71,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         >
           <PrismaticWave variant="banner" priority />
           <p className="tr-eyebrow">Tap Rater shop</p>
-          <h1 className="tr-page-title mt-4">{query.design === "branded" ? "Stands with Branded + QR." : "Shop NFC and QR stands."}</h1>
+          <h1 className="tr-page-title mt-4">{query.design === "branded" ? "Stands with your logo and QR." : "Shop NFC and QR stands."}</h1>
           <p className="mt-4 text-sm leading-6 text-muted sm:text-base">Shop custom NFC and QR tabletop stands for Google reviews, social media, menus, bookings, and customer feedback. Every stand includes your logo and business name. Choose your stand and approve your design before payment.</p>
         </div>
         <div className="tr-container">
@@ -97,8 +97,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                   <div className="flex flex-wrap gap-2">
                     {query.design ? (
                       <Link href={buildShopHref({ ...query, design: undefined, page: undefined })} prefetch={false} scroll={false}
-                        aria-label="Remove Branded + QR filter" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand">
-                        Branded + QR <X size={14} aria-hidden="true" />
+                        aria-label="Remove Logo + QR filter" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand">
+                        Logo + QR <X size={14} aria-hidden="true" />
                       </Link>
                     ) : null}
                     {selectedType ? (

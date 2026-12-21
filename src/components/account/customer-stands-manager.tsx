@@ -34,7 +34,7 @@ export function CustomerStandsManager({
     <>
       {stands.length > 1 && <div className="flex flex-wrap gap-3">
         <input className="tr-input flex-1" aria-label="Search stands" placeholder="Search stands" value={search} onChange={e=>setSearch(e.target.value)} />
-        <select className="tr-input w-auto" aria-label="Stand type" value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All types</option><option value="standard">Standard</option><option value="multilink">Multi-Link</option><option value="branded">Branded</option><option value="custom">Custom</option></select>
+        <select className="tr-input w-auto" aria-label="Stand type" value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All types</option><option value="standard">Standard</option><option value="multilink">Multi-Link</option><option value="branded">Logo + QR</option><option value="custom">Custom</option></select>
       </div>}
       <section className="grid gap-3">
         {!visible.length && <EmptyState message="No matching stands." />}

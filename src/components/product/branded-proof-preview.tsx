@@ -68,7 +68,7 @@ export function BrandedProofPreview({ productSlug, setup, onReady, onProblem, en
   return <div className="grid min-w-0 self-start content-start gap-2 bg-white pb-2">
     <div className="relative mx-auto grid w-full max-w-[340px] place-items-center border border-line bg-white md:max-w-[min(340px,38dvh)]" style={{ aspectRatio: "1278 / 1949" }} aria-busy={!isCurrent && !error}>
       {image ? <img
-        src={image.src} alt="Your Branded stand print preview" width={1278} height={1949}
+        src={image.src} alt="Your stand print preview" width={1278} height={1949}
         className="absolute inset-0 block h-full w-full object-contain"
         onLoad={() => { if (isCurrent) onReady(image.proof); }}
         onError={() => { onReady(null); setImage(null); setError("The preview image could not be displayed. Please try again."); }}

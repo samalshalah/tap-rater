@@ -45,7 +45,7 @@ export function getOptionDisplayLabel(option: PurchaseOption) {
   }
 
   if (option.id === "branded_qr_direct") {
-    return "Branded + QR";
+    return "Logo + QR";
   }
 
   return option.label;

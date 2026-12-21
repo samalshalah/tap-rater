@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     question: "Can customers scan a QR code instead of tapping?",
-    answer: "Choose a compatible Branded + QR stand for both NFC and a printed QR code pointing to the same Multi-Link page. Every new stand includes your logo and QR code."
+    answer: "Yes. Every stand has NFC and a printed QR code, and both open the same Multi-Link page."
   },
   {
     question: "How much does a multi-link stand cost?",
@@ -127,7 +127,7 @@ export default async function MultiLinkPage() {
               <p className="tr-body mt-3">Open an editable Tap Rater page with up to {maxLinks} links. The service is {monthlyPrice}/month per page, plus the compatible physical stand.</p>
             </article>
           </div>
-          <p className="tr-body mt-6">For a multi-link QR code stand, choose Branded + QR. Both its printed QR code and NFC tap open the same page. The destination you link to may require its own app or sign-in.</p>
+          <p className="tr-body mt-6">Any stand works as a multi-link QR code stand: its printed QR code and NFC tap open the same page. The destination you link to may require its own app or sign-in.</p>
           <Link href="/pricing" className="tr-editorial-link mt-5">Compare stand and Multi-Link pricing</Link>
         </div>
       </SectionShell>
