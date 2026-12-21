@@ -34,7 +34,7 @@ npm run -s deploy:live -- --skip-tests   # --skip-tests only when CI passed for 
 
 Do not change routing or Stripe settings without explicit owner approval.
 
-Feature switches: `src/lib/heatmap-feature.ts` is `true` (Heat Map released to every Google Reviews Management customer on 2026-12-07). `src/lib/business-optimization-feature.ts` is `false`, so Listings and profile tools only show for `customers.feature_preview` accounts.
+Feature switches: `src/lib/heatmap-feature.ts` is `false` (Heat Map was released on 2026-12-07 and switched off on 2026-12-21: clients do not see it, no weekly scans run, saved results are kept, and only `customers.feature_preview` accounts keep access). `src/lib/business-optimization-feature.ts` is `false`, so Listings and profile tools only show for `customers.feature_preview` accounts.
 
 ## Manual Validation Workflow
 

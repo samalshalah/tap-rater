@@ -33,7 +33,8 @@ it.each([{service:false,stands:true},{service:true,stands:false},{service:true,s
  expect(links.includes('/account/stands')).toBe(access.stands);
  expect(links.includes('/account/reviews')).toBe(access.service);
  expect(links.includes('/account/locations')).toBe(access.service);
- expect(links.includes('/account/heatmap')).toBe(access.service);
+ // Heat Map is switched off (2026-12-21): only feature_preview accounts see it.
+ expect(links).not.toContain('/account/heatmap');
  expect(links).not.toContain('/account/local');
  expect(links.includes('/account/orders')).toBe(access.stands);
 });
@@ -88,8 +89,8 @@ it('groups both products with one shared account section and one active stand li
  expect(groups.map(g=>g.label)).toEqual(['Overview','Google Reviews','Local tools','Stands','Multi-Link','Account']);
  expect(groups[0].links.map(l=>l.href)).toEqual(['/account']);
  expect(groups[1].links.map(l=>l.href)).toContain(reviewPerformancePath);
- // Released to every Google Reviews customer (Heat Map since 2026-12-07); Listings stays preview-only.
- expect(groups[2].links.map(l=>l.href)).toEqual(['/account/profile','/account/reviews/widget','/account/heatmap','/account/reports','/account/notifications']);
+ // Heat Map (switched off 2026-12-21) and Listings are preview-only.
+ expect(groups[2].links.map(l=>l.href)).toEqual(['/account/profile','/account/reviews/widget','/account/reports','/account/notifications']);
  expect(groups[3].links.map(l=>l.href)).toEqual(['/account/stands','/account/orders']);
  expect(groups[4].links.map(l=>l.href)).toEqual(['/account/multilink']);
  const preview=groupCustomerNavigation(navigationForPurchases({service:true,preview:true})).find(g=>g.label==='Local tools');
