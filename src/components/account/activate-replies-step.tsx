@@ -22,7 +22,6 @@ export function ActivateRepliesStep({businessId,name,onDone}:{businessId:string;
  const [ai,setAi]=useState(true),[positive,setPositive]=useState(true),[low,setLow]=useState(false);
  useEffect(()=>{let active=true;fetch(endpoint,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Could not load reply settings.');const w=(d.workspaces as Workspace[]|undefined)?.find(item=>item.business_id===businessId);if(!w)throw Error('This location is still connecting. Try again in a moment.');if(active)setWorkspace(w);}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Could not load reply settings.');});return()=>{active=false;};},[endpoint,businessId]);
  const draftOnly=Boolean(workspace?.reviews_draft_only);
- const delay=Number(workspace?.reply_delay_minutes??5);
  async function turnOn(){
   if(!workspace)return;setBusy(true);setError('');
   try{
@@ -37,7 +36,7 @@ export function ActivateRepliesStep({businessId,name,onDone}:{businessId:string;
   <p className="text-sm">AI replies and automatic 4★–5★ replies are on by default. Change anything you like, then press <strong>Turn on</strong>. You can change them anytime in Locations → Settings.</p>
   <div className="tr-activate-options">
    {option(ai,setAi,'AI writes replies to your reviews','Each new Google review gets a reply written in a friendly, professional tone.')}
-   {option(ai&&positive&&!draftOnly,setPositive,'Post replies to 4★ and 5★ reviews automatically',draftOnly?'Your plan keeps every reply as a draft, so nothing is posted automatically.':`Posted to Google about ${delay} minutes after a new review arrives. No action needed from you.`,!ai||draftOnly)}
+   {option(ai&&positive&&!draftOnly,setPositive,'Post replies to 4★ and 5★ reviews automatically',draftOnly?'Your plan keeps every reply as a draft, so nothing is posted automatically.':'Posted to Google about 2 hours after a new review arrives, once Google has finished checking it. No action needed from you.',!ai||draftOnly)}
    {option(ai&&low,setLow,'Draft replies to 1★–3★ reviews for you to approve (optional)','Off unless you want it. Unhappy reviews are never posted automatically; if you turn this on, you review, edit and approve each draft.',!ai)}
   </div>
   <p className="text-xs text-muted">Your older reviews without a reply are answered too, newest first, a few each hour so Google sees a natural pace.</p>

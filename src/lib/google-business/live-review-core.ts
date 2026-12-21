@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { MIN_REPLY_AGE_MINUTES } from './review-publish-issues';
 import { neon } from "@neondatabase/serverless";
 import { createGoogleBusinessClient, type GoogleReview } from "./client";
 import { googleAccessToken } from "./connection";
@@ -77,7 +78,8 @@ export function scheduledReplyEligible(review:any,link:any,now=Date.now()):boole
 }
 
 export async function scheduleSavedReply(id:string,version:number,sql=liveDb()){
- await sql`UPDATE google_live_reviews r SET scheduled_at=CASE WHEN r.old_reply_requested_at IS NOT NULL THEN greatest(now(),r.draft_generated_at+l.reply_delay_minutes*interval '1 minute') WHEN l.reply_delay_minutes=20 THEN greatest(now(),r.created_at+interval '20 minutes') ELSE now()+l.reply_delay_minutes*interval '1 minute' END,scheduled_version=r.version,schedule_consent_at=l.consent_at,schedule_failures=0
+ await sql`UPDATE google_live_reviews r SET scheduled_at=greatest(CASE WHEN r.old_reply_requested_at IS NOT NULL THEN greatest(now(),r.draft_generated_at+l.reply_delay_minutes*interval '1 minute') WHEN l.reply_delay_minutes=20 THEN greatest(now(),r.created_at+interval '20 minutes') ELSE now()+l.reply_delay_minutes*interval '1 minute' END,
+  coalesce(NULLIF(r.data->>'createTime','')::timestamptz,r.created_at)+${MIN_REPLY_AGE_MINUTES}*interval '1 minute'),scheduled_version=r.version,schedule_consent_at=l.consent_at,schedule_failures=0
  FROM google_review_links l WHERE r.id=${id} AND r.version=${version} AND r.approved_version IS NULL AND r.business_id=l.business_id AND l.enabled AND l.ai_consent AND l.auto_enabled
  AND NOT EXISTS(SELECT 1 FROM reviews_draft_only_customers policy WHERE policy.customer_id=l.customer_id)
  AND NOT r.auto_schedule_cancelled AND r.draft<>'' AND r.draft_generated_at IS NOT NULL AND NOT r.suspected_spam AND r.publish_state='idle' AND r.scheduled_at IS NULL
@@ -92,7 +94,8 @@ const DRAFT_ONLY_BLOCK='This package includes imports and drafts only.%';
  * other reason stay unscheduled, so a real Google error is never retried in a loop.
  */
 export async function scheduleStrandedReplies(sql=liveDb(),limit=200){
- return sql`UPDATE google_live_reviews r SET scheduled_at=CASE WHEN r.old_reply_requested_at IS NOT NULL THEN greatest(now(),r.draft_generated_at+l.reply_delay_minutes*interval '1 minute') WHEN l.reply_delay_minutes=20 THEN greatest(now(),r.created_at+interval '20 minutes') ELSE now()+l.reply_delay_minutes*interval '1 minute' END,scheduled_version=r.version,schedule_consent_at=l.consent_at,schedule_failures=0,last_publish_error=NULL
+ return sql`UPDATE google_live_reviews r SET scheduled_at=greatest(CASE WHEN r.old_reply_requested_at IS NOT NULL THEN greatest(now(),r.draft_generated_at+l.reply_delay_minutes*interval '1 minute') WHEN l.reply_delay_minutes=20 THEN greatest(now(),r.created_at+interval '20 minutes') ELSE now()+l.reply_delay_minutes*interval '1 minute' END,
+  coalesce(NULLIF(r.data->>'createTime','')::timestamptz,r.created_at)+${MIN_REPLY_AGE_MINUTES}*interval '1 minute'),scheduled_version=r.version,schedule_consent_at=l.consent_at,schedule_failures=0,last_publish_error=NULL
  FROM google_review_links l WHERE r.id IN (
   SELECT s.id FROM google_live_reviews s WHERE s.scheduled_at IS NULL AND s.publish_state='idle' AND s.draft<>'' AND s.draft_generated_at IS NOT NULL
    AND s.approved_version IS NULL AND NOT s.auto_schedule_cancelled AND NOT s.suspected_spam AND s.data->>'starRating' IN ('FOUR','FIVE')

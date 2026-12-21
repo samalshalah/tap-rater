@@ -1,6 +1,7 @@
 import {describe,it,expect,vi,afterEach} from 'vitest';
 import {publishLiveReply,reconcileLiveReply,verifyAndRecoverLiveReply} from '@/lib/google-business/live-reviews';
-import {REMOVED_ON_GOOGLE,REPLY_REFUSED_BY_GOOGLE} from '@/lib/google-business/live-review-actions';
+import {REPLY_REFUSED_BY_GOOGLE,GOOGLE_STILL_CHECKING,deleteRemovedReviews} from '@/lib/google-business/live-review-actions';
+import {MANUAL_REPLY_NOT_TAKEN,publishIssue,replyReadyAt,MIN_REPLY_AGE_MINUTES} from '@/lib/google-business/review-publish-issues';
 import {GoogleBusinessError} from '@/lib/google-business/client';
 
 // Dec 2026: Google's single-review read answered "not found" for reviews its list still returned, and for one it had removed.
@@ -29,12 +30,12 @@ describe('Google review "not found" handling',()=>{
   await expect(publishLiveReply({kind:'admin'},id,2,false,sql,async()=>google as any)).rejects.toThrow('changed on Google');
   expect(google.publishReply).not.toHaveBeenCalled();
  });
- it('takes a review Google stopped listing out of the queue and closes the alert',async()=>{
+ it('deletes a review Google stopped listing and closes the alert',async()=>{
   vi.stubEnv('GOOGLE_REVIEWS_PUBLISHING_ENABLED','true');const google=client();
   const sql=sqlRows([review],[link],[{data,listed:false,removed:true}],[],[{pending:false}],[]);
   expect(await publishLiveReply({kind:'admin'},id,2,false,sql,async()=>google as any)).toEqual({published:false,removed:true});
   expect(google.publishReply).not.toHaveBeenCalled();
-  expect(text(sql,3)).toContain('auto_schedule_cancelled=true');expect(text(sql,3)).toContain('scheduled_at=NULL');expect(sql.mock.calls[3]).toContain(REMOVED_ON_GOOGLE);
+  expect(text(sql,3)).toContain('DELETE FROM google_live_reviews');expect(sql.mock.calls[3]).toContain(id);
   expect(text(sql,5)).toContain('UPDATE review_worker_alerts');
  });
  it('keeps the original error when the latest sync is too old to tell',async()=>{
@@ -48,12 +49,56 @@ describe('Google review "not found" handling',()=>{
   await expect(publishLiveReply({kind:'admin'},id,2,false,sql,async()=>google as any)).rejects.toThrow('temporarily unavailable');
   expect(sql).toHaveBeenCalledTimes(2);
  });
- it('records a reply Google refuses with 404 as final, for a person to post, instead of "uncertain"',async()=>{
+ it('tells a person to try later when Google answers a manual reply with 404 for a review it still lists',async()=>{
   vi.stubEnv('GOOGLE_REVIEWS_PUBLISHING_ENABLED','true');const google=client();google.publishReply.mockRejectedValue(notFound());
-  const sql=sqlRows([review],[link],[{data,listed:true,removed:false}],[{id}],[]);
-  await expect(publishLiveReply({kind:'admin'},id,2,false,sql,async()=>google as any)).rejects.toThrow(REPLY_REFUSED_BY_GOOGLE);
+  const sql=sqlRows([review],[link],[{data,listed:true,removed:false}],[{id}],[{data,listed:true,removed:false}],[]);
+  await expect(publishLiveReply({kind:'admin'},id,2,false,sql,async()=>google as any)).rejects.toThrow(MANUAL_REPLY_NOT_TAKEN);
   expect(google.publishReply).toHaveBeenCalledTimes(1);
-  expect(text(sql,4)).toContain("publish_state='idle'");expect(text(sql,4)).toContain('greatest(schedule_failures,5)');expect(sql.mock.calls[4]).toContain(REPLY_REFUSED_BY_GOOGLE);
+  expect(text(sql,5)).toContain("publish_state='idle'");expect(text(sql,5)).toContain('last_publish_error=NULL');
+ });
+ const queued={...review,scheduled_at:'2026-10-20T15:00:00Z',scheduled_version:2,schedule_consent_at:link.consent_at,schedule_failures:0};
+ const listedClient=()=>({getReview:vi.fn().mockResolvedValue(data),publishReply:vi.fn().mockRejectedValue(notFound())});
+ it('retries an autopilot reply later when Google answers 404 for a review it still lists',async()=>{
+  vi.stubEnv('GOOGLE_REVIEWS_PUBLISHING_ENABLED','true');const google=listedClient();
+  const sql=sqlRows([queued],[link],[{id}],[{scheduled_at:'2026-10-20T17:00:00Z'}]);
+  expect(await publishLiveReply({kind:'admin'},id,2,true,sql,async()=>google as any)).toEqual({published:false,waiting:true});
+  expect(text(sql,3)).toContain('schedule_failures+1');expect(sql.mock.calls[3]).toContain(GOOGLE_STILL_CHECKING);expect(sql.mock.calls[3]).toContainEqual([2,6,24]);
+ });
+ it('marks an autopilot reply refused once every retry got a 404',async()=>{
+  vi.stubEnv('GOOGLE_REVIEWS_PUBLISHING_ENABLED','true');const google=listedClient();
+  const sql=sqlRows([{...queued,schedule_failures:3}],[link],[{id}],[{scheduled_at:null}]);
+  await expect(publishLiveReply({kind:'admin'},id,2,true,sql,async()=>google as any)).rejects.toThrow(REPLY_REFUSED_BY_GOOGLE);
+  expect(sql.mock.calls[3]).toContain(REPLY_REFUSED_BY_GOOGLE);
+ });
+ it('deletes the review when the 404 is because Google removed it',async()=>{
+  vi.stubEnv('GOOGLE_REVIEWS_PUBLISHING_ENABLED','true');const google=listedClient();
+  google.getReview.mockResolvedValueOnce(data).mockRejectedValueOnce(notFound());
+  const sql=sqlRows([queued],[link],[{id}],[{data,listed:false,removed:true}],[],[{pending:false}],[]);
+  expect(await publishLiveReply({kind:'admin'},id,2,true,sql,async()=>google as any)).toEqual({published:false,removed:true});
+  expect(text(sql,4)).toContain('DELETE FROM google_live_reviews');
+ });
+ it('waits until a new review is old enough before an autopilot reply',async()=>{
+  vi.stubEnv('GOOGLE_REVIEWS_PUBLISHING_ENABLED','true');const google=listedClient();
+  const created=new Date(Date.now()-30*60_000).toISOString();
+  const fresh={...queued,scheduled_at:new Date(Date.now()-60_000).toISOString(),data:{...data,createTime:created,updateTime:created}};
+  const sql=sqlRows([fresh],[link],[]);
+  expect(await publishLiveReply({kind:'admin'},id,2,true,sql,async()=>google as any)).toEqual({published:false,waiting:true});
+  expect(google.getReview).not.toHaveBeenCalled();expect(google.publishReply).not.toHaveBeenCalled();
+  expect(text(sql,2)).toContain('SET scheduled_at=');expect(sql.mock.calls[2]).toContain(new Date(Date.parse(created)+MIN_REPLY_AGE_MINUTES*60_000).toISOString());
+ });
+ it('deletes reviews Google removed and keeps ones Google still returns',async()=>{
+  const gone={id:'a',business_id:id,owner:'o',resource:'accounts/a/locations/l/reviews/gone'},kept={id:'b',business_id:id,owner:'o',resource:'accounts/a/locations/l/reviews/kept'};
+  const google={getReview:vi.fn().mockRejectedValueOnce(notFound()).mockResolvedValueOnce(data)};
+  const sql=sqlRows([gone,kept],[{listed:false,removed:true}],[],[{pending:false}],[],[]);
+  expect(await deleteRemovedReviews(sql,async()=>google as any)).toBe(1);
+  expect(text(sql,0)).toContain('missing<=greatest(3,total/20)');expect(text(sql,0)).toContain('l.next_page IS NULL');
+  expect(text(sql,2)).toContain('DELETE FROM google_live_reviews');expect(sql.mock.calls[2]).toContain('a');
+  expect(text(sql,5)).toContain('SET fetched_at=now()');expect(sql.mock.calls[5]).toContain('b');
+ });
+ it('labels waiting and refused replies and knows when a review is old enough',()=>{
+  expect(publishIssue(GOOGLE_STILL_CHECKING)).toBe('waiting');expect(publishIssue(REPLY_REFUSED_BY_GOOGLE)).toBe('refused');expect(publishIssue('other')).toBeNull();
+  expect(replyReadyAt('2026-12-21T01:00:00Z')).toBe(Date.parse('2026-12-21T03:00:00Z'));
+  expect(replyReadyAt(null,'2026-12-21T01:00:00Z')).toBe(Date.parse('2026-12-21T03:00:00Z'));
  });
  it('still marks a timed-out write uncertain',async()=>{
   vi.stubEnv('GOOGLE_REVIEWS_PUBLISHING_ENABLED','true');const google=client();google.getReview.mockResolvedValue(data);google.publishReply.mockRejectedValue(new GoogleBusinessError('unavailable',503));

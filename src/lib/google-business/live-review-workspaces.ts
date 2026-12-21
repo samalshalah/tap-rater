@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { GOOGLE_STILL_CHECKING, REPLY_REFUSED_BY_GOOGLE } from './review-publish-issues';
 import { z } from "zod";
 import type { ReviewActor } from "../review-workspaces";
 import { GoogleBusinessError } from "./client";
@@ -64,7 +65,7 @@ export async function listLiveWorkspaces(actor:ReviewActor,sql=liveDb(),location
  FROM unnest(${links.map(link=>link.business_id)}::uuid[]) AS locations(business_id)
  CROSS JOIN LATERAL (
   SELECT * FROM (
-   SELECT r.id,r.data,r.draft,r.version,r.publish_state,r.attempted_at,r.approved_version,r.suspected_spam,r.scheduled_at,r.policy_check,r.old_reply_requested_at,r.auto_attempt_at,r.auto_schedule_cancelled,r.draft_generated_at,r.google_edited_at,coalesce(r.old_reply_requested_at>timestamptz '2026-11-07T16:45:00.000Z' OR nullif(r.data->>'createTime','')::timestamptz>greatest(timestamptz '2026-11-07T16:45:00.000Z',coalesce(l.initial_import_completed_at,l.consent_at,timestamptz '2026-11-07T16:45:00.000Z')),false) AS current_task,
+   SELECT r.id,r.data,r.draft,r.version,r.publish_state,r.attempted_at,r.approved_version,r.suspected_spam,r.scheduled_at,r.policy_check,r.old_reply_requested_at,r.auto_attempt_at,r.auto_schedule_cancelled,r.draft_generated_at,r.google_edited_at,CASE WHEN r.last_publish_error=${GOOGLE_STILL_CHECKING} THEN 'waiting' WHEN r.last_publish_error=${REPLY_REFUSED_BY_GOOGLE} THEN 'refused' END AS publish_issue,coalesce(r.old_reply_requested_at>timestamptz '2026-11-07T16:45:00.000Z' OR nullif(r.data->>'createTime','')::timestamptz>greatest(timestamptz '2026-11-07T16:45:00.000Z',coalesce(l.initial_import_completed_at,l.consent_at,timestamptz '2026-11-07T16:45:00.000Z')),false) AS current_task,
     CASE WHEN suspected_spam THEN 'spam'
      WHEN coalesce(data->'reviewReply'->>'comment','')<>'' OR publish_state='published' THEN 'replied'
      WHEN publish_state IN ('publishing','uncertain') THEN 'processing'
@@ -95,7 +96,7 @@ export async function liveReviewPage(actor:ReviewActor,businessId:string,offset:
  const filter=safeReviewFilter(filterValue);
  await authorizedLink(actor,businessId,sql);
  const rows=await sql`SELECT * FROM (
-  SELECT r.id,r.data,r.draft,r.version,r.publish_state,r.attempted_at,r.approved_version,r.suspected_spam,r.scheduled_at,r.policy_check,r.old_reply_requested_at,r.auto_attempt_at,r.auto_schedule_cancelled,r.draft_generated_at,r.google_edited_at,coalesce(r.old_reply_requested_at>timestamptz '2026-11-07T16:45:00.000Z' OR nullif(r.data->>'createTime','')::timestamptz>greatest(timestamptz '2026-11-07T16:45:00.000Z',coalesce(l.initial_import_completed_at,l.consent_at,timestamptz '2026-11-07T16:45:00.000Z')),false) AS current_task,
+  SELECT r.id,r.data,r.draft,r.version,r.publish_state,r.attempted_at,r.approved_version,r.suspected_spam,r.scheduled_at,r.policy_check,r.old_reply_requested_at,r.auto_attempt_at,r.auto_schedule_cancelled,r.draft_generated_at,r.google_edited_at,CASE WHEN r.last_publish_error=${GOOGLE_STILL_CHECKING} THEN 'waiting' WHEN r.last_publish_error=${REPLY_REFUSED_BY_GOOGLE} THEN 'refused' END AS publish_issue,coalesce(r.old_reply_requested_at>timestamptz '2026-11-07T16:45:00.000Z' OR nullif(r.data->>'createTime','')::timestamptz>greatest(timestamptz '2026-11-07T16:45:00.000Z',coalesce(l.initial_import_completed_at,l.consent_at,timestamptz '2026-11-07T16:45:00.000Z')),false) AS current_task,
    CASE WHEN suspected_spam THEN 'spam'
     WHEN coalesce(data->'reviewReply'->>'comment','')<>'' OR publish_state='published' THEN 'replied'
     WHEN publish_state IN ('publishing','uncertain') THEN 'processing'
