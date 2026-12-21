@@ -17,7 +17,8 @@ export function shortProductTitle(title: string): string {
     "View Our Menu Stand": "Menu Stand",
     "Visit Our Website Stand": "Website Stand"
   };
-  return `Custom ${names[name] ?? name}`;
+  // Tripadvisor writes its name with a lower-case a.
+  return `Custom ${(names[name] ?? name).replace(/TripAdvisor/g, "Tripadvisor")}`;
 }
 
 export function brandedProductTitle(title: string): string {

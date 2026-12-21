@@ -44,6 +44,29 @@ const refreshLegacyText = (text?: string) => text && Object.entries(legacyCatego
 // Stands on these pages open any link, so say what the page is about.
 const categoryCardLinkType: Record<string, string> = { appointments: "booking page", feedback: "feedback or review page" };
 
+// Fuller search titles and descriptions, used only while the page still has the default text.
+// The H1 stays the shorter category name.
+const searchCopy: Partial<Record<string, { title?: string; description?: string }>> = {
+  "social-media": {
+    title: "NFC Social Media Stands with Your Logo & QR Code",
+    description: "Shop custom NFC social media stands with your logo and QR code. Customers tap or scan to follow you on Instagram, TikTok, Facebook, LinkedIn and more."
+  },
+  menu: { title: "NFC Menu Stands with Your Logo & QR Code" },
+  feedback: {
+    title: "NFC Feedback & Survey Stands with QR Code",
+    description: "Shop NFC feedback stands with your logo and QR code. Customers tap or scan to open your own survey or feedback form on their phone after a visit."
+  },
+  "website-links": { title: "Multi-Link NFC Stands: Up to 20 Links, One Stand" }
+};
+
+const optionsHeading: Partial<Record<string, string>> = {
+  "social-media": "Shop social media stands",
+  appointments: "Shop appointment and booking stands",
+  menu: "Shop menu and info stands",
+  feedback: "Shop feedback and survey stands",
+  "website-links": "Shop Multi-Link ready stands"
+};
+
 const featuredReviewPlatforms = [
   { label: "Google", slug: "google-review-stand" },
   { label: "Yelp", slug: "yelp-review-stand" },
@@ -71,6 +94,10 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   let seoDescription = isMultiLinkCategory && standType?.seoDescription === legacyMultiLinkCopy.description
     ? category.seoDescription
     : standType?.seoDescription || category.seoDescription;
+
+  const fuller = searchCopy[category.slug];
+  if (fuller?.title && withoutSiteTitleSuffix(seoTitle) === withoutSiteTitleSuffix(category.seoTitle)) seoTitle = fuller.title;
+  if (fuller?.description && seoDescription === category.seoDescription) seoDescription = fuller.description;
 
   if (category.slug === "reviews") {
     if (withoutSiteTitleSuffix(seoTitle) === withoutSiteTitleSuffix(category.seoTitle)) {
@@ -169,7 +196,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <div>
             <p className="tr-eyebrow">{products.length} {products.length === 1 ? "stand" : "stands"}</p>
             <h2 id={optionsId} className="tr-section-title mt-2 scroll-mt-24">
-              {isReviewCategory ? "Shop custom review stands by platform" : "Shop all stand options"}
+              {isReviewCategory ? "Shop custom review stands by platform" : optionsHeading[category.slug] ?? "Shop all stand options"}
             </h2>
           </div>
           <p className="tr-body-sm max-w-xl">{buyerIntent}</p>

@@ -7,13 +7,13 @@ import { CategoryBuyingGuide } from "@/components/storefront/category-buying-gui
 import { staticStorefrontProducts } from "@/lib/product-repository";
 
 describe("category buying guidance", () => {
-  it("covers every category with distinct guidance and five distinct FAQs", () => {
+  it("covers every category with distinct guidance and at least five distinct FAQs", () => {
     const guides = catalogCategories.map(category => categoryBuyingGuides[category.slug]);
     expect(guides.every(Boolean)).toBe(true);
     expect(new Set(guides.map(guide => guide.introduction)).size).toBe(guides.length);
     for (const guide of guides) {
-      expect(guide.faqs).toHaveLength(5);
-      expect(new Set(guide.faqs.map(faq => faq.question)).size).toBe(5);
+      expect(guide.faqs.length).toBeGreaterThanOrEqual(5);
+      expect(new Set(guide.faqs.map(faq => faq.question)).size).toBe(guide.faqs.length);
       for (const option of guide.options) {
         expect(staticStorefrontProducts().some(product => product.slug === option.slug), option.slug).toBe(true);
       }

@@ -4,12 +4,13 @@ import { categoryBuyingGuides } from "@/data/category-buying-guides";
 import { SectionShell } from "@/components/storefront/section";
 import { FaqList } from "@/components/storefront/faq-list";
 import { faqJsonLd, JsonLd } from "@/lib/seo";
+import { productPageHeading } from "@/lib/branded-product-title";
 
 export function CategoryBuyingGuide({ slug, products }: { slug: CatalogCategorySlug; products: MigratedProduct[] }) {
   const guide = categoryBuyingGuides[slug];
   const options = guide.options.flatMap((option) => {
     const product = products.find((candidate) => candidate.slug === option.slug);
-    return product ? [{ ...option, title: product.title }] : [];
+    return product ? [{ ...option, title: productPageHeading(product.title) }] : [];
   });
   return (
     <div data-category-guide={slug}>

@@ -64,7 +64,7 @@ const platformDestinationCopy = new Map<string, ProductDestinationCopy>([
   ["google", { label: "Google review", highlightTarget: "Google review destination", linkType: "Google review link" }],
   ["yelp", { label: "Yelp review", highlightTarget: "Yelp review destination", linkType: "Yelp business page" }],
   ["facebook", { label: "Facebook review", highlightTarget: "Facebook review destination", linkType: "Facebook review link" }],
-  ["tripadvisor", { label: "TripAdvisor review", highlightTarget: "TripAdvisor review destination", linkType: "TripAdvisor review link" }],
+  ["tripadvisor", { label: "Tripadvisor review", highlightTarget: "Tripadvisor review destination", linkType: "Tripadvisor review link" }],
   ["ubereats", { label: "Uber Eats ordering", highlightTarget: "Uber Eats restaurant page", linkType: "Uber Eats ordering page" }],
   ["angi", { label: "Angi review", highlightTarget: "Angi review destination", linkType: "Angi review link" }],
   ["dealerrater", { label: "DealerRater review", highlightTarget: "DealerRater review destination", linkType: "DealerRater review link" }],

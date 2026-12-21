@@ -30,13 +30,13 @@ const categoryCountertops: Partial<Record<CatalogCategorySlug, CountertopImage>>
   reviews: googleReviewCountertop,
   "social-media": {
     src: "/product-galleries/custom-v3/follow-us-social-media-stand/05-countertop-scene.webp",
-    alt: "Follow Us on Social Media NFC stand on a countertop",
+    alt: "Social Media Follow Stand with NFC and QR code on a countertop",
     fit: "cover",
     placement: "right"
   },
   appointments: {
     src: "/product-galleries/custom-v3/connect-with-us-stand/05-countertop-scene.webp",
-    alt: "Connect With Us NFC stand on a countertop",
+    alt: "Business Contact Stand with NFC and QR code on a countertop",
     fit: "cover",
     placement: "right"
   },

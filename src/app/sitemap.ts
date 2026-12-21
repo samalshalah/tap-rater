@@ -7,6 +7,7 @@ import { categoryToStandTypeSlug, getCategoryHref } from "@/lib/category-routes"
 import { getPublicStandTypes } from "@/lib/admin-stand-types";
 import { getPrimaryProductImage } from "@/lib/product-gallery";
 import { productMatchesCategory } from "@/lib/category-products";
+import { getStandTypeHeroImage } from "@/lib/stand-type-image";
 import { isListedProductSlug } from "@/lib/storefront-redirects";
 import { googleReviewStandGuides } from "@/lib/google-review-stand-guides";
 import { businessGuides, businessGuideHref } from "@/data/business-guides";
@@ -60,6 +61,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const image = getPrimaryProductImage(product);
     return image ? [[`/product/${product.slug}`, new URL(image.src, siteUrl).toString()] as const] : [];
   }));
+  for (const category of catalogCategories) {
+    const path = getCategoryHref(category.slug);
+    if (!categoryRoutes.includes(path)) continue;
+    const standType = standTypes.find((type) => type.slug === categoryToStandTypeSlug(category.slug));
+    const image = getStandTypeHeroImage(category, standType, canonicalProducts.filter((product) => productMatchesCategory(product, category.slug)));
+    if (image?.src) productImages.set(path, new URL(image.src, siteUrl).toString());
+  }
   const guideDates = new Map(businessGuides.map((guide) => [businessGuideHref(guide), guide.published] as const));
   return paths.map((path) => ({
     ...route(path),
