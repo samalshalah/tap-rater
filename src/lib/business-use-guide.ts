@@ -76,11 +76,12 @@ export type BusinessUseGuide = z.infer<typeof businessUseGuideSchema>;
 export function defaultBusinessUseGuide(slug: string): BusinessUseGuide {
   if (slug !== "restaurant-food") return industryBusinessGuides[slug] ?? { headline: "", introduction: "", recommendations: [], faqs: [] };
   return {
-    headline: "NFC & QR Stands for Restaurants",
-    seoTitle: "NFC & QR Stands for Restaurants, Cafés & Takeout",
-    seoDescription: "Explore restaurant NFC stands for menus, Google reviews, and social profiles. Explore custom logo and QR designs, placement tips, and setup options.",
-    introduction: "Help guests reach your menu, Google review page, or social profile from the places they already pause. Tap Rater stands connect a physical table or counter to your existing online destination. Custom stands include NFC, your restaurant name, logo, and a printed QR code for guests who prefer scanning. Start with the action that matters most at your restaurant, café, or takeout counter, then choose a design and the correct destination for your location.",
-    recommendationsTitle: "Recommended Stands for Your Restaurant",
+    headline: "Review & QR Code Menu Stands for Restaurants",
+    seoTitle: "Restaurant Review & QR Code Menu Stands with NFC",
+    seoDescription: "Make restaurant reviews easy and open your menu in one tap. Custom NFC and QR code stands for restaurants, cafés and takeout counters, $39 each.",
+    keywords: ["restaurant review stand", "QR code menu stand", "NFC menu stand", "restaurant reviews", "menu QR code stand"],
+    introduction: "Help guests reach your menu, Google review page, or social profile from the places they already pause. Tap Rater stands connect a physical table or counter to your existing online destination. Every stand includes your logo, NFC and a printed QR code for guests who prefer scanning. Start with the action that matters most at your restaurant, café, or takeout counter, then choose a design and the correct destination for your location.",
+    recommendationsTitle: "Menu, Review & Social Stands for Your Restaurant",
     placementTitle: "Where to Place Your Restaurant Stands",
     placements: [
       { title: "Tables and ordering counters", productSlug: "menu-and-order-stand", body: "Let diners open your current menu before they order, whether they are seated at a table or waiting at a café counter. Use the public menu or ordering URL for that location. Your existing provider continues to handle menu updates, orders, and payments." },
@@ -101,10 +102,12 @@ export function defaultBusinessUseGuide(slug: string): BusinessUseGuide {
     ],
     faqs: [
       { question: "Which stand should my restaurant start with?", answer: "Choose the action guests ask about most. A menu stand helps guests find your menu or ordering page, while a Google Review stand opens your restaurant’s review destination. An Instagram stand suits sharing your latest dishes and updates. Match the first stand to the spot where you will place it." },
+      { question: "Can I use the stand as a QR code menu?", answer: "Yes. Guests tap the stand or scan its QR code, and your online menu opens on their phone. You need a menu page or menu file with its own public link. Keep the same link when you update the menu, and the stand will always open the latest version." },
+      { question: "Which review sites matter for a restaurant?", answer: "Start with Google, because its reviews show in search and on Google Maps. Many diners also read Yelp and Tripadvisor. Yelp asks businesses not to request reviews, so use a Yelp stand only to help guests find your page. The Rate Your Experience stand can list all your review pages in one place." },
       { question: "Can guests scan a QR code instead of tapping?", answer: "Yes. Every stand includes both NFC and a printed QR code, so guests can tap or scan with the camera." },
       { question: "Do restaurant stands need a monthly subscription?", answer: "No. A stand opens one page you choose, with no monthly fee. Each stand is $39. If you want several links on one page, add Multi-Link for $9.99 a month. Your menu, ordering or booking provider may charge its own fees." },
       { question: "Will it work with my existing menu or ordering website?", answer: "Use a public, mobile-friendly URL for your existing menu or ordering page. The stand opens that link; your provider continues to handle menu content, orders, payments, and reservations. Test the link as a guest before ordering and avoid temporary session links or pages that require your staff login." },
-      { question: "Can different restaurant locations use different links?", answer: "Yes. Supply the correct destination for each stand when configuring your order. Check that each menu, ordering page, and Google review link belongs to the intended location. For multiple tables or counters, compare stand bundles and keep a record of which destination is assigned to each stand." }
+      { question: "Can different restaurant locations use different links?", answer: "Yes. Supply the correct destination for each stand when configuring your order. Check that each menu, ordering page, and Google review link belongs to the intended location. If you order for several tables or counters, note which link belongs to each stand." }
     ]
   };
 }
@@ -144,8 +147,8 @@ export function resolveRecommendations(guide: BusinessUseGuide, products: Migrat
  * links on each card always come from that business's lists in multilink-industries.
  */
 /** Per business: what to call the bundle, where each stand goes, and what followers get. Same voice as the dealership page. */
-const bundleCopy: Record<string, { name: string; reviewsWhere: string; socialWhere: string; follow: string }> = {
-  "restaurant-food": { name: "Restaurant", reviewsWhere: "at the register or on each table", socialWhere: "by the entrance where guests wait", follow: "new dishes, specials and events" },
+const bundleCopy: Record<string, { name: string; title?: string; reviewsWhere: string; socialWhere: string; follow: string }> = {
+  "restaurant-food": { name: "Restaurant", title: "More Restaurant Reviews or More Followers? Pick Your Stand.", reviewsWhere: "at the register or on each table", socialWhere: "by the entrance where guests wait", follow: "new dishes, specials and events" },
   "beauty-salon-wellness": { name: "Salon and spa", reviewsWhere: "at checkout", socialWhere: "in the waiting area", follow: "new looks, openings and offers" },
   "healthcare-dental": { name: "Practice", reviewsWhere: "at checkout as patients leave", socialWhere: "in the waiting room", follow: "health tips, news and office updates" },
   "hotel-travel": { name: "Hotel", reviewsWhere: "at the front desk at checkout", socialWhere: "in the lobby", follow: "offers, events and local tips" },
@@ -156,11 +159,11 @@ const bundleCopy: Record<string, { name: string; reviewsWhere: string; socialWhe
 };
 
 export function defaultMultiLinkBundle(businessTitle: string, businessSlug = ""): NonNullable<BusinessUseGuide["bundle"]> {
-  const copy = bundleCopy[businessSlug] ?? { name: businessTitle, reviewsWhere: "where the visit ends", socialWhere: "where customers wait", follow: "news, offers and events" };
+  const copy: (typeof bundleCopy)[string] = bundleCopy[businessSlug] ?? { name: businessTitle, reviewsWhere: "where the visit ends", socialWhere: "where customers wait", follow: "news, offers and events" };
   return {
     // Two separate stands to choose from, not a package: one for reviews, one for followers.
     eyebrow: `Choose your stand`,
-    title: "More Reviews or More Followers? Pick Your Stand.",
+    title: copy.title ?? "More Reviews or More Followers? Pick Your Stand.",
     body: `Want more reviews? Put the Rate Your Experience stand ${copy.reviewsWhere}. Want more followers? Put the Follow Us stand ${copy.socialWhere}. Choose one, or get both.`,
     ctaLabel: "Choose your stand",
     note: `Each stand is ordered on its own. Its Multi-Link page holds up to ${hostedPageButtonLimit} links and is billed monthly per page. Add, remove or reorder links from your account anytime without reprinting the stand. Stands make your pages easy to reach; they don’t guarantee reviews, ratings or sales.`,
