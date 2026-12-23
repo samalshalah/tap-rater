@@ -225,18 +225,19 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     ]
   },
   "beauty-salon-wellness": {
-    headline: "NFC & QR Stands for Salons, Spas & Beauty Businesses",
-    seoTitle: "NFC & QR Stands for Salons, Spas & Beauty Businesses",
-    seoDescription: "Help salon clients explore services, discover your Instagram portfolio, and find Google reviews. Compare NFC and QR stands and reception tips.",
-    introduction: "Keep the connection going after an appointment at your salon, spa, barbershop, or beauty studio. Tap Rater stands open your existing service page, Instagram profile, or Google review destination from a reception desk. Give each stand a clear role so clients know whether they are browsing treatments, viewing your work, or sharing their experience. Custom designs offer NFC, your business identity and a printed QR code for clients who prefer scanning with their phone.",
-    recommendationsTitle: "Recommended Stands for Salons and Beauty Studios",
+    headline: "Review, Booking & Instagram Stands for Salons & Spas",
+    seoTitle: "Salon Review & Booking Stands with NFC & QR Code",
+    seoDescription: "Make salon reviews easy. Custom NFC and QR code stands for hair salons, nail salons, barbershops and spas open Google, Instagram or booking in one tap.",
+    keywords: ["salon review stand", "salon reviews", "hair salon review stand", "nail salon QR code stand", "barbershop NFC stand"],
+    introduction: "Make salon reviews and rebooking easy at your hair salon, nail salon, barbershop or spa. Tap Rater stands open your Google review page, booking or service page, or Instagram profile from the reception desk. Give each stand a clear role so clients know whether they are browsing treatments, viewing your work, or sharing their experience. Every stand has your logo, NFC and a printed QR code for clients who prefer scanning.",
+    recommendationsTitle: "Review, Service & Instagram Stands for Your Salon",
     placementTitle: "Where to Place Stands in Your Salon or Spa",
     howItWorksTitle: "How Your Salon Stand Works",
     faqTitle: "Salon, Spa, and Beauty Stand FAQs",
     recommendations: [
+      { productSlug: "google-review-stand", goal: "Make your Google review page easy to find", reason: "Give clients a convenient way to find the correct location’s review page. Leave the timing, wording, and rating up to them rather than making feedback part of a discount or reward.", placement: "Beside checkout after the appointment is complete." },
       { productSlug: "instagram-follow-stand", goal: "Share your latest work and inspiration", reason: "Open your public Instagram portfolio so clients can explore styles and updates after their visit. Use a profile your team actively maintains and show work you have permission to share.", placement: "At checkout or beside the retail product display." },
-      { productSlug: "explore-our-services-stand", goal: "Make your service information easy to browse", reason: "Link to your existing service menu with descriptions, prices, or a route to booking. Your website or booking provider remains responsible for availability and appointment confirmations.", placement: "At reception or in the waiting area." },
-      { productSlug: "google-review-stand", goal: "Open your salon’s Google review destination", reason: "Give clients a convenient way to find the correct location’s review page. Leave the timing, wording, and rating up to them rather than making feedback part of a discount or reward.", placement: "Beside checkout after the appointment is complete." }
+      { productSlug: "explore-our-services-stand", goal: "Make your service information easy to browse", reason: "Link to your existing service menu with descriptions, prices, or a route to booking. Your website or booking provider remains responsible for availability and appointment confirmations.", placement: "At reception or in the waiting area." }
     ],
     placements: [
       { title: "Reception and waiting area", productSlug: "explore-our-services-stand", body: "Let salon and spa clients browse your current treatment menu, prices, and available service information while waiting. Link to the page for that location, with a clear route to your existing booking provider if offered. The provider continues to manage appointments and confirmations." },
@@ -249,6 +250,8 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       { title: "Make the stand part of reception setup", body: "Test a tap and a QR scan from the client side of the desk. Show staff which page opens and how to describe it briefly. The printed stand always opens the same link, so if your booking or profile address may change, add Multi-Link ($9.99 a month) and update the link anytime." }
     ],
     faqs: [
+      { question: "Which review sites matter for a salon or spa?", answer: "Start with Google, because its reviews show in search and on Google Maps. Many clients also read Yelp, and some booking apps show reviews too. Yelp asks businesses not to request reviews, so use a Yelp stand only to help clients find your page." },
+      { question: "Does it work for nail salons and barbershops?", answer: "Yes. It works for hair salons, nail salons, barbershops, spas and beauty studios. All you need is a counter to put it on and a page to open, such as your Google review page, booking page or Instagram profile." },
       { question: "Can clients book their next appointment from a stand?", answer: "A service page can include a link to your existing booking provider. The provider handles available times, deposits, cancellations, and confirmations; the stand does not manage those functions. Choose a destination that clearly identifies the salon location and service provider so clients can take the next step without guessing." },
       { question: "Can separate stylists use different destinations?", answer: "Yes. You can configure stands for different public profiles or service pages. Decide whether a shared reception stand should represent the whole salon or a specific provider. Use clear branding and placement. A printed stand always opens the same link, so if a stylist’s booking or profile address may change, add Multi-Link to update it anytime." },
       { question: "Should I choose Instagram or a Google Review stand first?", answer: "Choose based on the conversation you want to support. Instagram suits showing your portfolio and keeping clients connected with updates. Google suits making the review destination accessible after a visit. Neither action happens automatically; clients decide whether to follow, sign in, or submit feedback when the page opens." },
