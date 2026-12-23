@@ -9,12 +9,16 @@ import { createQrSvg } from "@/lib/qr-code";
 import { formatPrice } from "@/lib/products";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
+import { multiLinkDemoImage } from "@/lib/marketing-images";
 
 const title = "Multi-Link Demo for NFC & QR Code Stands";
+const description = "Preview the page customers open when they tap an NFC stand or scan its QR code. Try sample menus, booking links, reviews and social profiles by business type.";
 export const metadata: Metadata = {
   title,
-  description: "Preview the page customers open when they tap an NFC stand or scan its QR code. Try sample menus, booking links, reviews and social profiles by business type.",
-  alternates: { canonical: "/multi-link/demo" }
+  description,
+  alternates: { canonical: "/multi-link/demo" },
+  openGraph: { title: `${title} | Tap Rater`, description, url: "/multi-link/demo", type: "website", images: [{ url: multiLinkDemoImage.src, alt: multiLinkDemoImage.alt }] },
+  twitter: { card: "summary_large_image", title: `${title} | Tap Rater`, description, images: [multiLinkDemoImage.src] }
 };
 
 export default async function MultiLinkDemoPage({ searchParams }: { searchParams: Promise<{ type?: string; focus?: string }> }) {

@@ -12,7 +12,11 @@ import { multiLinkDemoImage } from "@/lib/marketing-images";
 
 export const dynamic = "force-dynamic";
 
-const benefits = ["Up to 20 editable links", "Update links anytime", "One tap or QR scan"];
+const benefits = [
+  { title: "Change links anytime", body: "Edit your page from your account. You don’t need a new stand." },
+  { title: "See what customers choose", body: "See how many people open your page and which links they use." },
+  { title: "Put the important link first", body: "You choose the links and their order." }
+];
 
 const monthlyPrice = formatPrice(hostedMultiLinkServiceAddon.monthlyPriceCents).replace(".00", "");
 const maxLinks = hostedMultiLinkServiceAddon.maxLinks;
@@ -38,6 +42,10 @@ const faqs = [
   {
     question: "Can I change my links after the stand arrives?",
     answer: `Yes. Manage up to ${maxLinks} links from your Tap Rater customer account. The stand continues to open the same hosted page when you update its links, so you do not need a replacement stand for those changes.`
+  },
+  {
+    question: "What happens if I cancel Multi-Link?",
+    answer: "You can cancel anytime from Multi-Link in your account. Your page stays live until the end of the month you already paid for. After that, your stand shows a “not active” page, or opens another link you choose. The stand is yours to keep."
   },
   {
     question: "Do all Tap Rater stands support Multi-Link?",
@@ -72,40 +80,35 @@ export default async function MultiLinkPage() {
     <main className="tr-public-shell text-ink">
       <JsonLd data={faqJsonLd(faqs)} />
       <ProductFamilyHero
-        title="Multi-Link"
-        body={`Up to ${maxLinks} editable links. One page for your business.`}
+        title="Multi-Link NFC & QR Stands"
+        body={`Customers tap or scan once, then choose: leave a review, book, see your menu or follow you. Add up to ${maxLinks} links and change them anytime.`}
         price={`${monthlyPrice}/month per page`}
         note="Compatible stand sold separately."
         image="multi-link"
         alt={multiLinkDemoImage.alt}
         href="#compatible-stands"
         cta="Shop Compatible Stands"
+        secondary={{ href: "/multi-link/demo", label: "See a Live Demo" }}
       />
 
       <SectionShell tone="soft">
         <div className="tr-container">
           <SectionHeader
             eyebrow="Hosted page"
-            title="Your links. One place."
-            body="Share reviews, bookings, your website and more."
+            title="One stand for everything you want to share."
           />
           <div className="mt-8 tr-mobile-card-grid grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {benefits.map((benefit, index) => (
-              <article key={benefit} className="tr-card p-5">
+              <article key={benefit.title} className="tr-card p-5">
                 <p className="tr-eyebrow text-brand">{String(index + 1).padStart(2, "0")}</p>
-                <h2 className="mt-3 text-lg font-semibold leading-6 text-ink">{benefit}</h2>
+                <h3 className="mt-3 text-lg font-semibold leading-6 text-ink">{benefit.title}</h3>
+                <p className="tr-body-sm mt-2">{benefit.body}</p>
               </article>
             ))}
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="#compatible-stands" className="tr-button-primary">
               Shop Compatible Stands
-            </Link>
-            <Link href="/multi-link/demo" className="tr-button-outline">
-              See a Live Demo
-            </Link>
-            <Link href="/shop" className="tr-button-outline">
-              Browse All Stands
             </Link>
             <Link href="/pricing" className="tr-button-outline">
               Compare Pricing
@@ -127,7 +130,7 @@ export default async function MultiLinkPage() {
               <p className="tr-body mt-3">Open an editable Tap Rater page with up to {maxLinks} links. The service is {monthlyPrice}/month per page, plus the compatible physical stand.</p>
             </article>
           </div>
-          <p className="tr-body mt-6">Any stand works as a multi-link QR code stand: its printed QR code and NFC tap open the same page. The destination you link to may require its own app or sign-in.</p>
+          <p className="tr-body mt-6">Multi-Link works with the stands shown below. The printed QR code and NFC tap both open the same page. The destination you link to may require its own app or sign-in.</p>
           <Link href="/pricing" className="tr-editorial-link mt-5">Compare stand and Multi-Link pricing</Link>
         </div>
       </SectionShell>
@@ -142,9 +145,10 @@ export default async function MultiLinkPage() {
           />
           <div className="tr-product-grid mt-8">
             {compatibleProducts.map((product) => (
-              <ProductCard key={product.slug} product={product} />
+              <ProductCard key={product.slug} product={product} linkType="page of links" />
             ))}
           </div>
+          <p className="tr-body mt-6">Have several locations? <Link href="/multi-link/many-locations" className="tr-editorial-link">We can set up a page for each one.</Link></p>
           {compatibleProducts.length === 0 ? <p className="tr-body mt-6">No compatible stands are available right now. <Link href="/contact-us" className="tr-editorial-link">Contact us for help choosing a stand.</Link></p> : null}
         </div>
       </SectionShell>

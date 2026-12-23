@@ -35,10 +35,12 @@ describe("public capability copy", () => {
 
   it("distinguishes the stand hardware from the separately priced Multi-Link service", async () => {
     const html = renderToStaticMarkup(await MultiLinkPage());
-    expect(html).toContain("Any stand works as a multi-link QR code stand: its printed QR code and NFC tap open the same page.");
+    expect(html).not.toContain("Any stand works");
+    expect(html).toContain("Multi-Link works with the stands shown below.");
+    expect(html).toContain("What happens if I cancel Multi-Link?");
     expect(html).not.toContain("Branded");
     expect(html).toContain("Compatible stand sold separately.");
-    expect(html).toContain("Up to 20 editable links");
+    expect(html).toContain("Add up to 20 links and change them anytime.");
     expect(html).toContain("$9.99/month");
     expect(html).not.toContain("QR and NFC point to one permanent");
   });
