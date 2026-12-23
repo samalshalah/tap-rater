@@ -10,6 +10,8 @@ import { marketingPlan } from "@/lib/marketing-plan";
 import { formatPrice } from "@/lib/products";
 import { listMultiLinkSubscriptions, listReviewsSubscriptions, multiLinkBilling, type MultiLinkSubscriptionRow } from "@/lib/reviews-subscription-admin";
 
+export const metadata = { title: "Subscriptions" };
+
 export const dynamic = "force-dynamic";
 
 type Tone = "success" | "warning" | "danger" | "neutral";

@@ -3,6 +3,8 @@ import {neon} from '@neondatabase/serverless';
 import {AdminShell} from '@/components/admin/admin-shell';
 import {requireAdmin} from '@/lib/admin-auth';
 import {supportAlertRecipient} from '@/lib/client-failures';
+
+export const metadata = { title: "Client Failures" };
 export const dynamic='force-dynamic';
 export default async function Page(){
  await requireAdmin();const sql=neon(process.env.DATABASE_URL!);

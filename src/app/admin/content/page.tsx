@@ -3,6 +3,8 @@ import { AdminDataTable, AdminLinkButton } from "@/components/admin/admin-ui";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin-auth";
 
+export const metadata = { title: "Website" };
+
 export default async function AdminContentPage() {
   await requireAdmin();
 

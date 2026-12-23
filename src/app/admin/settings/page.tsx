@@ -5,6 +5,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { launchOwnerRecord } from "@/data/launch-owner-record";
 import { calculateLaunchReadinessPercent, getLaunchReadinessChecks, getStripeModeSummary } from "@/lib/launch-readiness";
 
+export const metadata = { title: "Settings" };
+
 export default async function AdminSettingsPage() {
   await requireAdmin();
   const checks = getLaunchReadinessChecks();

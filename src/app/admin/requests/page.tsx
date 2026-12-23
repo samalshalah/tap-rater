@@ -6,6 +6,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/db";
 import { getAdminRequestsFromClient, type RequestReadClient } from "@/lib/request-repository";
 
+export const metadata = { title: "Requests" };
+
 export default async function AdminRequestsPage() {
   await requireAdmin();
   const isConfigured = hasSupabaseAdminConfig();

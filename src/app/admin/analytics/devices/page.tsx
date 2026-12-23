@@ -7,6 +7,8 @@ import {
 } from "@/lib/analytics";
 import type { ReactNode } from "react";
 
+export const metadata = { title: "Analytics Devices" };
+
 export default async function AdminAnalyticsPage() {
   await requireAdmin();
   const configured = isAnalyticsConfigured();

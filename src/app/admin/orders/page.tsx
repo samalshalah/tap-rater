@@ -13,6 +13,8 @@ import {
 } from "@/lib/orders";
 import { formatPrice } from "@/lib/products";
 
+export const metadata = { title: "Orders" };
+
 type AdminOrdersPageProps = {
   searchParams?: Promise<{ filter?: string }>;
 };

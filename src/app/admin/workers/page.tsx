@@ -6,6 +6,8 @@ import {AppleBusinessHealthPanel} from '@/components/admin/apple-business-health
 import {appleBusinessHealth} from '@/lib/apple-business/admin';
 import {FacebookPagesHealthPanel} from '@/components/admin/facebook-pages-health';
 import {facebookPagesHealth} from '@/lib/facebook-pages/admin';
+
+export const metadata = { title: "Workers & Health" };
 export const dynamic='force-dynamic';
 export default async function Page(){
  await requireAdmin();

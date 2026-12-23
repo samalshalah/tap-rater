@@ -7,6 +7,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { formatOrderTrafficSource, storefrontAnalyticsReport } from "@/lib/storefront-analytics-report";
 import { formatOrderReference } from "@/lib/order-reference";
 import type { ReactNode } from "react";
+
+export const metadata = { title: "Store Analytics" };
 const money = (n: unknown) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
     Number(n || 0) / 100,

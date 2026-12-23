@@ -4,6 +4,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { getStorefrontProducts } from "@/lib/product-repository";
 import { complimentaryFormCatalog } from "@/lib/complimentary-orders";
 
+export const metadata = { title: "New Order" };
+
 export default async function NewComplimentaryOrderPage() {
   await requireAdmin();
   const catalog = complimentaryFormCatalog(await getStorefrontProducts());

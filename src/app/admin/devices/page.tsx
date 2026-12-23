@@ -3,6 +3,8 @@ import { DevicesManager } from "@/components/admin/devices-manager";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminDevices, isAdminDeviceStoreConfigured } from "@/lib/admin-devices";
 
+export const metadata = { title: "Devices" };
+
 export default async function AdminDevicesPage() {
   await requireAdmin();
   const configured = isAdminDeviceStoreConfigured();

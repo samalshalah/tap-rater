@@ -3,6 +3,8 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { ProductReviewsManager } from "@/components/admin/product-reviews-manager";
 
+export const metadata = { title: "Product Reviews" };
+
 export const dynamic = "force-dynamic";
 export default async function ProductReviewsAdminPage() {
   await requireAdmin();

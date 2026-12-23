@@ -4,6 +4,8 @@ import { TaxSettingsForm } from "@/components/admin/tax-settings-form";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getTaxSettings } from "@/lib/tax-settings";
 
+export const metadata = { title: "Taxes" };
+
 export default async function AdminTaxesPage() {
   await requireAdmin();
   const settings = await getTaxSettings();

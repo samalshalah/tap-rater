@@ -4,6 +4,8 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminBusinessUses } from "@/lib/admin-business-uses";
 
+export const metadata = { title: "Business Uses" };
+
 export default async function AdminBusinessUsesPage() {
   await requireAdmin();
   const businessUses = await getAdminBusinessUses();

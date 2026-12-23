@@ -2,6 +2,8 @@ import { AdminSectionPage } from "@/components/admin/admin-section-page";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin-auth";
 
+export const metadata = { title: "Media" };
+
 export default async function AdminMediaPage() {
   await requireAdmin();
 

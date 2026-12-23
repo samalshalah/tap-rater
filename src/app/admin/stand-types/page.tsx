@@ -3,6 +3,8 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminStandTypes } from "@/lib/admin-stand-types";
 
+export const metadata = { title: "Stand Types" };
+
 export default async function AdminStandTypesPage() {
   await requireAdmin();
   const standTypes = await getAdminStandTypes();

@@ -8,6 +8,8 @@ import { AdminProductsTable } from "@/components/admin/admin-products-table";
 import { AdminAlert, AdminSummaryCard } from "@/components/admin/admin-ui";
 import { getBusinessUses, getPlatforms, getStandTypes } from "@/lib/catalog-architecture-repository";
 
+export const metadata = { title: "Products" };
+
 export default async function AdminProductsPage() {
   await requireAdmin();
   const [products, standTypes, businessUses, platforms] = await Promise.all([

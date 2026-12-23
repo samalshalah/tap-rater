@@ -4,6 +4,8 @@ import { ShippingSettingsForm } from "@/components/admin/shipping-settings-form"
 import { requireAdmin } from "@/lib/admin-auth";
 import { getShippingSettings } from "@/lib/shipping-settings";
 
+export const metadata = { title: "Shipping" };
+
 export default async function AdminShippingPage() {
   await requireAdmin();
   const settings = await getShippingSettings();

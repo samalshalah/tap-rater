@@ -5,6 +5,8 @@ import { getAdminOrders } from "@/lib/orders";
 import { canCreateReplacement } from "@/lib/replacement-orders";
 import { formatOrderReference } from "@/lib/order-reference";
 
+export const metadata = { title: "Replacement Stand" };
+
 export default async function ReplacementOrderPage({ searchParams }: { searchParams: Promise<{ customer?: string }> }) {
   await requireAdmin();
   const requestedCustomer = (await searchParams).customer?.trim().toLowerCase();

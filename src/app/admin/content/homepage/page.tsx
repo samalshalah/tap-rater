@@ -4,6 +4,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminBusinessUses } from "@/lib/admin-business-uses";
 import { getFooterContent, getHeaderNavigationContent, getHomepageThemeContent } from "@/lib/website-content";
 
+export const metadata = { title: "Homepage" };
+
 export default async function AdminHomepageEditorPage() {
   await requireAdmin();
   const [header, footer, homepage, businessUses] = await Promise.all([getHeaderNavigationContent(), getFooterContent(), getHomepageThemeContent(), getAdminBusinessUses()]);

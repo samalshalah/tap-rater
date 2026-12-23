@@ -5,6 +5,8 @@ import { InventoryAvailability } from "@/components/admin/inventory-availability
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminProducts } from "@/lib/admin-products";
 
+export const metadata = { title: "Inventory" };
+
 export default async function AdminInventoryPage() {
   await requireAdmin();
   const products = await getAdminProducts();

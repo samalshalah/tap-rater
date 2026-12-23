@@ -3,6 +3,8 @@ import {ReviewOperations} from '@/components/admin/review-operations';
 import {requireAdmin} from '@/lib/admin-auth';
 import {adminWorkerHealth} from '@/lib/admin-worker-health';
 
+export const metadata = { title: "Review Operations" };
+
 export const dynamic='force-dynamic';
 
 export default async function Page(){

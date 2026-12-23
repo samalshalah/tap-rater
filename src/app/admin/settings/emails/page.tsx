@@ -9,6 +9,8 @@ import { getAllEmailTemplates } from "@/lib/email-templates";
 import { getCommerceRecoveryJobs } from "@/lib/commerce-recovery";
 import { CommerceRecoveryList } from "@/components/admin/commerce-recovery-list";
 
+export const metadata = { title: "Emails & Notifications" };
+
 export default async function AdminEmailTemplatesPage() {
   await requireAdmin();
   const recovery = await getCommerceRecoveryJobs();
@@ -23,7 +25,7 @@ export default async function AdminEmailTemplatesPage() {
         <AdminPageHeader title="Emails & Notifications" description="Sent emails and their delivery status, with template previews below." />
         <div className="mt-12 border-t border-line pt-10">
           <p className="tr-eyebrow">Operations</p>
-          <h2 className="tr-admin-title mt-3">Email delivery</h2>
+          <h2 className="mt-3 text-xl font-bold text-ink">Email delivery</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
             Monitor provider acceptance, delivery outcomes, and retryable order notifications.
           </p>

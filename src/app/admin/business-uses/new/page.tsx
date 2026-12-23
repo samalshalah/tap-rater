@@ -4,6 +4,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { createBlankBusinessUse } from "@/lib/admin-business-uses";
 import { getAdminProducts } from "@/lib/admin-products";
 
+export const metadata = { title: "New Business Use" };
+
 export default async function NewBusinessUsePage() {
   await requireAdmin();
   const products = await getAdminProducts();

@@ -6,6 +6,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { getOffersSettings, getOfferUsage } from "@/lib/offer-settings";
 import { formatPrice } from "@/lib/products";
 import { getCheckoutProducts } from "@/lib/product-repository";
+
+export const metadata = { title: "Offers" };
 export default async function OffersPage() {
   await requireAdmin();
   const [settings, products] = await Promise.all([

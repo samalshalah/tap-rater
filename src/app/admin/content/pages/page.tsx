@@ -2,6 +2,8 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { PageEditor } from "@/components/admin/page-editor";
 import { requireAdmin } from "@/lib/admin-auth";
 
+export const metadata = { title: "Pages" };
+
 export default async function AdminPagesEditorPage() {
   await requireAdmin();
 
