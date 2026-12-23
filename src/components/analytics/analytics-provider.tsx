@@ -159,9 +159,9 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
           ref={preferences}
           tabIndex={-1}
           aria-labelledby="analytics-consent-title"
-          className="fixed inset-x-0 bottom-0 z-[70] max-h-[70dvh] overflow-y-auto border-t border-line bg-white p-4 shadow-lg sm:p-5"
+          className="fixed inset-x-0 bottom-0 z-[70] max-h-[70dvh] overflow-y-auto border-t border-line bg-white p-3 shadow-lg sm:p-5"
         >
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <h2
                 id="analytics-consent-title"
@@ -169,7 +169,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
               >
                 Your privacy choices
               </h2>
-              <p className="mt-1 text-sm text-muted">
+              <p className="mt-1 text-[13px] leading-snug text-muted sm:text-sm">
                 Essential cookies keep your cart working. Optional analytics measures visits and purchases. Ad measurement lets Google connect purchases to ads; marketing also shares shopping events with Meta. You can shop without accepting either.{" "}
                 <Link href="/privacy-policy" className="underline">
                   Privacy policy
@@ -195,7 +195,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => choose("denied")}
-                className="min-h-11 rounded-md border border-line px-4 text-sm font-semibold text-ink hover:bg-gray-50"
+                className="min-h-11 rounded-md border border-line px-2 text-xs font-semibold leading-tight text-ink hover:bg-gray-50 sm:px-4 sm:text-sm"
               >
                 Reject optional
               </button>
@@ -203,13 +203,13 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => choose("granted")}
-                  className="min-h-11 rounded-md border border-line px-4 text-sm font-semibold text-ink hover:bg-gray-50"
+                  className="min-h-11 rounded-md border border-line px-2 text-xs font-semibold leading-tight text-ink hover:bg-gray-50 sm:px-4 sm:text-sm"
                 >
                   Accept analytics
                 </button>
               ) : null}
-              {configured && !gpc ? <button type="button" onClick={() => choose("granted", "denied", "granted")} className="col-span-2 min-h-11 rounded-md border border-line px-4 text-sm font-semibold text-ink hover:bg-gray-50">Accept analytics and ad measurement</button> : null}
-              {config.metaPixelId && !gpc ? <button type="button" onClick={() => choose("granted", "granted", "granted")} className="col-span-2 min-h-11 rounded-md border border-line px-4 text-sm font-semibold text-ink hover:bg-gray-50">Accept all optional</button> : null}
+              {configured && !gpc ? <button type="button" onClick={() => choose("granted", "denied", "granted")} className="min-h-11 rounded-md border border-line px-2 text-xs font-semibold leading-tight text-ink hover:bg-gray-50 sm:col-span-2 sm:px-4 sm:text-sm">Accept analytics and ad measurement</button> : null}
+              {config.metaPixelId && !gpc ? <button type="button" onClick={() => choose("granted", "granted", "granted")} className="min-h-11 rounded-md border border-line px-2 text-xs font-semibold leading-tight text-ink hover:bg-gray-50 sm:col-span-2 sm:px-4 sm:text-sm">Accept all optional</button> : null}
               {open && config.metaPixelId && !gpc ? <button type="button" onClick={() => choose("denied", "granted")} className="min-h-11 rounded-md border border-line px-4 text-sm font-semibold">Accept marketing only</button> : null}
               {open ? (
                 <button

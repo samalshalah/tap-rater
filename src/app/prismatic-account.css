@@ -84,7 +84,7 @@
 .tr-prismatic-account main:not(.tr-app-shell) a{color:#6035ff!important}
 .tr-prismatic-account main:not(.tr-app-shell) .tr-card label{font-family:inherit!important;font-size:13px!important;color:#090e36!important}
 .tr-prismatic-account main:not(.tr-app-shell) .tr-body{font-size:16px!important;line-height:1.8!important;color:#4b536f!important}
-@media(max-width:640px){.tr-prismatic-account main:not(.tr-app-shell) .tr-card{padding:24px!important}.tr-prismatic-account main:not(.tr-app-shell) .tr-input{font-size:16px!important}}
+@media(max-width:640px){.tr-prismatic-account main:not(.tr-app-shell) .tr-card{padding:24px!important}.tr-prismatic-account main:not(.tr-app-shell) .tr-input{font-size:16px!important;line-height:1.25!important}}
 .tr-prismatic-account main:not(.tr-app-shell) *{font-family:TapRaterJakarta,sans-serif!important}
 .tr-prismatic-account main:not(.tr-app-shell) .tr-button-secondary{background:#6035ff!important;border-color:#6035ff!important;color:white!important;border-radius:6px!important;min-height:44px!important}
 /* Remaining account surfaces: shared visual skin only. No handlers or data changes. */
