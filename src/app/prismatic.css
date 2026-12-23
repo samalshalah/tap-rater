@@ -14,6 +14,7 @@
 .tr-prismatic-storefront .tr-hover-card{transition:transform .2s,box-shadow .2s,border-color .2s}
 .tr-prismatic-storefront .tr-hover-card:hover{border-color:#d4c6ff!important;box-shadow:0 15px 32px #090e360d;transform:translateY(-3px)}
 .tr-prismatic-storefront .tr-input{min-height:44px!important;background:white!important;border:1px solid #dcdde9!important;border-radius:6px!important;font-size:14px!important;color:#090e36!important}
+.tr-prismatic-storefront input.tr-input{padding-block:10px!important;line-height:1.25!important}
 .tr-prismatic-storefront :is(input,button,textarea,select):disabled{opacity:.5;cursor:not-allowed}
 .tr-prismatic-storefront :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #845cff;outline-offset:3px}
 .tr-prismatic-storefront .tr-container{max-width:1352px}
