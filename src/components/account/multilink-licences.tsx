@@ -101,7 +101,7 @@ function LicenceCard({licence,onEdit,onBilling}:{licence:MultiLinkLicence;onEdit
         {standTitle?<p className="truncate font-medium text-ink">{standTitle}</p>:<p className="text-ink">No stand opens this page yet</p>}
         <p className="truncate text-xs text-muted">Opens {licence.subscription.hostedPageUrl.replace(/^https?:\/\//,'')}</p>
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
+      <div className="flex max-w-full shrink-0 flex-wrap gap-2">
         {stand&&<Link href="/account/stands" className="tr-button-ghost text-sm">View stand</Link>}
         <button type="button" className="tr-button-ghost text-sm" onClick={copy}><Copy size={14} aria-hidden="true"/>{copied?'Copied':'Copy link'}</button>
         <button type="button" className="tr-button-ghost text-sm" onClick={downloadQr} disabled={qrBusy}><Download size={14} aria-hidden="true"/>{qrBusy?'Preparing…':'Download QR'}</button>
