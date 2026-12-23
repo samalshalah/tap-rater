@@ -94,17 +94,18 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     ]
   },
   "healthcare-dental": {
-    headline: "NFC & QR Stands for Dental & Healthcare Practices",
-    seoTitle: "NFC & QR Stands for Dental & Healthcare Practices",
-    seoDescription: "Connect patients to practice information, resources and service pages. Explore healthcare NFC and QR stands with your logo, plus reception tips.",
-    introduction: "Help patients find your practice’s public information without searching for it. A stand at reception opens your practice website, a service page or a patient resource page. Pick a page that anyone in the waiting room can see. Every stand has your logo, NFC and a printed QR code. Appointments, records and private messages stay in the systems you already use.",
-    recommendationsTitle: "Recommended Stands for Practices and Clinics",
-    placementTitle: "Where to Place Stands in Your Practice",
+    headline: "Patient Review & Info Stands for Dental & Medical Offices",
+    seoTitle: "Patient Review Stands for Dental & Medical Offices",
+    seoDescription: "Make patient reviews easy. Custom NFC and QR code stands for dental and medical offices open Google, Healthgrades, Zocdoc or your website in one tap.",
+    keywords: ["patient review stand", "patient reviews", "dental office review stand", "doctor review stand", "medical office NFC stand"],
+    introduction: "Make patient reviews easy and help patients find your public information. A stand at reception opens your review page, practice website, a service page or a patient resource page. Pick a page that anyone in the waiting room can see. Every stand has your logo, NFC and a printed QR code. Appointments, records and private messages stay in the systems you already use.",
+    recommendationsTitle: "Review & Patient Info Stands for Your Practice",
+    placementTitle: "Where to Place Stands in Your Dental or Medical Office",
     howItWorksTitle: "How Your Practice Stand Works",
     faqTitle: "Healthcare and Dental Stand FAQs",
     recommendations: [
+      { productSlug: "google-review-stand", goal: "Make your Google review page easy to find", reason: "Patients tap or scan to open your office’s Google review page. They choose whether to leave a review and what to write.", placement: "At checkout, where patients finish their visit." },
       { productSlug: "patient-resources-stand", goal: "Make public patient resources easier to find", reason: "Open a general page with visit preparation and useful links. Use a page meant for every patient, not one patient’s document.", placement: "At reception, where staff can explain the destination." },
-      { productSlug: "check-our-information-stand", goal: "Share location and contact information", reason: "Show the right office’s hours, directions and contact details. This helps when your group has several offices with similar names.", placement: "Near the reception exit or information desk." },
       { productSlug: "explore-our-services-stand", goal: "Introduce the services your practice offers", reason: "Let patients read about the services you offer. The stand only opens that page. It does not give medical advice.", placement: "In a quiet, reachable part of the waiting area." }
     ],
     placements: [
@@ -118,6 +119,8 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       { title: "Test the visitor experience", body: "Tap and scan the stand from the patient side of the desk. Show reception staff what it opens. The printed stand always opens the same link, so choose a page address that will not change. If it might, add Multi-Link ($9.99 a month) so you can change the link anytime." }
     ],
     faqs: [
+      { question: "Which review sites matter for a doctor or dentist?", answer: "Start with Google, because its reviews show in search and on Google Maps. Many patients also check Healthgrades, Zocdoc and Vitals when they choose a doctor or dentist. The Rate Your Experience stand can list your review pages in one place." },
+      { question: "Can we ask patients for reviews?", answer: "Google allows it if you ask everyone, not only happy patients, and offer nothing in return. Other sites have their own rules, so check them first. When you reply to a review, never share patient details or confirm that the person is a patient." },
       { question: "Does the stand act as a patient portal?", answer: "No. The stand only opens a web page. It is not a patient portal or records system. Link it to a public page, never to a page with one patient’s details." },
       { question: "Can I link to appointment information?", answer: "Yes. Link to your public appointment page or the booking page you already use. Your booking provider handles times and confirmations. Test it on a phone before you order." },
       { question: "Which design works for a reception desk?", answer: "Every stand has your logo, NFC and a printed QR code, so patients can tap or scan. Put it where patients can see it. Staff can help anyone whose phone doesn’t tap." },

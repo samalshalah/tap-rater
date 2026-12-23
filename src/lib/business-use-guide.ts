@@ -150,7 +150,7 @@ export function resolveRecommendations(guide: BusinessUseGuide, products: Migrat
 const bundleCopy: Record<string, { name: string; title?: string; reviewsWhere: string; socialWhere: string; follow: string }> = {
   "restaurant-food": { name: "Restaurant", title: "More Restaurant Reviews or More Followers? Pick Your Stand.", reviewsWhere: "at the register or on each table", socialWhere: "by the entrance where guests wait", follow: "new dishes, specials and events" },
   "beauty-salon-wellness": { name: "Salon and spa", reviewsWhere: "at checkout", socialWhere: "in the waiting area", follow: "new looks, openings and offers" },
-  "healthcare-dental": { name: "Practice", reviewsWhere: "at checkout as patients leave", socialWhere: "in the waiting room", follow: "health tips, news and office updates" },
+  "healthcare-dental": { name: "Practice", title: "More Patient Reviews or More Followers? Pick Your Stand.", reviewsWhere: "at checkout as patients leave", socialWhere: "in the waiting room", follow: "health tips, news and office updates" },
   "hotel-travel": { name: "Hotel", reviewsWhere: "at the front desk at checkout", socialWhere: "in the lobby", follow: "offers, events and local tips" },
   "home-services": { name: "Home services", reviewsWhere: "on the counter where jobs are paid or handed over", socialWhere: "in your showroom", follow: "project photos, tips and offers" },
   legal: { name: "Law firm", reviewsWhere: "at reception as clients leave", socialWhere: "in the waiting area", follow: "firm news, events and legal updates" },
