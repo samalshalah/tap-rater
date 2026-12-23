@@ -95,8 +95,8 @@ export function AdminIconButton({
 
 const badgeTones: Record<AdminTone, string> = {
   neutral: "bg-gray-100 text-muted",
-  brand: "bg-teal-50 text-brand",
-  success: "bg-teal-50 text-brand",
+  brand: "bg-purple-50 text-brand",
+  success: "bg-purple-50 text-brand",
   warning: "bg-amber-50 text-amber-800",
   danger: "bg-red-50 text-red-700",
   ink: "bg-ink text-white"

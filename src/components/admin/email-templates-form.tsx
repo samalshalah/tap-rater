@@ -120,7 +120,7 @@ export function EmailTemplatesForm({ initialTemplates }: EmailTemplatesFormProps
             {emailTemplateKeys.map((key) => {
               const template = templates[key];
               const isSelected = key === selectedKey;
-              return <tr key={key} className={isSelected ? "bg-teal-50/40" : ""}>
+              return <tr key={key} className={isSelected ? "bg-purple-50/40" : ""}>
                 <td className="font-semibold">{template.label}</td>
                 <td className="text-muted">{template.description}</td>
                 <td><AdminBadge tone={template.enabled ? "success" : "neutral"}>{template.enabled ? "Enabled" : "Disabled"}</AdminBadge></td>

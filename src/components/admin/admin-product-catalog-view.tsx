@@ -42,7 +42,7 @@ export function AdminProductCatalogView({filteredProducts,productMetadata,select
                 <tr
                   className={
                     selectedSlugs.has(product.slug)
-                      ? "border-b border-line bg-teal-50/40 last:border-b-0"
+                      ? "border-b border-line bg-purple-50/40 last:border-b-0"
                       : "border-b border-line hover:bg-gray-50/70 last:border-b-0"
                   }
                   key={product.slug}
@@ -130,7 +130,7 @@ export function AdminProductCatalogView({filteredProducts,productMetadata,select
               const { options, productReady } = productMetadata.get(product)!;
 
               return (
-                <article key={product.slug} className={selectedSlugs.has(product.slug) ? "rounded-xl border border-brand bg-teal-50/40 p-4" : "rounded-xl border border-line bg-white p-4"}>
+                <article key={product.slug} className={selectedSlugs.has(product.slug) ? "rounded-xl border border-brand bg-purple-50/40 p-4" : "rounded-xl border border-line bg-white p-4"}>
                   <div className="flex gap-3">
                     <input
                       type="checkbox"

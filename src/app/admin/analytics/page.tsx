@@ -119,7 +119,7 @@ export default async function AdminAnalyticsPage({
             )}
           />
         </div>
-        <div className="rounded-lg border border-teal-200 bg-teal-50 p-4 text-sm leading-6 text-ink">
+        <div className="rounded-lg border border-purple-200 bg-purple-50 p-4 text-sm leading-6 text-ink">
           <strong>Reading these reports:</strong> journey collection starts with
           this release. Older orders remain visible, but their source is unknown
           when no consented session was saved. Periods are rolling windows

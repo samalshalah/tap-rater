@@ -57,5 +57,5 @@ export default async function AdminBusinessUsesPage() {
 }
 
 function StatusBadge({ active }: { active: boolean }) {
-  return <span className={active ? "rounded-full bg-teal-50 px-3 py-1 text-xs font-black uppercase text-brand" : "rounded-full bg-amber-50 px-3 py-1 text-xs font-black uppercase text-ink"}>{active ? "Active" : "Draft"}</span>;
+  return <span className={active ? "rounded-full bg-purple-50 px-3 py-1 text-xs font-black uppercase text-brand" : "rounded-full bg-amber-50 px-3 py-1 text-xs font-black uppercase text-ink"}>{active ? "Active" : "Draft"}</span>;
 }

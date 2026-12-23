@@ -114,7 +114,7 @@ export function OrderMobileCard({
   const canOperate = canOperateOrder(order);
 
   return (
-    <article className={selected ? "rounded-xl border border-brand bg-teal-50/40 p-4" : "rounded-xl border border-line bg-white p-4"}>
+    <article className={selected ? "rounded-xl border border-brand bg-purple-50/40 p-4" : "rounded-xl border border-line bg-white p-4"}>
       <div className="flex items-start gap-3">
         <input type="checkbox" checked={selected} onChange={onToggleSelected} disabled={!canOperate} className="mt-1 h-4 w-4 disabled:cursor-not-allowed disabled:opacity-40" aria-label={`Select ${itemSummary.title}`} />
         <div className="min-w-0 flex-1">

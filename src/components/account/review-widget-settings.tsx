@@ -110,7 +110,7 @@ function ReviewWidget({ businessId, data, reload }: { businessId: string; data: 
 
       <div className="tr-grow-section">
         <button type="button" role="switch" aria-checked={form.enabled} disabled={busy} onClick={() => setForm({ ...form, enabled: !form.enabled })} className="tr-field-label inline-flex items-center gap-2">
-          <span className={"relative inline-block h-5 w-9 rounded-full transition-colors " + (form.enabled ? "bg-teal-600" : "bg-slate-300")}><span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all " + (form.enabled ? "left-[18px]" : "left-0.5")} /></span>
+          <span className={"relative inline-block h-5 w-9 rounded-full transition-colors " + (form.enabled ? "bg-purple-600" : "bg-slate-300")}><span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all " + (form.enabled ? "left-[18px]" : "left-0.5")} /></span>
           Show on my website<span className="text-xs font-normal text-muted">{form.enabled ? "On" : "Off"}</span>
         </button>
         <div className="tr-grow-fields">

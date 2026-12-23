@@ -53,7 +53,7 @@ export function GoogleLiveReviews({admin=false,businessId,businessIds,draftOnly=
  const percent=typeof total==='number'&&total>0?Math.min(99,Math.floor(imported/total*100)):null;
  return <section aria-label="Live Google reviews" className="tr-review-list"><h2 className="sr-only">Google reviews</h2>
  {importWorkspace&&(!initialComplete||checking||importError)&&<div role="status" aria-live="polite" className="mb-2 flex items-center gap-2 text-xs text-muted" title={importWorkspace.business_name}>
- {checking&&!importError&&<span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-teal-600/25 border-t-teal-600 motion-reduce:animate-none"/>}
+ {checking&&!importError&&<span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-purple-600/25 border-t-purple-600 motion-reduce:animate-none"/>}
  <span>{(initialComplete?(importError?'Update check paused':'Checking for updates…'):`${importError?'Import paused':'Importing'} · ${imported}${typeof total==='number'?` / ${total}`:''} reviews${!importError&&percent!==null?` · ${percent}%`:''}`)+(multipleLocations?` · ${importWorkspace.title||importWorkspace.business_name}`:'')}</span>
  </div>}
 

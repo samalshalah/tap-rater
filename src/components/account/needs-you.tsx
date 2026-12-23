@@ -23,7 +23,7 @@ export function SetupChecklist({ steps, onOpen }: { steps: Step[]; onOpen: (pane
     <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="setup-title" className="font-semibold">Get set up</h2><span className="text-xs text-muted">{done} of {steps.length} done</span></div>
     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#eef0f6]" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}><div className="h-full rounded-full bg-[#6035ff]" style={{ width: `${(done / steps.length) * 100}%` }} /></div>
     <ol className="mt-2">{steps.map((step, index) => <li key={step.key} className="flex flex-wrap items-start gap-3 py-1.5">
-      <span aria-hidden="true" className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] " + (step.done ? "bg-teal-600 text-white" : step === next ? "border-2 border-[#6035ff] font-semibold text-[#6035ff]" : "border border-line text-muted")}>{step.done ? <Check size={12} /> : index + 1}</span>
+      <span aria-hidden="true" className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] " + (step.done ? "bg-purple-600 text-white" : step === next ? "border-2 border-[#6035ff] font-semibold text-[#6035ff]" : "border border-line text-muted")}>{step.done ? <Check size={12} /> : index + 1}</span>
       <div className="min-w-0 flex-1"><p className={step.done ? "text-muted line-through" : step === next ? "font-medium" : "text-muted"}>{step.title}<span className="sr-only">{step.done ? " (done)" : ""}</span></p>{step === next && <p className="mt-0.5 text-xs text-muted">{step.detail}</p>}</div>
       {step === next && step.action && <button className="tr-button-primary min-h-9 px-3 text-xs" onClick={() => onOpen(step.action![0])}>{step.action[1]}</button>}
     </li>)}</ol>
@@ -116,7 +116,7 @@ export function NeedsYou({ businessId, profileChanges, refreshKey, postsEndpoint
   return <>{needs?.setup && <SetupChecklist steps={setupSteps(needs.setup, needs.waitingPosts)} onOpen={onOpen} />}<section aria-labelledby="needs-you-title" className="tr-card p-4 text-sm">
     <div className="flex flex-wrap items-center gap-2"><h2 id="needs-you-title" className="font-semibold">Needs you</h2>{total > 0 && <span className="rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-900">{total}</span>}</div>
     {error && <p role="alert" className="mt-2 text-xs text-amber-900">{error}</p>}
-    {needs && total === 0 && !needs.trust && <p className="mt-1 flex items-center gap-2 text-muted"><CircleCheck size={15} className="text-teal-600" aria-hidden="true" />All done. New drafts and anything that needs a decision will show up here.</p>}
+    {needs && total === 0 && !needs.trust && <p className="mt-1 flex items-center gap-2 text-muted"><CircleCheck size={15} className="text-purple-600" aria-hidden="true" />All done. New drafts and anything that needs a decision will show up here.</p>}
     {needs && (total > 0 || needs.trust) && <NeedsList needs={needs} businessId={businessId} profileChanges={profileChanges} postsEndpoint={postsEndpoint} onOpen={onOpen}
       onChanged={async () => { onPostsChanged(); await load(); }} trust={hideTrust ? null : needs.trust} onTrust={trustChoice} />}
   </section></>;
@@ -153,7 +153,7 @@ export function NeedsInbox({ summary = false, emptyText = "" }: { summary?: bool
     <div className="flex flex-wrap items-center gap-2"><h2 id="inbox-title" className="font-semibold">Needs you</h2>{total > 0 && <span className="rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-900">{total}</span>}
       {inbox && <span className="text-xs text-muted">across {plural(inbox.locationCount, "location")}</span>}</div>
     {error && <p role="alert" className="mt-2 text-xs text-amber-900">{error}</p>}
-    {inbox && !inbox.locations.length && <p className="mt-1 flex items-center gap-2 text-muted"><CircleCheck size={15} className="text-teal-600" aria-hidden="true" />All done. New drafts and anything that needs a decision will show up here.</p>}
+    {inbox && !inbox.locations.length && <p className="mt-1 flex items-center gap-2 text-muted"><CircleCheck size={15} className="text-purple-600" aria-hidden="true" />All done. New drafts and anything that needs a decision will show up here.</p>}
     {inbox?.locations.map((l) => <section key={l.businessId} aria-label={l.name} className="mt-3 border-t border-line pt-3 first-of-type:border-t-0">
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">{l.name} <span className="text-xs font-normal text-muted">· {needsCount(l)}</span></h3><a className="text-xs font-medium text-[#5b3df5]" href={`/account/profile?location=${l.businessId}`}>Open Google Profile</a></div>
       <NeedsList needs={l} businessId={l.businessId} postsEndpoint="/api/account/local/google" onChanged={load}

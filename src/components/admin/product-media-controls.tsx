@@ -100,7 +100,7 @@ export function ProductMediaTile({
 
       <div className="pointer-events-none absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2">
         <span className="rounded-full bg-white/95 px-2 py-1 text-[11px] font-black text-ink shadow-sm">{label}</span>
-        <span className={ready ? "rounded-full bg-teal-50 px-2 py-1 text-[11px] font-black text-brand shadow-sm" : "rounded-full bg-white/95 px-2 py-1 text-[11px] font-black text-muted shadow-sm"}>
+        <span className={ready ? "rounded-full bg-purple-50 px-2 py-1 text-[11px] font-black text-brand shadow-sm" : "rounded-full bg-white/95 px-2 py-1 text-[11px] font-black text-muted shadow-sm"}>
           {ready ? "Ready" : required ? "Missing" : "Optional"}
         </span>
       </div>

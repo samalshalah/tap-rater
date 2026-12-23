@@ -41,7 +41,7 @@ export function ReplacementOrderForm({ customers, selectedEmail }: { customers: 
           {customer?.orders.map((order) => <option key={order.id} value={order.id}>{order.reference} — {order.label}{order.createdAt ? ` · ${new Date(order.createdAt).toLocaleDateString()}` : ""}</option>)}
         </select>
       </label>
-      <div className="rounded-lg bg-teal-50 p-4 text-sm text-ink"><strong>What will be copied:</strong> the product, quantity, logo, business name, QR/NFC destination, design settings, approved artwork, and the original shipping address. Payment, old tracking, and the original fulfillment status are not copied.</div>
+      <div className="rounded-lg bg-purple-50 p-4 text-sm text-ink"><strong>What will be copied:</strong> the product, quantity, logo, business name, QR/NFC destination, design settings, approved artwork, and the original shipping address. Payment, old tracking, and the original fulfillment status are not copied.</div>
     </div>
     {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
     <AdminButton type="submit" variant="primary" disabled={!orderId || busy}>{busy ? "Creating replacement…" : "Create $0 replacement order"}</AdminButton>
