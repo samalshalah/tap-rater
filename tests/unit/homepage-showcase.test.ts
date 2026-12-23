@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/product/product-card";
 import { getProductVisual } from "@/lib/storefront-visuals";
 import { defaultHomepageContent } from "@/lib/website-content";
 import { defaultHomepageShowcase, homepageShowcaseSchema, selectFeaturedHomepageProducts } from "@/lib/homepage-showcase";
+import { homepageFaqs, moreFaqGroups } from "@/data/homepage-faqs";
 import { getProductPurchaseOptions } from "@/lib/purchase-options";
 
 const google = migratedProducts.find((product) => product.slug === "google-review-stand")!;
@@ -23,12 +24,15 @@ describe("homepage shopping flow", () => {
     expect(html).not.toContain("Best Sellers");
   });
 
-  it("renders 30 collapsed FAQs under five homepage topics", () => {
+  it("renders ten collapsed FAQs and links to the other twenty", () => {
     const html = render();
     const faqSection = html.split('data-home-section="questions">')[1]?.split("</section>")[0];
     expect(faqSection).toBeDefined();
-    expect(faqSection?.match(/<h3\b/g)).toHaveLength(5);
-    expect(faqSection?.match(/<details\b/g)).toHaveLength(30);
+    expect(faqSection?.match(/<details\b/g)).toHaveLength(10);
+    expect(faqSection).toContain('href="/faqs"');
+    const more = moreFaqGroups.flatMap((group) => group.faqs.map((faq) => faq.question));
+    expect(more).toHaveLength(20);
+    expect(more.some((question) => homepageFaqs.some((faq) => faq.question === question))).toBe(false);
     expect(faqSection).not.toMatch(/<details[^>]*\bopen(?:[\s=>])/);
   });
 
@@ -54,6 +58,11 @@ describe("homepage shopping flow", () => {
       expect(html).toContain(`href="/business/${scene.slug}"`);
       expect(html).toContain(scene.title.replaceAll("&", "&amp;"));
     }
+    for (const slug of ["home-services", "legal", "real-estate", "retail-local-business"]) {
+      expect(html.split(`href="/business/${slug}"`)).toHaveLength(2);
+    }
+    expect(html).toContain('href="/category/appointments"');
+    expect(html).toContain('href="/category/feedback"');
 
   });
 
@@ -86,7 +95,7 @@ describe("homepage shopping flow", () => {
     })) };
     const html = render(structuredClone(defaultHomepageContent), [product]);
     expect(html).not.toContain("$43");
-    expect(html).toContain("$57");
+    expect(html).toContain("$57 one-time, no monthly fee");
     expect(html).not.toContain("$39");
   });
 
@@ -96,7 +105,7 @@ describe("homepage shopping flow", () => {
     expect(html).not.toContain("<video");
     expect(html).not.toContain("See an actual tap.");
     expect(html).not.toContain("testimonial");
-    expect(html).toContain("Which stand should I choose if I have one main goal?");
+    expect(html).toContain("What is a Google Review Stand?");
   });
 
   it("keeps detailed demonstrations off the simplified homepage", () => {

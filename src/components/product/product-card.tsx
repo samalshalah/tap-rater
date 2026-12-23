@@ -23,7 +23,7 @@ export function ProductCard({ product, design, linkType }: { product: MigratedPr
 
   return (
     <Link
-      href={`/product/${product.slug}${design === "branded" ? "?design=branded" : ""}`}
+      href={`/product/${product.slug}`}
       prefetch={false}
       className="tr-product-card tr-hover-card group flex h-full min-w-0 flex-col overflow-hidden rounded-lg p-2.5 sm:p-3.5"
     >

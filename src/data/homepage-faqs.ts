@@ -1,4 +1,4 @@
-export const homepageFaqGroups = [
+const faqGroups = [
   {
     heading: "How NFC stands work",
     faqs: [
@@ -145,3 +145,21 @@ export const homepageFaqGroups = [
     ]
   }
 ];
+
+// The ten questions most buyers ask first. The rest are on /faqs, under the same topics.
+const homepageQuestions = [
+  "What is an NFC stand?",
+  "Do the NFC tap and QR code open the same page?",
+  "Which phones can use an NFC stand?",
+  "Do customers need to download an app?",
+  "What is a Google Review Stand?",
+  "What’s the difference between Custom Direct and Multi-Link?",
+  "Can I change the destination after the stand is printed?",
+  "Does a Custom Direct stand have a monthly fee?",
+  "Can I preview my stand before I pay?",
+  "How long does a custom stand take to arrive?"
+];
+
+export const homepageFaqs = faqGroups.flatMap((group) => group.faqs).filter((faq) => homepageQuestions.includes(faq.question));
+
+export const moreFaqGroups = faqGroups.map((group) => ({ ...group, faqs: group.faqs.filter((faq) => !homepageQuestions.includes(faq.question)) }));

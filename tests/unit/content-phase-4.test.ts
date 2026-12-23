@@ -28,8 +28,8 @@ beforeEach(() => {
 });
 
 describe("final content and shopping continuity", () => {
-  it("keeps Branded shopping intent in the product URL without changing ordinary links", () => {
-    expect(renderToStaticMarkup(createElement(ProductCard, { product, design: "branded" }))).toContain('href="/product/google-review-stand?design=branded"');
+  it("links product cards to the main product address", () => {
+    expect(renderToStaticMarkup(createElement(ProductCard, { product, design: "branded" }))).toContain('href="/product/google-review-stand"');
     expect(renderToStaticMarkup(createElement(ProductCard, { product }))).toContain('href="/product/google-review-stand"');
   });
 

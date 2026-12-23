@@ -23,7 +23,10 @@ describe("Tap Rater product strategy", () => {
     const homepage = readFileSync("src/app/page.tsx", "utf8");
     const websiteContent = readFileSync("src/lib/website-content-defaults.ts", "utf8");
 
-    expect(homepage).toContain("Custom NFC Stands, Multi-Link & Google Reviews | Tap Rater");
+    const layout = readFileSync("src/components/storefront/homepage-layout.tsx", "utf8");
+
+    expect(homepage).toContain("Custom NFC & QR Code Stands for Business | Tap Rater");
+    for (const product of ["Custom NFC Stands", "Multi-Link", "Google Reviews Management"]) expect(layout).toContain(`title: "${product}"`);
     expect(homepage).toContain("getHomepageThemeContent");
     expect(websiteContent).toContain("Shop Stands");
     expect(websiteContent).toContain("does not require a Tap Rater account, hosted redirect, activation, or subscription");

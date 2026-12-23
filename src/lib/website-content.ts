@@ -259,7 +259,7 @@ export async function getHomepageThemeContent(): Promise<HomepageThemeContent> {
         ? defaultHomepageContent.hero.proofPoints : hero.proofPoints.map((point) => correctKnownWebsiteClaim("homepage.hero.proofPoints", point))
     },
     actions: initialLayout && actions.headline === "Start with the customer action." && actions.items.length === 4 && actions.items.every((item) => ["Get Reviews", "Book Appointments", "Collect Feedback", "View a Menu"].includes(item.title) && item.enabled)
-      ? { ...defaultHomepageContent.actions, enabled: actions.enabled } : actions,
+      ? { ...defaultHomepageContent.actions, enabled: actions.enabled } : { ...actions, items: actions.items.map(correctActionLink) },
     featuredUses: {
       ...featuredUses,
       eyebrow: initialLayout && featuredUses.eyebrow === "Shop by use" ? defaultHomepageContent.featuredUses.eyebrow : featuredUses.eyebrow,
@@ -358,7 +358,11 @@ const knownWebsiteClaims: Record<string, ReadonlyMap<string, string>> = {
     ["Put reviews, menus, bookings, and social follows one tap away. A small stand for the moments your customers are ready to connect.".toLowerCase(), defaultHomepageContent.hero.body]
   ]),
   "homepage.showcase.qualityHeadline": new Map([["a small stand. a useful detail.", defaultHomepageShowcase.qualityHeadline]]),
-  "homepage.hero.proofPoints": new Map([["nfc + qr ready", "NFC Ready"]]),
+  "homepage.hero.proofPoints": new Map([
+    ["nfc + qr ready", "NFC Ready"],
+    ["direct stands: no subscription", defaultHomepageContent.hero.proofPoints[0]],
+    ["branded: preview before payment", defaultHomepageContent.hero.proofPoints[1]]
+  ]),
   "homepage.custom_branding.body": new Map([
     ["Add your business name, logo where supported, and destination. Preview your stand before ordering.", defaultHomepageContent.customBranding.body],
     ["Add your business name, logo where supported, and destination. Preview your stand before ordering so you know what will be printed.", defaultHomepageContent.customBranding.body],
@@ -366,6 +370,13 @@ const knownWebsiteClaims: Record<string, ReadonlyMap<string, string>> = {
   ].map(([from, to]) => [from.toLowerCase(), to])),
   "homepage.custom_branding.bullets": new Map([["preview before ordering", "Approve preview before payment"]])
 };
+
+// Saved copies of the old default cards opened one product; send them to the matching stands page.
+function correctActionLink(item: HomepageActionsContent["items"][number]) {
+  if (item.href === "/product/connect-with-us-stand" && /^book (an )?appointments?$/i.test(item.title)) return { ...item, href: "/category/appointments" };
+  if (item.href === "/product/rate-your-experience-stand" && /^(share|collect) feedback$/i.test(item.title)) return { ...item, href: "/category/feedback" };
+  return item;
+}
 
 function correctKnownWebsiteClaim(field: string, value: string): string {
   return knownWebsiteClaims[field]?.get(value.toLowerCase()) ?? value;

@@ -49,7 +49,7 @@ describe("product slug aliases", () => {
 
     const product = { ...migratedProducts[0], slug: "merchant-supplied-stand" };
     expect(renderToStaticMarkup(createElement(ProductCard, { product }))).toContain('href="/product/merchant-supplied-stand"');
-    expect(renderToStaticMarkup(createElement(ProductCard, { product, design: "branded" }))).toContain('href="/product/merchant-supplied-stand?design=branded"');
+    expect(renderToStaticMarkup(createElement(ProductCard, { product, design: "branded" }))).toContain('href="/product/merchant-supplied-stand"');
     for (const legacySlug of Object.keys(legacyProductSlugAliases)) {
       expect(source).not.toContain(`/product/${legacySlug}`);
     }

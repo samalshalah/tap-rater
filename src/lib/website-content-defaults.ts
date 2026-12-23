@@ -114,6 +114,9 @@ export const defaultFaqContent: FaqContent = {
   ]
 };
 
+/** The homepage swaps in the current stand price for this line. */
+export const oneTimePricePoint = "One-time price, no monthly fee";
+
 export const defaultHomepageContent: HomepageThemeContent = {
   showcase: defaultHomepageShowcase,
   hero: {
@@ -123,7 +126,7 @@ export const defaultHomepageContent: HomepageThemeContent = {
     body: "Put reviews, menus, bookings, and social follows one tap away. Your logo on a large 6.5 × 4.25-inch acrylic stand, printed in the USA, with free U.S. shipping on 3+ stands.",
     primaryCta: { label: "Shop Stands", href: "/shop" },
     secondaryCta: { label: "Customize Yours", href: brandedStandCatalogHref },
-    proofPoints: ["Direct stands: no subscription", "Branded: preview before payment"],
+    proofPoints: [oneTimePricePoint, "Approve your design before you pay"],
     image: { src: cafeHeroImage, alt: "Custom Google Review stand with a business logo and QR code on a countertop" }
   },
   actions: {
@@ -150,7 +153,7 @@ export const defaultHomepageContent: HomepageThemeContent = {
       {
         title: "Book an appointment",
         description: "Connect to your booking page.",
-        href: "/product/connect-with-us-stand",
+        href: "/category/appointments",
         image: { src: "/uploads/products/taprater-text-stands/connect-with-us/connect-with-us-custom-angled.png", alt: "Connect With Us stand for a booking link" },
         order: 30,
         enabled: true
@@ -166,7 +169,7 @@ export const defaultHomepageContent: HomepageThemeContent = {
       {
         title: "Share feedback",
         description: "Hear about the customer experience.",
-        href: "/product/rate-your-experience-stand",
+        href: "/category/feedback",
         image: { src: "/uploads/products/taprater-text-stands/rate-your-experience/rate-your-experience-custom-angled.png", alt: "Rate Your Experience stand" },
         order: 50,
         enabled: true

@@ -106,6 +106,24 @@ describe("public website capability copy", () => {
     expect(hero.eyebrow).toBe("NFC + QR Business Stands");
   });
 
+  it("sends saved booking and feedback cards to their stands pages and replaces the old hero check marks", async () => {
+    storage.configured = true;
+    const [first, ...rest] = structuredClone(defaultHomepageContent.actions.items);
+    const card = (title: string, href: string) => ({ ...first, title, href });
+    storage.records.set("homepage.actions", { ...defaultHomepageContent.actions, items: [
+      card("Book an appointment", "/product/connect-with-us-stand"),
+      card("Share feedback", "/product/rate-your-experience-stand"),
+      card("Contact us", "/product/connect-with-us-stand"),
+      rest[0]
+    ] });
+    storage.records.set("homepage.hero", { ...structuredClone(defaultHomepageContent.hero),
+      proofPoints: ["Direct stands: no subscription", "Branded: preview before payment"] });
+    const content = await getHomepageThemeContent();
+    expect(content.actions.items.map((item) => item.href))
+      .toEqual(["/category/appointments", "/category/feedback", "/product/connect-with-us-stand", rest[0].href]);
+    expect(content.hero.proofPoints).toEqual(["One-time price, no monthly fee", "Approve your design before you pay"]);
+  });
+
   it("preserves unrecognized saved copy instead of broadly stripping printed or production wording", async () => {
     storage.configured = true;
     const custom = "Our Branded printed QR is prepared for production after your preview approval.";

@@ -5,13 +5,14 @@ import type { MigratedProduct } from "@/data/migrated-products";
 import { lockedBusinessUses, type BusinessUse } from "@/lib/catalog-architecture";
 import { FaqList } from "@/components/storefront/faq-list";
 import { SectionHeader } from "@/components/storefront/section";
-import { homepageFaqGroups } from "@/data/homepage-faqs";
+import { homepageFaqs } from "@/data/homepage-faqs";
 import { HomepageBrowseCard } from "@/components/storefront/homepage-browse-card";
 import { ProductCard } from "@/components/product/product-card";
 import { getProductPurchaseOptions, isHostedPurchaseOptionEnabled } from "@/lib/purchase-options";
 import { formatPrice } from "@/lib/format-price";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import { type HomepageThemeContent, defaultHomepageContent } from "@/lib/website-content";
+import { oneTimePricePoint } from "@/lib/website-content-defaults";
 import styles from "./homepage-layout.module.css";
 import { PrismaticWave } from "@/components/prismatic/motion";
 import { BusinessShowcase, type BusinessScene } from "./business-showcase";
@@ -24,6 +25,14 @@ const popularStandSlugs = [
   "tiktok-follow-stand", "tripadvisor-review-stand", "rate-your-experience-stand", "ubereats-review-stand",
   "cargurus-review-stand", "zocdoc-review-stand"
 ];
+
+// The saved showcase holds five businesses; these complete the row of live business pages.
+const moreBusinesses = [
+  { slug: "home-services", title: "Home services" },
+  { slug: "legal", title: "Law firms" },
+  { slug: "real-estate", title: "Real estate" },
+  { slug: "retail-local-business", title: "Retail" }
+].map((item) => ({ ...item, body: "", image: { src: "", alt: "" } }));
 
 export function HomepageLayout({ content, products, businessUses = [] }: { offers?: OffersSettings; content: HomepageThemeContent; products: MigratedProduct[]; businessUses?: BusinessUse[] }) {
   const { showcase } = content;
@@ -42,6 +51,9 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
   const customPrices = products.filter((product) => product.isActive).flatMap((product) =>
     getProductPurchaseOptions(product).filter((option) => option.id === "branded_qr_direct").map((option) => option.priceCents)
   );
+  const proofPoints = content.hero.proofPoints.map((point) => point === oneTimePricePoint && customPrices.length
+    ? `${compactPrice(Math.min(...customPrices))} one-time, no monthly fee` : point);
+  const businessScenes = [...showcase.scenes, ...moreBusinesses.filter((item) => !showcase.scenes.some((scene) => scene.slug === item.slug))];
   const showFaqs = content.faqs.items.some((item) => item.enabled && item.area === "global");
   const actions = content.actions.items.filter((item) => item.enabled).sort((a, b) => a.order - b.order);
 
@@ -57,13 +69,13 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
       <div className={styles.heroInner}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>{legacyHero ? "Tap Rater for your business" : content.hero.eyebrow}</p>
-          <h1 id="home-title" className={styles.heroHeadline}>{legacyHero ? "Custom NFC Stands for Reviews, Links & More." : content.hero.headline}</h1>
-          <p className={styles.heroBody}>{legacyHero ? "Custom NFC Stands. Multi-Link pages. Google Reviews Management." : content.hero.body}</p>
+          <h1 id="home-title" className={styles.heroHeadline}>{legacyHero ? "Custom NFC & QR Stands for Reviews & More." : content.hero.headline}</h1>
+          <p className={styles.heroBody}>{legacyHero ? "Customers tap or scan to open your review, booking or menu page. Every stand is printed with your logo and QR code." : content.hero.body}</p>
           <div className={styles.ctas}>
             <Link className="tr-button-primary" href="/product/google-review-stand">Shop Google Review Stands<ArrowRight size={17} aria-hidden="true" /></Link>
             <Link className={styles.textLink} href="/shop">Shop All Stands<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
-          <ul className={styles.heroProof}>{content.hero.proofPoints.map((point) => <li key={point}><Check size={15} aria-hidden="true" />{point}</li>)}</ul>
+          <ul className={styles.heroProof}>{proofPoints.map((point) => <li key={point}><Check size={15} aria-hidden="true" />{point}</li>)}</ul>
         </div>
       </div>
     </section> : null}
@@ -82,7 +94,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
         <Heading id="home-products" eyebrow="Our products" title="Three ways to support your business." />
         <div className={styles.productLines}>
           {[
-            { image: "custom-nfc-platforms", alt: "Custom Google, Yelp and Facebook NFC stands with red logo and QR placeholders", title: "Custom NFC Stands", body: "Your logo. One tap to reviews, bookings or your website.", price: customPrices.length ? compactPrice(Math.min(...customPrices)) : null, billing: "one-time per stand", note: "No subscription for Direct.", href: "/shop", cta: "Explore Stands" },
+            { image: "custom-nfc-platforms", alt: "Custom Google, Yelp and Facebook NFC stands with red logo and QR placeholders", title: "Custom NFC Stands", body: "Your logo. One tap to reviews, bookings or your website.", price: customPrices.length ? compactPrice(Math.min(...customPrices)) : null, billing: "one-time per stand", note: "No monthly fee for a stand with one link.", href: "/shop", cta: "Explore Stands" },
             ...(isHostedPurchaseOptionEnabled() ? [{ image: "multi-link", alt: "Rate Your Experience stand beside an automotive Multi-Link landing page", title: "Multi-Link", body: `Up to ${hostedMultiLinkServiceAddon.maxLinks} editable links. One page for your business.`, price: formatPrice(hostedMultiLinkServiceAddon.monthlyPriceCents), billing: "/month per page", note: "Compatible stand sold separately.", href: "/multi-link", cta: "Explore Multi-Link" }] : []),
             { image: "google-reviews", alt: "Tap Rater Google Reviews Performance dashboard on a tablet, showing example data", title: "Google Reviews Management", body: "Review insights and professional reply drafts in one place.", price: "$29", billing: "/location per month", note: "", href: "/google-reviews", cta: "Explore Reviews" }
           ].map((product) => <article className={styles.productLine} key={product.title}>
@@ -105,7 +117,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
     {content.featuredUses.enabled && showcase.scenes.length ? <section className={`${styles.section} ${styles.soft}`} id="shop-by-use" aria-labelledby="home-business" data-home-section="business">
       <div className={styles.container}>
         <Heading id="home-business" eyebrow={content.featuredUses.eyebrow} title="NFC stands by business type." href="/business" link="Shop by business" />
-        <BusinessShowcase scenes={showcase.scenes.flatMap((scene): BusinessScene[] => {
+        <BusinessShowcase scenes={businessScenes.flatMap((scene): BusinessScene[] => {
           const businessUse = businessUses.find((item) => item.slug === scene.slug);
           if (businessUse && !businessUse.isActive) return [];
           const fallback = lockedBusinessUses.find((item) => item.slug === scene.slug);
@@ -133,14 +145,8 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
         {showFaqs ? (
           <div id="home-faqs" className={styles.faqSection}>
             <SectionHeader align="left" title="Frequently asked questions about NFC stands" />
-            <div className="mt-7 grid max-w-4xl gap-8">
-              {homepageFaqGroups.map(({ heading, faqs }) => (
-                <div key={heading}>
-                  <h3 className="mb-3 text-lg font-semibold text-ink">{heading}</h3>
-                  <FaqList faqs={faqs} className="grid gap-3" />
-                </div>
-              ))}
-            </div>
+            <FaqList faqs={homepageFaqs} className="mt-7 grid max-w-4xl gap-3" />
+            <Link className={`${styles.textLink} mt-4`} href="/faqs">More FAQs<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         ) : null}
         {content.finalCta.enabled ? <div className={styles.final}>
