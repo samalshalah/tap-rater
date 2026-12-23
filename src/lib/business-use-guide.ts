@@ -151,7 +151,7 @@ const bundleCopy: Record<string, { name: string; title?: string; reviewsWhere: s
   "restaurant-food": { name: "Restaurant", title: "More Restaurant Reviews or More Followers? Pick Your Stand.", reviewsWhere: "at the register or on each table", socialWhere: "by the entrance where guests wait", follow: "new dishes, specials and events" },
   "beauty-salon-wellness": { name: "Salon and spa", title: "More Salon Reviews or More Followers? Pick Your Stand.", reviewsWhere: "at checkout", socialWhere: "in the waiting area", follow: "new looks, openings and offers" },
   "healthcare-dental": { name: "Practice", title: "More Patient Reviews or More Followers? Pick Your Stand.", reviewsWhere: "at checkout as patients leave", socialWhere: "in the waiting room", follow: "health tips, news and office updates" },
-  "hotel-travel": { name: "Hotel", reviewsWhere: "at the front desk at checkout", socialWhere: "in the lobby", follow: "offers, events and local tips" },
+  "hotel-travel": { name: "Hotel", title: "More Guest Reviews or More Followers? Pick Your Stand.", reviewsWhere: "at the front desk at checkout", socialWhere: "in the lobby", follow: "offers, events and local tips" },
   "home-services": { name: "Home services", reviewsWhere: "on the counter where jobs are paid or handed over", socialWhere: "in your showroom", follow: "project photos, tips and offers" },
   legal: { name: "Law firm", reviewsWhere: "at reception as clients leave", socialWhere: "in the waiting area", follow: "firm news, events and legal updates" },
   "real-estate": { name: "Real estate", reviewsWhere: "at closings and open houses", socialWhere: "at your office reception", follow: "new listings and open houses" },

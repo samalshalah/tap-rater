@@ -62,18 +62,19 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     ]
   },
   "hotel-travel": {
-    headline: "NFC & QR Stands for Hotels & Guest Accommodation",
-    seoTitle: "NFC & QR Stands for Hotels & Guest Accommodation",
-    seoDescription: "Help hotel guests find property information, Google reviews, and Tripadvisor profiles. Compare logo stands with NFC and QR, and front desk tips.",
-    introduction: "Give hotel guests a convenient route to useful property information and the review profiles they recognize. Tap Rater stands connect your reception desk, concierge area, or checkout counter to an existing public page. Choose one clear purpose for each location so arrivals see practical information and departing guests can find a review destination. Custom stands support NFC tapping and include your property name, logo, and printed QR code for guests who prefer their phone camera.",
-    recommendationsTitle: "Recommended Stands for Hotels and Hosts",
+    headline: "Guest Review & Info Stands for Hotels & Rentals",
+    seoTitle: "Hotel Guest Review Stands with NFC & QR Code",
+    seoDescription: "Make guest reviews easy. Custom NFC and QR code stands for hotels, B&Bs and vacation rentals open Google, Tripadvisor or your guest guide in one tap.",
+    keywords: ["hotel reviews", "guest reviews", "hotel review stand", "Tripadvisor review stand", "vacation rental review stand"],
+    introduction: "Make hotel reviews easy for guests at your hotel, B&B or vacation rental. A stand at the front desk opens your Google review page, your Tripadvisor page or your guest guide. Give each stand one clear job, so arriving guests find useful information and departing guests can leave a review. Every stand has your logo, NFC and a printed QR code.",
+    recommendationsTitle: "Review & Guest Info Stands for Your Hotel",
     placementTitle: "Where to Place Stands Around Your Property",
     howItWorksTitle: "How Your Hotel Stand Works",
     faqTitle: "Hotel and Accommodation Stand FAQs",
     recommendations: [
-      { productSlug: "check-our-information-stand", goal: "Share your public guest information", reason: "Open a mobile page covering facilities, breakfast times, transport, or contact options. Your team maintains the information on its existing website, keeping the physical invitation simple.", placement: "At reception or beside the concierge desk." },
       { productSlug: "google-review-stand", goal: "Make your property’s review page accessible", reason: "Let departing guests reach the correct hotel’s Google review destination. The stand offers the link without creating a review or promising a rating on the guest’s behalf.", placement: "At a clear, reachable spot beside checkout." },
-      { productSlug: "tripadvisor-review-stand", goal: "Open your Tripadvisor property profile", reason: "Connect travelers to the public listing you already use. Confirm the property and available review actions from a guest’s phone before choosing this destination.", placement: "On the reception counter or guest departure desk." }
+      { productSlug: "tripadvisor-review-stand", goal: "Open your Tripadvisor property profile", reason: "Connect travelers to the public listing you already use. Confirm the property and available review actions from a guest’s phone before choosing this destination.", placement: "On the reception counter or guest departure desk." },
+      { productSlug: "check-our-information-stand", goal: "Share your public guest information", reason: "Open a mobile page covering facilities, breakfast times, transport, or contact options. Your team maintains the information on its existing website, keeping the physical invitation simple.", placement: "At reception or beside the concierge desk." }
     ],
     placements: [
       { title: "Arrival and reception", productSlug: "check-our-information-stand", body: "Give arriving guests a mobile guide to breakfast times, facilities, transport, and reception contact details while they wait to check in. Keep this public page current as seasonal hours change. Room access codes and individual reservation details belong in your private guest communications." },
@@ -86,9 +87,10 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       { title: "Introduce the stand to reception staff", body: "Demonstrate a tap and a QR scan from the guest side of the counter. Explain what the link opens so staff can help visitors. Include a destination check when your team updates seasonal facility hours or property information." }
     ],
     faqs: [
+      { question: "Which review sites matter for a hotel?", answer: "Start with Google, because its reviews show in search and on Google Maps. Many travelers also check Tripadvisor. Booking.com, Expedia and Airbnb ask their own guests for a review after the stay. The Rate Your Experience stand can list your review pages in one place." },
+      { question: "Does it work for B&Bs and vacation rentals?", answer: "Yes. Put a stand at the check-in desk of a B&B or guest house, or on the entry table of a vacation rental. It can open your Google review page, your Tripadvisor page or your guest guide. If guests booked through Airbnb, they leave that review in their Airbnb account." },
       { question: "Can the stand replace a printed guest information booklet?", answer: "It can link to a public digital guide containing the information you choose to publish. The guide itself lives on your website or existing provider. Keep essential instructions available through your usual guest channels as well, and avoid publishing private room or reservation details through a publicly accessible stand." },
       { question: "Can overseas guests use the same stand?", answer: "The stand opens your destination on their phone. Guests can tap with an NFC phone or scan the printed QR code with the camera. Language, connectivity, and any account requirements depend on the guest’s device and destination website. Consider a mobile page with clear language choices if your property serves international travelers." },
-      { question: "Should I link to Google or Tripadvisor?", answer: "Use the public property profile that supports your guest communication strategy and that your team actively maintains. Verify the exact listing rather than a search results page. A stand does not bypass a platform’s review eligibility or sign-in requirements, and guests still decide whether to share their experience." },
       { question: "Can several properties share the same stand design?", answer: "You can use consistent branding while configuring different destination links for each property. Check every address and profile before ordering. Keep the stands organized by property during installation, particularly when the designs look similar, so guests do not reach information or a review page for another location." },
       { question: "Is hotel information hosting included with the stand?", answer: "No. A stand opens one link you choose, such as your website, and does not come with a new website or booking system. If you want several links on one page, add Multi-Link for $9.99 a month. Your website and booking service keep working as they do now." }
     ]
