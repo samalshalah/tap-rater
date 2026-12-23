@@ -9,7 +9,7 @@
 .statusCard { background:white; border:1px solid #e6e7f0; border-radius:12px; padding:32px; display:grid; gap:16px; }
 .form { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
 .plan { padding:36px; background:#090e36; color:white; }
-.eyebrow { font-size:10px; letter-spacing:.16em; font-weight:600; color:#c6bbf7; }
+.eyebrow { font-size:11px; letter-spacing:.16em; font-weight:600; color:#c6bbf7; }
 .plan h2 { margin-top:16px; font-size:27px; letter-spacing:-.04em; font-weight:600; }
 .price { display:flex; align-items:center; gap:14px; margin:26px 0; }
 .price strong { font-size:64px; font-weight:600; letter-spacing:-.065em; line-height:1; }
@@ -53,7 +53,7 @@
 .smallPrint { font-size:11px; line-height:1.7; color:#4b536f; margin:10px 0; overflow-wrap:anywhere; }
 .selectedBusiness { display:grid; gap:5px; padding:14px 16px; border:1px solid #e6e7f0; border-radius:10px; background:#f6f8ff; margin:16px 0; overflow-wrap:anywhere; }
 .selectedBusiness strong { font-size:14px; font-weight:650; }.selectedBusiness span { font-size:12px; color:#4b536f; }
-.textButton { display:block; margin-top:18px; font-size:12px; color:#6035ff; text-decoration:underline; text-underline-offset:3px; text-align:left; }
+.textButton { display:flex; align-items:center; min-height:44px; margin-top:6px; font-size:12px; color:#6035ff; text-decoration:underline; text-underline-offset:3px; text-align:left; }
 .fields select { width:100%; display:block; margin-top:7px; min-height:44px; padding:10px; border:1px solid #dcdde9; border-radius:6px; background:white; font-size:13px; }
 .metrics { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0; }
 .metrics>div { display:grid; gap:5px; border:1px solid #e8e2ff; border-radius:10px; padding:16px; background:#f8f6ff; }.metrics strong { font-size:30px; font-weight:650; letter-spacing:-.04em; }.metrics span { font-size:11px; color:#4b536f; }
@@ -104,7 +104,7 @@
 .reportGrid .analysisTable caption { padding-bottom:6px; font-size:11px; }
 .reportGrid .analysisTable th,.reportGrid .analysisTable td { padding:5px 0; }
 .compactReport .submit { margin-top:14px; }
-.compactReport>.textButton { margin-top:12px; }
+.compactReport>.textButton { margin-top:0; }
 @media(max-width:600px){.reportGrid{grid-template-columns:1fr;gap:14px}.reportGrid .metrics{grid-template-columns:1fr 1fr}.reportGrid .metrics>div{padding:10px 12px}.reportGrid .metrics strong{font-size:24px}.compactReport .analysisProgress{margin:10px 0 12px}.reportGrid .analysisTable th,.reportGrid .analysisTable td{padding:4px 0}}
 
 .focusedForm:has(.compactReport) .details { padding:20px 32px 24px; }
@@ -116,7 +116,7 @@
 .reportGrid .metrics>div { padding:10px 12px; }
 .reportGrid .metrics strong { font-size:24px; }
 .compactReport .submit { min-height:44px; margin-top:12px; }
-.compactReport>.textButton { margin-top:8px; }
+.compactReport>.textButton { margin-top:0; }
 @media(max-width:600px){.focusedForm:has(.compactReport) .details{padding:20px}.focusedForm .compactReport h2{font-size:22px}.reportGrid{gap:10px}}
 
 .profileNames { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
