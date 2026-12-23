@@ -1,5 +1,5 @@
 .businessGrid{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:16px}
-.businessCard{position:relative;isolation:isolate;overflow:hidden;background:#090e36;border-radius:14px;min-height:300px;display:flex;align-items:flex-end}
+.businessCard{position:relative;isolation:isolate;overflow:hidden;background:#090e36;border-radius:12px;min-height:300px;display:flex;align-items:flex-end}
 .businessCard img{object-fit:cover;transition:transform .65s cubic-bezier(.2,.7,.3,1)}
 .businessCard::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,#090e36e8,transparent 75%)}
 .businessCard .cardTitle{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:18px;font-size:15px;font-weight:650;line-height:1.4;color:white;margin:0;letter-spacing:-.02em}

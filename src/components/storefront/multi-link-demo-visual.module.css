@@ -1,4 +1,4 @@
-.scene{position:relative!important;display:flex;align-items:center;justify-content:center;gap:0;aspect-ratio:4/3!important;width:100%;background:#fff;border-radius:14px;overflow:hidden;padding:18px;container-type:inline-size}
+.scene{position:relative!important;display:flex;align-items:center;justify-content:center;gap:0;aspect-ratio:4/3!important;width:100%;background:#fff;border-radius:12px;overflow:hidden;padding:18px;container-type:inline-size}
 .stand{position:relative;width:62%;height:100%;flex:none}
 .stand img{object-fit:contain!important;padding:0!important;mix-blend-mode:normal!important;transform:scale(1.25)}
 .phone{position:relative;flex:none;width:34%;aspect-ratio:1/2.04;border:5px solid #161620;border-radius:26px;background:#fff;box-shadow:0 0 0 1px #7a7a84,0 14px 22px #090e3615;overflow:hidden;color:#090e36}

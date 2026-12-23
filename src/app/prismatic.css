@@ -1,19 +1,19 @@
 /* Shared approved storefront presentation; does not apply to admin or hosted customer pages. */
 @font-face{font-family:TapRaterJakarta;src:url('/assets/plus-jakarta-sans-account.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
-.tr-prismatic-storefront{--tr-color-ink:#090e36;--tr-color-muted:#4b536f;--tr-color-line:#e6e7f0;--tr-color-brand:#6035ff;--tr-color-brand-dark:#4c20e2;--tr-color-accent:#6035ff;--tr-color-page:#fff;--tr-color-soft:#f6f8ff;--tr-color-panel:#f6f8ff;--tr-radius-control:6px;--tr-radius-card:14px;--tr-radius-feature:16px;font-family:TapRaterJakarta,sans-serif!important;color:#090e36;background:#fff}
+.tr-prismatic-storefront{--tr-color-ink:#090e36;--tr-color-muted:#4b536f;--tr-color-line:#e6e7f0;--tr-color-brand:#6035ff;--tr-color-brand-dark:#4c20e2;--tr-color-accent:#6035ff;--tr-color-page:#fff;--tr-color-soft:#f6f8ff;--tr-color-panel:#f6f8ff;--tr-radius-control:6px;--tr-radius-card:12px;--tr-radius-feature:16px;font-family:TapRaterJakarta,sans-serif!important;color:#090e36;background:#fff}
 .tr-prismatic-storefront :is(button,input,select,textarea){font-family:inherit}
 .tr-prismatic-storefront :is(.tr-page-title,.tr-section-title){color:#090e36;letter-spacing:-.055em!important;font-weight:720!important;line-height:1.13!important}
 .tr-prismatic-storefront .tr-page-title{font-size:clamp(34px,4.3vw,58px)!important}
 .tr-prismatic-storefront .tr-section-title{font-size:clamp(28px,3vw,40px)!important}
 .tr-prismatic-storefront .tr-eyebrow{color:#5364b5!important;font-size:11px!important;letter-spacing:.18em!important}
 .tr-prismatic-storefront :is(.tr-body,.tr-body-sm,.tr-page-hero-body){color:#4b536f;line-height:1.75}
-.tr-prismatic-storefront :is(.tr-button-primary,.tr-button-secondary){background:#6035ff!important;border:1px solid #6035ff!important;color:#fff!important;border-radius:5px!important;font-size:13px!important;font-weight:650!important;min-height:46px!important;padding:12px 20px!important;box-shadow:none!important}
+.tr-prismatic-storefront :is(.tr-button-primary,.tr-button-secondary){background:#6035ff!important;border:1px solid #6035ff!important;color:#fff!important;border-radius:6px!important;font-size:13px!important;font-weight:650!important;min-height:44px!important;padding:10px 20px!important;box-shadow:none!important}
 .tr-prismatic-storefront :is(.tr-button-primary,.tr-button-secondary):hover{background:#4c20e2!important}
-.tr-prismatic-storefront :is(.tr-button-ghost,.tr-button-outline){background:#fff!important;border:1px solid #d8cff2!important;color:#6035ff!important;border-radius:5px!important;min-height:44px!important;font-size:13px!important}
-.tr-prismatic-storefront :is(.tr-card,.tr-card-compact,.tr-hover-card){background:white;border-color:#e6e7f0!important;border-radius:14px!important;box-shadow:0 3px 14px #25204703}
+.tr-prismatic-storefront :is(.tr-button-ghost,.tr-button-outline){background:#fff!important;border:1px solid #d8cff2!important;color:#6035ff!important;border-radius:6px!important;min-height:44px!important;font-size:13px!important;font-weight:650!important}
+.tr-prismatic-storefront :is(.tr-card,.tr-card-compact,.tr-hover-card){background:white;border-color:#e6e7f0!important;border-radius:12px!important;box-shadow:0 3px 14px #25204703}
 .tr-prismatic-storefront .tr-hover-card{transition:transform .2s,box-shadow .2s,border-color .2s}
 .tr-prismatic-storefront .tr-hover-card:hover{border-color:#d4c6ff!important;box-shadow:0 15px 32px #090e360d;transform:translateY(-3px)}
-.tr-prismatic-storefront .tr-input{min-height:46px!important;background:white!important;border:1px solid #dcdde9!important;border-radius:7px!important;font-size:14px!important;color:#090e36!important}
+.tr-prismatic-storefront .tr-input{min-height:44px!important;background:white!important;border:1px solid #dcdde9!important;border-radius:6px!important;font-size:14px!important;color:#090e36!important}
 .tr-prismatic-storefront :is(input,button,textarea,select):disabled{opacity:.5;cursor:not-allowed}
 .tr-prismatic-storefront :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #845cff;outline-offset:3px}
 .tr-prismatic-storefront .tr-container{max-width:1352px}
@@ -57,8 +57,8 @@
 .tr-prismatic-storefront .tr-prismatic-page-intro{position:relative;isolation:isolate;overflow:hidden;background:#fff}
 .tr-prismatic-storefront .tr-prismatic-page-intro>.wave-banner,.tr-prismatic-storefront .tr-prismatic-page-intro>.wave-enhancement>.wave-banner{left:42%;top:-130px;width:100%;height:638px;opacity:.7}
 .tr-prismatic-storefront .tr-prismatic-page-intro>.tr-container{position:relative;z-index:1}
-.tr-prismatic-storefront .tr-prismatic-page-intro .tr-page-hero-copy{background:rgb(255 255 255 / .94);padding:24px;border-radius:14px}
-.tr-prismatic-storefront .tr-prismatic-page-intro .tr-page-hero-media{border-radius:14px}
+.tr-prismatic-storefront .tr-prismatic-page-intro .tr-page-hero-copy{background:rgb(255 255 255 / .94);padding:24px;border-radius:12px}
+.tr-prismatic-storefront .tr-prismatic-page-intro .tr-page-hero-media{border-radius:12px}
 .tr-prismatic-storefront.tr-product-route h1{font-size:clamp(30px,3vw,42px)!important;font-weight:720!important;line-height:1.18!important;letter-spacing:-.045em!important}
 .tr-prismatic-storefront.tr-product-route button[aria-pressed=true]{border-color:#6035ff!important;box-shadow:0 0 0 1px #6035ff}
 .tr-prismatic-storefront dialog::backdrop{background:rgb(9 14 54 / .36)}

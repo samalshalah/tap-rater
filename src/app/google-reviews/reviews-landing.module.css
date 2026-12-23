@@ -1,4 +1,4 @@
-.preview { width:100%; max-width:460px; margin:auto; padding:17px; border:1px solid #e6e7f0; border-radius:14px; background:#fff; color:#090e36; box-shadow:0 16px 48px #090e3626; text-align:left; font-size:12px; line-height:1.6; }
+.preview { width:100%; max-width:460px; margin:auto; padding:17px; border:1px solid #e6e7f0; border-radius:12px; background:#fff; color:#090e36; box-shadow:0 16px 48px #090e3626; text-align:left; font-size:12px; line-height:1.6; }
 .previewHeader { display:flex; align-items:center; gap:7px; margin-bottom:12px; font-size:9px; font-weight:700; letter-spacing:.08em; }
 .previewDot { width:7px; height:7px; border-radius:50%; background:#6035ff; }
 .sample { margin-left:auto; color:#6a6d82; font-weight:400; letter-spacing:0; }
@@ -25,7 +25,7 @@
 .existing a { display:inline-flex; gap:5px; align-items:center; color:#6035ff; text-decoration:underline; text-underline-offset:4px; }
 .planLayout { display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:start; scroll-margin-top:100px; }
 .boundary { margin-top:32px; padding-left:20px; border-left:3px solid #6035ff; max-width:480px; }.boundary h3 { font-size:18px; font-weight:650; }.boundary p { margin-top:12px; color:#4b536f; font-size:14px; line-height:1.8; }.boundary a { color:#6035ff; text-decoration:underline; }
-.priceCard { border:1px solid #cfc3f8; border-radius:20px; padding:36px; background:#fff; box-shadow:0 16px 48px #090e3608; }.priceCard h2 { margin-top:10px; font-size:26px; font-weight:650; letter-spacing:-.04em; }
+.priceCard { border:1px solid #cfc3f8; border-radius:12px; padding:36px; background:#fff; box-shadow:0 16px 48px #090e3608; }.priceCard h2 { margin-top:10px; font-size:26px; font-weight:650; letter-spacing:-.04em; }
 .price { display:flex; flex-wrap:wrap; gap:14px; align-items:baseline; margin:22px 0; }.price strong { font-size:64px; line-height:1; font-weight:650; letter-spacing:-.065em; }.price span { font-size:14px; color:#4b536f; }
 .priceCard ul { list-style:none; padding:24px 0; border-top:1px solid #e6e7f0; display:grid; gap:15px; }.priceCard li { display:flex; gap:10px; align-items:start; font-size:14px; line-height:1.6; }.priceCard li svg { flex-shrink:0; color:#6035ff; margin-top:3px; }
 .priceCard>a:first-of-type { display:flex; justify-content:center; width:100%; gap:10px; }.checkoutNote { margin-top:16px; font-size:12px; line-height:1.7; color:#4b536f; }.accountLink { display:block; margin-top:20px; font-size:13px; color:#6035ff; text-decoration:underline; text-underline-offset:4px; }

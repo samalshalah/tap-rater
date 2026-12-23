@@ -57,7 +57,7 @@
 .tr-prismatic-account .tr-account-contact-row dt{font-size:11px!important;color:#4b536f!important;margin-bottom:8px!important}
 .tr-prismatic-account .tr-account-contact-row dd{font-size:13px!important;color:#090e36!important}
 .tr-prismatic-account :is([role=dialog],dialog){font-family:TapRaterJakarta,sans-serif!important;color:#090e36!important}
-.tr-prismatic-account :is([role=dialog],dialog) .tr-card{border-radius:14px!important;border-color:#e6e7f0!important;padding:26px!important}
+.tr-prismatic-account :is([role=dialog],dialog) .tr-card{border-radius:12px!important;border-color:#e6e7f0!important;padding:26px!important}
 .tr-prismatic-account :is([role=dialog],dialog) .tr-button-primary{background:#6035ff!important;color:white!important;border-color:#6035ff!important}
 .tr-prismatic-account :is([role=dialog],dialog) input{font-family:inherit!important;border-radius:6px!important;border-color:#dcdde9!important;min-height:44px!important}
 .tr-prismatic-account>main:not(.tr-app-shell){color:#090e36!important;background:#f6f8ff!important}
@@ -83,16 +83,16 @@
 /* Existing sign-in / recovery forms retain their original handlers and fields. */
 .tr-prismatic-account main:not(.tr-app-shell){font-family:TapRaterJakarta,sans-serif!important;background:#f6f8ff!important;color:#090e36!important}
 .tr-prismatic-account main:not(.tr-app-shell) h1.tr-page-title{font-size:clamp(34px,4vw,50px)!important;font-weight:720!important;letter-spacing:-.055em!important;line-height:1.15!important;color:#090e36!important}
-.tr-prismatic-account main:not(.tr-app-shell) .tr-card{border:1px solid #e6e7f0!important;border-radius:16px!important;box-shadow:0 10px 35px #30225a06!important;background:white!important;padding:32px!important;gap:22px!important}
-.tr-prismatic-account main:not(.tr-app-shell) .tr-input{border:1px solid #dcdde9!important;border-radius:7px!important;min-height:48px!important;font-family:inherit!important;font-size:14px!important;padding:12px!important;background:white!important;color:#090e36!important}
+.tr-prismatic-account main:not(.tr-app-shell) .tr-card{border:1px solid #e6e7f0!important;border-radius:12px!important;box-shadow:0 10px 35px #30225a06!important;background:white!important;padding:32px!important;gap:22px!important}
+.tr-prismatic-account main:not(.tr-app-shell) .tr-input{border:1px solid #dcdde9!important;border-radius:6px!important;min-height:44px!important;font-family:inherit!important;font-size:14px!important;line-height:1.5!important;padding:10px 12px!important;background:white!important;color:#090e36!important}
 .tr-prismatic-account main:not(.tr-app-shell) .tr-input:focus{outline:2px solid #845cff!important;outline-offset:2px!important}
-.tr-prismatic-account main:not(.tr-app-shell) :is(.tr-button-primary,button[type=submit]){background:#6035ff!important;border-color:#6035ff!important;color:white!important;border-radius:5px!important;padding:14px 20px!important;font-size:13px!important;font-weight:650!important;min-height:48px!important}
+.tr-prismatic-account main:not(.tr-app-shell) :is(.tr-button-primary,button[type=submit]){background:#6035ff!important;border-color:#6035ff!important;color:white!important;border-radius:6px!important;padding:10px 20px!important;font-size:13px!important;font-weight:650!important;min-height:44px!important}
 .tr-prismatic-account main:not(.tr-app-shell) a{color:#6035ff!important}
 .tr-prismatic-account main:not(.tr-app-shell) .tr-card label{font-family:inherit!important;font-size:13px!important;color:#090e36!important}
 .tr-prismatic-account main:not(.tr-app-shell) .tr-body{font-size:16px!important;line-height:1.8!important;color:#4b536f!important}
 @media(max-width:640px){.tr-prismatic-account main:not(.tr-app-shell) .tr-card{padding:24px!important}.tr-prismatic-account main:not(.tr-app-shell) .tr-input{font-size:16px!important}}
 .tr-prismatic-account main:not(.tr-app-shell) *{font-family:TapRaterJakarta,sans-serif!important}
-.tr-prismatic-account main:not(.tr-app-shell) .tr-button-secondary{background:#6035ff!important;border-color:#6035ff!important;color:white!important;border-radius:5px!important;min-height:48px!important}
+.tr-prismatic-account main:not(.tr-app-shell) .tr-button-secondary{background:#6035ff!important;border-color:#6035ff!important;color:white!important;border-radius:6px!important;min-height:44px!important}
 /* Remaining account surfaces: shared visual skin only. No handlers or data changes. */
 .tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-workspace-content .tr-card.max-w-2xl.p-3{padding:24px!important;max-width:780px!important}
 .tr-prismatic-account main.tr-app-shell.tr-client-shell .tr-field-label{font-size:13px!important;line-height:1.6!important;color:#090e36!important}
@@ -367,7 +367,7 @@ div.tr-prismatic-account :is(dialog.tr-modal-overlay>:is(div,section,form),dialo
 div.tr-prismatic-account :is(dialog.tr-modal-overlay>:is(div,section,form),dialog.tr-category-dialog,dialog.tr-review-dialog):not(#tr-popup)>header>button:last-child{flex:none!important;display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-height:36px!important;min-width:36px!important;padding:0!important;border:1px solid #e6e7f0!important;border-radius:10px!important;background:#fff!important;color:#6035ff!important;font-size:15px!important;line-height:1!important}
 div.tr-prismatic-account :is(dialog.tr-modal-overlay>:is(div,section,form),dialog.tr-category-dialog,dialog.tr-review-dialog):not(#tr-popup)>header>button:last-child:hover{background:#f6f8ff!important}
 div.tr-prismatic-account :is(dialog.tr-modal-overlay>:is(div,section,form),dialog.tr-category-dialog,dialog.tr-review-dialog):not(#tr-popup)>footer{margin-top:18px!important;padding-top:16px!important;border-top:1px solid #e6e7f0!important;display:flex!important;flex-wrap:wrap;justify-content:flex-end!important;gap:8px!important}
-div.tr-prismatic-account :is(dialog.tr-modal-overlay>:is(div,section,form),dialog.tr-category-dialog,dialog.tr-review-dialog):not(#tr-popup) :is(.tr-button-primary,.tr-button-ghost){border-radius:10px!important;font-family:inherit!important}
+div.tr-prismatic-account :is(dialog.tr-modal-overlay>:is(div,section,form),dialog.tr-category-dialog,dialog.tr-review-dialog):not(#tr-popup) :is(.tr-button-primary,.tr-button-ghost){border-radius:6px!important;font-family:inherit!important}
 div.tr-prismatic-account .tr-post-fields{display:grid;gap:14px;border:0;margin:0;padding:0;min-width:0}
 div.tr-prismatic-account .tr-post-fields .tr-post-when{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
 div.tr-prismatic-account .tr-post-actions{display:flex;justify-content:flex-end;gap:8px;margin:4px -28px 0;padding:16px 28px 0;border-top:1px solid #e6e7f0}

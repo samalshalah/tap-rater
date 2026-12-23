@@ -5,8 +5,8 @@
 .heading { margin-bottom:28px; }
 .heading h1 { font-size:clamp(26px,3vw,36px); font-weight:650; letter-spacing:-.05em; line-height:1.2; }
 .heading p { margin-top:8px; color:#4b536f; font-size:15px; }
-.card { border:1px solid #e6e7f0; border-radius:20px; background:white; overflow:hidden; box-shadow:0 16px 48px #090e3608; }
-.statusCard { background:white; border:1px solid #e6e7f0; border-radius:20px; padding:32px; display:grid; gap:16px; }
+.card { border:1px solid #e6e7f0; border-radius:12px; background:white; overflow:hidden; box-shadow:0 16px 48px #090e3608; }
+.statusCard { background:white; border:1px solid #e6e7f0; border-radius:12px; padding:32px; display:grid; gap:16px; }
 .form { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
 .plan { padding:36px; background:#090e36; color:white; }
 .eyebrow { font-size:10px; letter-spacing:.16em; font-weight:600; color:#c6bbf7; }
@@ -29,19 +29,19 @@
 .detailsHeading a { color:#6035ff; text-decoration:underline; text-underline-offset:3px; }
 .fields { display:grid; gap:16px; }
 .fields label { font-size:12px; font-weight:600; }
-.fields input { display:block; width:100%; margin-top:7px; padding:12px 14px; border:1px solid #dcdde9; border-radius:8px; min-height:46px; font-size:15px; font-weight:400; background:white; color:#090e36; }
+.fields input { display:block; width:100%; margin-top:7px; padding:12px 14px; border:1px solid #dcdde9; border-radius:6px; min-height:44px; font-size:15px; font-weight:400; background:white; color:#090e36; }
 .fields input:focus,.locationRow select:focus { outline:2px solid #6035ff; outline-offset:2px; }
 .locationRow { display:flex; justify-content:space-between; gap:20px; align-items:center; padding:22px 0; }
 .locationRow label { font-size:14px; font-weight:600; }
 .locationRow label span { display:block; font-size:12px; font-weight:400; color:#4b536f; margin-top:3px; }
-.locationRow select { min-width:82px; border:1px solid #dcdde9; border-radius:8px; padding:10px 12px; background:white; font-size:15px; }
+.locationRow select { min-width:82px; border:1px solid #dcdde9; border-radius:6px; padding:10px 12px; background:white; font-size:15px; }
 .total { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:18px; border:1px solid #e8e2ff; background:#f8f6ff; border-radius:10px; margin-bottom:20px; }
 .total>span { font-size:13px; font-weight:600; }
 .total small { display:block; font-size:10px; font-weight:400; color:#4b536f; margin-top:4px; }
 .total strong { font-size:28px; letter-spacing:-.04em; font-weight:650; }
 .consent { display:flex; align-items:start; gap:10px; font-size:11px; line-height:1.7; color:#4b536f; }
 .consent input { margin-top:3px; width:15px; height:15px; flex-shrink:0; accent-color:#6035ff; }
-.submit { display:flex; justify-content:space-between; width:100%; margin-top:18px; min-height:48px; border-radius:8px; padding-inline:18px; }
+.submit { display:flex; justify-content:space-between; width:100%; margin-top:18px; min-height:44px; border-radius:6px; padding-inline:18px; }
 .submit:disabled { opacity:.6; cursor:not-allowed; }
 .paymentNote { text-align:center; font-size:10px; line-height:1.7; color:#4b536f; margin-top:12px; }
 .error { margin-top:16px; color:#b42318; font-size:13px; }
@@ -54,7 +54,7 @@
 .selectedBusiness { display:grid; gap:5px; padding:14px 16px; border:1px solid #e6e7f0; border-radius:10px; background:#f6f8ff; margin:16px 0; overflow-wrap:anywhere; }
 .selectedBusiness strong { font-size:14px; font-weight:650; }.selectedBusiness span { font-size:12px; color:#4b536f; }
 .textButton { display:block; margin-top:18px; font-size:12px; color:#6035ff; text-decoration:underline; text-underline-offset:3px; text-align:left; }
-.fields select { width:100%; display:block; margin-top:7px; min-height:46px; padding:10px; border:1px solid #dcdde9; border-radius:8px; background:white; font-size:13px; }
+.fields select { width:100%; display:block; margin-top:7px; min-height:44px; padding:10px; border:1px solid #dcdde9; border-radius:6px; background:white; font-size:13px; }
 .metrics { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0; }
 .metrics>div { display:grid; gap:5px; border:1px solid #e8e2ff; border-radius:10px; padding:16px; background:#f8f6ff; }.metrics strong { font-size:30px; font-weight:650; letter-spacing:-.04em; }.metrics span { font-size:11px; color:#4b536f; }
 .analysisTable { width:100%; font-size:12px; border-collapse:collapse; }.analysisTable caption { text-align:left; font-weight:600; padding-bottom:12px; }.analysisTable th,.analysisTable td { text-align:right; padding:9px 0; border-bottom:1px solid #e6e7f0; }.analysisTable th:first-child { text-align:left; }.analysisTable th { font-weight:500; }.analysisTable thead { color:#4b536f; font-size:11px; }
