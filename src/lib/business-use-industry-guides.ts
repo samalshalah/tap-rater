@@ -201,18 +201,19 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     ]
   },
   "real-estate": {
-    headline: "NFC & QR Stands for Real Estate Agents & Open Houses",
-    seoTitle: "NFC & QR Stands for Real Estate Agents & Open Houses",
-    seoDescription: "Connect open house visitors to property information, agent profiles, and Instagram. Compare real estate NFC and QR stands and placement ideas.",
-    introduction: "Help open house visitors and office guests find the property information they want to take away. Tap Rater stands connect a tabletop display to your existing public property page, agent profile, or social account. Choose a destination that stays useful after the conversation ends, and make sure the stand’s identity matches the agent or office hosting the visit. Custom stands support NFC tapping and include your name, logo, and printed QR so visitors can also scan.",
-    recommendationsTitle: "Recommended Stands for Real Estate Professionals",
+    headline: "Review & Open House Stands for Real Estate Agents",
+    seoTitle: "Real Estate Review Stands with NFC & QR Code",
+    seoDescription: "Make client reviews easy. Custom NFC and QR code stands for real estate agents and open houses open Google, Zillow or your listings in one tap.",
+    keywords: ["real estate reviews", "real estate agent reviews", "real estate review stand", "Zillow review stand", "open house QR code stand"],
+    introduction: "Make real estate reviews easy at closings, and share your listings at open houses. A stand opens your Google review page, your Zillow profile or your listings page on a phone. Choose a page that stays useful after the visit, and make sure it shows the right agent or office. Every stand has your logo, NFC and a printed QR code.",
+    recommendationsTitle: "Review & Open House Stands for Your Business",
     placementTitle: "Where to Place Real Estate Stands",
     howItWorksTitle: "How Your Real Estate Stand Works",
     faqTitle: "Real Estate Stand FAQs",
     recommendations: [
-      { productSlug: "check-our-information-stand", goal: "Share public property and office information", reason: "Open a property overview or agent website that visitors can revisit after a tour. Use a stable public destination and keep the available listing information current through your existing website.", placement: "On the welcome table at an open house." },
+      { productSlug: "google-review-stand", goal: "Make your Google review page easy to find", reason: "Clients tap or scan to open your Google review page. They choose whether to leave a review and what to write.", placement: "On the closing table or at your office reception." },
       { productSlug: "zillow-review-stand", goal: "Open your Zillow professional profile", reason: "Give visitors a route to the profile you already maintain. Verify that the supplied URL identifies the right professional or business and shows the public information you intend to share.", placement: "At your office reception or client meeting table." },
-      { productSlug: "instagram-follow-stand", goal: "Help visitors follow your property updates", reason: "Connect guests to your public Instagram profile for listings, neighborhood features, and updates your team publishes. The stand opens the account; visitors decide whether to follow.", placement: "Beside brochures or a clearly identified agent display." }
+      { productSlug: "check-our-information-stand", goal: "Share public property and office information", reason: "Open a property overview or agent website that visitors can revisit after a tour. Use a stable public destination and keep the available listing information current through your existing website.", placement: "On the welcome table at an open house." }
     ],
     placements: [
       { title: "Open house welcome table", productSlug: "check-our-information-stand", body: "Let visitors open a mobile property overview while collecting a brochure at the welcome table. Include the public listing details and agent contact options you want them to revisit after the tour. The printed stand always opens the same link, so if it moves between properties, link it to a listings page that stays at the same address." },
@@ -225,6 +226,8 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       { title: "Test before every event", body: "Set up the stand where a visitor can reach it without moving brochures or other materials. Try NFC and the printed QR if included. Make the link check part of your open house preparation, especially when you change properties or update a website’s listing addresses." }
     ],
     faqs: [
+      { question: "Which review sites matter for a real estate agent?", answer: "Start with Google, because its reviews show in search and on Google Maps. Many buyers and sellers also check Zillow, Realtor.com and Homes.com. The Rate Your Experience stand can list your review pages in one place." },
+      { question: "When should an agent ask for a review?", answer: "Right after closing, while the client is still with you. Ask every client, not only the happy ones, and offer nothing in return. Each review site has its own rules, so check them first." },
       { question: "Can I use the same stand at different open houses?", answer: "Yes, if it opens a page that stays the same, such as your listings page. The printed stand always opens the same link, so it cannot be pointed at each new property. To do that, add Multi-Link ($9.99 a month) and update the link anytime." },
       { question: "Does tapping the stand register a lead?", answer: "Opening a link does not automatically register a visitor or submit contact details. If your destination includes a form, your existing website or form provider manages that process. Make the purpose of any sign-up clear and keep the stand’s wording consistent with what a visitor actually sees." },
       { question: "Can visitors open a listing without following my social account?", answer: "Yes, if the stand points directly to a public property or website page that allows it. A social profile may have different viewing or sign-in requirements. Choose a destination based on the information visitors need, and test it from a phone that is not signed into your own accounts." },
