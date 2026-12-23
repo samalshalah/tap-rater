@@ -47,3 +47,21 @@ describe("customer header", () => {
     expect(html).toMatch(/<a[^>]*href="\/"[^>]*><img[^>]*alt="Tap Rater"/);
   });
 });
+
+import { defaultHeaderNavigation, orderedEnabledLinks } from "@/components/layout/header";
+
+describe("header menu", () => {
+  it("shows the same links for the saved live menu as for the built-in menu, so the header does not change after loading", () => {
+    const saved = [
+      { label: "Shop", href: "/shop", order: 10, enabled: true },
+      { label: "By Use", href: "/solutions", order: 20, enabled: true },
+      { label: "How It Works", href: "/how-it-works", order: 30, enabled: true },
+      { label: "Multi-Link Stand", href: "/category/website-link-stands", order: 40, enabled: true },
+      { label: "Custom Branding", href: "/shop?design=branded", order: 50, enabled: true },
+      { label: "Resources", href: "/support", order: 60, enabled: true },
+    ];
+    const names = (items: typeof saved) => orderedEnabledLinks(items).map((item) => `${item.label} ${item.href}`);
+    expect(names(saved)).toEqual(names(defaultHeaderNavigation.items));
+    expect(names(saved)).toContain("Multi-Link /multi-link");
+  });
+});

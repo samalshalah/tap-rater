@@ -32,7 +32,7 @@ type CustomerSessionState = {
   businessName?: string;
 };
 
-const defaultHeaderNavigation: HeaderNavigationContent = {
+export const defaultHeaderNavigation: HeaderNavigationContent = {
   items: [
     { label: "Home", href: "/", order: 5, enabled: true },
     { label: "Shop", href: "/shop", order: 10, enabled: true },
@@ -55,9 +55,11 @@ const defaultHeaderNavigation: HeaderNavigationContent = {
   ],
 };
 
-function orderedEnabledLinks(items: HeaderNavigationContent["items"]) {
-  const enabledItems = items.map(item=>item.href === "/google-reviews/packages" ? {...item,href:"/google-reviews"} : {...item,href:toBusinessHref(item.href)}).filter(
-    (item) => item.enabled && item.label.toLowerCase() !== "custom branding" && item.href !== getCategoryHref("website-links"),
+// Older saved menus point "Multi-Link Stand" at the website-link category. Show it as the Multi-Link page so the
+// saved menu matches the built-in one and the header does not change after the saved menu loads.
+export function orderedEnabledLinks(items: HeaderNavigationContent["items"]) {
+  const enabledItems = items.map(item=>item.href === "/google-reviews/packages" ? {...item,href:"/google-reviews"} : item.href === getCategoryHref("website-links") ? {...item,label:"Multi-Link",href:"/multi-link"} : {...item,href:toBusinessHref(item.href)}).filter(
+    (item, index, all) => item.enabled && item.label.toLowerCase() !== "custom branding" && all.findIndex(other => other.enabled && other.href === item.href) === index,
   );
   if (!enabledItems.some(item => item.href === "/google-reviews")) enabledItems.push({label:"Google Reviews",href:"/google-reviews",order:45,enabled:true});
   if (!enabledItems.some(item => item.href === "/bulk-orders")) enabledItems.push({ label: "Bulk Orders", href: "/bulk-orders", order: 50, enabled: true });

@@ -1,6 +1,5 @@
 /* Approved Prismatic account theme. Presentation only; no content or behavior overrides.
    Load after the existing workspace stylesheet and scope with tr-prismatic-account on html. */
-@font-face{font-family:TapRaterJakarta;src:url('/assets/plus-jakarta-sans-account.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
 .tr-prismatic-account{font-family:TapRaterJakarta,'Plus Jakarta Sans Variable',sans-serif!important;color:#090e36!important;background:#f6f8ff!important}
 .tr-prismatic-account main.tr-app-shell.tr-client-shell{--app-border:#e6e7f0!important;--app-muted:#4b536f!important;--app-ink:#090e36!important;--app-accent:#6035ff!important;--app-title:32px!important;--app-section:16px!important;--app-metric:30px!important;--app-gap:20px!important;--app-padding:24px!important;--app-radius:14px!important;font-family:TapRaterJakarta,sans-serif!important;font-size:14px!important;line-height:1.6!important;background:#f6f8ff!important;color:#090e36!important}
 .tr-prismatic-account .tr-app-shell .tr-workspace-sidebar{padding:22px 14px!important;background:white!important;border-right:1px solid #e6e7f0!important}

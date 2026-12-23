@@ -64,13 +64,13 @@ export default async function CheckoutSuccessPage({ searchParams }: CheckoutSucc
           <p>Need help with this order? Contact support and include your order number.</p>
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/account/orders" className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-brand">
+          <Link href="/account/orders" className="tr-button-primary">
             View orders and invoices
           </Link>
-          <Link href="/shop" className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-brand">
+          <Link href="/shop" className="tr-button-outline">
             Continue shopping
           </Link>
-          <Link href="/support" className="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-sm font-semibold text-ink hover:border-ink">
+          <Link href="/support" className="tr-button-outline">
             Contact support
           </Link>
         </div>

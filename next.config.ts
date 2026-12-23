@@ -72,6 +72,7 @@ const nextConfig: NextConfig = {
         source: `/product/${slug}`, destination, permanent: true
       })),
       { source: "/faq", destination: "/faqs", permanent: true },
+      { source: "/privacy", destination: "/privacy-policy", permanent: true },
       { source: "/contact", destination: "/contact-us", permanent: true },
       { source: "/review-links-generator", destination: "/google-review-link-generator", permanent: true },
       { source: "/shop-by-use", destination: "/business", permanent: true },

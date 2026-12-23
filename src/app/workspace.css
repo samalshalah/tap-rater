@@ -13,11 +13,11 @@ main.tr-app-shell nav.tr-account-navigation { display:flex; flex-direction:colum
 .tr-app-shell .tr-app-navigation form { margin-top:auto; padding:16px 10px 0; border-top:1px solid var(--app-border); }
 .tr-app-signout { display:flex; align-items:center; gap:10px; min-height:40px; color:var(--app-muted); font-size:13px; }
 .tr-app-menu { display:none; }
-.tr-app-shell .tr-app-skip { display:block; position:fixed; left:12px; top:-80px; z-index:60; background:white; padding:12px; border:2px solid #008c87; }
+.tr-app-shell .tr-app-skip { display:block; position:fixed; left:12px; top:-80px; z-index:60; background:white; padding:12px; border:2px solid #6035ff; }
 .tr-app-skip:focus { top:12px; }
 .tr-app-context { position:sticky; top:0; z-index:20; display:flex; align-items:center; flex-wrap:wrap; gap:16px; min-height:76px; padding:12px 28px; background:#fff; border-bottom:1px solid var(--app-border); }
 .tr-app-context-picker { display:flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
-.tr-app-context-picker > svg { flex-shrink:0; color:#008c87; }
+.tr-app-context-picker > svg { flex-shrink:0; color:#6035ff; }
 .tr-app-context-select-wrap { position:relative; display:grid; gap:3px; min-width:0; }
 .tr-app-context-label { font-size:11px; color:var(--app-muted); }
 .tr-app-context-trigger { display:flex; align-items:center; justify-content:space-between; gap:18px; width:min(480px,52vw); min-width:180px; min-height:36px; padding:7px 10px; border:1px solid #e6e7f0; border-radius:7px; background:#fff; color:#090e36; font-family:inherit; font-size:13px; font-weight:600; line-height:1.35; text-align:left; cursor:pointer; }
@@ -48,7 +48,7 @@ main.tr-app-shell .tr-local-workspace .tr-marketing-feature h2[class] { font-siz
 .tr-toolbar-caption { font-size:13px; color:#60718a; }
 .tr-app-shell .tr-account-page-header { padding:0 0 20px; margin:0; }
 .tr-app-shell :is(.tr-button-primary,.tr-button-ghost) { min-height:36px; border-radius:6px; font-size:13px; padding:8px 12px; gap:8px; }
-.tr-app-shell :is(input,select,textarea,button,a):focus-visible { outline:2px solid #008c87; outline-offset:3px; }
+.tr-app-shell :is(input,select,textarea,button,a):focus-visible { outline:2px solid #6035ff; outline-offset:3px; }
 .tr-app-shell button:disabled { opacity:.55; cursor:not-allowed; }
 .tr-app-loading { padding:4px 0; }
 .tr-app-loading-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:24px; }
@@ -82,7 +82,7 @@ main.tr-app-shell .tr-local-workspace .tr-marketing-feature h2[class] { font-siz
    Legacy selectors above remain as layout fallbacks; tokens below own appearance. */
 main.tr-app-shell {
  --app-border:#dfe6ed; --app-muted:#60718a; --app-ink:#172b4d;
- --app-accent:#087f7d; --app-title:18px; --app-section:13px;
+ --app-accent:#6035ff; --app-title:18px; --app-section:13px;
  --app-metric:20px; --app-gap:8px; --app-padding:10px; --app-radius:4px;
  background:#f5f7fa; color:var(--app-ink); font-size:13px; line-height:1.45;
 }
@@ -94,7 +94,7 @@ main.tr-app-shell nav.tr-account-navigation { gap:7px; }
 .tr-app-shell .tr-account-navigation > section + section { padding-top:7px; }
 .tr-app-shell .tr-account-navigation > section > h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 main.tr-app-shell .tr-account-navigation .tr-workspace-nav-link { min-height:29px; padding:5px 9px; margin:0; gap:9px; font-size:12px; border-radius:3px; color:var(--app-ink); }
-main.tr-app-shell .tr-workspace-nav-link[aria-current=page] { background:#e6f4f2; color:var(--app-accent); font-weight:600; }
+main.tr-app-shell .tr-workspace-nav-link[aria-current=page] { background:#f1edff; color:var(--app-accent); font-weight:600; }
 main.tr-app-shell .tr-workspace-nav-link:hover { background:#f0f5f7; }
 .tr-app-shell .tr-workspace-nav-link svg { width:16px; height:16px; }
 .tr-app-shell .tr-app-navigation form { padding:9px 6px 0; }
@@ -276,8 +276,8 @@ main.tr-app-shell.tr-client-shell .tr-heatmap-view>.tr-heatmap-toolbar { grid-co
 .tr-scan-details>summary { display:flex; align-items:center; min-height:28px; cursor:pointer; list-style:none; padding:4px 8px; font-size:11px; border:1px solid #dfe6ed; background:white; border-radius:3px; gap:6px; }
 .tr-scan-details>summary::after { content:'▾'; }
 .tr-scan-details>summary::-webkit-details-marker { display:none; }
-.tr-scan-details[open]>summary { border-color:#087f7d; color:#087f7d; }
-.tr-scan-details>summary:focus-visible { outline:2px solid #087f7d; outline-offset:2px; }
+.tr-scan-details[open]>summary { border-color:#6035ff; color:#6035ff; }
+.tr-scan-details>summary:focus-visible { outline:2px solid #6035ff; outline-offset:2px; }
 .tr-scan-details-panel { position:absolute; right:0; top:calc(100% + 5px); width:340px; max-width:calc(100vw - 32px); z-index:35; padding:10px; background:white; border:1px solid #dfe6ed; border-radius:4px; box-shadow:0 5px 18px #172b4d24; max-height:65vh; overflow-y:auto; }
 main.tr-app-shell.tr-client-shell .tr-scan-details-panel .tr-heatmap-scan-bar { padding:0; gap:8px; }
 main.tr-app-shell.tr-client-shell .tr-scan-details-panel .tr-heatmap-scan-bar>p { flex-basis:100%; }
@@ -289,7 +289,7 @@ main.tr-app-shell.tr-client-shell .tr-scan-details-panel .tr-heatmap-scan-bar>p 
 .tr-workspace-details-trigger { display:inline-flex; align-items:center; gap:5px; width:fit-content; border:1px solid #dfe6ed; border-radius:3px; background:white; color:#36577d; padding:4px 7px; min-height:26px; font-size:11px; line-height:16px; cursor:pointer; }
 .tr-workspace-details-trigger::after { content:'ⓘ'; color:#7185a5; }
 .tr-workspace-details-trigger:hover { background:#f0f6f7; }
-.tr-workspace-details-trigger:focus-visible { outline:2px solid #087f7d; outline-offset:2px; }
+.tr-workspace-details-trigger:focus-visible { outline:2px solid #6035ff; outline-offset:2px; }
 .tr-workspace-details-dialog { width:min(580px,calc(100vw - 32px)); padding:14px; }
 .tr-workspace-details-body { font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
 .tr-workspace-details-body>p+ p { margin-top:8px; }
