@@ -51,7 +51,7 @@ BEGIN
       VALUES(replacement,first_customer,verified_owner,'verified',new_parent,'Verified',true)
       ON CONFLICT (business_id) DO NOTHING;
     IF NOT EXISTS(SELECT 1 FROM google_review_links WHERE business_id=replacement AND enabled AND ai_consent
-         AND auto_enabled AND auto_four AND auto_five AND draft_low_stars AND consent_at IS NOT NULL)
+         AND auto_enabled AND auto_four AND auto_five AND NOT draft_low_stars AND consent_at IS NOT NULL)
       OR NOT EXISTS(SELECT 1 FROM google_review_links WHERE business_id=removed AND NOT enabled AND reconnected_to=replacement)
       OR NOT EXISTS(SELECT 1 FROM google_live_reviews WHERE id=review_id AND business_id=replacement AND draft='Saved draft'
          AND resource=new_parent || '/reviews/r1' AND data->>'name'=resource AND auto_schedule_cancelled AND scheduled_at IS NULL)
