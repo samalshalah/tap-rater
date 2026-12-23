@@ -3,9 +3,9 @@ import { SetupForm } from "@/components/forms/setup-form";
 import { PageHero, SectionShell } from "@/components/storefront/section";
 
 export const metadata: Metadata = {
-  title: "Setup New TapRater",
+  title: "Get Help Setting Up Your Stand",
   robots: { index: false, follow: true },
-  description: "Send your Google review, Facebook review, Yelp, survey, or custom feedback link to set up a new Tap Rater NFC product.",
+  description: "Custom stands arrive ready to use. If yours doesn't open your link, send us the link and our team will help.",
   alternates: {
     canonical: "/setup-new-taprater"
   }
@@ -16,8 +16,8 @@ export default function SetupPage() {
     <main className="tr-public-shell text-ink">
       <PageHero
         eyebrow="Setup"
-        title="Setup New TapRater"
-        body="Send the review or feedback URL you want connected to your Tap Rater product. This creates a backend setup request for the team to review."
+        title="Get Help Setting Up Your Stand"
+        body="Custom stands arrive ready to use. If yours doesn't open your link, send us the link and our team will help."
       />
       <SectionShell tone="soft" spacing="compact">
         <div className="tr-container grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">

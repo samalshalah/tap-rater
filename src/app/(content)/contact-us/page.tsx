@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
 
 const help = [
-  { href: "/setup-new-taprater", title: "Set up a new stand", body: "Your stand has arrived and you need to connect it to your review page or other link." },
+  { href: "/setup-new-taprater", title: "Stand not opening your link?", body: "Send us your link and our team will help you set it up." },
   { href: "/change-taprater-link", title: "Change the link on your stand", body: "Your review page, survey or feedback URL changed. Send a request and our team will follow up." },
   { href: "/bulk-orders", title: "Order for a team or several locations", body: "Plan stands for multiple counters or locations, each with the right link for that location." },
   { href: "/faqs", title: "Shipping, returns and common questions", body: "Delivery times, what custom stands include, NFC and QR questions, and our return policy." }
