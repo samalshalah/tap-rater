@@ -13,7 +13,7 @@ import { ProductOffers } from "@/components/product/product-offers";
 export const metadata: Metadata = {
   title: "NFC Stand Pricing | Custom Logo, NFC & QR Code",
   description:
-    "Compare Tap Rater custom NFC + QR stands, current automatic offers, optional Multi-Link hosting and shipping.",
+    "Custom NFC and QR code stands with your logo are $39 each. U.S. shipping is $6.99, free on 3 or more stands. Add Multi-Link for $9.99 a month.",
   alternates: { canonical: "/pricing" },
 };
 export default async function PricingPage() {
@@ -38,13 +38,13 @@ export default async function PricingPage() {
     [
       "Custom Logo + QR",
       minimum("branded_qr_direct"),
-      "Your logo and a printed QR code alongside NFC. Review and approve your artwork preview before payment. Current eligible single-stand savings are included in the price above.",
+      "Your logo and a printed QR code alongside NFC. Review and approve your artwork preview before payment.",
       brandedStandCatalogHref,
     ],
     [
       "Optional Multi-Link",
       `${formatPrice(hostedMultiLinkServiceAddon.monthlyPriceCents)}/month`,
-      `An editable hosted Tap Rater page with up to ${hostedMultiLinkServiceAddon.maxLinks} links. The physical stand is purchased separately. Hosting is optional and excluded from stand discounts.`,
+      `An editable hosted Tap Rater page with up to ${hostedMultiLinkServiceAddon.maxLinks} links. The physical stand is purchased separately. Hosting is optional.`,
       "/multi-link",
     ],
   ];
