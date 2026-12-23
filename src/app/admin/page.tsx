@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminStoreOperations } from "@/components/admin/admin-store-operations";
 import { requireAdmin } from "@/lib/admin-auth";
 
-export const metadata = { title: "Dashboard" };
+export const metadata = { title: { absolute: "Dashboard | Tap Rater Admin" } };
 
 export default async function AdminPage() {
   await requireAdmin();
