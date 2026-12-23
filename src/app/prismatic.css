@@ -103,3 +103,11 @@ body:has(.tr-prismatic-storefront){overflow-x:clip}
  .tr-prismatic-storefront .tr-mobile-card-grid :is(.tr-editorial-link,.tr-button-primary){font-size:12px;white-space:normal}
  .tr-prismatic-storefront .tr-mobile-card-grid .tr-button-primary{padding-inline:10px}
 }
+/* Heading scale: smaller H1, H2 and H3 on public pages (phone size to desktop size) */
+.tr-prismatic-storefront.tr-public-shell main:not(#_) h1{font-size:clamp(28px,2.8vw,40px)!important;line-height:1.15!important}
+.tr-prismatic-storefront.tr-public-shell main:not(#_) h1[class*=heroHeadline]{font-size:clamp(32px,3.6vw,52px)!important;line-height:1.1!important}
+.tr-prismatic-storefront.tr-public-shell.tr-product-route main:not(#_) h1{font-size:clamp(24px,2.1vw,30px)!important;line-height:1.2!important}
+.tr-prismatic-storefront.tr-public-shell main:not(#_) h2{font-size:clamp(18px,1.4vw,20px)!important;line-height:1.25!important}
+.tr-prismatic-storefront.tr-public-shell main:not(#_) :is(.tr-container .tr-section-title,.tr-homepage h2){font-size:clamp(22px,2.1vw,30px)!important;line-height:1.18!important}
+.tr-prismatic-storefront.tr-public-shell main:not(#_) [class*=productLine] h3{font-size:20px!important;min-height:0!important}
+@media(max-width:767px){.tr-prismatic-storefront.tr-public-shell main:not(#_) .tr-mobile-card-grid :is(h2,h3){font-size:16px!important;line-height:1.4!important}}
