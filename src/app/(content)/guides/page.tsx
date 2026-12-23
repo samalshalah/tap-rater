@@ -36,7 +36,7 @@ export default function GuidesPage() {
         <div className={styles.guideGrid}>
           {guides.map((guide) => <article key={guide.slug} className={styles.guideCard}>
             <Link href={businessGuideHref(guide)} className={styles.cardImage} aria-label={guide.title}>
-              <ResponsiveUpload src={guide.image} alt={guide.imageAlt} fallbackWidth={640} sizes="(min-width: 1024px) 480px, 85vw" className="object-contain" />
+              <ResponsiveUpload src={guide.image} alt={guide.imageAlt} fallbackWidth={640} sizes="(min-width: 1024px) 640px, 85vw" className="object-contain" />
             </Link>
             <div className={styles.cardCopy}>
               <h3><Link href={businessGuideHref(guide)}>{guide.title}</Link></h3>

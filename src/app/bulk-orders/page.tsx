@@ -43,8 +43,8 @@ export default function BulkOrdersPage() {
           {steps.map(([title, body], index) => <ProcessStepCard key={title} title={title} description={body} index={index} />)}
         </div>
         <h2 className="tr-section-title mt-8">Which link belongs on each stand?</h2>
-        <p className="tr-body mt-4">For <Link href="/category/reviews" className="text-brand underline">NFC review stands</Link>, list the branch name, street address and destination together. Two desks at the same hotel can share a link. A second hotel needs its own listing. Use the <Link href="/google-review-link-generator" className="text-brand underline">Google review link generator</Link> to check each location.</p>
-        <p className="tr-body mt-4">If guests need a menu, booking link and review page at the same counter, try the <Link href="/multi-link/demo" className="text-brand underline">interactive Multi-Link demo</Link>. You can <Link href="/multi-link/many-locations" className="text-brand underline">set up a separate page for each branch</Link>. Hosting carries a monthly fee per page.</p>
+        <p className="tr-body mt-4 max-w-3xl">For <Link href="/category/reviews" className="text-brand underline">NFC review stands</Link>, list the branch name, street address and destination together. Two desks at the same hotel can share a link. A second hotel needs its own listing. Use the <Link href="/google-review-link-generator" className="text-brand underline">Google review link generator</Link> to check each location.</p>
+        <p className="tr-body mt-4 max-w-3xl">If guests need a menu, booking link and review page at the same counter, try the <Link href="/multi-link/demo" className="text-brand underline">interactive Multi-Link demo</Link>. You can <Link href="/multi-link/many-locations" className="text-brand underline">set up a separate page for each branch</Link>. Hosting carries a monthly fee per page.</p>
         <p className="tr-body-sm mt-6">Already know what you need? <Link href="/shop" className="font-semibold text-brand underline underline-offset-4">Shop custom NFC stands</Link>.</p>
       </div>
     </SectionShell>
