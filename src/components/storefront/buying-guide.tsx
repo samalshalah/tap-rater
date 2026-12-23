@@ -98,7 +98,7 @@ const uses: Record<string, [string, string, string]> = {
   "retail-local-business": [
     "Choose a clear action for each counter",
     "Use a stand to connect shoppers with a review profile, store website, social account or service information. Place it where a customer can see and reach it without interrupting checkout.",
-    "For multiple counters, compare stand bundles and mix products to match each location’s purpose. Confirm each business destination before ordering. Direct stands need no hosted subscription; optional Multi-Link is useful when one stand should offer several choices.",
+    "For multiple counters, choose a stand for each one to match its purpose. Confirm each business destination before ordering. Direct stands need no hosted subscription; optional Multi-Link is useful when one stand should offer several choices.",
   ],
 };
 

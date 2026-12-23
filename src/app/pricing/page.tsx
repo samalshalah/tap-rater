@@ -11,7 +11,7 @@ import { formatPrice } from "@/lib/products";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import { ProductOffers } from "@/components/product/product-offers";
 export const metadata: Metadata = {
-  title: "NFC Stand Pricing | Custom Logo + QR & Bundles",
+  title: "NFC Stand Pricing | Custom Logo, NFC & QR Code",
   description:
     "Compare Tap Rater custom NFC + QR stands, current automatic offers, optional Multi-Link hosting and shipping.",
   alternates: { canonical: "/pricing" },

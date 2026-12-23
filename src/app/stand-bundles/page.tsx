@@ -6,7 +6,7 @@ import { getOffersSettings } from "@/lib/offer-settings";
 import { getShippingSettings } from "@/lib/shipping-settings";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 export const metadata: Metadata = {
-  title: "NFC Stand Bundles for Multiple Counters",
+  title: "NFC Stands for Multiple Counters",
   description:
     "Mix Tap Rater review, menu and social stands for multiple counters. Custom logo and QR designs, printed in the USA.",
   alternates: { canonical: "/stand-bundles" },
@@ -18,11 +18,11 @@ export default async function StandBundlesPage() {
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Shop", href: "/shop" },
-          { name: "Stand bundles", href: "/stand-bundles" },
+          { name: "Stands for multiple counters", href: "/stand-bundles" },
         ])}
       />
       <PageHero
-        eyebrow="Stand bundles"
+        eyebrow="Stands for multiple counters"
         title="The right stand for every counter."
         body="Choose several stands for your business, mix products and select a destination for each setup."
       />

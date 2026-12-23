@@ -303,18 +303,19 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     ]
   },
   "retail-local-business": {
-    headline: "NFC & QR Stands for Retail Stores & Local Shops",
-    seoTitle: "NFC & QR Stands for Retail Stores & Local Shops",
-    seoDescription: "Help shoppers find Google reviews, store information and Instagram updates. Explore retail NFC and QR stands and checkout placement tips.",
-    introduction: "Make your shop’s online information easy to reach while customers are already at the counter. Tap Rater stands open your store’s review page, public information, or social profile with a phone. Choose one clear action for each setting, from service questions at a help desk to updates at checkout. Custom stands include NFC, your store name, logo, and a printed QR code. Your existing website and systems remain responsible for sales and customer services.",
-    recommendationsTitle: "Recommended Stands for Retail and Local Businesses",
+    headline: "Review & Social Stands for Retail Stores & Local Shops",
+    seoTitle: "Retail Store Review Stands with NFC & QR Code",
+    seoDescription: "Make customer reviews easy. Custom NFC and QR code stands for retail stores, boutiques and local shops open Google, Instagram or your website in one tap.",
+    keywords: ["store reviews", "customer reviews", "retail review stand", "shop review stand", "retail QR code stand"],
+    introduction: "Make customer reviews easy while shoppers are still at your counter. A stand opens your store’s Google review page, Instagram profile or website on their phone. Give each stand one clear job, like reviews at checkout or new arrivals by the entrance. Every stand has your logo, NFC and a printed QR code. Your website and store systems still handle sales.",
+    recommendationsTitle: "Review & Social Stands for Your Shop",
     placementTitle: "Where to Place Stands in Your Shop",
     howItWorksTitle: "How Your Retail Stand Works",
     faqTitle: "Retail and Local Business Stand FAQs",
     recommendations: [
       { productSlug: "google-review-stand", goal: "Make your store’s Google review page easy to find", reason: "Offer shoppers a route to the review destination for the branch they visited. Keep feedback optional and separate from discounts, returns decisions, or any request for a particular rating.", placement: "Beside checkout, clear of the payment terminal." },
-      { productSlug: "check-our-information-stand", goal: "Answer routine store information questions", reason: "Link to a public page with hours, contact details, services, or collection information. Keep those details up to date on your existing website so shoppers can revisit them later.", placement: "At the service counter or collection desk." },
-      { productSlug: "instagram-follow-stand", goal: "Share new arrivals and store updates", reason: "Open the Instagram profile you use for product launches and shop news. A visible account destination helps shoppers find the correct store without remembering its exact social handle.", placement: "Near a new-arrivals display or packing area." }
+      { productSlug: "instagram-follow-stand", goal: "Share new arrivals and store updates", reason: "Open the Instagram profile you use for product launches and shop news. A visible account destination helps shoppers find the correct store without remembering its exact social handle.", placement: "Near a new-arrivals display or packing area." },
+      { productSlug: "check-our-information-stand", goal: "Answer routine store information questions", reason: "Link to a public page with hours, contact details, services, or collection information. Keep those details up to date on your existing website so shoppers can revisit them later.", placement: "At the service counter or collection desk." }
     ],
     placements: [
       { title: "Checkout counter", productSlug: "google-review-stand", body: "Offer shoppers a direct route to this store’s Google review page after their purchase. Place the stand beside checkout with space for bags and the card terminal. For a chain or local business with several branches, verify that the link opens the location the shopper actually visited." },
@@ -327,6 +328,8 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       { title: "Test it and choose a lasting link", body: "Try the finished stand from the customer side of the counter and demonstrate it to the team. The printed stand always opens the same link, so choose a page or profile address that will not change. If it might, add Multi-Link ($9.99 a month) so you can change the link anytime." }
     ],
     faqs: [
+      { question: "Which review sites matter for a store?", answer: "Start with Google, because its reviews show in search and on Google Maps. Facebook reviews help too if your shoppers follow you there. Many shoppers also read Yelp, but Yelp asks businesses not to request reviews, so use a Yelp stand only to help people find your page." },
+      { question: "Does it work for boutiques and small shops?", answer: "Yes. One stand by the register is enough to start. It works for boutiques, gift shops, pet stores, markets and other local shops. All you need is a counter to put it on and a page to open." },
       { question: "Can each store branch open a different review page?", answer: "Yes. Configure each stand with the destination for the correct location, then verify the name and address shown on the page. Keep stands organized by branch when distributing them. Similar branding does not mean the links are interchangeable, particularly when individual shops have separate Google profiles or public service pages." },
       { question: "Can I use a stand for collection or returns information?", answer: "An information stand can open a public page explaining your store’s processes. Your own systems and staff continue to handle individual orders, refunds, and returns. Avoid using a customer-specific order link as the shared destination, and make clear whether the page provides instructions or offers an actual service request form." },
       { question: "Does a Google Review stand guarantee more positive ratings?", answer: "No. It makes the review destination easier to reach, but customers decide whether to leave a review and what rating to give. Offer the option consistently and do not tie it to rewards or a favorable outcome. The platform may also require the shopper to sign in before submitting." },
