@@ -131,17 +131,18 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
     ]
   },
   "home-services": {
-    headline: "NFC & QR Stands for Contractors & Home Services",
-    seoTitle: "NFC & QR Stands for Contractors & Home Services",
-    seoDescription: "Help homeowners explore your services, find your business details and open Google reviews. Compare NFC stands for showrooms, trade events and counters.",
-    introduction: "Turn a showroom conversation or trade event visit into a clear next step for homeowners. Tap Rater stands connect your physical display to your existing service information, project pages, or Google review destination. Choose a public link that explains what you do and the areas you serve, then place it where customers already stop to ask questions. Custom stands include NFC, your logo and a printed QR code for a scan option.",
-    recommendationsTitle: "Recommended Stands for Home Service Businesses",
+    headline: "Review & Service Stands for Contractors & Home Services",
+    seoTitle: "Contractor Review Stands with NFC & QR Code",
+    seoDescription: "Make customer reviews easy. Custom NFC and QR code stands for plumbers, HVAC, electricians and contractors open Google, Angi or your website in one tap.",
+    keywords: ["contractor reviews", "contractor review stand", "home service reviews", "Google review stand for contractors", "Angi review stand"],
+    introduction: "Make contractor reviews easy when a job is finished. A stand opens your Google review page, your Angi page or your service page on the customer’s phone. It works for plumbers, electricians, HVAC companies, roofers and other home services. Use it at your office counter, in a showroom or at a trade show. Every stand has your logo, NFC and a printed QR code.",
+    recommendationsTitle: "Review & Service Stands for Your Business",
     placementTitle: "Where Contractors Can Use NFC Stands",
     howItWorksTitle: "How Your Home Services Stand Works",
     faqTitle: "Contractor and Home Services Stand FAQs",
     recommendations: [
-      { productSlug: "explore-our-services-stand", goal: "Show homeowners what you offer", reason: "Open your public service page with the work you undertake, service areas, and next-step information. Let prospects browse the details after a conversation instead of relying on a remembered business name.", placement: "At a showroom consultation table or exhibition booth." },
       { productSlug: "google-review-stand", goal: "Connect customers to your Google review page", reason: "Make your business’s review destination available after a completed customer interaction. Use the profile that represents your company and leave the choice of rating and comments with the customer.", placement: "At a reception or completed-project handover desk." },
+      { productSlug: "explore-our-services-stand", goal: "Show homeowners what you offer", reason: "Open your public service page with the work you undertake, service areas, and next-step information. Let prospects browse the details after a conversation instead of relying on a remembered business name.", placement: "At a showroom consultation table or exhibition booth." },
       { productSlug: "check-our-information-stand", goal: "Share contact and project information", reason: "Send visitors to a stable page containing your public contact details, opening hours, or project gallery. Keep customer-specific quotes and private project documents in your usual communication channels.", placement: "Beside samples, brochures, or a service counter." }
     ],
     placements: [
@@ -155,26 +156,29 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       { title: "Demonstrate it during conversations", body: "Show your team what opens when a customer taps or scans. Keep the stand facing visitors, with room for a phone to approach it. Review the destination after a website redesign or service-area change so an old link does not interrupt a promising enquiry." }
     ],
     faqs: [
+      { question: "Which review sites matter for a contractor?", answer: "Start with Google, because its reviews show in search and on Google Maps. Then use the sites where customers find you, such as Angi, Houzz, Thumbtack, Nextdoor or BBB. Yelp asks businesses not to request reviews, so use a Yelp stand only to help customers find your page." },
+      { question: "Does it work for plumbers, electricians and HVAC companies?", answer: "Yes. It works for plumbers, electricians, HVAC companies, roofers, landscapers and cleaners. All you need is a flat surface to put it on, like an office counter, a showroom table or a trade show booth, and a page to open." },
       { question: "Can the stand open a quote request form?", answer: "An information or service stand can point to your existing public enquiry page. Your website or form provider handles the submission and follow-up. Choose a general form intended for new enquiries, rather than a private estimate or a link containing a previous customer’s project details or personal information." },
-      { question: "Is it useful for a contractor without a showroom?", answer: "It can be useful at trade shows, consultation venues, or another stable tabletop setting where you meet customers. Think about the physical placement first. A stand needs a visible, reachable surface; it is not a substitute for every contact method used by technicians working across different homes." },
+      { question: "Is it useful for a contractor without a showroom?", answer: "Yes. Bring the stand with you and set it on the customer’s counter while you go over the finished job. The customer can tap or scan it to open your review page. It also works on a table at trade shows and local events." },
       { question: "Can I show a portfolio of completed projects?", answer: "Yes. Link to a public gallery or portfolio page you maintain, using images and project details you have permission to publish. Your website controls the gallery and its updates. Keep the destination focused enough that homeowners can understand your services without navigating through unrelated pages on a small screen." },
       { question: "Will the stand create Google reviews automatically?", answer: "No. It provides access to the review destination for your business. Customers decide whether to sign in, write a review, or leave a rating. The stand does not guarantee reviews, ratings, or enquiries, and should not be used to offer rewards in exchange for a particular response." },
       { question: "Can my service links change without new printed copy?", answer: "You can update the page on your website anytime. The printed stand always opens the same address, though. If that address might change, or you want several links, add Multi-Link for $9.99 a month so you can change the links anytime." }
     ]
   },
   legal: {
-    headline: "NFC & QR Stands for Law Firms & Legal Offices",
-    seoTitle: "NFC & QR Stands for Law Firms & Legal Offices",
-    seoDescription: "Share firm information, practice areas and professional profiles from reception. Explore law office NFC and QR stands with your logo, plus setup tips.",
-    introduction: "Give visitors an easy way to find your firm’s public information at reception or at an event. A stand opens your website, a practice-area page or a professional profile on their phone. Pick a page meant for anyone, and make sure it shows the right office. Every stand has your logo, NFC and a printed QR code. Private client messages stay in the systems you already use.",
-    recommendationsTitle: "Recommended Stands for Law Firms",
+    headline: "Client Review & Info Stands for Law Firms",
+    seoTitle: "Law Firm Review Stands with NFC & QR Code",
+    seoDescription: "Make client reviews easy. Custom NFC and QR code stands for law firms and attorneys open Google, Avvo or your practice pages in one tap.",
+    keywords: ["law firm reviews", "attorney reviews", "client reviews", "law firm review stand", "QR code for law firm"],
+    introduction: "Make client reviews easy at your law firm, and help visitors find your public information. A stand at reception opens your Google review page, your Avvo page, a practice-area page or your website. Pick a page meant for anyone, and make sure it shows the right office. Every stand has your logo, NFC and a printed QR code. Private client messages stay in the systems you already use.",
+    recommendationsTitle: "Review & Info Stands for Your Law Firm",
     placementTitle: "Where to Place Stands in a Legal Office",
     howItWorksTitle: "How Your Law Office Stand Works",
     faqTitle: "Law Firm Stand FAQs",
     recommendations: [
-      { productSlug: "check-our-information-stand", goal: "Share public office information", reason: "Open a page with your office address, contact details and visitor information. Make sure it shows the right office and what to do next.", placement: "At reception or the visitor information desk." },
+      { productSlug: "google-review-stand", goal: "Make your Google review page easy to find", reason: "Clients tap or scan to open your firm’s Google review page. They choose whether to leave a review and what to write.", placement: "At reception, where clients leave." },
       { productSlug: "explore-our-services-stand", goal: "Introduce your practice areas", reason: "Help visitors read about the services your firm offers. The stand only opens that page. It does not give legal advice.", placement: "In a reception waiting area or public event display." },
-      { productSlug: "linkedin-follow-stand", goal: "Connect visitors with your professional profile", reason: "Send event guests and contacts to your firm’s LinkedIn page. Use the profile your team keeps up to date.", placement: "On a networking table or seminar registration desk." }
+      { productSlug: "check-our-information-stand", goal: "Share public office information", reason: "Open a page with your office address, contact details and visitor information. Make sure it shows the right office and what to do next.", placement: "At reception or the visitor information desk." }
     ],
     placements: [
       { title: "Reception desk", productSlug: "check-our-information-stand", body: "Help visitors find your office address, hours and contact options from the front of the desk. If you have several offices, link to this office’s page. Keep the stand separate from client check-in." },
@@ -187,6 +191,8 @@ export const industryBusinessGuides: Record<string, BusinessUseGuide> = {
       { title: "Check the reception experience", body: "Tap and scan the stand from the visitor side of the counter. Tell reception staff what it opens. The printed stand always opens the same link, so choose a page that will stay at the same address. If it might move, add Multi-Link ($9.99 a month) so you can change the link anytime." }
     ],
     faqs: [
+      { question: "Which review sites matter for a law firm?", answer: "Start with Google, because its reviews show in search and on Google Maps. Many people also check Avvo, Martindale and Lawyers.com when they choose an attorney. The Rate Your Experience stand can list your review pages in one place." },
+      { question: "Can a law firm ask clients for reviews?", answer: "Google allows it if you ask everyone, not only happy clients, and offer nothing in return. State bars have their own rules about reviews and testimonials, so check yours first. When you reply to a review, never share case details or confirm that the person is a client." },
       { question: "Can visitors send confidential documents through the stand?", answer: "No. The stand only opens a web page. It does not collect or store documents. Use your firm’s secure systems for confidential files, and link the stand to general information." },
       { question: "Can the stand link to a consultation booking page?", answer: "Yes. Link to a page that includes your booking tool. Your scheduling provider handles times and details. Tapping the stand does not book a meeting or make someone a client." },
       { question: "Should the link represent an attorney or the whole firm?", answer: "It depends on where the stand goes. A shared reception desk usually needs firm or office information. At an event, an attorney’s own profile can work. Make sure the design and the page match." },
