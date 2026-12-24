@@ -1,6 +1,11 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ProductCard } from "@/components/product/product-card";
 import { migratedProducts, type MigratedProduct } from "@/data/migrated-products";
 import { getShopResultWindow, searchAndSortShopProducts } from "@/lib/shop-catalog";
+import { staticStorefrontProducts } from "@/lib/product-repository";
+import { productSupportsMultiLink } from "@/lib/service-addons";
 import { buildShopHref, normalizeShopQuery } from "@/lib/shop-query";
 
 const google = migratedProducts.find((product) => product.slug === "google-review-stand")!;
@@ -33,6 +38,45 @@ describe("shop discovery", () => {
     const query = normalizeShopQuery({ q: "  FEEDBACK   Yelp  " });
     expect(searchAndSortShopProducts(products, query).map((product) => product.slug)).toEqual([yelp.slug]);
     expect(searchAndSortShopProducts(products, { q: "no-such-product" })).toEqual([]);
+  });
+
+  describe("everyday search words", () => {
+    // Live stands are managed in admin, where the business lists decide which stands match.
+    const catalog = staticStorefrontProducts().map((product) => ({ ...product, catalogManaged: true }));
+    const businesses = [
+      { slug: "restaurant-food", title: "Restaurants & Food", productSlugs: ["google-review-stand", "menu-and-order-stand"] },
+      { slug: "healthcare-dental", title: "Healthcare & Dental", productSlugs: ["google-review-stand", "patient-resources-stand"] },
+    ];
+    const search = (q: string) => searchAndSortShopProducts(catalog, { q }, businesses).map((product) => product.slug);
+
+    it("finds plurals and ignores words every stand shares", () => {
+      expect(search("reviews")).toEqual(search("review"));
+      expect(search("google reviews stand")).toEqual(["google-review-stand"]);
+      expect(search("menus")).toContain("menu-and-order-stand");
+      expect(search("nfc stand")).toHaveLength(catalog.length);
+    });
+
+    it("finds the stands listed for a business", () => {
+      for (const word of ["restaurant", "restaurants", "cafe"]) expect([...search(word)].sort()).toEqual(["google-review-stand", "menu-and-order-stand"]);
+      expect([...search("dentist")].sort()).toEqual(["google-review-stand", "patient-resources-stand"]);
+      expect(search("google reviews for restaurants")).toEqual(["google-review-stand"]);
+    });
+
+    it("finds every Multi-Link stand, however it is written", () => {
+      const slugs = catalog.filter(productSupportsMultiLink).map((product) => product.slug);
+      for (const word of ["multi-link", "multi link", "Multilink", "linktree"]) expect(search(word)).toEqual(slugs);
+    });
+
+    it("finds the information stand for Wi-Fi and nothing for things we do not sell", () => {
+      expect(search("wifi")).toEqual(["check-our-information-stand"]);
+      expect(search("Wi-Fi")).toEqual(["check-our-information-stand"]);
+      expect(search("venmo")).toEqual([]);
+    });
+
+    it("says what opens on the card without the word URL", () => {
+      for (const product of catalog) expect(renderToStaticMarkup(createElement(ProductCard, { product }))).not.toMatch(/ URL\./);
+      expect(renderToStaticMarkup(createElement(ProductCard, { product: google, nameAs: "h3" }))).toContain("<h3");
+    });
   });
 
   it("preserves merchant ordering for featured products and does not mutate the catalog", () => {

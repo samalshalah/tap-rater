@@ -12,19 +12,37 @@ import { SectionShell } from "@/components/storefront/section";
 import { getPublicBusinessUses } from "@/lib/admin-business-uses";
 import { getPublicStandTypes } from "@/lib/admin-stand-types";
 import { getStorefrontProducts } from "@/lib/product-repository";
-import { getShopResultWindow, searchAndSortShopProducts } from "@/lib/shop-catalog";
+import { getShopResultWindow, productMatchesBusiness, searchAndSortShopProducts } from "@/lib/shop-catalog";
 import { buildShopHref, normalizeShopQuery, type ShopQuery, type ShopSearchParams } from "@/lib/shop-query";
 import { productMatchesCategory } from "@/lib/category-products";
+import { productSupportsMultiLink } from "@/lib/service-addons";
+import { defaultSocialImage } from "@/lib/social-metadata";
 import { breadcrumbJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 import { productPageHeading } from "@/lib/branded-product-title";
 import { isListedProductSlug } from "@/lib/storefront-redirects";
 
+const title = "Shop NFC and QR Tabletop Stands";
+const description =
+  "Shop custom NFC and QR code stands with your logo for reviews, social media, menus and bookings. $39 each. U.S. shipping is $6.99, free on 3 or more stands.";
+
 export const metadata: Metadata = {
-  title: "Shop NFC and QR Tabletop Stands",
-  description:
-    "Shop Tap Rater tabletop NFC and QR stands for reviews, social media, booking, menus, feedback, websites, and custom links.",
+  title,
+  description,
   alternates: { canonical: "/shop" },
+  openGraph: { title: `${title} | Tap Rater`, description, url: "/shop", siteName: "Tap Rater", type: "website", images: [defaultSocialImage] },
+  twitter: { card: "summary_large_image", title: `${title} | Tap Rater`, description },
 };
+
+const helpLinkClass = "inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4";
+const typeLinks = [
+  ["Reviews", "/category/reviews"],
+  ["Social media", "/category/social-media"],
+  ["Menus", "/category/menu"],
+  ["Booking", "/category/appointments"],
+  ["Feedback", "/category/feedback"],
+  ["Multi-Link", "/multi-link"],
+];
+const anyPageStandSlug = "check-our-information-stand";
 
 type ShopPageProps = {
   searchParams?: Promise<ShopSearchParams>;
@@ -43,23 +61,15 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   );
   const query: ShopQuery = { ...filters, type: selectedType?.slug, use: selectedUse?.slug };
   const filteredProducts = searchAndSortShopProducts(products.filter((product) => {
-    const selectedCategorySlug = selectedType
-      ? standTypeToCategorySlug(selectedType.slug)
-      : undefined;
-    const matchesType = selectedType
-      ? selectedCategorySlug !== undefined &&
-        productMatchesCategory(product, selectedCategorySlug)
-      : true;
-    const matchesUse = selectedUse
-      ? selectedUse.productSlugs.includes(product.slug) ||
-        (!product.catalogManaged && product.businessUseSlugs?.includes(selectedUse.slug))
-      : true;
+    const matchesType = selectedType ? productMatchesStandType(product, selectedType.slug) : true;
+    const matchesUse = selectedUse ? productMatchesBusiness(product, selectedUse) : true;
     return matchesType && matchesUse;
-  }), query);
+  }), query, businessUses);
   const { visibleCount, nextPage } = getShopResultWindow(filteredProducts.length, query.page);
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasFilters = Boolean(selectedType || selectedUse || query.design || query.q);
-
+  const cardLinkType = selectedType?.slug === multiLinkTypeSlug ? "page of links" : undefined;
+  const offersAnyPageStand = products.some((product) => product.slug === anyPageStandSlug);
 
   return (
     <main className="tr-public-shell text-ink">
@@ -72,7 +82,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           <PrismaticWave variant="banner" priority />
           <p className="tr-eyebrow">Tap Rater shop</p>
           <h1 className="tr-page-title mt-4">{query.design === "branded" ? "Stands with your logo and QR." : "Shop NFC and QR stands."}</h1>
-          <p className="mt-4 text-sm leading-6 text-muted sm:text-base">Shop custom NFC and QR tabletop stands for Google reviews, social media, menus, bookings, and customer feedback. Every stand includes your logo, NFC and a printed QR code. Choose your stand and approve your design before payment.</p>
+          <p className="mt-4 text-sm leading-6 text-muted sm:text-base">Shop custom NFC and QR tabletop stands for Google reviews, social media, menus, bookings and customer feedback. Every stand includes your logo, NFC and a printed QR code. Each stand is $39, and U.S. shipping is $6.99, free on 3 or more stands. You approve your design before you pay.</p>
         </div>
         <div className="tr-container">
           <div>
@@ -135,6 +145,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                 </div>
               ) : null}
 
+              {visibleProducts.length > 0 ? <h2 className="sr-only">Stands</h2> : null}
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 xl:gap-4">
                 {visibleProducts.length > 0 ? (
                   visibleProducts.map((product) => (
@@ -142,13 +153,21 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                       key={product.slug}
                       product={product}
                       design={query.design}
+                      linkType={cardLinkType}
+                      nameAs="h3"
                     />
                   ))
                 ) : (
                   <div className="col-span-full grid justify-items-start gap-3 border-y border-line py-10">
                     <SearchX size={24} className="text-muted" aria-hidden="true" />
-                    <h2 className="text-lg font-semibold text-ink">No matching stands</h2>
-                    <Link href="/shop" prefetch={false} scroll={false} className="tr-button-outline">View all stands</Link>
+                    <h2 className="max-w-full break-words text-lg font-semibold text-ink">{query.q ? `No stands match "${query.q}"` : "No stands match these filters"}</h2>
+                    <p className="max-w-2xl text-sm leading-6 text-muted">
+                      {query.q ? `Try a shorter word, like Google, menu or salon.${offersAnyPageStand ? " If you have a web page for it, the Business Information Stand can open that page." : ""}` : "Remove a filter or view all stands."}
+                    </p>
+                    <div className="flex flex-wrap gap-3">
+                      <Link href="/shop" prefetch={false} scroll={false} className="tr-button-outline">View all stands</Link>
+                      {query.q && offersAnyPageStand ? <Link href={`/product/${anyPageStandSlug}`} prefetch={false} className="tr-button-outline">See the Business Information Stand</Link> : null}
+                    </div>
                   </div>
                 )}
               </div>
@@ -164,7 +183,26 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           </div>
         </div>
       </SectionShell>
+      <SectionShell spacing="compact">
+        <div className="tr-container text-sm leading-6 text-muted">
+          <h2 className="tr-section-title">Need help choosing?</h2>
+          <p className="mt-3">
+            See <Link href="/how-it-works" prefetch={false} className="font-semibold text-brand underline underline-offset-4">how it works</Link>, read <Link href="/faqs" prefetch={false} className="font-semibold text-brand underline underline-offset-4">common questions</Link>, or ask about <Link href="/bulk-orders" prefetch={false} className="font-semibold text-brand underline underline-offset-4">bulk orders</Link>.
+          </p>
+          <HelpLinks title="By type" links={typeLinks} />
+          <HelpLinks title="By business" links={businessUses.filter((businessUse) => businessUseProductCount(businessUse, products) > 0).map((businessUse) => [shortBusinessUseLabels[businessUse.slug] ?? businessUse.title, `/business/${businessUse.slug}`])} />
+        </div>
+      </SectionShell>
     </main>
+  );
+}
+
+function HelpLinks({ title, links }: { title: string; links: string[][] }) {
+  return (
+    <nav aria-label={title} className="mt-4 flex flex-wrap items-center gap-x-5">
+      <span className="font-semibold text-ink">{title}:</span>
+      {links.map(([label, href]) => <Link key={href} href={href} prefetch={false} className={helpLinkClass}>{label}</Link>)}
+    </nav>
   );
 }
 
@@ -182,6 +220,15 @@ function resolveSelectedStandType(
       standType.slug === value ||
       standTypeToCategorySlug(standType.slug) === value,
   );
+}
+
+const multiLinkTypeSlug = "website-link-stands";
+
+/** The Multi-Link filter shows every stand that can add Multi-Link, the same list as /multi-link. */
+function productMatchesStandType(product: ProductForFilter, slug: string) {
+  if (slug === multiLinkTypeSlug) return productSupportsMultiLink(product);
+  const categorySlug = standTypeToCategorySlug(slug);
+  return categorySlug !== undefined && productMatchesCategory(product, categorySlug);
 }
 
 function standTypeToCategorySlug(slug: string) {
@@ -206,12 +253,7 @@ type ProductForFilter = Awaited<
 >[number];
 
 function getStandTypeProductCount(slug: string, products: ProductForFilter[]) {
-  const categorySlug = standTypeToCategorySlug(slug);
-  if (!categorySlug) {
-    return 0;
-  }
-
-  return products.filter((product) => productMatchesCategory(product, categorySlug)).length;
+  return products.filter((product) => productMatchesStandType(product, slug)).length;
 }
 
 /** Short names for the filter pills; anything new falls back to its admin title. */
@@ -239,10 +281,7 @@ function getPublicStandTypeLabel(standType: StandTypeForFilter) {
 }
 
 function businessUseProductCount(businessUse: BusinessUseForFilter, products: ProductForFilter[]) {
-  return products.filter((product) =>
-    businessUse.productSlugs.includes(product.slug) ||
-    (!product.catalogManaged && product.businessUseSlugs?.includes(businessUse.slug)),
-  ).length;
+  return products.filter((product) => productMatchesBusiness(product, businessUse)).length;
 }
 
 function FilterPanelContent({
@@ -260,8 +299,11 @@ function FilterPanelContent({
   standTypes: StandTypeForFilter[];
   query: ShopQuery;
 }) {
-  // Options with no stands are left out, unless they are the one selected.
-  const types = standTypes.filter((standType) => selectedType?.slug === standType.slug || getStandTypeProductCount(standType.slug, products) > 0);
+  // Options with no stands, or with every stand, are left out unless they are the one selected.
+  const types = standTypes.filter((standType) => {
+    const count = getStandTypeProductCount(standType.slug, products);
+    return selectedType?.slug === standType.slug || (count > 0 && count < products.length);
+  });
   const uses = businessUses.filter((businessUse) => selectedUse?.slug === businessUse.slug || businessUseProductCount(businessUse, products) > 0);
   return (
     <div className={styles.pillPanel}>

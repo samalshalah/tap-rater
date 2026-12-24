@@ -58,6 +58,20 @@ export function getProductDestinationCopy(product: MigratedProduct): ProductDest
   return { label: "direct link", highlightTarget: "destination link", linkType: "destination URL" };
 }
 
+const plainDestinationNames: Record<string, string> = {
+  "hosted landing page": "page of links",
+  "booking URL": "booking page",
+  "WhatsApp URL": "WhatsApp chat",
+  "Telegram URL": "Telegram chat",
+  "destination URL": "link"
+};
+
+/** What the customer sees open, in plain words: "menu" instead of "menu URL". */
+export function getPlainDestinationName(product: MigratedProduct): string {
+  const { linkType } = getProductDestinationCopy(product);
+  return plainDestinationNames[linkType] ?? linkType.replace(/ URL$/, "");
+}
+
 // Airbnb, Vrbo, Agoda, Hotels.com, Zocdoc, Opencare, Fresha, Booksy, StyleSeat and Vagaro only take reviews
 // from people who booked there, so their stands open the listing or profile, not a review form.
 const platformDestinationCopy = new Map<string, ProductDestinationCopy>([
