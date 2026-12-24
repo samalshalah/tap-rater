@@ -3,6 +3,8 @@ import type { GuideContent } from "./business-guides";
 
 const yelpDontAsk = { href: "https://biz.yelp.com/support-center/Reviews/Best_Practices/Don-t-Ask-for-Reviews/en-US", label: "Yelp: Don’t ask for reviews" };
 const yelpWithoutAsking = { href: "https://blog.yelp.com/businesses/how-to-get-yelp-reviews-without-asking/", label: "Yelp: how to get Yelp reviews without asking" };
+const yelpSolicitation = { href: "https://blog.yelp.com/news/businesses-not-work-review-solicitation-companies/", label: "Yelp: why not to work with review solicitation companies" };
+const yelpNewPage = { href: "https://biz.yelp.com/support-center/article/How-to-Create-a-New-Business-Page", label: "Yelp: how to create a new business page" };
 const yelpDosDonts = { href: "https://biz.yelp.com/support-center/Yelp_Business_Page/Getting_Started/The-DOs-and-DON-Ts-of-Yelp-for-Business-Owners/en-US", label: "Yelp: the DOs and DON’Ts of Yelp for business owners" };
 const yelpClaim = { href: "https://business.yelp.com/resources/articles/ultimate-guide-to-claiming-your-yelp-page/", label: "Yelp: the simple steps to claiming your Yelp Page" };
 const yelpClaimed = { href: "https://biz.yelp.com/support-center/Yelp_Business_Page/Getting_Started/What-is-a-claimed-business/en-US", label: "Yelp: what is a claimed business?" };
@@ -22,8 +24,8 @@ export const platformGuideContent: Record<string, GuideContent> = {
     sections: [
       { id: "why-not-ask", title: "Why Yelp asks you not to ask", content: <>
         <p>Yelp’s position is different from Google’s. Its <a href={yelpDontAsk.href}>business guidelines</a> say owners shouldn’t ask anyone to review the business. Yelp’s reasoning is that businesses tend to ask their happiest customers, which skews ratings.</p>
-        <p>Yelp’s recommendation software looks for signs of solicited reviews. Reviews it doesn’t recommend are still viewable on a separate page, but they don’t count toward your star rating. Yelp has also said it may lower pages in its search results when it sees organized review solicitation. Offering discounts, freebies or payment for reviews is prohibited outright.</p>
-        <p>So asking can backfire: the reviews you get may not count, and your page can be harder to find.</p>
+        <p>Yelp’s recommendation software looks for signs of solicited reviews. Reviews it doesn’t recommend are still viewable on a separate page, but they don’t count toward your star rating. Yelp has also said it <a href={yelpSolicitation.href}>lowers pages in its search results</a> when it sees signs of organized review requests through reputation companies, and it can show a public alert on a business page. Offering discounts, freebies or payment for reviews is prohibited outright.</p>
+        <p>So asking can backfire: the reviews you get may not count, and your page could be harder to find.</p>
       </> },
       { id: "complete-page", title: "Make your Yelp page worth visiting", content: <>
         <p>People who find you on Yelp decide quickly. A claimed, complete page gives them a reason to visit, and visitors are the people who later write reviews on their own.</p>
@@ -56,7 +58,7 @@ export const platformGuideContent: Record<string, GuideContent> = {
           <li>Discounts, freebies or contest entries tied to reviews.</li>
           <li>Reviews from owners, staff, friends or family.</li>
         </ul>
-        <p>You can still ask for reviews on platforms that allow it. Google, for example, lets businesses ask every customer the same way: see <Link href="/guides/how-to-ask-for-google-reviews">how to ask for Google reviews</Link>. Keep the two separate, and don’t send customers from one to the other based on their answer.</p>
+        <p>You can still ask for reviews on platforms that allow it. Google, for example, lets businesses ask every customer the same way: see <Link href="/guides/how-to-ask-for-google-reviews">how to ask for Google reviews</Link>. <Link href="/guides/get-more-tripadvisor-reviews">Tripadvisor</Link> and <Link href="/guides/trustpilot-reviews-for-small-business">Trustpilot</Link> also allow fair invitations. Keep these requests separate from Yelp, and don’t send customers to one site or another based on their answer.</p>
       </> }
     ],
     faqs: [
@@ -65,7 +67,7 @@ export const platformGuideContent: Record<string, GuideContent> = {
       { question: "Why are some of my Yelp reviews “not currently recommended”?", answer: "Yelp’s software decides which reviews to recommend, based on signals such as reviewer activity and signs of solicitation. Not-recommended reviews stay visible on a separate page but don’t affect your star rating." },
       { question: "Can I pay Yelp to remove bad reviews?", answer: "No. Advertising with Yelp doesn’t change which reviews are shown or recommended." }
     ],
-    sources: [yelpDontAsk, yelpWithoutAsking, yelpDosDonts]
+    sources: [yelpDontAsk, yelpWithoutAsking, yelpDosDonts, yelpSolicitation]
   },
 
   "claim-yelp-business-page": {
@@ -82,7 +84,7 @@ export const platformGuideContent: Record<string, GuideContent> = {
           <li>Create your Yelp for Business account with an email address you check regularly. Yelp sends page updates and review notifications there.</li>
           <li>Verify ownership with the code Yelp sends by email, text, or a call to the phone number on the page.</li>
         </ol>
-        <p>New pages are checked by Yelp’s moderators, which typically takes a day or two. If someone else already claimed your page, Yelp’s support team can help you get access. The Yelp for Business app offers the same steps on a phone. See <a href={yelpClaim.href}>Yelp’s guide to claiming your page</a>.</p>
+        <p>New pages are checked by Yelp’s moderators, which <a href={yelpNewPage.href}>typically takes 24 to 48 hours</a>, sometimes longer. If someone else already claimed your page, Yelp’s support team can help you get access. The Yelp for Business app offers the same steps on a phone. See <a href={yelpClaim.href}>Yelp’s guide to claiming your page</a>.</p>
       </> },
       { id: "complete-page", title: "Complete your page before customers look", content: <>
         <ul>
@@ -105,17 +107,17 @@ export const platformGuideContent: Record<string, GuideContent> = {
     ],
     faqs: [
       { question: "Does it cost money to claim a Yelp page?", answer: "No. Claiming a Yelp business page is free. Yelp sells advertising separately, and claiming doesn’t require it." },
-      { question: "How long does Yelp verification take?", answer: "Verifying with a code by email, text or phone is quick. A brand-new page is checked by Yelp’s moderators, which typically takes a day or two." },
-      { question: "Someone else claimed my business on Yelp. What can I do?", answer: "Contact Yelp support from the claim page. Yelp can help the real owner get access, and a page that hasn’t been accessed for 90 days can be claimed again." },
+      { question: "How long does Yelp verification take?", answer: "Verifying with a code by email, text or phone is quick. A brand-new page is checked by Yelp’s moderators, which typically takes 24 to 48 hours, sometimes longer." },
+      { question: "Someone else claimed my business on Yelp. What can I do?", answer: "Contact Yelp support from the claim page. Yelp can help the real owner get access. A page whose owner hasn’t logged in for 90 days may show as unclaimed, so you can try claiming it." },
       { question: "Can I remove my business from Yelp?", answer: "Generally no. Yelp keeps pages for businesses that serve the public. Claiming it lets you keep the information accurate and reply to reviewers." }
     ],
-    sources: [yelpClaim, yelpClaimed, yelpDosDonts]
+    sources: [yelpClaim, yelpClaimed, yelpNewPage, yelpDosDonts]
   },
 
   "turn-on-facebook-reviews": {
     answer: "Switch into your Facebook Page, open Settings & privacy, then Settings, and choose Page and tagging. Turn on “Allow others to view and leave reviews on your Page?”. Customers can then recommend your business, and your Page shows a rating once it has at least five public recommendations.",
     sections: [
-      { id: "turn-on", title: "How to turn on Recommendations", content: <>
+      { id: "turn-on", title: "How to add reviews to your Facebook Page", content: <>
         <p>Facebook calls Page reviews <strong>Recommendations</strong>. On a computer:</p>
         <ol>
           <li>Log in to Facebook and click your profile photo in the top right.</li>
@@ -127,7 +129,7 @@ export const platformGuideContent: Record<string, GuideContent> = {
         </ol>
         <p>If your Page already had reviews, Recommendations may already be on. Meta’s <a href={fbRecommendations.href}>help article</a> has the current steps.</p>
       </> },
-      { id: "how-rating-works", title: "How your Facebook rating is calculated", content: <>
+      { id: "how-rating-works", title: "How your Facebook star rating is calculated", content: <>
         <ul>
           <li>A rating appears only when Recommendations are on and the Page has at least five reviews.</li>
           <li>Only recommendations shared with <strong>Public</strong> count toward the rating. A recommendation shared only with friends doesn’t.</li>
@@ -214,6 +216,7 @@ export const platformGuideContent: Record<string, GuideContent> = {
           <li><strong>No selective asking:</strong> don’t invite only guests you expect to be happy.</li>
           <li><strong>No pressure:</strong> don’t withhold service, coerce guests, or push them to remove a negative review.</li>
           <li><strong>No staff rewards:</strong> bonuses for being named in reviews also break the rules.</li>
+          <li><strong>Give guests space:</strong> Tripadvisor advises letting guests write at home, on their own device. Don’t watch them write.</li>
         </ul>
         <p>Tripadvisor removes incentivized reviews and can penalize the business, from a warning to a red badge on the listing and loss of eligibility for awards.</p>
       </> },
@@ -251,7 +254,7 @@ export const platformGuideContent: Record<string, GuideContent> = {
   },
 
   "trustpilot-reviews-for-small-business": {
-    answer: "Claim your free Trustpilot business account for your website’s domain, then invite customers fairly: all of them, or an impartial selection such as every third order. Share the link to your Trustpilot review page in order emails, receipts and at your counter. Don’t screen customers first, steer them toward positive reviews or offer anything for a review.",
+    answer: "Claim your free Trustpilot business account for your website’s domain, then invite every customer the same way, at the same point after their order. Share the link to your Trustpilot review page in order emails, receipts and at your counter. Don’t choose who to invite, steer customers toward positive reviews or offer anything for a review.",
     sections: [
       { id: "claim", title: "Claim your free Trustpilot profile", content: <>
         <p>Trustpilot profiles are tied to a website domain. Many businesses already have one, created when a customer first wrote a review. Create a free business account for your domain to claim it. That lets you reply to reviews, report reviews that break the rules, and use Trustpilot’s invitation tools.</p>
@@ -260,11 +263,14 @@ export const platformGuideContent: Record<string, GuideContent> = {
       { id: "invite-fairly", title: "Invite customers fairly", content: <>
         <p>Trustpilot’s <a href={tpGuidelines.href}>guidelines for businesses</a> are strict about who you invite:</p>
         <ul>
-          <li>Invite all your customers or none. If you can’t invite everyone, use an impartial method such as every third order.</li>
+          <li>Invite every customer the same way and at the same point, whether their experience was good or bad.</li>
+          <li>Send one invitation per experience.</li>
           <li>Don’t pick customers you expect to be happy, or time invitations so only satisfied customers receive them.</li>
           <li>Don’t pre-screen: sending happy customers to Trustpilot and unhappy ones to a private form is prohibited.</li>
           <li>Keep invitation wording neutral. Don’t ask for five stars or a positive review.</li>
           <li>Never offer an incentive for writing or editing a review.</li>
+          <li>Don’t invite family, staff or shareholders.</li>
+          <li>Don’t collect reviews on your business phone, tablet or computer. Customers should use their own device.</li>
         </ul>
         <p>Trustpilot removes reviews collected in breach of these rules and can place a consumer warning on the profile.</p>
       </> },
@@ -288,7 +294,7 @@ export const platformGuideContent: Record<string, GuideContent> = {
     ],
     faqs: [
       { question: "Is Trustpilot free for businesses?", answer: "Yes, there is a free business plan that includes a monthly allowance of invitations and a website widget. Paid plans add more invitations and features such as Trustpilot QR codes." },
-      { question: "Can I invite only my best customers?", answer: "No. Trustpilot requires you to invite all customers or an impartial selection, such as every third order." },
+      { question: "Can I invite only my best customers?", answer: "No. Trustpilot tells businesses to invite everyone in the same way and at the same point, whether their experience was good or bad." },
       { question: "Can I use my own QR code for Trustpilot?", answer: "Trustpilot’s guidelines allow sharing links and QR codes to invite reviews, as long as invitations are fair, neutral and not tied to an incentive." }
     ],
     sources: [tpGuidelines, tpFree]
@@ -303,8 +309,8 @@ export const platformGuideContent: Record<string, GuideContent> = {
       </> },
       { id: "by-industry", title: "The second site, by industry", content: <>
         <ul>
-          <li><strong>Restaurants and cafés:</strong> Yelp and Tripadvisor. Yelp doesn’t allow asking for reviews, so a <Link href="/product/yelp-review-stand">Yelp stand</Link> should only help people find your page. A <Link href="/product/tripadvisor-review-stand">Tripadvisor stand</Link> can invite reviews.</li>
-          <li><strong>Hotels and vacation rentals:</strong> Match the stand to the booking platform. An <Link href="/product/agoda-review-stand">Agoda review stand</Link> helps guests find your hotel listing again. For vacation rentals, link to the individual property on <Link href="/product/airbnb-review-stand">Airbnb</Link>.</li>
+          <li><strong>Restaurants and cafés:</strong> Yelp and Tripadvisor. Yelp doesn’t allow asking for reviews, so a <Link href="/product/yelp-review-stand">Yelp stand</Link> should only help people find your page. Start by <Link href="/guides/claim-yelp-business-page">claiming your Yelp page</Link>. A <Link href="/product/tripadvisor-review-stand">Tripadvisor stand</Link> can invite reviews.</li>
+          <li><strong>Hotels and vacation rentals:</strong> Tripadvisor, plus the site your guests book on. A <Link href="/product/tripadvisor-review-stand">Tripadvisor stand</Link> can invite reviews, and an <Link href="/product/agoda-review-stand">Agoda stand</Link> helps guests find your hotel listing again. For vacation rentals, link to the individual property on <Link href="/product/airbnb-review-stand">Airbnb</Link>.</li>
           <li><strong>Dentists, doctors and clinics:</strong> <Link href="/product/zocdoc-review-stand">Zocdoc</Link> and <Link href="/product/healthgrades-review-stand">Healthgrades</Link>, where patients compare providers.</li>
           <li><strong>Lawyers:</strong> <Link href="/product/avvo-review-stand">Avvo</Link>, alongside Google.</li>
           <li><strong>Home services and contractors:</strong> <Link href="/product/angi-review-stand">Angi</Link> and <Link href="/product/houzz-review-stand">Houzz</Link>.</li>

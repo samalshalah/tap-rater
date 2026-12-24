@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { businessGuides, businessGuideHref, guideStand, guidesForStand, relatedBusinessGuides } from "@/data/business-guides";
+import { businessGuides, businessGuideHref, guideModified, guideStand, guidesForStand, relatedBusinessGuides } from "@/data/business-guides";
 import { businessGuideContent } from "@/content/business-guides";
 import { migratedProducts } from "@/data/migrated-products";
 
@@ -41,6 +41,8 @@ describe("business guides", () => {
       expect(guide.description.length, guide.slug).toBeGreaterThanOrEqual(110);
       expect(guide.description.length, guide.slug).toBeLessThanOrEqual(160);
       expect(guide.published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(guideModified(guide)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(guideModified(guide) >= guide.published, guide.slug).toBe(true);
     }
   });
 
@@ -76,6 +78,10 @@ describe("business guides", () => {
     expect(relatedBusinessGuides(yelp)[0].slug).toBe("claim-yelp-business-page");
     expect(relatedBusinessGuides(yelp)).toHaveLength(3);
     expect(guidesForStand("yelp-review-stand").map((guide) => guide.slug)).toEqual(["yelp-reviews-without-asking", "claim-yelp-business-page"]);
+  });
+
+  it("tells Trustpilot users to invite everyone, not a sample", () => {
+    expect(source).not.toMatch(/every third order|impartial selection/i);
   });
 
   it("never offers incentives or asks for Yelp reviews", () => {

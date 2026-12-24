@@ -12,6 +12,7 @@ export type GuideContent = {
 };
 
 const reviewLinkHelp = { href: "https://support.google.com/business/answer/16816815", label: "Google: create a review link or QR code" };
+const localRanking = { href: "https://support.google.com/business/answer/7091", label: "Google: tips to improve your local ranking" };
 const reviewPolicy = { href: "https://support.google.com/contributionpolicy/answer/7400114", label: "Google Maps contribution policy" };
 
 export const businessGuideContent: Record<string, GuideContent> = {
@@ -30,8 +31,8 @@ export const businessGuideContent: Record<string, GuideContent> = {
         <p>If you cannot find the controls, first check which Google account and Business Profile you have open. The person who manages the profile may need to supply the link. Google’s <a href={reviewLinkHelp.href}>review-link instructions</a> describe the current desktop steps.</p>
       </> },
       { id: "save-qr-code", title: "Save the QR code or create one from your link", content: <>
-        <p>The same sharing panel provides a QR code. On a computer, right-click it and choose <strong>Save image as</strong>. Save the original file with the location name, so the image and the link stay together.</p>
-        <p>Already have the link? Paste it into the <Link href="/google-review-link-generator">free Google review link generator</Link> and download the QR code. You can also search by business name and city if you need to look up another location.</p>
+        <p>The same sharing panel provides a QR code. Google only makes the QR code in a computer browser, not on a phone. Right-click it and choose <strong>Save image as</strong>. Save the original file with the location name, so the image and the link stay together.</p>
+        <p>Only have your phone, or already have the link? Paste your review link into our <Link href="/google-review-link-generator">free Google review link generator</Link> and download the QR code. You can also search by business name and city if you need to look up another location.</p>
         <p>Keep a clear border around the code, preserve its square shape, and use a sharp file. Do not stretch it to fill a narrow label or cover part of it with a logo. When a code sits inside a custom design, test the final artwork, not just the original image.</p>
         <p>You do not need to buy a stand to obtain a review link or share it digitally. The physical display is an optional way to make that link available at your counter.</p>
       </> },
@@ -53,7 +54,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       </> },
       { id: "custom-stand", title: "Put the approved link on a custom stand", content: <>
         <p>A <Link href="/product/google-review-stand">custom Google review stand</Link> combines your logo, an NFC tap option, and a printed QR code. Both tap and scan should open the review destination you approve.</p>
-        <p>Tap Rater’s acrylic display measures <strong>6.5 × 4.25 inches</strong>, with a 50 mm base. It is <strong>printed in the USA</strong> ships to the U.S. for <strong>$6.99, free on 3+ stands</strong>. The Direct stand is a <strong>$39 one-time purchase with no required subscription</strong>. Preview your branding and review destination before approving the artwork and paying.</p>
+        <p>Tap Rater’s acrylic display measures <strong>6.5 × 4.25 inches</strong>, with a 50 mm base. It is <strong>printed in the USA</strong> and ships to the U.S. for <strong>$6.99, free on 3+ stands</strong>. The Direct stand is a <strong>$39 one-time purchase with no required subscription</strong>. Preview your branding and review destination before approving the artwork and paying.</p>
         <p>Put the stand where the front is visible and customers have room to hold a phone. When it arrives, test its NFC area and QR code independently. A tap opens a link notification on a compatible phone; the customer still chooses whether to sign in and write a review.</p>
         <p>See the <Link href="/nfc-vs-qr-google-review-stand">NFC and QR comparison</Link> for the two ways to open a link, or browse the <Link href="/category/reviews">review stand collection</Link> to choose the platform your customers use.</p>
       </> }
@@ -128,6 +129,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       { id: "start-with-visit", title: "Start with the experience you want customers to describe", content: <>
         <p>A request works best as a natural part of a completed visit. Before adding signs or follow-up messages, look at the questions customers repeatedly ask: Was the wait clear? Did they understand the service? Could they find the right person for help?</p>
         <p>Use that feedback to improve the visit itself. A stand can remove the need to search for your business, but it cannot turn a confusing experience into a good one or guarantee a particular rating.</p>
+        <p>Reviews can also help people find you. <a href={localRanking.href}>Google says</a> more reviews and positive ratings can help your local ranking, but no number of reviews guarantees a position.</p>
         <p>Choose one location and one clear routine to start. For example, a salon can keep a review stand at the front desk and offer the same brief invitation when the appointment is complete. A café can make the link available near pickup without slowing the line.</p>
       </> },
       { id: "remove-link-friction", title: "Remove the extra search step", content: <>
@@ -169,7 +171,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       { id: "choose-custom", title: "Use a stand that looks like it belongs to your business", content: <>
         <p>Your logo helps connect the physical invitation with the business the customer just visited. The <Link href="/product/google-review-stand">Tap Rater custom Google review stand</Link> offers NFC and QR on a <strong>6.5 × 4.25-inch acrylic display</strong>, giving the branding and action room at the counter.</p>
         <p>It is <strong>printed in the USA</strong>, ships to the U.S. for <strong>$6.99 (free on 3+ stands)</strong>, and costs <strong>$39 once for the Direct stand, with no required subscription</strong>. You review the custom artwork and destination before payment.</p>
-        <p>Choose the platform that fits the customer task from the <Link href="/category/reviews">review stand collection</Link>. A Google review invitation should lead clearly to Google; a request to follow your business belongs on a separately labeled <Link href="/product/instagram-follow-stand">Instagram follow stand</Link>.</p>
+        <p>Choose the platform that fits the customer task from the <Link href="/category/reviews">review stand collection</Link>. A Google review invitation should lead clearly to Google; a request to follow your business belongs on a separately labeled <Link href="/product/instagram-follow-stand">Instagram follow stand</Link>. See <Link href="/guides/instagram-qr-code-for-business">how to get your Instagram QR code</Link>.</p>
       </> }
     ],
     faqs: [
@@ -178,7 +180,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
       { question: "Will a review stand guarantee five-star ratings?", answer: "No. It makes a destination easier to reach. The customer chooses whether to review and what rating and wording reflect their experience." },
       { question: "Should I use NFC or a QR code?", answer: "A stand with both gives customers a choice. They can tap with a compatible NFC-enabled phone or scan the code. Test both methods at the actual counter." }
     ],
-    sources: [reviewPolicy, reviewLinkHelp]
+    sources: [reviewPolicy, reviewLinkHelp, localRanking]
   },
   "instagram-qr-code-for-business": {
     answer: "Open your business’s Instagram profile and choose Share profile to find its profile card or QR code. Save or share the code using the options available in your app, then test it on another phone. The code opens your profile; visitors still choose whether to follow.",
@@ -191,6 +193,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
           <li>Find the QR code on the profile card. If the card has two sides, switch to the side showing the code.</li>
           <li>Use the share or download option available in your version of the app. Keep the full square and its surrounding margin in the saved image.</li>
         </ol>
+        <p>On a computer, open your profile on instagram.com, select <strong>Settings</strong>, then <strong>QR code</strong>.</p>
         <p>Instagram’s controls can vary by app version. If the option is missing, check that you are viewing your own profile and that the app is current. Consult <a href="https://help.instagram.com/925529167647849/">Instagram’s profile QR-code help</a> for the instructions available for your device.</p>
         <p>For a quick in-person exchange, showing the code on your phone may be enough. A printed sign or stand makes the same destination available while you serve customers.</p>
       </> },
@@ -210,6 +213,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
           <li>For a stand with NFC, test the tap separately from the QR scan.</li>
         </ul>
         <p>If a print does not scan, compare it with the digital version. Glare, a cropped margin, a soft image, or a code squeezed into a small space can make the physical version harder to read. Fix the cause and test again before ordering more copies.</p>
+        <p><strong>For a business card,</strong> print the code about 1 inch wide, put your handle next to it, and scan a printed card before ordering the full batch.</p>
       </> },
       { id: "reason-to-follow", title: "Give customers a useful reason to follow", content: <>
         <p>Reaching the profile is only one step. The customer should recognize your business and see something they want to hear about again. Use a clear logo, an accurate bio, and recent posts that match the promise made at the counter.</p>
@@ -226,7 +230,7 @@ export const businessGuideContent: Record<string, GuideContent> = {
         <p>At a salon, a front-desk stand can support a brief invitation after the appointment. At a boutique, it can sit near checkout where new-arrival information is relevant. At a market stall, keep it visible without hiding the products people came to see.</p>
         <p>A useful staff line is: “We post our new arrivals here if you’d like to follow along.” Point out the stand, then continue the service. Give people room to make the choice on their own phone.</p>
         <p>Tap Rater’s custom Instagram stand measures <strong>6.5 × 4.25 inches</strong>, with your logo and a matching QR destination on an acrylic display. It is <strong>printed in the USA</strong> and ships to the U.S. for <strong>$6.99, free on 3+ stands</strong>. The Direct stand is <strong>$39 once with no required subscription</strong>, and you approve the artwork before payment.</p>
-        <p>Use the <Link href="/product/instagram-follow-stand">Instagram follow stand</Link> for a clear Instagram invitation, or browse the <Link href="/category/social-media">social media stands</Link> for another platform. Keep a Google review request separate and clearly labeled; our <Link href="/guides/how-to-ask-for-google-reviews">review-request guide</Link> covers that different task.</p>
+        <p>Use the <Link href="/product/instagram-follow-stand">Instagram follow stand</Link> for a clear Instagram invitation, or browse the <Link href="/category/social-media">social media stands</Link> for another platform. For Facebook, see <Link href="/guides/facebook-page-qr-code">how to make a Facebook Page QR code</Link>. Keep a Google review request separate and clearly labeled; our <Link href="/guides/how-to-ask-for-google-reviews">review-request guide</Link> covers that different task.</p>
       </> },
       { id: "measure-following", title: "Check profile activity and real customer questions", content: <>
         <p>Record when the stand was introduced, where it is placed, and the wording staff use. Review the profile activity and follower information available to your account over comparable periods. Also note changes in posting, promotions, and customer traffic.</p>

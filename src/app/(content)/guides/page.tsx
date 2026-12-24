@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "Review and Social Media Guides for Businesses",
   description: "Practical guides to Google, Yelp, Facebook, Tripadvisor and Trustpilot reviews, each platform’s rules, Instagram QR codes, and choosing a custom NFC stand.",
   alternates: { canonical: "/guides" },
-  openGraph: { title: "Business guides | Tap Rater", description: "Set up your links, invite honest feedback, and help customers find your social profiles.", url: "/guides", type: "website", images: [businessGuides[0].image] }
+  openGraph: { title: "Review and Social Media Guides for Businesses", description: "Set up your links, invite honest feedback, and help customers find your social profiles.", url: "/guides", type: "website", images: [businessGuides[0].image] }
 };
 
 const categoryHeadings: Record<GuideCategory, string> = {
@@ -28,7 +28,7 @@ export default function GuidesPage() {
   return <main className="tr-public-shell text-ink">
     <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Business guides", href: "/guides" }])} />
     <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "Tap Rater business guides", url: absoluteUrl("/guides"), mainEntity: { "@type": "ItemList", itemListElement: businessGuides.map((guide, i) => ({ "@type": "ListItem", position: i + 1, name: guide.title, url: absoluteUrl(businessGuideHref(guide)) })) } }} />
-    <PageHero eyebrow="Tap Rater guides" title="Make the next customer connection easier" body="Practical help with Google, Yelp, Facebook, Tripadvisor and Trustpilot reviews, social follows, and the links behind your custom stand." image={{ src: businessGuides[0].image, alt: businessGuides[0].imageAlt, fit: "contain", priority: true }} />
+    <PageHero eyebrow="Tap Rater guides" title="Guides to reviews, QR codes and social media" body="Practical help with Google, Yelp, Facebook, Tripadvisor and Trustpilot reviews, social follows, and the links behind your custom stand." image={{ src: businessGuides[0].image, alt: businessGuides[0].imageAlt, fit: "contain", priority: true }} />
     <SectionShell spacing="compact">
       <div className="tr-container">
         {guideCategoryOrder.map((category) => ({ category, guides: businessGuides.filter((guide) => guide.category === category) })).filter(({ guides }) => guides.length).map(({ category, guides }) => <section key={category} className={styles.categoryGroup} aria-label={`${category} guides`}>

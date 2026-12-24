@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { businessGuides, businessGuideHref, formatGuideDate, getBusinessGuide, guideStand, relatedBusinessGuides } from "@/data/business-guides";
+import { businessGuides, businessGuideHref, formatGuideDate, getBusinessGuide, guideModified, guideStand, relatedBusinessGuides } from "@/data/business-guides";
 import { businessGuideContent } from "@/content/business-guides";
 import { PageHero, SectionShell } from "@/components/storefront/section";
 import { FaqList } from "@/components/storefront/faq-list";
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: guide.description,
       url: businessGuideHref(guide),
       publishedTime: guide.published,
-      modifiedTime: guide.published,
+      modifiedTime: guideModified(guide),
       authors: ["Tap Rater"],
       images: [{ url: guide.image, width: 1200, height: 1200, alt: guide.imageAlt }]
     },
@@ -55,7 +55,7 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
       mainEntityOfPage: absoluteUrl(businessGuideHref(guide)),
       headline: guide.title, description: guide.description,
       image: [absoluteUrl(guide.image)],
-      datePublished: guide.published, dateModified: guide.published,
+      datePublished: guide.published, dateModified: guideModified(guide),
       author: { "@type": "Organization", name: "Tap Rater", url: absoluteUrl("/") },
       publisher: { "@type": "Organization", name: "Tap Rater", url: absoluteUrl("/"), logo: { "@type": "ImageObject", url: absoluteUrl("/uploads/brand/tap-rater-logo.png") } },
       inLanguage: "en-US", articleSection: guide.category
@@ -79,7 +79,7 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
           </nav>
         </aside>
         <article className={styles.article} aria-label={guide.title}>
-          <p className={styles.byline}>By <Link href="/">Tap Rater</Link> · Published <time dateTime={guide.published}>{formatGuideDate(guide.published)}</time></p>
+          <p className={styles.byline}>By <Link href="/">Tap Rater</Link> · Published <time dateTime={guide.published}>{formatGuideDate(guide.published)}</time>{guide.updated ? <> · Updated <time dateTime={guide.updated}>{formatGuideDate(guide.updated)}</time></> : null}</p>
           <p className={styles.answer}>{content.answer}</p>
           {content.sections.map((section) => <section key={section.id} id={section.id} className={styles.section}>
             <h2>{section.title}</h2>

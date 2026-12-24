@@ -1,4 +1,4 @@
-import { businessGuides, businessGuideHref } from "@/data/business-guides";
+import { businessGuides, businessGuideHref, guideModified } from "@/data/business-guides";
 import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogCategories, migratedProducts } from "@/data/migrated-products";
@@ -75,7 +75,7 @@ describe("canonical public category URLs", () => {
     for (const guide of businessGuides) {
       const path = businessGuideHref(guide);
       expect(paths.filter((candidate) => candidate === path)).toHaveLength(1);
-      expect(entries.find((entry) => new URL(entry.url).pathname === path)?.lastModified).toBe(guide.published);
+      expect(entries.find((entry) => new URL(entry.url).pathname === path)?.lastModified).toBe(guideModified(guide));
     }
     // Undated catalog pages must not acquire a fabricated build-time modified date.
     expect(entries.filter((entry) => !articlePaths.includes(new URL(entry.url).pathname))

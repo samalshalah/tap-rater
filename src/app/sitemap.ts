@@ -10,7 +10,7 @@ import { productMatchesCategory } from "@/lib/category-products";
 import { getStandTypeHeroImage } from "@/lib/stand-type-image";
 import { isListedProductSlug } from "@/lib/storefront-redirects";
 import { googleReviewStandGuides } from "@/lib/google-review-stand-guides";
-import { businessGuides, businessGuideHref } from "@/data/business-guides";
+import { businessGuides, businessGuideHref, guideModified } from "@/data/business-guides";
 
 const siteUrl = getPublicSiteUrl();
 const staticRoutes = [
@@ -68,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const image = getStandTypeHeroImage(category, standType, canonicalProducts.filter((product) => productMatchesCategory(product, category.slug)));
     if (image?.src) productImages.set(path, new URL(image.src, siteUrl).toString());
   }
-  const guideDates = new Map(businessGuides.map((guide) => [businessGuideHref(guide), guide.published] as const));
+  const guideDates = new Map(businessGuides.map((guide) => [businessGuideHref(guide), guideModified(guide)] as const));
   return paths.map((path) => ({
     ...route(path),
     ...(guideDates.has(path) ? { lastModified: guideDates.get(path) } : {}),
