@@ -92,6 +92,11 @@ export function searchAndSortShopProducts(products: MigratedProduct[], query: Sh
   return matches;
 }
 
+/** Sorting by price only helps when the stands on offer have different prices. */
+export function hasDifferentPrices(products: MigratedProduct[], design?: ShopQuery["design"]) {
+  return new Set(products.map((product) => getSortablePrice(product, design)).filter((price) => price !== null)).size > 1;
+}
+
 function getSortablePrice(product: MigratedProduct, design?: ShopQuery["design"]) {
   if (design === "branded") return getProductPurchaseOptions(product).find((option) => option.id === "branded_qr_direct")?.priceCents ?? null;
   return product.checkoutMode === "buy_now" && getProductPurchaseOptions(product).length

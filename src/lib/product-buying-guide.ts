@@ -37,6 +37,7 @@ export function getProductBuyingFaqs(product: MigratedProduct) {
 
 export function resolveProductPageSeo(product: MigratedProduct) {
   const seo = resolveProductSeo(product);
+  seo.title = seo.title.replace(/TripAdvisor/g, "Tripadvisor");
   const guide = getProductBuyingGuide(product);
   const catalogProduct = migratedProducts.find((candidate) => candidate.slug === product.slug);
   // Match the live Google stand title when the fallback catalog supplies the old display name.

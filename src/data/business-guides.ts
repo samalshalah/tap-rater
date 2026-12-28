@@ -17,6 +17,8 @@ export type BusinessGuide = {
   standLabel: string;
   /** Product slugs shown under "Related stands", most relevant first. */
   relatedStands: string[];
+  /** Guide slugs shown under "Keep learning", closest topic first. */
+  keepLearning: string[];
   /** Google guides also shown on phones in the Google review stand's setup links; the others show from tablet width up. */
   onStandPage?: boolean;
 };
@@ -47,7 +49,8 @@ export function guideStand(slug: string) {
   return { slug, name, href: `/product/${slug}`, image: standImage(slug) };
 }
 
-const googleImage = "/product-galleries/google-custom/tap-rater-custom-google-review-stand-01-white-background-angled.webp";
+const googlePhoto = (name: string) => `/product-galleries/google-custom/tap-rater-custom-google-review-stand-${name}.webp`;
+const googleImage = googlePhoto("01-white-background-angled");
 const instagramImage = "/product-galleries/custom-v3/instagram-follow-stand/01-white-background-angled.webp";
 const googleStand = { image: googleImage, productHref: "/product/google-review-stand", productName: "custom Google review stand", standLabel: "Google review stand" };
 
@@ -61,8 +64,10 @@ export const businessGuides: BusinessGuide[] = [
     published: "2026-11-27",
     updated: "2026-12-24",
     ...googleStand,
-    imageAlt: "Custom Tap Rater Google review stand with business logo, company name and QR code placeholders",
+    image: googlePhoto("07-personalization-detail"),
+    imageAlt: "Custom Google review stand showing where your logo, business name and review QR code go",
     relatedStands: ["rate-your-experience-stand", "facebook-review-stand"],
+    keepLearning: ["how-to-ask-for-google-reviews", "get-more-google-reviews", "google-review-policy-for-businesses"],
     onStandPage: true
   },
   {
@@ -73,8 +78,10 @@ export const businessGuides: BusinessGuide[] = [
     category: "Google reviews",
     published: "2026-11-27",
     ...googleStand,
-    imageAlt: "Custom Google review stand with space for your logo and a matching review QR code",
+    image: googlePhoto("04-tap-or-scan"),
+    imageAlt: "Custom Google review stand that customers can tap with their phone or scan with the camera",
     relatedStands: ["rate-your-experience-stand", "facebook-review-stand"],
+    keepLearning: ["google-review-link-qr-code", "google-review-policy-for-businesses", "get-more-google-reviews"],
     onStandPage: true
   },
   {
@@ -86,8 +93,10 @@ export const businessGuides: BusinessGuide[] = [
     published: "2026-11-27",
     updated: "2026-12-24",
     ...googleStand,
-    imageAlt: "Custom branded Google review stand with NFC tap and QR scan options on a white acrylic display",
+    image: googlePhoto("05-countertop-scene"),
+    imageAlt: "Custom Google review stand on a reception counter",
     relatedStands: ["rate-your-experience-stand", "facebook-review-stand"],
+    keepLearning: ["how-to-ask-for-google-reviews", "how-to-respond-to-google-reviews", "which-review-sites-matter"],
     onStandPage: true
   },
   {
@@ -99,8 +108,10 @@ export const businessGuides: BusinessGuide[] = [
     published: "2026-12-04",
     updated: "2026-12-24",
     ...googleStand,
-    imageAlt: "Custom Google review stand with a business logo, NFC tap area and QR code",
-    relatedStands: ["rate-your-experience-stand", "facebook-review-stand"]
+    image: googlePhoto("03-front-product"),
+    imageAlt: "Front of a custom Google review stand with space for your logo and QR code",
+    relatedStands: ["rate-your-experience-stand", "facebook-review-stand"],
+    keepLearning: ["report-fake-google-reviews", "google-review-policy-for-businesses", "get-more-google-reviews"]
   },
   {
     slug: "google-review-policy-for-businesses",
@@ -111,8 +122,10 @@ export const businessGuides: BusinessGuide[] = [
     published: "2026-12-04",
     updated: "2026-12-24",
     ...googleStand,
-    imageAlt: "Custom Google review stand placed for customers to use on their own",
-    relatedStands: ["rate-your-experience-stand", "yelp-review-stand"]
+    image: googlePhoto("02-customization-steps"),
+    imageAlt: "Steps to personalize a Google review stand with your logo, business name and review link",
+    relatedStands: ["rate-your-experience-stand", "yelp-review-stand"],
+    keepLearning: ["how-to-ask-for-google-reviews", "report-fake-google-reviews", "yelp-reviews-without-asking"]
   },
   {
     slug: "report-fake-google-reviews",
@@ -124,7 +137,8 @@ export const businessGuides: BusinessGuide[] = [
     updated: "2026-12-24",
     ...googleStand,
     imageAlt: "Custom Google review stand that opens a business’s Google review page",
-    relatedStands: ["rate-your-experience-stand", "facebook-review-stand"]
+    relatedStands: ["rate-your-experience-stand", "facebook-review-stand"],
+    keepLearning: ["how-to-respond-to-google-reviews", "google-review-policy-for-businesses", "get-more-google-reviews"]
   },
   {
     slug: "yelp-reviews-without-asking",
@@ -139,7 +153,8 @@ export const businessGuides: BusinessGuide[] = [
     productHref: "/product/yelp-review-stand",
     productName: "custom Yelp stand",
     standLabel: "Yelp stand",
-    relatedStands: ["yelp-review-stand", "google-review-stand", "rate-your-experience-stand"]
+    relatedStands: ["yelp-review-stand", "google-review-stand", "rate-your-experience-stand"],
+    keepLearning: ["claim-yelp-business-page", "which-review-sites-matter", "get-more-google-reviews"]
   },
   {
     slug: "claim-yelp-business-page",
@@ -154,7 +169,8 @@ export const businessGuides: BusinessGuide[] = [
     productHref: "/product/yelp-review-stand",
     productName: "custom Yelp stand",
     standLabel: "Yelp stand",
-    relatedStands: ["yelp-review-stand", "google-review-stand", "rate-your-experience-stand"]
+    relatedStands: ["yelp-review-stand", "google-review-stand", "rate-your-experience-stand"],
+    keepLearning: ["yelp-reviews-without-asking", "which-review-sites-matter", "turn-on-facebook-reviews"]
   },
   {
     slug: "turn-on-facebook-reviews",
@@ -169,7 +185,8 @@ export const businessGuides: BusinessGuide[] = [
     productHref: "/product/facebook-review-stand",
     productName: "custom Facebook review stand",
     standLabel: "Facebook review stand",
-    relatedStands: ["facebook-review-stand", "facebook-follow-stand", "google-review-stand"]
+    relatedStands: ["facebook-review-stand", "facebook-follow-stand", "google-review-stand"],
+    keepLearning: ["facebook-page-qr-code", "which-review-sites-matter", "get-more-google-reviews"]
   },
   {
     slug: "facebook-page-qr-code",
@@ -183,7 +200,8 @@ export const businessGuides: BusinessGuide[] = [
     productHref: "/product/facebook-follow-stand",
     productName: "custom Facebook follow stand",
     standLabel: "Facebook follow stand",
-    relatedStands: ["facebook-follow-stand", "facebook-review-stand", "follow-us-social-media-stand"]
+    relatedStands: ["facebook-follow-stand", "facebook-review-stand", "follow-us-social-media-stand"],
+    keepLearning: ["turn-on-facebook-reviews", "instagram-qr-code-for-business", "google-review-link-qr-code"]
   },
   {
     slug: "get-more-tripadvisor-reviews",
@@ -198,7 +216,8 @@ export const businessGuides: BusinessGuide[] = [
     productHref: "/product/tripadvisor-review-stand",
     productName: "custom Tripadvisor review stand",
     standLabel: "Tripadvisor review stand",
-    relatedStands: ["tripadvisor-review-stand", "google-review-stand", "airbnb-review-stand"]
+    relatedStands: ["tripadvisor-review-stand", "google-review-stand", "airbnb-review-stand"],
+    keepLearning: ["which-review-sites-matter", "how-to-ask-for-google-reviews", "how-to-respond-to-google-reviews"]
   },
   {
     slug: "trustpilot-reviews-for-small-business",
@@ -213,7 +232,8 @@ export const businessGuides: BusinessGuide[] = [
     productHref: "/product/rate-your-experience-stand",
     productName: "custom Rate Your Experience stand",
     standLabel: "Rate Your Experience stand",
-    relatedStands: ["rate-your-experience-stand", "google-review-stand", "facebook-review-stand"]
+    relatedStands: ["rate-your-experience-stand", "google-review-stand", "facebook-review-stand"],
+    keepLearning: ["which-review-sites-matter", "how-to-ask-for-google-reviews", "get-more-google-reviews"]
   },
   {
     slug: "which-review-sites-matter",
@@ -228,7 +248,8 @@ export const businessGuides: BusinessGuide[] = [
     productHref: "/product/rate-your-experience-stand",
     productName: "custom Rate Your Experience stand",
     standLabel: "Rate Your Experience stand",
-    relatedStands: ["google-review-stand", "tripadvisor-review-stand", "zocdoc-review-stand", "avvo-review-stand", "angi-review-stand", "dealerrater-review-stand"]
+    relatedStands: ["google-review-stand", "tripadvisor-review-stand", "zocdoc-review-stand", "avvo-review-stand", "angi-review-stand", "dealerrater-review-stand"],
+    keepLearning: ["get-more-google-reviews", "get-more-tripadvisor-reviews", "trustpilot-reviews-for-small-business"]
   },
   {
     slug: "instagram-qr-code-for-business",
@@ -243,7 +264,8 @@ export const businessGuides: BusinessGuide[] = [
     productHref: "/product/instagram-follow-stand",
     productName: "custom Instagram follow stand",
     standLabel: "Instagram follow stand",
-    relatedStands: ["instagram-follow-stand", "facebook-follow-stand", "follow-us-social-media-stand"]
+    relatedStands: ["instagram-follow-stand", "facebook-follow-stand", "follow-us-social-media-stand"],
+    keepLearning: ["facebook-page-qr-code", "google-review-link-qr-code", "which-review-sites-matter"]
   }
 ];
 
@@ -260,12 +282,8 @@ export function businessGuideHref(guide: Pick<BusinessGuide, "slug">) {
   return `/guides/${guide.slug}`;
 }
 
-/** Same platform first, then the newest guides from other platforms. */
-export function relatedBusinessGuides(guide: BusinessGuide, limit = 3) {
-  const others = businessGuides.filter((item) => item.slug !== guide.slug);
-  const same = others.filter((item) => item.category === guide.category);
-  const rest = others.filter((item) => item.category !== guide.category).sort((a, b) => b.published.localeCompare(a.published));
-  return [...same, ...rest].slice(0, limit);
+export function relatedBusinessGuides(guide: BusinessGuide) {
+  return guide.keepLearning.flatMap((slug) => getBusinessGuide(slug) ?? []);
 }
 
 /** Guides that recommend a given stand, for links on that stand's product page. */

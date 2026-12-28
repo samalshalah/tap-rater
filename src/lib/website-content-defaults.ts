@@ -70,14 +70,14 @@ export const defaultFaqContent: FaqContent = {
   items: [
     {
       question: "What can a Tap Rater stand open?",
-      answer: "A custom Direct stand opens one customer-provided destination URL by NFC tap or printed QR. That can be a review page, menu, booking page, survey, social profile, website, or custom URL. Your logo and QR code are included.",
+      answer: "One link you choose, by NFC tap or QR scan. It can be a review page, menu, booking page, survey, social profile or website.",
       area: "global",
       order: 10,
       enabled: true
     },
     {
-      question: "Do custom Direct stands require an account or subscription?",
-      answer: "No. Custom Direct sends NFC taps and QR scans directly to your provided URL and does not require a Tap Rater account, hosted redirect, activation, or subscription.",
+      question: "Do I need an account or subscription?",
+      answer: "No. A stand that opens one link needs neither. Multi-Link needs both.",
       area: "global",
       order: 20,
       enabled: true
@@ -108,7 +108,7 @@ export const defaultFaqContent: FaqContent = {
     },
     {
       question: "How is my stand set up?",
-      answer: "Add the destination URL when you order. Tap Rater prepares the stand for that link. Direct stands do not need a Tap Rater account or activation. Optional Multi-Link includes account setup so you can manage your hosted page after payment.",
+      answer: "Add your link when you order. Tap Rater prepares the stand for that link. A stand that opens one link needs no Tap Rater account or activation. Optional Multi-Link includes account setup so you can manage your page of links after payment.",
       area: "global", order: 70, enabled: true
     }
   ]

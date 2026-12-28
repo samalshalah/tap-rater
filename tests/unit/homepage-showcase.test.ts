@@ -24,14 +24,14 @@ describe("homepage shopping flow", () => {
     expect(html).not.toContain("Best Sellers");
   });
 
-  it("renders ten collapsed FAQs and links to the other twenty", () => {
+  it("renders ten collapsed FAQs and links to the other eighteen", () => {
     const html = render();
     const faqSection = html.split('data-home-section="questions">')[1]?.split("</section>")[0];
     expect(faqSection).toBeDefined();
     expect(faqSection?.match(/<details\b/g)).toHaveLength(10);
     expect(faqSection).toContain('href="/faqs"');
     const more = moreFaqGroups.flatMap((group) => group.faqs.map((faq) => faq.question));
-    expect(more).toHaveLength(20);
+    expect(more).toHaveLength(18);
     expect(more.some((question) => homepageFaqs.some((faq) => faq.question === question))).toBe(false);
     expect(faqSection).not.toMatch(/<details[^>]*\bopen(?:[\s=>])/);
   });

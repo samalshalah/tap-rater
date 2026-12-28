@@ -208,7 +208,7 @@ describe("product page content", () => {
     const faqs = getProductFaqs(productFixture({ supportsMultiLink: true }));
     const answer = faqs.find((faq) => faq.question === "Does this require a subscription?")?.answer;
 
-    expect(answer).toContain("Direct stands are a one-time purchase with no monthly subscription.");
+    expect(answer).toContain("The stand is a one-time purchase with no monthly fee.");
     expect(answer).toContain("$9.99/month per page");
     expect(answer).toContain("in addition to the physical stand price");
     expect(answer).toContain("20 editable links");
@@ -242,7 +242,7 @@ describe("product page content", () => {
   it("does not advertise Multi-Link for an incompatible Direct product", () => {
     const faqs = getProductFaqs(productFixture({ supportsMultiLink: false }));
     expect(faqs.find((faq) => faq.question === "Does this require a subscription?")?.answer)
-      .toBe("Direct stands are a one-time purchase with no monthly subscription.");
+      .toBe("The stand is a one-time purchase with no monthly fee.");
   });
 
   it("never describes a subscription-required hosted product as subscription-free", () => {

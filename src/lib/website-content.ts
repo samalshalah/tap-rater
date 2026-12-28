@@ -218,6 +218,7 @@ export async function getFaqContent(records?: Record<string, unknown>) {
   const content = await readContent("faqs.global", "section", faqContentSchema, defaultFaqContent, records) as FaqContent;
   return { ...content, items: content.items.map((item) => ({
     ...item,
+    question: correctKnownWebsiteClaim("faqs.global.question", item.question),
     answer: correctKnownWebsiteClaim("faqs.global.answer", item.answer)
   })) };
 }
@@ -345,7 +346,13 @@ const knownWebsiteClaims: Record<string, ReadonlyMap<string, string>> = {
     ["Custom printed NFC and QR tabletop stands for reviews, menus, booking, social media, feedback, and custom business links.", defaultFooterContent.intro],
     ["Custom NFC and QR tabletop stands for reviews, menus, booking, social media, feedback, and business links.", defaultFooterContent.intro]
   ].map(([from, to]) => [from.toLowerCase(), to])),
+  "faqs.global.question": new Map([
+    ["Do custom Direct stands require an account or subscription?", defaultFaqContent.items[1].question]
+  ].map(([from, to]) => [from.toLowerCase(), to])),
   "faqs.global.answer": new Map([
+    ["A custom Direct stand opens one customer-provided destination URL by NFC tap or printed QR. That can be a review page, menu, booking page, survey, social profile, website, or custom URL. Your logo and QR code are included.", defaultFaqContent.items[0].answer],
+    ["No. Custom Direct sends NFC taps and QR scans directly to your provided URL and does not require a Tap Rater account, hosted redirect, activation, or subscription.", defaultFaqContent.items[1].answer],
+    ["Add the destination URL when you order. Tap Rater prepares the stand for that link. Direct stands do not need a Tap Rater account or activation. Optional Multi-Link includes account setup so you can manage your hosted page after payment.", defaultFaqContent.items.find(item => item.question === "How is my stand set up?")!.answer],
     ["Current shipping rates and free-shipping eligibility are shown in your cart and at checkout. Shipping and applicable tax are shown before payment. Preparation and delivery estimates are not yet confirmed; contact us before ordering for a deadline.", defaultFaqContent.items.find(item => item.question === "How much is shipping?")!.answer],
     ["A Standard Direct stand opens one customer-provided destination URL by QR code and NFC tap. That can be a review page, menu, booking page, survey, social profile, website, or custom URL.", defaultFaqContent.items[0].answer],
     ["A Standard Direct stand opens one customer-provided destination URL by NFC tap. That can be a review page, menu, booking page, survey, social profile, website, or custom URL.", defaultFaqContent.items[0].answer],

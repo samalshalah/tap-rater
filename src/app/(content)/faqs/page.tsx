@@ -3,11 +3,12 @@ import Link from "next/link";
 import { FaqList } from "@/components/storefront/faq-list";
 import { PageHero, SectionShell } from "@/components/storefront/section";
 import { moreFaqGroups } from "@/data/homepage-faqs";
+import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 import { getFaqContent, orderedEnabledFaqs } from "@/lib/website-content";
 
 export const metadata: Metadata = {
-  title: "Tap Rater FAQs",
-  description: "Answers about Tap Rater NFC and QR stands, setup, links, customization, and direct destinations.",
+  title: "NFC & QR Stand FAQs",
+  description: "Answers about NFC and QR stands: how tapping works, which phones work, setup, logos, links, ordering and delivery.",
   alternates: {
     canonical: "/faqs"
   }
@@ -19,6 +20,7 @@ export default async function FaqsPage() {
 
   return (
     <main className="tr-public-shell text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "FAQs", href: "/faqs" }])} />
       <PageHero
         eyebrow="Support"
         title="Tap Rater FAQs"

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { GuideContent } from "./business-guides";
 
 const yelpDontAsk = { href: "https://biz.yelp.com/support-center/Reviews/Best_Practices/Don-t-Ask-for-Reviews/en-US", label: "Yelp: Don’t ask for reviews" };
-const yelpWithoutAsking = { href: "https://blog.yelp.com/businesses/how-to-get-yelp-reviews-without-asking/", label: "Yelp: how to get Yelp reviews without asking" };
+const yelpWithoutAsking = { href: "https://business.yelp.com/resources/articles/how-to-get-yelp-reviews-without-asking/", label: "Yelp: how to get Yelp reviews without asking" };
 const yelpSolicitation = { href: "https://blog.yelp.com/news/businesses-not-work-review-solicitation-companies/", label: "Yelp: why not to work with review solicitation companies" };
 const yelpNewPage = { href: "https://biz.yelp.com/support-center/article/How-to-Create-a-New-Business-Page", label: "Yelp: how to create a new business page" };
 const yelpDosDonts = { href: "https://biz.yelp.com/support-center/Yelp_Business_Page/Getting_Started/The-DOs-and-DON-Ts-of-Yelp-for-Business-Owners/en-US", label: "Yelp: the DOs and DON’Ts of Yelp for business owners" };

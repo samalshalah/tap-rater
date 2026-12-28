@@ -7,7 +7,9 @@ import { PageHero, SectionShell } from "@/components/storefront/section";
 import { FaqList } from "@/components/storefront/faq-list";
 import { ResponsiveUpload } from "@/components/storefront/responsive-upload";
 import { absoluteUrl, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
+import { searchTitle } from "@/lib/metadata-title";
 import styles from "../guides.module.css";
+import { GuideContents } from "./guide-contents";
 
 export const dynamicParams = false;
 
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const guide = getBusinessGuide((await params).slug);
   if (!guide) notFound();
   return {
-    title: guide.seoTitle,
+    title: searchTitle(guide.seoTitle),
     description: guide.description,
     alternates: { canonical: businessGuideHref(guide) },
     openGraph: {
@@ -70,13 +72,7 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
     <SectionShell spacing="compact">
       <div className={`tr-container ${styles.layout}`}>
         <aside className={styles.contents}>
-          <nav aria-label="On this page">
-            <p className="tr-eyebrow">In this guide</p>
-            <ul>
-              {content.sections.map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}
-              <li><a href="#questions">Common questions</a></li>
-            </ul>
-          </nav>
+          <GuideContents items={[...content.sections.map(({ id, title }) => ({ id, title })), { id: "questions", title: "Common questions" }]} />
         </aside>
         <article className={styles.article} aria-label={guide.title}>
           <p className={styles.byline}>By <Link href="/">Tap Rater</Link> · Published <time dateTime={guide.published}>{formatGuideDate(guide.published)}</time>{guide.updated ? <> · Updated <time dateTime={guide.updated}>{formatGuideDate(guide.updated)}</time></> : null}</p>
@@ -104,7 +100,7 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
         <div>
           <p className="tr-eyebrow">Your logo. Your link.</p>
           <h2 className="tr-section-title mt-3">Make room for your brand at the counter</h2>
-          <p className="tr-body mt-4">A 6.5 × 4.25-inch custom acrylic stand with NFC and QR. Printed in the USA. $39 once for Direct, with no required subscription. U.S. shipping is $6.99, free on 3+ stands.</p>
+          <p className="tr-body mt-4">A 6.5 × 4.25-inch custom acrylic stand with NFC and QR. Printed in the USA. A stand that opens one link costs $39 once, with no subscription. U.S. shipping is $6.99, free on 3+ stands.</p>
           <p className="tr-body-sm mt-3">Check your design and destination before approving the artwork and paying.</p>
           <Link href={guide.productHref} className="tr-button-primary mt-6">Personalize my {guide.standLabel}</Link>
         </div>

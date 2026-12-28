@@ -27,7 +27,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <PrismaticMotionProvider><div className={`tr-public-shell min-h-screen ${!pathname.startsWith("/p/") ? "tr-prismatic-storefront" : ""} ${pathname.startsWith("/account") ? "tr-prismatic-account" : ""} ${mobileTabs ? "tr-with-mobile-tabs" : ""} ${pathname.startsWith("/product/") ? "tr-product-route" : ""}`}>
       <Header />
-      <main className={pathname === "/" ? "tr-homepage" : undefined}>{children}</main>
+      {/* Each page has its own <main>. */}
+      <div>{children}</div>
       {purchasing ? <CheckoutFooter /> : <Footer />}
       {mobileTabs ? <MobileTabBar /> : null}
     </div></PrismaticMotionProvider>

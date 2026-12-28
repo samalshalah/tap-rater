@@ -9,6 +9,7 @@ import { brandedStandCatalogHref } from "@/lib/category-routes";
 import { singleStandPrice } from "@/lib/offers";
 import { formatPrice } from "@/lib/products";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
+import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 import { ProductOffers } from "@/components/product/product-offers";
 export const metadata: Metadata = {
   title: "NFC Stand Pricing | Custom Logo, NFC & QR Code",
@@ -50,10 +51,11 @@ export default async function PricingPage() {
   ];
   return (
     <main className="tr-public-shell text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Pricing", href: "/pricing" }])} />
       <PageHero
         eyebrow="Pricing"
         title="Choose the design and service you need."
-        body="Direct stands are a one-time purchase. Every stand includes your logo and QR code, with optional hosted Multi-Link. Your custom stand includes your logo, NFC and QR code."
+        body="Every stand is a one-time purchase and comes with your logo, NFC and a printed QR code. Add Multi-Link if you want one stand to open several links."
       />
       <SectionShell tone="soft" spacing="compact">
         <div className="tr-container tr-mobile-card-grid grid gap-4 md:grid-cols-2">
@@ -84,7 +86,7 @@ export default async function PricingPage() {
             <Link href="/refund-policy">Returns and order changes</Link>
           </nav>
           <h2 className="tr-section-title mt-8">
-            What does a direct stand include?
+            What does a stand include?
           </h2>
           <p className="tr-body mt-4">
             A physical stand configured with the destination supplied during

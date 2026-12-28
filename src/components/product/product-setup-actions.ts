@@ -109,7 +109,7 @@ export function createProductSetupActions({
     chooseOption(optionId);
 
     if (selectedLinkExperience === "multilink" && !hostedPurchasingEnabled) {
-      setError("Multi-Link checkout is not available yet. Choose Direct for checkout now.");
+      setError("Multi-Link checkout is not available yet. Continue with one link for now.");
       return;
     }
 

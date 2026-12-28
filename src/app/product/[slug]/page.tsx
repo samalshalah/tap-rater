@@ -16,6 +16,7 @@ import { FaqList } from "@/components/storefront/faq-list";
 import { BusinessShowcase, type BusinessScene } from "@/components/storefront/business-showcase";
 import { PhoneCollapse } from "@/components/product/phone-collapse";
 import { SectionHeader, SectionShell } from "@/components/storefront/section";
+import { searchTitle } from "@/lib/metadata-title";
 import { getStorefrontProducts, getStorefrontRelatedProducts, getStorefrontProductBySlug } from "@/lib/product-repository";
 import { getGalleryImages, getPrimaryProductImage } from "@/lib/product-gallery";
 import { formatPrice, getCategoryBySlug } from "@/lib/products";
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     : [defaultSocialImage];
 
   return {
-    title: seo.title,
+    title: searchTitle(seo.title),
     description: seo.description,
     keywords: product.searchKeywords,
     alternates: { canonical: `/product/${product.slug}` },

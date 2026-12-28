@@ -6,7 +6,6 @@ const reportReviews = { href: "https://support.google.com/business/answer/459677
 const extortionReport = { href: "https://support.google.com/business/answer/16404809", label: "Google: report an extortion scam involving reviews" };
 const ftcRule = { href: "https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers", label: "FTC: Consumer Reviews and Testimonials Rule, questions and answers" };
 const contributionPolicy = { href: "https://support.google.com/contributionpolicy/answer/7400114", label: "Google Maps prohibited and restricted content policy" };
-const fakeEngagement = { href: "https://support.google.com/contributionpolicy/answer/11414422", label: "Google Maps fake engagement policy" };
 const profileRestrictions = { href: "https://support.google.com/business/answer/14114287", label: "Google: Business Profile restrictions for policy violations" };
 const reviewTips = { href: "https://support.google.com/business/answer/3474122", label: "Google: tips to get more reviews" };
 
@@ -81,7 +80,7 @@ export const googleGuideContent: Record<string, GuideContent> = {
         </ul>
       </> },
       { id: "not-allowed", title: "What Google prohibits", content: <>
-        <p>Google’s <a href={contributionPolicy.href}>content policy</a> and <a href={fakeEngagement.href}>fake engagement policy</a> set out the limits. In plain English:</p>
+        <p>Google’s <a href={contributionPolicy.href}>content policy</a> sets out the limits. In plain English:</p>
         <ul>
           <li><strong>No incentives.</strong> No discounts, free items, payment, contest entries or gifts in exchange for a review, or for changing or removing a negative one.</li>
           <li><strong>No selective asking.</strong> You can’t send the review link only to customers you expect to be happy.</li>
@@ -124,7 +123,7 @@ export const googleGuideContent: Record<string, GuideContent> = {
       { question: "Can I ask only customers who had a good experience?", answer: "No. Asking selectively for positive reviews is prohibited. Invite customers consistently." },
       { question: "Can my employees leave reviews for the business?", answer: "No. Reviews from owners and employees are a conflict of interest under Google’s policy and can be removed." }
     ],
-    sources: [contributionPolicy, fakeEngagement, profileRestrictions, reviewTips, ftcRule]
+    sources: [contributionPolicy, profileRestrictions, reviewTips, ftcRule]
   },
 
   "report-fake-google-reviews": {
@@ -181,6 +180,6 @@ export const googleGuideContent: Record<string, GuideContent> = {
       { question: "Can I sue or contact the reviewer?", answer: "This guide doesn’t give legal advice. If a review contains false statements that harm your business, speak to a lawyer. For most reviews, a calm public reply and a policy report are the right first steps." },
       { question: "How many times can I appeal?", answer: "Google allows one appeal for each reported review after its first decision. Include any new information in that appeal." }
     ],
-    sources: [reportReviews, extortionReport, contributionPolicy, fakeEngagement]
+    sources: [reportReviews, extortionReport, contributionPolicy]
   }
 };

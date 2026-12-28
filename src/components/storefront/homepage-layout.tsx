@@ -13,6 +13,7 @@ import { formatPrice } from "@/lib/format-price";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
 import { type HomepageThemeContent, defaultHomepageContent } from "@/lib/website-content";
 import { oneTimePricePoint } from "@/lib/website-content-defaults";
+import { businessHeroAlt } from "@/lib/business-use-summary";
 import styles from "./homepage-layout.module.css";
 import { PrismaticWave } from "@/components/prismatic/motion";
 import { BusinessShowcase, type BusinessScene } from "./business-showcase";
@@ -82,7 +83,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
 
     {popularStands.length ? <section className={styles.section} id="popular-stands" aria-labelledby="home-popular-stands" data-home-section="popular-stands">
       <div className={styles.container}>
-        <Heading id="home-popular-stands" eyebrow="Custom NFC Stands" title="Popular NFC stands." href="/shop" link="Shop all stands" />
+        <Heading id="home-popular-stands" eyebrow="Custom NFC Stands" title="NFC stands for popular platforms." href="/shop" link="Shop all stands" />
         <div className={`${styles.cards} ${styles.popularStands}`}>
           {popularStands.map((product) => <ProductCard key={product.slug} product={product} design="branded" />)}
         </div>
@@ -124,7 +125,7 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
           const src = businessUse?.bannerImageUrl || businessUse?.imageUrl || scene.image.src || fallback?.imageUrl;
           if (!src) return [];
           return [{ slug: scene.slug, title: scene.title, body: scene.body,
-            image: { src, alt: src === scene.image.src ? scene.image.alt : `Tap Rater in ${scene.title.toLowerCase()}` } }];
+            image: { src, alt: src === scene.image.src ? scene.image.alt : businessHeroAlt(src, scene.title) } }];
         })} />
       </div>
     </section> : null}
@@ -146,7 +147,9 @@ export function HomepageLayout({ content, products, businessUses = [] }: { offer
           <div id="home-faqs" className={styles.faqSection}>
             <SectionHeader align="left" title="Frequently asked questions about NFC stands" />
             <FaqList faqs={homepageFaqs} className="mt-7 grid max-w-4xl gap-3" />
-            <Link className={`${styles.textLink} mt-4`} href="/faqs">More FAQs<ArrowRight size={16} aria-hidden="true" /></Link>
+            <div className="mt-4 flex flex-wrap gap-x-6">
+              {[["/faqs", "More FAQs"], ["/how-it-works", "How it works"], ["/guides", "Business guides"]].map(([href, label]) => <Link key={href} className={styles.textLink} href={href}>{label}<ArrowRight size={16} aria-hidden="true" /></Link>)}
+            </div>
           </div>
         ) : null}
         {content.finalCta.enabled ? <div className={styles.final}>

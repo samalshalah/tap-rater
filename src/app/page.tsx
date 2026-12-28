@@ -23,9 +23,9 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const [content, products, businessUses] = await Promise.all([getHomepageThemeContent(), getStorefrontProducts(), getPublicBusinessUses()]);
-  return <div className="tr-homepage text-ink">
+  return <main className="tr-homepage text-ink">
     <JsonLd data={organizationJsonLd()} />
     <JsonLd data={websiteJsonLd()} />
     <HomepageLayout content={content} products={products} businessUses={businessUses} />
-  </div>;
+  </main>;
 }

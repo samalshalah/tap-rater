@@ -2,7 +2,7 @@ import { ProductFamilyHero } from "@/components/storefront/product-family-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqList } from "@/components/storefront/faq-list";
-import { JsonLd, faqJsonLd } from "@/lib/seo";
+import { JsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { ProductCard } from "@/components/product/product-card";
 import { SectionHeader, SectionShell } from "@/components/storefront/section";
 import { getStorefrontProducts } from "@/lib/product-repository";
@@ -49,7 +49,7 @@ const faqs = [
   },
   {
     question: "Do all Tap Rater stands support Multi-Link?",
-    answer: "No. Multi-Link is available only on compatible products whose printed message suits a choice of destinations. Choose from the compatible stands on this page and add the Multi-Link service during setup. If you only need one destination, choose Direct, which has no Multi-Link subscription."
+    answer: "No. Multi-Link is available only on compatible products whose printed message suits a choice of destinations. Choose from the compatible stands on this page and add the Multi-Link service during setup. If you only need one link, you don’t need Multi-Link, and there is no monthly fee."
   }
 ];
 
@@ -78,6 +78,7 @@ export default async function MultiLinkPage() {
 
   return (
     <main className="tr-public-shell text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Multi-Link stands", href: "/multi-link" }])} />
       <JsonLd data={faqJsonLd(faqs)} />
       <ProductFamilyHero
         title="Multi-Link NFC & QR Stands"
@@ -119,11 +120,11 @@ export default async function MultiLinkPage() {
 
       <SectionShell tone="soft">
         <div className="tr-container">
-          <SectionHeader eyebrow="Choose your setup" title="Direct link or Multi-Link?" body="Choose the experience you want customers to see after they tap." />
+          <SectionHeader eyebrow="Choose your setup" title="One link or Multi-Link?" body="Choose the experience you want customers to see after they tap." />
           <div className="mt-8 tr-mobile-card-grid grid gap-5 md:grid-cols-2">
             <article className="tr-card p-6">
-              <h3 className="text-xl font-semibold">Direct: one destination</h3>
-              <p className="tr-body mt-3">Open one website, booking or review link. No subscription.</p>
+              <h3 className="text-xl font-semibold">One link: no monthly fee</h3>
+              <p className="tr-body mt-3">Open one website, booking or review link.</p>
             </article>
             <article className="tr-card p-6">
               <h3 className="text-xl font-semibold">Multi-Link: up to 20 links</h3>

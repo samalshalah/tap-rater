@@ -106,6 +106,13 @@ export function getProductPhotoUrls(product: MigratedProduct, limit = 10): strin
 }
 
 export function getGalleryImages(product: MigratedProduct, optionId: PurchaseOptionId = "branded_qr_direct"): GalleryImage[] {
+  // Tripadvisor spells its name with a small "a"; saved product text may use the old spelling.
+  return readGalleryImages(product, optionId).map((image) => image.alt.includes("TripAdvisor") || image.caption?.includes("TripAdvisor")
+    ? { ...image, alt: image.alt.replace(/TripAdvisor/g, "Tripadvisor"), caption: image.caption?.replace(/TripAdvisor/g, "Tripadvisor") }
+    : image);
+}
+
+function readGalleryImages(product: MigratedProduct, optionId: PurchaseOptionId): GalleryImage[] {
   if (optionId === "branded_qr_direct") {
     if (product.catalogManaged) return product.images;
     const custom = (customProductGalleries as Record<string, GalleryImage[]>)[product.slug];

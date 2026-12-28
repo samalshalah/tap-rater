@@ -6,6 +6,7 @@ import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/s
 import { formatPrice } from "@/lib/products";
 import { defaultSocialImage } from "@/lib/social-metadata";
 import { hostedMultiLinkServiceAddon } from "@/lib/service-addons";
+import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
 const title = "How NFC & QR Code Stands Work";
 const description = "Choose a stand, add your link and logo, approve the design and pay. Your NFC and QR code stand arrives ready to use. $39 each.";
@@ -40,6 +41,7 @@ const afterOrder: Array<{ title: string; body: string; link?: { href: string; la
 export default function HowItWorksPage() {
   return (
     <main className="tr-public-shell text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "How it works", href: "/how-it-works" }])} />
       <PageHero
         eyebrow="How it works"
         title="How our NFC and QR stands work"
@@ -86,7 +88,8 @@ export default function HowItWorksPage() {
               </article>
             ))}
           </div>
-          <nav aria-label="More help" className="mt-6 flex flex-wrap gap-x-5 text-brand underline underline-offset-4">
+          <Link href="/shop" className="tr-button-primary mt-6">Shop all stands</Link>
+          <nav aria-label="More help" className="mt-4 flex flex-wrap gap-x-5 text-brand underline underline-offset-4">
             <Link href="/pricing" className="inline-flex min-h-11 items-center">Pricing</Link>
             <Link href="/faqs" className="inline-flex min-h-11 items-center">Common questions</Link>
             <Link href="/business" className="inline-flex min-h-11 items-center">Shop by business</Link>

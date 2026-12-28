@@ -20,7 +20,7 @@ export function brandedProductDescription(product: MigratedProduct) {
   const seoDescription = `Custom ${name} with your logo, NFC tap and QR code. Personalize your design and preview before payment.`;
   return {
     shortDescription,
-    description: `${shortDescription} Add your destination link and logo during setup, then approve your artwork before payment. The NFC tag and printed QR code are prepared for the same destination. NFC (Near Field Communication) works at close range with compatible phones; customers can use their camera to scan the QR code instead. No Tap Rater app is needed. The stand needs no battery or charging; the phone needs internet access to load your linked page. Direct-link stands have no subscription.`,
+    description: `${shortDescription} Add your destination link and logo during setup, then approve your artwork before payment. The NFC tag and printed QR code are prepared for the same destination. NFC (Near Field Communication) works at close range with compatible phones; customers can use their camera to scan the QR code instead. No Tap Rater app is needed. The stand needs no battery or charging; the phone needs internet access to load your linked page. A stand that opens one link has no subscription.`,
     seoDescription: seoDescription.length <= 158 ? seoDescription : `Custom ${name} with your logo, NFC tap and QR code. Preview before payment.`
   };
 }

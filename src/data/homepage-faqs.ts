@@ -53,7 +53,7 @@ const faqGroups = [
       },
       {
         question: "Do I need Google Reviews Management to use the stand?",
-        answer: "Your Custom Direct Google Review Stand works on its own. Google Reviews Management is a separate optional service for managing reviews and preparing replies."
+        answer: "Your Google Review Stand works on its own. Google Reviews Management is a separate optional service for managing reviews and preparing replies."
       }
     ]
   },
@@ -79,23 +79,19 @@ const faqGroups = [
       {
         question: "Can a stand share information at a dental or medical office?",
         answer: "Yes. A stand at reception can point patients to your public scheduling page, office information, or public patient resources. Use your existing patient portal for private forms or records."
-      },
-      {
-        question: "Where should I put my NFC stand?",
-        answer: "Choose the spot where the action makes sense. Put a review stand near checkout, an appointment stand at reception, or a menu stand where guests order. Keep the tap area and QR code visible and within easy reach."
       }
     ]
   },
   {
-    heading: "Direct and Multi-Link stands",
+    heading: "One link or Multi-Link",
     faqs: [
       {
-        question: "What’s the difference between Custom Direct and Multi-Link?",
-        answer: "Custom Direct opens one destination from the stand. Tap Rater’s optional Multi-Link service opens a hosted page with several buttons, so customers can choose what to do next."
+        question: "What’s the difference between a one-link stand and Multi-Link?",
+        answer: "A one-link stand opens the page you choose. With Multi-Link, the stand opens a page with up to 20 links, and customers pick one."
       },
       {
         question: "Which stand should I choose if I have one main goal?",
-        answer: "Choose a Custom Direct stand for your primary action. For example, use a Google Review Stand at checkout if reviews are your goal, or a booking stand at reception if you want customers to make their next appointment."
+        answer: "Choose a stand that opens one link. For example, use a Google Review Stand at checkout if reviews are your goal, or a booking stand at reception if you want customers to make their next appointment."
       },
       {
         question: "Can one stand offer reviews, booking, and social links?",
@@ -103,11 +99,11 @@ const faqGroups = [
       },
       {
         question: "Can I change the destination after the stand is printed?",
-        answer: "With Custom Direct, the printed QR code contains the approved web address. If that address changes, contact Tap Rater about replacement options. With Multi-Link, you can edit buttons on your hosted page while the stand keeps pointing to that page."
+        answer: "If your stand opens one link, the printed QR code contains the approved web address. If that address changes, contact Tap Rater about replacement options. With Multi-Link, you can edit buttons on your hosted page while the stand keeps pointing to that page."
       },
       {
-        question: "Does a Custom Direct stand have a monthly fee?",
-        answer: "Custom Direct is a one-time purchase. Tap Rater’s optional Multi-Link hosting is billed separately. If you link to a third-party tool, any fees for that tool come from its provider."
+        question: "Does a stand have a monthly fee?",
+        answer: "No. A stand that opens one link is a one-time purchase. Multi-Link is optional and costs $9.99 a month."
       },
       {
         question: "Can different locations use different links?",
@@ -119,10 +115,6 @@ const faqGroups = [
     heading: "Customization, ordering and setup",
     faqs: [
       {
-        question: "Can I add my logo to an NFC stand?",
-        answer: "Yes. Custom stands can show your logo and business name alongside the tap area and printed QR code. Use the artwork preview to check how your branding will look."
-      },
-      {
         question: "Can I preview my stand before I pay?",
         answer: "Yes. You can review and approve the artwork before payment. Check the logo, business name, and destination details while you have the preview open."
       },
@@ -131,7 +123,7 @@ const faqGroups = [
         answer: "It’s a freestanding 6.5 × 4.25-inch acrylic display made for a counter, table, or reception desk. The face includes a marked NFC tap area and a printed QR code."
       },
       {
-        question: "Do I need to program my Custom Direct stand?",
+        question: "Do I need to program my stand?",
         answer: "It arrives ready to use with your approved link. Before setting it out, test both the NFC tap and QR scan on a phone to make sure they open the page you expect."
       },
       {
@@ -153,9 +145,9 @@ const homepageQuestions = [
   "Which phones can use an NFC stand?",
   "Do customers need to download an app?",
   "What is a Google Review Stand?",
-  "What’s the difference between Custom Direct and Multi-Link?",
+  "What’s the difference between a one-link stand and Multi-Link?",
   "Can I change the destination after the stand is printed?",
-  "Does a Custom Direct stand have a monthly fee?",
+  "Does a stand have a monthly fee?",
   "Can I preview my stand before I pay?",
   "How long does a custom stand take to arrive?"
 ];

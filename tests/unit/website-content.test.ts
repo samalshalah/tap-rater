@@ -47,7 +47,8 @@ describe("public website capability copy", () => {
     const content = await getHomepageThemeContent();
     expect(content.hero.headline).toBe("Tap Rater NFC Business Stands.");
     expect(content.showcase.comparisonStandard.alt).toContain("logo and QR");
-    expect(content.faqs.items[0].answer).toContain("custom Direct stand");
+    expect(content.faqs.items[0].answer).toContain("One link you choose");
+    expect(JSON.stringify(content.faqs)).not.toMatch(/\bDirect\b/);
     expect(content.customBranding.body).toContain("Approve the artwork preview before payment.");
     expect(content.customBranding.body).toContain("Final print artwork is generated after payment.");
     expect((await getFooterContent()).intro).toContain("QR");
@@ -75,6 +76,15 @@ describe("public website capability copy", () => {
     expect(record).toEqual(original);
     storage.records.set("faqs.global", content);
     expect(await getFaqContent()).toEqual(content);
+  });
+
+  it("shows the plain wording for saved FAQs that still say Direct", async () => {
+    storage.configured = true;
+    const items = structuredClone(defaultFaqContent.items);
+    items[1] = { ...items[1], question: "Do custom Direct stands require an account or subscription?",
+      answer: "No. Custom Direct sends NFC taps and QR scans directly to your provided URL and does not require a Tap Rater account, hosted redirect, activation, or subscription." };
+    storage.records.set("faqs.global", { items });
+    expect((await getFaqContent()).items).toEqual(defaultFaqContent.items);
   });
 
   it("corrects known hero, branding and footer values but preserves media, links and custom wording", async () => {

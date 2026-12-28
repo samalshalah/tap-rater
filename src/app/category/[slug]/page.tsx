@@ -12,9 +12,9 @@ import { ProductCard } from "@/components/product/product-card";
 import { PageHero, SectionShell } from "@/components/storefront/section";
 import { catalogCategories } from "@/data/migrated-products";
 import { getPublicStandTypeBySlug, getPublicStandTypes } from "@/lib/admin-stand-types";
-import { getStorefrontProductsByCategory } from "@/lib/product-repository";
+import { getStorefrontProducts, getStorefrontProductsByCategory } from "@/lib/product-repository";
 import { formatPrice, getCategoryBySlug } from "@/lib/products";
-import { withoutSiteTitleSuffix } from "@/lib/metadata-title";
+import { searchTitle, withoutSiteTitleSuffix } from "@/lib/metadata-title";
 import { categoryToStandTypeSlug, getCategoryHref } from "@/lib/category-routes";
 import { breadcrumbJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 import { productPageHeading } from "@/lib/branded-product-title";
@@ -74,6 +74,13 @@ const featuredReviewPlatforms = [
   { label: "Tripadvisor", slug: "tripadvisor-review-stand" }
 ];
 
+/** The Multi-Link page lists every stand that can add Multi-Link, the same list as /multi-link. */
+async function getCategoryPageProducts(slug: string) {
+  return slug === "website-links"
+    ? (await getStorefrontProducts()).filter((product) => productSupportsMultiLink(product) && isListedProductSlug(product.slug))
+    : getStorefrontProductsByCategory(slug);
+}
+
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
   const category = getCategoryBySlug(slug);
@@ -85,7 +92,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     };
   }
 
-  const products = await getStorefrontProductsByCategory(category.slug);
+  const products = await getCategoryPageProducts(category.slug);
   const isMultiLinkCategory = category.slug === "website-links";
   const configuredTitle = standType?.seoTitle && withoutSiteTitleSuffix(standType.seoTitle);
   let seoTitle = isMultiLinkCategory && configuredTitle === legacyMultiLinkCopy.title
@@ -109,7 +116,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   }
 
   return {
-    title: withoutSiteTitleSuffix(seoTitle),
+    title: searchTitle(withoutSiteTitleSuffix(seoTitle)),
     robots: !standType || products.length === 0 ? { index: false, follow: true } : indexableRobots,
     description: seoDescription,
     alternates: {
@@ -145,7 +152,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   }
 
   const [products, publicStandTypes] = await Promise.all([
-    getStorefrontProductsByCategory(category.slug),
+    getCategoryPageProducts(category.slug),
     getPublicStandTypes()
   ]);
   const activeStandType = publicStandTypes.find((standType) => standType.slug === categoryToStandTypeSlug(category.slug));
@@ -177,7 +184,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <main className="tr-public-shell text-ink">
-      <JsonLd data={breadcrumbJsonLd([{ name: "Shop all stands", href: "/shop" }, { name: title, href: getCategoryHref(category.slug) }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Shop all stands", href: "/shop" }, { name: title, href: getCategoryHref(category.slug) }])} />
       {products.length > 0 ? <JsonLd data={itemListJsonLd(title, getCategoryHref(category.slug), products.filter((product) => isListedProductSlug(product.slug)).map((product) => ({ name: productPageHeading(product.title), href: `/product/${product.slug}` })))} /> : null}
       <PageHero
         spacing="compact"

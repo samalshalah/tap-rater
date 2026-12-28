@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { withoutSiteTitleSuffix } from "@/lib/metadata-title";
+import { searchTitle, withoutSiteTitleSuffix } from "@/lib/metadata-title";
 
 describe("page title branding", () => {
   it.each([
@@ -16,5 +16,12 @@ describe("page title branding", () => {
   it.each(["account/login", "account/activate", "account/forgot-password", "account/reset-password", "checkout", "checkout/cancel", "checkout/success", "multi-link"])("does not duplicate branding on %s", (route) => {
     const source = readFileSync(`src/app/${route}/page.tsx`, "utf8");
     expect(source).not.toMatch(/title: "[^"\n]*\| Tap Rater"/);
+  });
+});
+
+describe("search titles", () => {
+  it("leaves the site name off only when the title would pass 60 characters", () => {
+    expect(searchTitle("Shop NFC Stands by Business")).toBe("Shop NFC Stands by Business");
+    expect(searchTitle("Custom Homes.com Review Stand with Logo, NFC & QR")).toEqual({ absolute: "Custom Homes.com Review Stand with Logo, NFC & QR" });
   });
 });

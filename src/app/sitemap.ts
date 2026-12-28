@@ -5,7 +5,7 @@ import { getPublicSiteUrl } from "@/lib/public-site-url";
 import { getStorefrontProductsForCrawlers } from "@/lib/product-repository";
 import { categoryToStandTypeSlug, getCategoryHref } from "@/lib/category-routes";
 import { getPublicStandTypes } from "@/lib/admin-stand-types";
-import { getPrimaryProductImage } from "@/lib/product-gallery";
+import { getProductPhotoUrls } from "@/lib/product-gallery";
 import { productMatchesCategory } from "@/lib/category-products";
 import { getStandTypeHeroImage } from "@/lib/stand-type-image";
 import { isListedProductSlug } from "@/lib/storefront-redirects";
@@ -57,21 +57,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const businessUseRoutes = businessUses.map((businessUse) => `/business/${businessUse.slug}`);
   const paths = Array.from(new Set([...staticRoutes, ...categoryRoutes, ...businessUseRoutes, ...productRoutes]));
 
-  const productImages = new Map<string, string>(canonicalProducts.flatMap((product) => {
-    const image = getPrimaryProductImage(product);
-    return image ? [[`/product/${product.slug}`, new URL(image.src, siteUrl).toString()] as const] : [];
-  }));
+  const imageUrl = (src: string) => new URL(src, siteUrl).toString();
+  const pageImages = new Map<string, string[]>(canonicalProducts.map((product) => [`/product/${product.slug}`, getProductPhotoUrls(product).map(imageUrl)]));
+  for (const businessUse of businessUses) {
+    const image = businessUse.bannerImageUrl || businessUse.imageUrl;
+    if (image) pageImages.set(`/business/${businessUse.slug}`, [imageUrl(image)]);
+  }
   for (const category of catalogCategories) {
     const path = getCategoryHref(category.slug);
     if (!categoryRoutes.includes(path)) continue;
     const standType = standTypes.find((type) => type.slug === categoryToStandTypeSlug(category.slug));
     const image = getStandTypeHeroImage(category, standType, canonicalProducts.filter((product) => productMatchesCategory(product, category.slug)));
-    if (image?.src) productImages.set(path, new URL(image.src, siteUrl).toString());
+    if (image?.src) pageImages.set(path, [imageUrl(image.src)]);
   }
   const guideDates = new Map(businessGuides.map((guide) => [businessGuideHref(guide), guideModified(guide)] as const));
   return paths.map((path) => ({
     ...route(path),
     ...(guideDates.has(path) ? { lastModified: guideDates.get(path) } : {}),
-    ...(productImages.has(path) ? { images: [productImages.get(path)!] } : {})
+    ...(pageImages.get(path)?.length ? { images: pageImages.get(path) } : {})
   }));
 }

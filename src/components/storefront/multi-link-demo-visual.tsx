@@ -9,7 +9,7 @@ export function MultiLinkDemoVisual() {
 
 export function HowItWorksHeroVisual() {
   return <div className={styles.scene} role="img" aria-label="Custom Google Review stand beside a phone showing the Google review page">
-    <div className={styles.stand}><Image src={optimizedUploadSrc("/uploads/products/taprater-stands/google/google-custom-angled.png",640)} alt="" fill unoptimized sizes="(max-width: 767px) 50vw, 300px" /></div>
-    <div className={styles.reviewPhone}><Image src="/assets/google-review-phone-w600.webp" alt="" fill unoptimized sizes="(max-width: 767px) 40vw, 220px" /></div>
+    <div className={styles.stand}><Image src={optimizedUploadSrc("/uploads/products/taprater-stands/google/google-custom-angled.png",640)} alt="" fill unoptimized loading="eager" fetchPriority="high" sizes="(max-width: 767px) 50vw, 300px" /></div>
+    <div className={styles.reviewPhone}><Image src="/assets/google-review-phone-w600.webp" alt="" fill unoptimized loading="eager" sizes="(max-width: 767px) 40vw, 220px" /></div>
   </div>;
 }

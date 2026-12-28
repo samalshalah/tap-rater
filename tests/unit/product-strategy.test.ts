@@ -29,7 +29,7 @@ describe("Tap Rater product strategy", () => {
     for (const product of ["Custom NFC Stands", "Multi-Link", "Google Reviews Management"]) expect(layout).toContain(`title: "${product}"`);
     expect(homepage).toContain("getHomepageThemeContent");
     expect(websiteContent).toContain("Shop Stands");
-    expect(websiteContent).toContain("does not require a Tap Rater account, hosted redirect, activation, or subscription");
+    expect(websiteContent).toContain("A stand that opens one link needs neither. Multi-Link needs both.");
   });
 
   it("documents the platform domain split, redirect engine, and database entities", () => {

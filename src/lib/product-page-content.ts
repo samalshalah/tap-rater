@@ -249,7 +249,7 @@ export function getProductSubscriptionAnswer(product: MigratedProduct): string {
     return `Hosted Multi-Link requires a ${monthlyPrice}/month subscription per page, separate from the physical stand price. Your page supports up to ${hostedMultiLinkServiceAddon.maxLinks} links and is managed through your Tap Rater account.`;
   }
 
-  const directAnswer = "Direct stands are a one-time purchase with no monthly subscription.";
+  const directAnswer = "The stand is a one-time purchase with no monthly fee.";
   return productSupportsMultiLink(product)
     ? `${directAnswer} Adding hosted Multi-Link costs ${monthlyPrice}/month per page, in addition to the physical stand price. It requires a Tap Rater account and supports up to ${hostedMultiLinkServiceAddon.maxLinks} editable links.`
     : directAnswer;

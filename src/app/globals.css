@@ -576,7 +576,6 @@ a {
   .tr-account-shell { background:#fff; }
 }
 @media (max-width:767px) {
-  .tr-product-route > main > main { background:#fff; }
   .tr-product-hero .tr-product-title { margin-top:0; }
   .tr-product-hero > div:last-child { gap:12px; }
 }

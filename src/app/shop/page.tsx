@@ -12,7 +12,7 @@ import { SectionShell } from "@/components/storefront/section";
 import { getPublicBusinessUses } from "@/lib/admin-business-uses";
 import { getPublicStandTypes } from "@/lib/admin-stand-types";
 import { getStorefrontProducts } from "@/lib/product-repository";
-import { getShopResultWindow, productMatchesBusiness, searchAndSortShopProducts } from "@/lib/shop-catalog";
+import { getShopResultWindow, hasDifferentPrices, productMatchesBusiness, searchAndSortShopProducts } from "@/lib/shop-catalog";
 import { buildShopHref, normalizeShopQuery, type ShopQuery, type ShopSearchParams } from "@/lib/shop-query";
 import { productMatchesCategory } from "@/lib/category-products";
 import { productSupportsMultiLink } from "@/lib/service-addons";
@@ -59,7 +59,12 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const selectedUse = businessUses.find(
     (businessUse) => businessUse.slug === filters?.use,
   );
-  const query: ShopQuery = { ...filters, type: selectedType?.slug, use: selectedUse?.slug };
+  const showPriceSorts = hasDifferentPrices(products, filters.design);
+  const query: ShopQuery = {
+    ...filters, type: selectedType?.slug, use: selectedUse?.slug,
+    // Old links may still ask for a price sort that is hidden while every stand costs the same.
+    sort: !showPriceSorts && filters.sort?.startsWith("price-") ? "featured" : filters.sort,
+  };
   const filteredProducts = searchAndSortShopProducts(products.filter((product) => {
     const matchesType = selectedType ? productMatchesStandType(product, selectedType.slug) : true;
     const matchesUse = selectedUse ? productMatchesBusiness(product, selectedUse) : true;
@@ -81,13 +86,13 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         >
           <PrismaticWave variant="banner" priority />
           <p className="tr-eyebrow">Tap Rater shop</p>
-          <h1 className="tr-page-title mt-4">{query.design === "branded" ? "Stands with your logo and QR." : "Shop NFC and QR stands."}</h1>
+          <h1 className="tr-page-title mt-4">{shopHeading(selectedType, selectedUse) ?? (query.design === "branded" ? "Stands with your logo and QR." : "Shop NFC and QR stands.")}</h1>
           <p className="mt-4 text-sm leading-6 text-muted sm:text-base">Shop custom NFC and QR tabletop stands for Google reviews, social media, menus, bookings and customer feedback. Every stand includes your logo, NFC and a printed QR code. Each stand is $39, and U.S. shipping is $6.99, free on 3 or more stands. You approve your design before you pay.</p>
         </div>
         <div className="tr-container">
           <div>
             <div className="min-w-0" id="shop-results">
-              <ShopControls query={query} filters={
+              <ShopControls query={query} showPriceSorts={showPriceSorts} filters={
                 <ShopFilterMenu key={`${selectedType?.slug ?? ""}:${selectedUse?.slug ?? ""}:${query.design ?? ""}`} activeCount={[selectedType, selectedUse, query.design].filter(Boolean).length}>
                   <FilterPanelContent
                     businessUses={businessUses}
@@ -100,7 +105,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                 </ShopFilterMenu>
               } />
               <p role="status" className="my-4 break-words text-sm text-muted">
-                Showing {visibleCount} of {filteredProducts.length} products{query.q ? ` for "${query.q}"` : ""}
+                {filteredProducts.length ? `Showing ${visibleCount} of ${filteredProducts.length} ${filteredProducts.length === 1 ? "stand" : "stands"}` : "No stands found"}{query.q ? ` for "${query.q}"` : ""}
               </p>
               {hasFilters ? (
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -173,10 +178,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               </div>
               {nextPage ? (
                 <div className="mt-6 flex flex-col items-center gap-2">
-                  <Link href={buildShopHref({ ...query, page: nextPage })} prefetch={false} scroll={false} className="tr-button-outline gap-2" aria-label="Load more products">
+                  <Link href={buildShopHref({ ...query, page: nextPage })} prefetch={false} scroll={false} className="tr-button-outline gap-2" aria-label="Load more stands">
                     <Plus size={16} aria-hidden="true" /> Load more
                   </Link>
-                  <p className="text-xs text-muted">{filteredProducts.length - visibleCount} more products</p>
+                  <p className="text-xs text-muted">{filteredProducts.length - visibleCount} more {filteredProducts.length - visibleCount === 1 ? "stand" : "stands"}</p>
                 </div>
               ) : null}
             </div>
@@ -275,6 +280,34 @@ const shortBusinessUseLabels: Record<string, string> = {
   "home-services": "Home services",
   "real-estate": "Real estate",
 };
+
+/** Page heading words for each filter; anything new falls back to its admin title. */
+const standTypeHeadings: Record<string, string> = {
+  "review-stands": "Review stands",
+  "social-media-stands": "Social media stands",
+  "appointment-reservation-stands": "Booking stands",
+  "feedback-survey-stands": "Feedback stands",
+  "menu-info-stands": "Menu and ordering stands",
+  "website-link-stands": "Multi-Link stands",
+  "custom-stands": "Custom stands",
+};
+const businessUseHeadings: Record<string, string> = {
+  automotive: "dealerships and repair shops",
+  "restaurant-food": "restaurants",
+  "hotel-travel": "hotels and travel",
+  "healthcare-dental": "medical and dental offices",
+  "beauty-salon-wellness": "salons and spas",
+  "retail-local-business": "retail stores",
+  "home-services": "home services",
+  "real-estate": "real estate",
+  legal: "law firms",
+};
+
+function shopHeading(standType?: StandTypeForFilter, businessUse?: BusinessUseForFilter) {
+  if (!standType && !businessUse) return undefined;
+  const stands = standType ? standTypeHeadings[standType.slug] ?? standType.title : "Stands";
+  return businessUse ? `${stands} for ${businessUseHeadings[businessUse.slug] ?? businessUse.title}` : stands;
+}
 
 function getPublicStandTypeLabel(standType: StandTypeForFilter) {
   return shortStandTypeLabels[standType.slug] ?? standType.title;

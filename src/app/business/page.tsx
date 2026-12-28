@@ -7,14 +7,14 @@ import styles from "@/components/storefront/business-pages.module.css";
 import { getPublicBusinessUses } from "@/lib/admin-business-uses";
 import Link from "next/link";
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
-import { businessUseSummary } from "@/lib/business-use-summary";
+import { businessHeroAlt, businessUseSummary } from "@/lib/business-use-summary";
 import { googleReviewStandGuides } from "@/lib/google-review-stand-guides";
 import { FaqList } from "@/components/storefront/faq-list";
 
 export const metadata: Metadata = {
   title: "Shop NFC Stands by Business",
   description:
-    "Shop Tap Rater NFC and QR tabletop stands by business use: restaurants, dealerships, healthcare, beauty, hospitality, retail, real estate, events, and more.",
+    "Shop NFC and QR stands by business: restaurants, dealerships, healthcare, salons, hotels, home services, law firms, real estate and retail.",
   alternates: { canonical: "/business" }
 };
 
@@ -28,6 +28,7 @@ const hubFaqs = [
 export default async function SolutionsPage() {
   const businessUses = await getPublicBusinessUses();
   const visibleBusinessUses = businessUses;
+  const heroImage = visibleBusinessUses[0]?.bannerImageUrl || visibleBusinessUses[0]?.imageUrl || "/uploads/use-cases/restaurants-cafes.webp";
 
   return (
     <main className="tr-public-shell text-ink">
@@ -39,8 +40,8 @@ export default async function SolutionsPage() {
         body="From restaurant tables to reception desks, find a stand that helps customers reach your reviews, menus, booking pages, and more. Choose your business to get started."
         cta={{ href: "#businesses", label: "Find your business" }}
         image={{
-          src: visibleBusinessUses[0]?.bannerImageUrl || visibleBusinessUses[0]?.imageUrl || "/uploads/use-cases/restaurants-cafes.webp",
-          alt: visibleBusinessUses[0]?.title || "Tap Rater business use",
+          src: heroImage,
+          alt: businessHeroAlt(heroImage, visibleBusinessUses[0]?.title ?? "Business"),
           fit: "cover", priority: true
         }}
       />
@@ -67,7 +68,7 @@ export default async function SolutionsPage() {
       <SectionShell spacing="compact">
         <div className="tr-container-narrow">
           <h2 className="tr-section-title">Looking for a stand for Google reviews?</h2>
-          <p className="tr-body mt-4">For a restaurant checkout, reception desk, or service counter, the <Link href="/product/google-review-stand" className="font-semibold text-brand underline underline-offset-4">review stand for Google Reviews</Link> connects visitors to your business’s review form. Every custom stand includes NFC, your logo and a printed QR code.</p>
+          <p className="tr-body mt-4">For a restaurant checkout, reception desk, or service counter, the <Link href="/product/google-review-stand" className="font-semibold text-brand underline underline-offset-4">Google review stand</Link> connects visitors to your business’s review form. Every custom stand includes NFC, your logo and a printed QR code.</p>
           <p className="tr-body mt-4">During stand setup, search for your business location or paste its Google review link. You can check the destination before ordering.</p>
           <nav aria-label="Google review stands by business" className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-brand underline underline-offset-4">
             {googleReviewStandGuides.map((guide) => <Link key={guide.href} href={guide.href}>{guide.label}</Link>)}

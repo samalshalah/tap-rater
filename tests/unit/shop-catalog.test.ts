@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ProductCard } from "@/components/product/product-card";
 import { migratedProducts, type MigratedProduct } from "@/data/migrated-products";
-import { getShopResultWindow, searchAndSortShopProducts } from "@/lib/shop-catalog";
+import { getShopResultWindow, hasDifferentPrices, searchAndSortShopProducts } from "@/lib/shop-catalog";
 import { staticStorefrontProducts } from "@/lib/product-repository";
 import { productSupportsMultiLink } from "@/lib/service-addons";
 import { buildShopHref, normalizeShopQuery } from "@/lib/shop-query";
@@ -17,6 +17,13 @@ describe("shop discovery", () => {
     const missingTemplate = { ...google, slug: "missing-template", assetSet: {} };
     const quote = { ...google, slug: "quote", checkoutMode: "request_quote" as const };
     expect(searchAndSortShopProducts([standardOnly, missingTemplate, quote, google], { design: "branded" }).map(item => item.slug)).toEqual([google.slug]);
+  });
+
+  it("offers price sorting only when stand prices differ", () => {
+    const dearer = { ...google, slug: "dearer", purchaseOptions: google.purchaseOptions!.map(item => ({ ...item, priceCents: 9900 })) };
+    expect(hasDifferentPrices([google, { ...google, slug: "same-price" }])).toBe(false);
+    expect(hasDifferentPrices([google, dearer])).toBe(true);
+    expect(hasDifferentPrices([google, { ...google, slug: "quote", checkoutMode: "request_quote" as const }])).toBe(false);
   });
 
   it("sorts branded results by the branded price, not the Standard price", () => {

@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogCategories, migratedProducts } from "@/data/migrated-products";
 import { categoryToStandTypeSlug, getCategoryHref } from "@/lib/category-routes";
-import { getPrimaryProductImage } from "@/lib/product-gallery";
+import { getPrimaryProductImage, getProductPhotoUrls } from "@/lib/product-gallery";
 import { defaultSocialImage, indexableRobots } from "@/lib/social-metadata";
 import sitemap from "@/app/sitemap";
 import { metadata as rootMetadata } from "@/app/layout";
@@ -80,7 +80,7 @@ describe("canonical public category URLs", () => {
     // Undated catalog pages must not acquire a fabricated build-time modified date.
     expect(entries.filter((entry) => !articlePaths.includes(new URL(entry.url).pathname))
       .every((entry) => entry.lastModified === undefined)).toBe(true);
-    expect(entries.find((entry) => entry.url.endsWith("/product/google-review-stand"))?.images).toEqual([new URL(getPrimaryProductImage(googleStand)!.src, "https://taprater.com").toString()]);
+    expect(entries.find((entry) => entry.url.endsWith("/product/google-review-stand"))?.images).toEqual(getProductPhotoUrls(googleStand).map((src) => new URL(src, "https://taprater.com").toString()));
   });
 
   it("excludes empty and disabled categories and the retired custom stands page", async () => {
@@ -124,9 +124,10 @@ describe("canonical public category URLs", () => {
     const reviews = catalogCategories.find(category => category.slug === "reviews")!;
     mocks.standType.mockResolvedValue(reviews);
     const metadata = await categoryMetadata(params("reviews"));
-    expect(metadata.title).toBe("Custom NFC Review Stands for Google, Yelp & Facebook");
+    // Too long with "| Tap Rater", so the site name is left off.
+    expect(metadata.title).toEqual({ absolute: "Custom NFC Review Stands for Google, Yelp & Facebook" });
     expect(metadata.description).toContain("preview your custom acrylic stand");
-    expect(metadata.openGraph).toMatchObject({ title: metadata.title, description: metadata.description });
+    expect(metadata.openGraph).toMatchObject({ title: "Custom NFC Review Stands for Google, Yelp & Facebook", description: metadata.description });
     mocks.standType.mockResolvedValue({ seoTitle: "Our stands | Tap Rater", seoDescription: "Merchant copy" });
     expect(await categoryMetadata(params("reviews"))).toMatchObject({ title: "Our stands", description: "Merchant copy" });
   });

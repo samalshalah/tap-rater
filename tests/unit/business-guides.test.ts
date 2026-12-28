@@ -73,7 +73,11 @@ describe("business guides", () => {
     }
   });
 
-  it("shows same-platform guides first in Keep learning", () => {
+  it("shows three hand-picked, existing guides in Keep learning", () => {
+    for (const guide of businessGuides) {
+      expect(new Set(relatedBusinessGuides(guide)).size, guide.slug).toBe(3);
+      expect(relatedBusinessGuides(guide), guide.slug).not.toContain(guide);
+    }
     const yelp = businessGuides.find((guide) => guide.slug === "yelp-reviews-without-asking")!;
     expect(relatedBusinessGuides(yelp)[0].slug).toBe("claim-yelp-business-page");
     expect(relatedBusinessGuides(yelp)).toHaveLength(3);
