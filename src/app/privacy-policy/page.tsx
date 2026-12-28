@@ -67,7 +67,7 @@ const sections = [
     title: "AI reply suggestions",
     body: [
         "Sample workspaces use fictional reviews. For connected Google businesses, AI processing requires permission in the business’s review settings. When you request suggestions, Cloudflare Workers AI processes the business name, review text and star rating. Review text may contain information its author shared publicly. We do not send account passwords, Google access tokens or customer login email addresses to the AI model.",
-        "Suggestions can be inaccurate. Review and edit them before approving a draft. Replies are posted to Google only when you submit them, or automatically for 4–5★ reviews if you turn on automatic replies. Draft-only plans never post replies. Sample mode never publishes replies to Google, and sample content will not be converted into live reviews.",
+        "Suggestions can be inaccurate. Review and edit them before approving a draft. Replies are posted to Google when you submit them, or automatically for 4–5★ reviews if automatic replies are on. 1–3★ replies are never posted automatically, and draft-only plans never post replies. Sample mode never publishes replies to Google, and sample content will not be converted into live reviews.",
         "We temporarily cache Google review content for the review workflow, refreshing it through Google and removing cached records after 30 days without refresh. You can stop Google review access in your workspace. Contact support@taprater.com to end Tap Rater’s management relationship and remove remaining Google permissions."
     ]
   },

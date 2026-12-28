@@ -53,9 +53,9 @@ export function ReviewsPurchaseForm({guest=false,focused=false,setupHref}:{guest
    <span className={styles.eyebrow}>GOOGLE REVIEWS</span>
    <h2>Spend less time writing review replies</h2>
    <p className={styles.price}><strong>$29</strong><span>per location<br/>per month</span></p>
-   <ul className={styles.features}><li>Your Google reviews, organised in one place</li><li>Reply drafts you can personalise</li><li>Approve a reply and Tap Rater posts it on Google</li></ul>
+   <ul className={styles.features}><li>Replies to 4–5★ reviews, posted for you</li><li>1–3★ replies drafted for your approval</li><li>Knowledge Center keeps replies accurate</li></ul>
    <p className={styles.limit}>{marketingPlan.replies.toLocaleString('en-US')} reply drafts per location each month</p>
-   <p className={styles.limit}>You approve each reply, or turn on automatic replies for 4–5★ reviews.</p>
+   <p className={styles.limit}>1–3★ replies are never posted without your approval.</p>
   </aside>}
   <fieldset disabled={busy} className={styles.details}>
    {!planReady?<><ReviewsBusinessPreview setupHref={setupHref} onStage={setStage} onAssigned={setAssigned} onReady={setPreview} onChange={()=>{setAccepted(false);setError('');}}/>{!setupHref&&!assigned&&<p className={styles.smallPrint}>Can't connect Google right now? <button type="button" className={styles.textButton} onClick={()=>{setConnectLater(true);setAccepted(false);setError('');}}>Subscribe now and connect Google after payment</button></p>}</>:<>
