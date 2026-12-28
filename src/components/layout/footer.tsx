@@ -5,6 +5,7 @@ import { loadWebsiteNavigation } from "@/lib/website-content-client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnalyticsPreferencesButton } from "@/components/analytics/analytics-provider";
+import { businessAddress } from "@/lib/business-address";
 import { toBusinessHref } from "@/lib/business-routes";
 
 type FooterContent = {
@@ -120,6 +121,11 @@ export function Footer() {
           <p className="tr-body-sm mt-3 max-w-sm">
             {content.intro}
           </p>
+          <address className="tr-body-sm mt-3 not-italic">
+            <span className="font-semibold text-ink">Mailing address</span><br />
+            {businessAddress.street}, {businessAddress.unit}<br />
+            {businessAddress.city}, {businessAddress.region} {businessAddress.postalCode}
+          </address>
           <Link href="/bulk-orders" prefetch={false} className="mt-2 flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">Bulk Orders</Link>
           <Link href="/google-review-link-generator" prefetch={false} className="mt-2 flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">Free Google Review Link Generator</Link>
           <Link href="/guides" prefetch={false} className="mt-2 flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">Business guides</Link>

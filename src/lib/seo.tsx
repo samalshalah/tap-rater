@@ -1,4 +1,5 @@
 import { singleStandPrice, offerShippingSettings, defaultOffers, type OffersSettings } from "@/lib/offers";
+import { businessAddress } from "@/lib/business-address";
 import { resolveCheckoutShippingRule } from "@/lib/shipping-rules";
 import type { ShippingSettingsInput } from "@/lib/shipping-settings";
 import type { MigratedProduct } from "@/data/migrated-products";
@@ -132,6 +133,15 @@ export function organizationJsonLd() {
     name: "Tap Rater",
     url: siteUrl,
     logo: absoluteUrl("/uploads/brand/tap-rater-logo.png"),
+    email: "support@taprater.com",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: `${businessAddress.street}, ${businessAddress.unit}`,
+      addressLocality: businessAddress.city,
+      addressRegion: businessAddress.region,
+      postalCode: businessAddress.postalCode,
+      addressCountry: businessAddress.country
+    },
     sameAs: []
   };
 }

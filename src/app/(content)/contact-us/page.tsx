@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/forms/contact-form";
 import Link from "next/link";
+import { businessAddress } from "@/lib/business-address";
 import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
 
 const help = [
@@ -47,6 +48,15 @@ export default async function ContactPage({ searchParams }: {
               <p className="tr-body-sm mt-2">{body}</p>
             </li>)}
           </ul>
+          <div className="tr-card mt-3 p-5">
+            <h3 className="font-semibold text-ink">Mailing address</h3>
+            <address className="tr-body-sm mt-2 not-italic">
+              Tap Rater<br />
+              {businessAddress.street}, {businessAddress.unit}<br />
+              {businessAddress.city}, {businessAddress.region} {businessAddress.postalCode}
+            </address>
+            <p className="tr-body-sm mt-2">This address is for mail only. We don’t have a store to visit. Please email support@taprater.com before sending a return.</p>
+          </div>
         </div>
       </SectionShell>}
     </main>
