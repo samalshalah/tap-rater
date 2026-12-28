@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnalyticsPreferencesButton } from "@/components/analytics/analytics-provider";
 import { businessAddress } from "@/lib/business-address";
 import { toBusinessHref } from "@/lib/business-routes";
+import { socialProfiles } from "@/lib/social-profiles";
 
 type FooterContent = {
   intro: string;
@@ -126,6 +127,13 @@ export function Footer() {
             {businessAddress.street}, {businessAddress.unit}<br />
             {businessAddress.city}, {businessAddress.region} {businessAddress.postalCode}
           </address>
+          <ul className="mt-2 flex flex-wrap gap-x-5" aria-label="Tap Rater on social media">
+            {socialProfiles.map(({ label, href }) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noopener" className="flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">{label}</a>
+              </li>
+            ))}
+          </ul>
           <Link href="/bulk-orders" prefetch={false} className="mt-2 flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">Bulk Orders</Link>
           <Link href="/google-review-link-generator" prefetch={false} className="mt-2 flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">Free Google Review Link Generator</Link>
           <Link href="/guides" prefetch={false} className="mt-2 flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4">Business guides</Link>

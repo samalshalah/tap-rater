@@ -1,5 +1,6 @@
 import { singleStandPrice, offerShippingSettings, defaultOffers, type OffersSettings } from "@/lib/offers";
 import { businessAddress } from "@/lib/business-address";
+import { socialProfiles } from "@/lib/social-profiles";
 import { resolveCheckoutShippingRule } from "@/lib/shipping-rules";
 import type { ShippingSettingsInput } from "@/lib/shipping-settings";
 import type { MigratedProduct } from "@/data/migrated-products";
@@ -142,7 +143,7 @@ export function organizationJsonLd() {
       postalCode: businessAddress.postalCode,
       addressCountry: businessAddress.country
     },
-    sameAs: []
+    sameAs: socialProfiles.map(({ href }) => href)
   };
 }
 
