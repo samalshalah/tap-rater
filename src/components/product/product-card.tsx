@@ -31,7 +31,7 @@ export function ProductCard({ product, design, linkType, nameAs: Name = "p" }: {
       <div className="relative aspect-square w-full shrink-0 bg-white">
         <ResponsiveUpload
           src={image.src}
-          alt={image.alt}
+          alt={image.alt.replace(/TripAdvisor/g, "Tripadvisor")}
           className="object-contain object-center p-1 mix-blend-multiply transition duration-300 group-hover:scale-[1.025]"
           sizes="(min-width: 1280px) 260px, (min-width: 1024px) 30vw, calc(50vw - 48px)"
         />
