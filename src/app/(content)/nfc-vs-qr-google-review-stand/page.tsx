@@ -40,7 +40,7 @@ export default function NfcVsQrGoogleReviewStandPage() {
       <JsonLd data={faqJsonLd(faqs)} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebPage", url: absoluteUrl("/nfc-vs-qr-google-review-stand") }} />
 
-      <PageHero
+      <PageHero tall
         eyebrow="Google review stand buying guide"
         title="NFC vs. QR code: why your review stand should use both"
         body="A custom Google review stand gives customers two simple ways to reach the review form: tap with an NFC-enabled phone or scan a printed QR code."

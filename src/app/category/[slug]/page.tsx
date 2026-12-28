@@ -9,7 +9,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { GoogleReviewStandGuideLinks } from "@/components/storefront/google-review-stand-guide-links";
 import { ProductCard } from "@/components/product/product-card";
-import { PageHero, SectionShell } from "@/components/storefront/section";
+import { CategoryHero } from "@/components/storefront/category-hero";
+import { SectionShell } from "@/components/storefront/section";
 import { catalogCategories } from "@/data/migrated-products";
 import { getPublicStandTypeBySlug, getPublicStandTypes } from "@/lib/admin-stand-types";
 import { getStorefrontProducts, getStorefrontProductsByCategory } from "@/lib/product-repository";
@@ -186,8 +187,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     <main className="tr-public-shell text-ink">
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Shop all stands", href: "/shop" }, { name: title, href: getCategoryHref(category.slug) }])} />
       {products.length > 0 ? <JsonLd data={itemListJsonLd(title, getCategoryHref(category.slug), products.filter((product) => isListedProductSlug(product.slug)).map((product) => ({ name: productPageHeading(product.title), href: `/product/${product.slug}` })))} /> : null}
-      <PageHero
-        spacing="compact"
+      <CategoryHero
         backLink={{ href: "/shop", label: "Shop all stands" }}
         eyebrow={category.eyebrow}
         title={title}

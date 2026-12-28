@@ -35,12 +35,13 @@ export function PrismaticWave({ variant = "hero", priority = variant === "hero" 
   useEffect(() => {
     // Owner-approved mobile treatment: use the same static wave on phones.
     // Do not fetch Three.js there; desktop retains the approved renderer.
-    const desktop = window.matchMedia("(min-width: 768px)");
+    // Under 1264px the renderer draws further right, outside the narrower page hero card.
+    const desktop = window.matchMedia(variant === "card" ? "(min-width: 1264px)" : "(min-width: 768px)");
     const change = () => setCanAnimate(desktop.matches);
     change();
     desktop.addEventListener("change", change);
     return () => desktop.removeEventListener("change", change);
-  }, []);
+  }, [variant]);
   useEffect(() => {
     if (!canAnimate || paused) {
       setEnhance(false);

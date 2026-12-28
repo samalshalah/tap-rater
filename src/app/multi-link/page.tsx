@@ -1,10 +1,10 @@
-import { ProductFamilyHero } from "@/components/storefront/product-family-hero";
+import { ProductFamilyImage } from "@/components/storefront/product-family-image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqList } from "@/components/storefront/faq-list";
 import { JsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { ProductCard } from "@/components/product/product-card";
-import { SectionHeader, SectionShell } from "@/components/storefront/section";
+import { PageHero, SectionHeader, SectionShell } from "@/components/storefront/section";
 import { getStorefrontProducts } from "@/lib/product-repository";
 import { hostedMultiLinkServiceAddon, productSupportsMultiLink } from "@/lib/service-addons";
 import { formatPrice } from "@/lib/products";
@@ -80,15 +80,15 @@ export default async function MultiLinkPage() {
     <main className="tr-public-shell text-ink">
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", href: "/" }, { name: "Multi-Link stands", href: "/multi-link" }])} />
       <JsonLd data={faqJsonLd(faqs)} />
-      <ProductFamilyHero
+      <PageHero
+        tall
+        eyebrow="Tap Rater products"
         title="Multi-Link NFC & QR Stands"
         body={`Customers tap or scan once, then choose: leave a review, book, see your menu or follow you. Add up to ${maxLinks} links and change them anytime.`}
         price={`${monthlyPrice}/month per page`}
         note="Compatible stand sold separately."
-        image="multi-link"
-        alt={multiLinkDemoImage.alt}
-        href="#compatible-stands"
-        cta="Shop Compatible Stands"
+        media={<ProductFamilyImage name="multi-link" alt={multiLinkDemoImage.alt} />}
+        cta={{ href: "#compatible-stands", label: "Shop Compatible Stands" }}
         secondary={{ href: "/multi-link/demo", label: "See a Live Demo" }}
       />
 

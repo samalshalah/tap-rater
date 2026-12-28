@@ -45,6 +45,8 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
   if (!content) notFound();
   const relatedStands = guide.relatedStands.filter((slug) => `/product/${slug}` !== guide.productHref).map(guideStand);
 
+  // Counter photos fill the picture area; product cut-outs sit on white.
+  const isScenePhoto = guide.image.includes("countertop-scene");
   return <main className="tr-public-shell text-ink">
     <JsonLd data={breadcrumbJsonLd([
       { name: "Home", href: "/" },
@@ -62,11 +64,11 @@ export default async function BusinessGuidePage({ params }: { params: Promise<{ 
       publisher: { "@type": "Organization", name: "Tap Rater", url: absoluteUrl("/"), logo: { "@type": "ImageObject", url: absoluteUrl("/uploads/brand/tap-rater-logo.png") } },
       inLanguage: "en-US", articleSection: guide.category
     }} />
-    <PageHero
+    <PageHero tall={isScenePhoto}
       eyebrow={`${guide.category} guide`}
       title={guide.title}
       body={guide.description}
-      image={{ src: guide.image, alt: guide.imageAlt, fit: "contain", priority: true }}
+      image={{ src: guide.image, alt: guide.imageAlt, fit: isScenePhoto ? "cover" : "contain", priority: true }}
       backLink={{ href: "/guides", label: "All business guides" }}
     />
     <SectionShell spacing="compact">

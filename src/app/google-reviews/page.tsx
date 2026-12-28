@@ -1,12 +1,12 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {ArrowRight, Check, Download, FilePenLine, Send} from 'lucide-react';
-import {SectionHeader, SectionShell} from '@/components/storefront/section';
+import {PageHero,SectionHeader, SectionShell} from '@/components/storefront/section';
 import {FaqList} from '@/components/storefront/faq-list';
 import {JsonLd, faqJsonLd} from '@/lib/seo';
 import {ReviewsLandingPurchase} from '@/components/account/reviews-landing-purchase';
 import styles from './reviews-landing.module.css';
-import {ProductFamilyHero} from '@/components/storefront/product-family-hero';
+import {ProductFamilyImage} from '@/components/storefront/product-family-image';
 
 const faqs=[
  {question:'How do I use my reply drafts?',answer:'Import your reviews, prepare a reply draft, and edit it to match your business. When it is ready, submit it to Google in one click. You can also turn on autopilot for 4–5-star reviews. 1–3-star replies always wait for you.'},
@@ -22,7 +22,7 @@ export const metadata:Metadata={title:'Google Reviews Management',description:'B
 export const dynamic='force-dynamic';
 export default async function GoogleReviewsLanding({searchParams}:{searchParams?:Promise<{checkout?:string}>}){const params=await searchParams;return <main className="tr-public-shell text-ink">
  <JsonLd data={faqJsonLd(faqs)}/>
- <ProductFamilyHero title="Google Reviews Management" body="Review insights and professional reply drafts in one place." price="$29/location per month" image="google-reviews" alt="Tap Rater reviews dashboard with example review insights and performance" href="#plan" cta="Get started"/>
+ <PageHero tall eyebrow="Tap Rater products" title="Google Reviews Management" body="Review insights and professional reply drafts in one place." price="$29/location per month" media={<ProductFamilyImage name="google-reviews" alt="Tap Rater reviews dashboard with example review insights and performance"/>} cta={{href:"#plan",label:"Get started"}}/>
  <ReviewsLandingPurchase cancelled={params?.checkout==='cancelled'}/>
  <div className={`tr-container ${styles.promiseStrip}`}><span><Check size={17} aria-hidden="true"/>You keep the final word</span><span><Check size={17} aria-hidden="true"/>You choose what posts</span></div>
 
