@@ -48,7 +48,7 @@ export default function GoogleReviewLinkGeneratorPage() {
       <div className="grid gap-5 md:grid-cols-3 mt-7">{[
         ["Custom NFC Stands", "Your logo and review link, ready for your counter.", "/product/google-review-stand"],
         ["Multi-Link", "Offer up to 20 links on one editable business page.", "/multi-link"],
-        ["Google Reviews Management", "Review insights and professional reply drafts in one place.", "/google-reviews"]
+        ["Google Reviews Management", "Review insights and reply drafts, posted to Google when you approve them.", "/google-reviews"]
       ].map(([heading, body, href]) => <article className="tr-card p-6" key={heading}><h3 className="text-xl font-semibold">{heading}</h3><p className="tr-body-sm mt-3">{body}</p><Link href={href} className="tr-editorial-link mt-5">Explore →</Link></article>)}</div>
       <p className="tr-body-sm mt-6">Ask customers for honest feedback without incentives. Invite all customers to share their experience, whatever their rating.</p>
     </div></SectionShell>

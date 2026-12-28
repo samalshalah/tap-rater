@@ -17,12 +17,12 @@ const faqs=[
  {question:'Can I cancel my subscription?',answer:'Yes. Cancel future renewals in Subscription management. The subscription renews monthly until canceled, and access continues through the paid period. Final pricing and any applicable tax are shown before payment.'},
  {question:'Does this include Google Growth?',answer:'No. Google Growth, profile optimization, and ranking scans are not included. This package focuses on importing reviews and replying to them.'}
 ];
-export const metadata:Metadata={title:'Google Reviews Management',description:'Bring your Google reviews into one workspace, prepare reply drafts, and choose what to publish yourself. $29 per location per month.',alternates:{canonical:'/google-reviews'},openGraph:{title:'Google Reviews, in your own words | Tap Rater',description:'Import reviews. Prepare thoughtful drafts. Keep the final word.',url:'/google-reviews',type:'website',images:[{url:'/product-families/google-reviews-w960.webp',alt:'Tap Rater reviews dashboard with example insights'}]}};
+export const metadata:Metadata={title:'Google Reviews Management',description:'Bring your Google reviews into one workspace. Approve a reply and Tap Rater posts it to Google, or turn on automatic replies for 4–5★ reviews. $29 per location per month.',alternates:{canonical:'/google-reviews'},openGraph:{title:'Google Reviews, in your own words | Tap Rater',description:'Import reviews. Approve replies. Tap Rater posts them to Google.',url:'/google-reviews',type:'website',images:[{url:'/product-families/google-reviews-w960.webp',alt:'Tap Rater reviews dashboard with example insights'}]}};
 
 export const dynamic='force-dynamic';
 export default async function GoogleReviewsLanding({searchParams}:{searchParams?:Promise<{checkout?:string}>}){const params=await searchParams;return <main className="tr-public-shell text-ink">
  <JsonLd data={faqJsonLd(faqs)}/>
- <PageHero tall eyebrow="Tap Rater products" title="Google Reviews Management" body="Review insights and professional reply drafts in one place." price="$29/location per month" media={<ProductFamilyImage name="google-reviews" alt="Tap Rater reviews dashboard with example review insights and performance"/>} cta={{href:"#plan",label:"Get started"}}/>
+ <PageHero tall eyebrow="Tap Rater products" title="Google Reviews Management" body="Review insights and reply drafts, posted to Google when you approve them." price="$29/location per month" media={<ProductFamilyImage name="google-reviews" alt="Tap Rater reviews dashboard with example review insights and performance"/>} cta={{href:"#plan",label:"Get started"}}/>
  <ReviewsLandingPurchase cancelled={params?.checkout==='cancelled'}/>
  <div className={`tr-container ${styles.promiseStrip}`}><span><Check size={17} aria-hidden="true"/>You keep the final word</span><span><Check size={17} aria-hidden="true"/>You choose what posts</span></div>
 
